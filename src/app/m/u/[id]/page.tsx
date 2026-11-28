@@ -1,17 +1,15 @@
-import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
-import { RankRing } from "@/components/RankRing";
-import { PhoneProfileFriendButton } from "@/components/mobile/PhoneProfileFriendButton";
-import { PhoneProfileMenu } from "@/components/mobile/PhoneProfileMenu";
+import { PhoneProfileCard } from "@/components/mobile/PhoneProfileCard";
+import { PhoneProfileTopLock } from "@/components/mobile/PhoneProfileTopLock";
 import {
   getBlockStatus,
+  getEaterTypeFor,
   getPublicProfile,
   getUserPublicPosts,
 } from "@/lib/db";
 import { getCurrentUser } from "@/lib/session";
 import { signInHrefFor } from "@/lib/signInGate";
-import { initials } from "@/lib/format";
-import { VerifiedBadge } from "@/components/VerifiedBadge";
+import { FLAVOR_WHEELS, type FlavorWheel } from "@/lib/flavorWheelSnapshots";
 import { PublicProfilePlates } from "@/components/ProfileShelves";
 
 /**
@@ -29,14 +27,12 @@ import { PublicProfilePlates } from "@/components/ProfileShelves";
  * media stripped in SQL, no saved posts, no hearts). Hearts stay author-only
  * and live behind the session on /m/account; they must never appear on this
  * screen. Unlike `/u/[id]` it shows no favorites, taste match or food
- * personality.
+ * personality; it does show the person's flavor wheel when they have one.
  */
 export default async function PhonePublicProfilePage({
   params,
-  searchParams,
 }: {
   params: Promise<{ id: string }>;
-  searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const { id } = await params;
   const [profile, viewer] = await Promise.all([getPublicProfile(id), getCurrentUser()]);
@@ -61,94 +57,47 @@ export default async function PhonePublicProfilePage({
     if (blockStatus !== "none") notFound();
   }
 
-  /* The nav-variant switcher rides in `?nav=` and every link has to carry it or
-     the first tap drops you back to the default. Goes away with the switcher. */
-  const sp = await searchParams;
-  const rawNav = sp.nav;
-  const nav = Array.isArray(rawNav) ? rawNav[0] : rawNav;
-  const to = (href: string) => (nav ? `${href}?nav=${nav}` : href);
-
-  /* The back link used to be hardcoded to Friends regardless of where the
-     visitor actually came from (BACKLOG: "Profile's back link is hardcoded
-     to Friends"). This page is a server component and `document.referrer`
-     doesn't update on client-side navigation, so every link site that sends
-     someone here tags `?from=<surface>` instead (PhoneFriendsScreen,
-     PhoneProfileScreen, PhoneFeedPostCard, PhoneFindFriends). Anything
-     missing or unrecognized — a bookmarked or shared link — falls back to
-     the surface root rather than a guess. */
-  const rawFrom = sp.from;
-  const from = Array.isArray(rawFrom) ? rawFrom[0] : rawFrom;
-  const BACK_TARGETS: Record<string, { href: string; label: string }> = {
-    feed: { href: "/m/feed", label: "Feed" },
-    friends: { href: "/m/friends", label: "Friends" },
-    account: { href: "/m/account", label: "Profile" },
-  };
-  const back = (from && BACK_TARGETS[from]) || { href: "/m", label: "Discover" };
-
   /* The card is the person and their plates, nothing else (Calvin,
      2026-11-27). The taste match, the food personality wheel and the two
      favorites used to be read and drawn here; they are gone from this screen,
      so their queries are too. `/u/[id]` still shows them. */
-  const posts = await getUserPublicPosts(profile.id, viewer.id);
+  const [posts, eater] = await Promise.all([
+    getUserPublicPosts(profile.id, viewer.id),
+    getEaterTypeFor(profile.id),
+  ]);
+
+  /* The flavor wheel, for the few accounts that have one, in the shape a
+     visitor may see (Calvin, 2026-11-28: the wheel shows on public profiles).
+
+     Until now a wheel went only to its owner, through
+     `/api/account/flavor-wheel`, which takes no user id on purpose. That route
+     is unchanged and must stay that way: it is still the only way to ask for
+     a wheel, and it still answers for the caller alone. What changes is that
+     this page, which has already run the sign-in and block checks above for
+     this one profile, renders that profile's own entry.
+
+     `next` is left out. "Try next" is advice computed for the owner, shown on
+     their own tab, and nothing here draws it. `wheel` and `flavors` are what
+     the constellation draws from; `flavors` is keyed by plates this person
+     posted, which are the same plates listed under the card.
+
+     The lookup is by the profile's id on the server. The snapshot file is
+     never imported into client code, so no other person's entry is sent. */
+  const snapshot = FLAVOR_WHEELS[profile.id];
+  const publicWheel: FlavorWheel | null = snapshot
+    ? { wheel: snapshot.wheel, flavors: snapshot.flavors, next: [] }
+    : null;
 
 
   return (
     <div className="min-h-dvh">
-      <header className="px-4 pb-3 pt-4">
-        <Link
-          href={to(back.href)}
-          className="mono-label inline-flex min-h-11 items-center rounded-full pr-2 text-pm-grey-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pm-orange"
-        >
-          ← {back.label}
-        </Link>
-      </header>
+      {/* No back arrow (Calvin, 2026-11-28): the card sits at the top of the
+          screen and is held there, so the page cannot be pulled down
+          (PhoneProfileTopLock). Leaving is the left-edge swipe from
+          PhoneSwipeBack or the tab bar. */}
+      <PhoneProfileTopLock />
 
-      {/* The card is `RankRing`, the owner's own rank card from the profile
-          tab, so Plate Points read here the way they do on your own profile
-          (Calvin, 2026-11-27). The charcoal band, the photo on its edge, the
-          name and the one action ride in through its `identity` slot.
-
-          `neighbors={false}`: a visitor sees this person's crest in its ring
-          and not the ranks either side of it.
-
-          Block and Report moved behind the three dots on the band
-          (`PhoneProfileMenu`), which leaves Add friend as the card's only
-          action. */}
-      <div className="mx-4">
-        <RankRing
-          points={profile.points}
-          neighbors={false}
-          identity={
-            <>
-              {/* The band is the card's own top edge: it cancels RankRing's
-                  padding and takes its top corners. */}
-              <div className="-mx-5 -mt-4 h-24 rounded-t-[28px] bg-pm-charcoal" />
-              <PhoneProfileMenu userId={profile.id} name={profile.name} />
-              <div className="-mt-12 mb-4 flex flex-col items-center text-center">
-                {profile.avatarUrl ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img
-                    src={profile.avatarUrl}
-                    alt=""
-                    className="h-24 w-24 shrink-0 rounded-full object-cover ring-4 ring-white"
-                  />
-                ) : (
-                  <div className="flex h-24 w-24 shrink-0 items-center justify-center rounded-full bg-pm-grey-tint font-mono text-2xl font-medium text-pm-grey-text ring-4 ring-white">
-                    {initials(profile.name)}
-                  </div>
-                )}
-                <h1 className="font-display mt-3 flex max-w-full items-center gap-1.5 text-[24px] font-semibold leading-tight tracking-tight text-zinc-900">
-                  <span className="truncate">{profile.name}</span>
-                  <VerifiedBadge userId={profile.id} />
-                </h1>
-                <div className="mt-2.5 empty:hidden">
-                  <PhoneProfileFriendButton userId={profile.id} compact />
-                </div>
-              </div>
-            </>
-          }
-        />
-      </div>
+      <PhoneProfileCard profile={profile} wheel={publicWheel} personality={eater ? { key: eater.key, name: eater.name } : null} />
 
       <div className="mx-4 mt-6">
         <PublicProfilePlates posts={posts} mosaic />

@@ -1,0 +1,207 @@
+import { FlavorConstellation } from "@/components/mobile/FlavorConstellation";
+import { PhoneProfileFriendButton } from "@/components/mobile/PhoneProfileFriendButton";
+import { PhoneProfileMenu } from "@/components/mobile/PhoneProfileMenu";
+import { RankInsignia } from "@/components/RankInsignia";
+import { VerifiedBadge } from "@/components/VerifiedBadge";
+import { initials } from "@/lib/format";
+import type { FlavorWheel } from "@/lib/flavorWheelSnapshots";
+import { formatPoints } from "@/lib/points";
+import { RANKS, rankFor } from "@/lib/ranks";
+
+/**
+ * The card at the top of a public profile on the phone (Calvin, 2026-11-28).
+ *
+ * One circle instead of two. The rank progress ring that used to hold the
+ * crest (`RankRing`) holds the person's photo, and the crest rides on the ring
+ * as a badge. The ringed photo stands half above the card on the cream, so the
+ * card itself is only words: the name, the rank and points on one line, the
+ * distance to the next title, and Add friend. The three dots in the corner are
+ * `PhoneProfileMenu`.
+ *
+ * Under a rule inside the same card: `personality`, the name of their flavor
+ * personality, and `wheel`, their flavor wheel, each when they have one. The caller decides what goes in it; see the note on
+ * `publicWheel` in `/m/u/[id]`.
+ *
+ * The ring fills from this rank's threshold toward the next and is full at
+ * the top rank, the same arithmetic as `RankRing` and `PhoneFeedAuthorAvatar`.
+ */
+
+/**
+ * Why someone is the type they are, for a visitor.
+ *
+ * The readings in lib/eaterType.ts are written to the owner ("Your hunger for
+ * heat..."), which is right on their own tab and wrong on a page about
+ * someone else. These say the same things in the third person, keyed by the
+ * type's `key`. If a type is added there, add its line here; a missing key
+ * just leaves the row without a reading.
+ */
+const WHY: Record<string, string> = {
+  enthusiast:
+    "A sweet tooth and a restless map: they chase joy. Life's too short for a boring dessert, and they eat like it.",
+  nurturer: "They eat the way they love: warm, generous, no pretense. People feel at home around them.",
+  investigator:
+    "Chasing every kind of smoke means they're curious to the core. They want to know how things work, then master them.",
+  devotee:
+    "Once they find the best, they commit. Loyal, driven, and they know quality the second they taste it.",
+  individualist:
+    "Bright, sharp flavors and hidden spots: they see the world a little differently, and would rather be original than safe.",
+  purist: "Clean flavors done right, every time. They hold themselves to high standards and actually live by them.",
+  challenger:
+    "A hunger for heat and bold flavor shows a real passion for life. They go after intensity and never back down from it.",
+  loyalist:
+    "Deep, savory, familiar: they value what's real and lasting, and the people they trust can always count on them.",
+};
+
+/* A 136px box around a 108px photo. */
+const R = 62;
+const C = 2 * Math.PI * R;
+/** How much of the ringed photo stands above the card, in px: half of it. */
+const PROUD = 68;
+
+export function PhoneProfileCard({
+  profile,
+  wheel,
+  personality,
+}: {
+  profile: { id: string; name: string; avatarUrl?: string; points: number };
+  wheel: FlavorWheel | null;
+  /** Their flavor personality (lib/eaterType.ts), when they have one. */
+  personality: { key: string; name: string } | null;
+}) {
+  const points = Math.max(0, profile.points);
+  const rank = rankFor(points);
+  const next = RANKS[RANKS.findIndex((r) => r.key === rank.key) + 1] ?? null;
+  const hasWheel = !!wheel && wheel.wheel.length > 0;
+  const topFlavors = hasWheel
+    ? wheel.wheel
+        .filter(([, score]) => score > 0)
+        .slice(0, 3)
+        .map(([n]) => n)
+    : [];
+  const frac = next ? Math.min(1, (points - rank.minPoints) / (next.minPoints - rank.minPoints)) : 1;
+
+  return (
+    /* The top margin is the half of the photo standing above the card, plus a
+       little air: nothing sits over the card.
+
+       `flow-root` is load-bearing. Without it the photo's negative top margin
+       collapses into this margin (the card has no top padding to stop it), the
+       two cancel, and the photo lands inside the card instead of on its edge.
+       That shipped to a preview once. */
+    <section
+      aria-label={`${profile.name}. ${rank.title}, ${formatPoints(points)} Plate Points.`}
+      className="relative mx-4 flow-root rounded-[28px] bg-white px-5 pb-5 text-center"
+      style={{ marginTop: PROUD + 8 }}
+    >
+      <PhoneProfileMenu userId={profile.id} name={profile.name} />
+
+      {/* The disc behind the ring is the page's cream, so the ring reads as
+          cut into the card's edge rather than laid over it. */}
+      <div
+        className="relative mx-auto h-[136px] w-[136px] rounded-full bg-[#F7F4EC]"
+        style={{ marginTop: -PROUD }}
+      >
+        <svg viewBox="0 0 136 136" className="absolute inset-0 -rotate-90" aria-hidden="true">
+          <circle cx="68" cy="68" r={R} fill="none" stroke="var(--pm-grey-tint)" strokeWidth="4" />
+          <circle
+            cx="68"
+            cy="68"
+            r={R}
+            fill="none"
+            stroke="var(--pm-orange)"
+            strokeWidth="4"
+            strokeLinecap="round"
+            strokeDasharray={`${C * frac} ${C}`}
+          />
+        </svg>
+        {profile.avatarUrl ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            src={profile.avatarUrl}
+            alt=""
+            className="absolute left-1/2 top-1/2 h-[108px] w-[108px] -translate-x-1/2 -translate-y-1/2 rounded-full object-cover"
+          />
+        ) : (
+          <div className="absolute left-1/2 top-1/2 flex h-[108px] w-[108px] -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-pm-grey-tint font-mono text-3xl font-medium text-pm-grey-text">
+            {initials(profile.name)}
+          </div>
+        )}
+        <span
+          aria-hidden="true"
+          className="absolute -bottom-1 -right-1 flex h-11 w-11 items-center justify-center rounded-full bg-white"
+        >
+          <RankInsignia rank={rank.key} size={38} />
+        </span>
+      </div>
+
+      <h1 className="font-display mt-4 flex max-w-full items-center justify-center gap-1.5 text-[24px] font-semibold leading-tight tracking-tight text-zinc-900">
+        <span className="truncate">{profile.name}</span>
+        <VerifiedBadge userId={profile.id} />
+      </h1>
+
+      {/* Points are the one number a profile prints. There is deliberately no
+          friend or follower total beside it. */}
+      <p className="mt-2 flex items-baseline justify-center gap-1.5 font-mono tabular-nums">
+        <span className="mono-label text-pm-orange-text">{rank.title} ·</span>
+        <span className="text-[15px] font-semibold leading-none text-pm-orange">{formatPoints(points)}</span>
+        <span className="text-[11px] text-zinc-500">PP</span>
+      </p>
+      <p className="mt-1.5 font-mono text-[11px] uppercase tracking-[0.12em] tabular-nums text-zinc-500">
+        {next ? `${formatPoints(next.minPoints - points)} PP to ${next.title}` : "Top rank"}
+      </p>
+
+      <div className="mt-4 empty:hidden">
+        <PhoneProfileFriendButton userId={profile.id} compact />
+      </div>
+
+      {/* Flavor personality and wheel, under a rule in the same card.
+
+          The personality row is the one from the owner's profile tab: the
+          name, the three strongest flavors, and "Why", which opens the
+          reading. A native <details>, so it needs no client code. Without a
+          personality the flavors are the headline; someone with a personality
+          and no wheel gets the row alone. */}
+      {(personality || hasWheel) && (
+        <div className="mt-5 text-left">
+          <div className="-mx-5 mb-3 h-px bg-[#ece6dc]" />
+          {personality ? (
+            <details className="group">
+              <summary className="-mx-2 flex min-h-11 cursor-pointer list-none items-center gap-3 rounded-2xl px-2 py-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pm-orange [&::-webkit-details-marker]:hidden">
+                <span className="min-w-0 flex-1">
+                  <span className="font-display block truncate text-[20px] font-semibold leading-tight text-zinc-900">
+                    {personality.name}
+                  </span>
+                  {topFlavors.length > 0 && (
+                    <span className="mono-label mt-1 block truncate text-zinc-500">{topFlavors.join(" · ")}</span>
+                  )}
+                </span>
+                <span className="flex shrink-0 items-center gap-1 text-[12px] font-semibold text-pm-orange-text">
+                  <span className="group-open:hidden">Why</span>
+                  <span className="hidden group-open:inline">Less</span>
+                  <svg
+                    aria-hidden="true"
+                    viewBox="0 0 12 12"
+                    className="h-3 w-3 transition-transform group-open:rotate-180 motion-reduce:transition-none"
+                  >
+                    <path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" strokeWidth={1.6} strokeLinecap="round" strokeLinejoin="round" />
+                  </svg>
+                </span>
+              </summary>
+              {WHY[personality.key] && (
+                <p className="mt-2 text-[13.5px] leading-snug text-zinc-600">{WHY[personality.key]}</p>
+              )}
+            </details>
+          ) : (
+            <>
+              <p className="mono-label text-zinc-500">Flavor wheel</p>
+              <p className="font-display mt-1 text-[22px] font-semibold leading-tight text-zinc-900">
+                {topFlavors.map((n) => `${n}.`).join(" ")}
+              </p>
+            </>
+          )}
+          {hasWheel && wheel && <FlavorConstellation data={wheel} />}
+        </div>
+      )}
+    </section>
+  );
+}

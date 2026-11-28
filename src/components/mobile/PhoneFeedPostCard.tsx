@@ -17,6 +17,7 @@ import type { Post } from "@/components/feed/types";
 import { useAdminAccess } from "@/lib/auth";
 import { ReportSheet } from "@/components/feed/ReportSheet";
 import { VerifiedBadge } from "@/components/VerifiedBadge";
+import { PhoneFeedAuthorAvatar } from "@/components/mobile/PhoneFeedAuthorAvatar";
 
 /**
  * The feed's post card, phone version.
@@ -541,18 +542,11 @@ export function PhoneFeedPostCard(props: PhoneFeedPostCardProps) {
               onClick={(e) => e.stopPropagation()}
               className="pointer-events-auto flex min-w-0 max-w-full items-center gap-[9px] rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pm-orange"
             >
-              {post.authorAvatarUrl ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img
-                  src={post.authorAvatarUrl}
-                  alt=""
-                  className="h-[34px] w-[34px] shrink-0 rounded-full border-[1.5px] border-white object-cover"
-                />
-              ) : (
-                <span className="flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-full border-[1.5px] border-white bg-zinc-800 text-[14px] font-bold text-white">
-                  {post.authorName.trim().charAt(0).toUpperCase()}
-                </span>
-              )}
+              <PhoneFeedAuthorAvatar
+                name={post.authorName}
+                avatarUrl={post.authorAvatarUrl}
+                points={post.authorPoints}
+              />
               <span className="flex min-w-0 flex-col leading-[1.15]">
                 <span className="flex min-w-0 items-center gap-1 text-[14px] font-bold text-white [text-shadow:0_1px_3px_rgba(0,0,0,.4)]">
                   <span className="truncate">{post.authorName}</span>

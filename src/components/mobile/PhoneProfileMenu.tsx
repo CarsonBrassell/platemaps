@@ -5,8 +5,8 @@ import { useAuth } from "@/lib/auth";
 import { ReportButton } from "@/components/feed/ReportButton";
 
 /**
- * The three dots on a public profile's charcoal band (Calvin, 2026-11-27):
- * Share profile, Report and Block, in that order.
+ * The three dots in the corner of a public profile's card (Calvin,
+ * 2026-11-27): Share profile, Report and Block, in that order.
  *
  * Block and Report used to be two red-outlined buttons beside Add friend
  * (`ProfileBlockButton`, which `/u/[id]` still renders). They are the two
@@ -107,7 +107,7 @@ export function PhoneProfileMenu({ userId, name }: { userId: string; name: strin
         aria-haspopup="menu"
         aria-expanded={open}
         onClick={() => setOpen((o) => !o)}
-        className="flex h-11 w-11 items-center justify-center rounded-full text-[#F7F4EC] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pm-orange"
+        className="flex h-11 w-11 items-center justify-center rounded-full text-pm-grey-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pm-orange"
       >
         <svg viewBox="0 0 24 24" className="h-6 w-6" fill="currentColor" aria-hidden="true">
           <circle cx="5" cy="12" r="2" />
