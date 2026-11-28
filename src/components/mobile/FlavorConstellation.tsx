@@ -357,7 +357,11 @@ function mount(svg: SVGSVGElement, note: HTMLDivElement, data: FlavorWheel) {
   }
 
   function info() {
-    if (focus == null) { note.innerHTML = "Tap a family to see its stars."; return; }
+    /* At rest the hint is one small centred line tucked under the wheel, with
+       no rule and no strip of its own (Calvin, 2026-11-28). The ruled strip
+       comes back with a family's numbers once one is open. */
+    note.className = focus == null ? NOTE_REST : NOTE_OPEN;
+    if (focus == null) { note.innerHTML = "Tap a family to see its stars"; return; }
     const f = focus === ALL ? { word: "all flavors", col: INK, tiers: [0, 1, 2].map((t) => S.filter((x) => x.t === t).map((x) => x.s)) } : fams[focus], stars = f.tiers.flat(), got = stars.filter((s) => s.on).length, pct = Math.round((got / stars.length) * 100);
     const nextReg = f.tiers[1].find((s) => !s.on && f.tiers[0].some((b) => b.on && b.name === PAR[s.name])) ?? f.tiers[1].find((s) => !s.on);
     const names = ["Basics", "Regional", "Rare"];
@@ -396,6 +400,10 @@ function mount(svg: SVGSVGElement, note: HTMLDivElement, data: FlavorWheel) {
   return () => { dead = true; if (anim) cancelAnimationFrame(anim); document.removeEventListener("click", away); };
 }
 
+/* The line under the wheel, in its two states. `info()` swaps between them. */
+const NOTE_REST = "-mt-3 text-center text-[12px] text-zinc-500";
+const NOTE_OPEN = "min-h-11 border-t border-[#efe6d4] pt-2.5 text-[13px] text-[#665c4e]";
+
 export function FlavorConstellation({ data }: { data: FlavorWheel }) {
   const svgRef = useRef<SVGSVGElement>(null);
   const noteRef = useRef<HTMLDivElement>(null);
@@ -415,7 +423,7 @@ export function FlavorConstellation({ data }: { data: FlavorWheel }) {
         @media (prefers-reduced-motion: reduce){.pmc-sweep,.pmc-hintarc,.pmc-ctrA,.pmc-ctrB,.pmc-tw{animation:none}.pmc-ctrB,.pmc-flow{opacity:0}.pmc-flow{animation:none}}
       `}</style>
       <svg ref={svgRef} viewBox="-85 -85 580 580" className="my-1 block h-auto w-full" style={{ touchAction: "manipulation" }} role="img" aria-label={`Flavor constellation: ${data.wheel.slice(0, 3).map(([n]) => n).join(", ")} lead`} />
-      <div ref={noteRef} className="min-h-11 border-t border-[#efe6d4] pt-2.5 text-[13px] text-[#665c4e]" aria-live="polite" />
+      <div ref={noteRef} className={NOTE_REST} aria-live="polite" />
     </div>
   );
 }
