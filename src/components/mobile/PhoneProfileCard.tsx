@@ -128,9 +128,9 @@ export function PhoneProfileCard({
         )}
         <span
           aria-hidden="true"
-          className="absolute -bottom-1 -right-1 flex h-11 w-11 items-center justify-center rounded-full bg-white"
+          className="absolute -bottom-3 -right-3 flex h-[60px] w-[60px] items-center justify-center rounded-full bg-white"
         >
-          <RankInsignia rank={rank.key} size={38} />
+          <RankInsignia rank={rank.key} size={56} />
         </span>
       </div>
 
