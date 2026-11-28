@@ -26,6 +26,32 @@ import { RANKS, rankFor } from "@/lib/ranks";
  * the top rank, the same arithmetic as `RankRing` and `PhoneFeedAuthorAvatar`.
  */
 
+/**
+ * Why someone is the type they are, for a visitor.
+ *
+ * The readings in lib/eaterType.ts are written to the owner ("Your hunger for
+ * heat..."), which is right on their own tab and wrong on a page about
+ * someone else. These say the same things in the third person, keyed by the
+ * type's `key`. If a type is added there, add its line here; a missing key
+ * just leaves the row without a reading.
+ */
+const WHY: Record<string, string> = {
+  enthusiast:
+    "A sweet tooth and a restless map: they chase joy. Life's too short for a boring dessert, and they eat like it.",
+  nurturer: "They eat the way they love: warm, generous, no pretense. People feel at home around them.",
+  investigator:
+    "Chasing every kind of smoke means they're curious to the core. They want to know how things work, then master them.",
+  devotee:
+    "Once they find the best, they commit. Loyal, driven, and they know quality the second they taste it.",
+  individualist:
+    "Bright, sharp flavors and hidden spots: they see the world a little differently, and would rather be original than safe.",
+  purist: "Clean flavors done right, every time. They hold themselves to high standards and actually live by them.",
+  challenger:
+    "A hunger for heat and bold flavor shows a real passion for life. They go after intensity and never back down from it.",
+  loyalist:
+    "Deep, savory, familiar: they value what's real and lasting, and the people they trust can always count on them.",
+};
+
 /* A 136px box around a 108px photo. */
 const R = 62;
 const C = 2 * Math.PI * R;
@@ -39,8 +65,8 @@ export function PhoneProfileCard({
 }: {
   profile: { id: string; name: string; avatarUrl?: string; points: number };
   wheel: FlavorWheel | null;
-  /** Their flavor personality's name ("The Challenger"), when they have one. */
-  personality: string | null;
+  /** Their flavor personality (lib/eaterType.ts), when they have one. */
+  personality: { key: string; name: string } | null;
 }) {
   const points = Math.max(0, profile.points);
   const rank = rankFor(points);
@@ -56,10 +82,15 @@ export function PhoneProfileCard({
 
   return (
     /* The top margin is the half of the photo standing above the card, plus a
-       little air: nothing sits over the card. */
+       little air: nothing sits over the card.
+
+       `flow-root` is load-bearing. Without it the photo's negative top margin
+       collapses into this margin (the card has no top padding to stop it), the
+       two cancel, and the photo lands inside the card instead of on its edge.
+       That shipped to a preview once. */
     <section
       aria-label={`${profile.name}. ${rank.title}, ${formatPoints(points)} Plate Points.`}
-      className="relative mx-4 rounded-[28px] bg-white px-5 pb-5 text-center"
+      className="relative mx-4 flow-root rounded-[28px] bg-white px-5 pb-5 text-center"
       style={{ marginTop: PROUD + 8 }}
     >
       <PhoneProfileMenu userId={profile.id} name={profile.name} />
@@ -123,19 +154,50 @@ export function PhoneProfileCard({
         <PhoneProfileFriendButton userId={profile.id} compact />
       </div>
 
-      {/* Flavor personality and wheel, under a rule in the same card. The
-          personality is the headline when there is one, with the three
-          strongest flavors under it; without one the flavors are the headline.
-          Someone with a personality and no wheel gets the headline alone. */}
+      {/* Flavor personality and wheel, under a rule in the same card.
+
+          The personality row is the one from the owner's profile tab: the
+          name, the three strongest flavors, and "Why", which opens the
+          reading. A native <details>, so it needs no client code. Without a
+          personality the flavors are the headline; someone with a personality
+          and no wheel gets the row alone. */}
       {(personality || hasWheel) && (
         <div className="mt-5 text-left">
-          <div className="-mx-5 mb-4 h-px bg-[#ece6dc]" />
-          <p className="mono-label text-zinc-500">{personality ? "Flavor personality" : "Flavor wheel"}</p>
-          <p className="font-display mt-1 text-[22px] font-semibold leading-tight text-zinc-900">
-            {personality ?? topFlavors.map((n) => `${n}.`).join(" ")}
-          </p>
-          {personality && topFlavors.length > 0 && (
-            <p className="mono-label mt-1.5 text-zinc-500">{topFlavors.join(" · ")}</p>
+          <div className="-mx-5 mb-3 h-px bg-[#ece6dc]" />
+          {personality ? (
+            <details className="group">
+              <summary className="-mx-2 flex min-h-11 cursor-pointer list-none items-center gap-3 rounded-2xl px-2 py-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pm-orange [&::-webkit-details-marker]:hidden">
+                <span className="min-w-0 flex-1">
+                  <span className="font-display block truncate text-[20px] font-semibold leading-tight text-zinc-900">
+                    {personality.name}
+                  </span>
+                  {topFlavors.length > 0 && (
+                    <span className="mono-label mt-1 block truncate text-zinc-500">{topFlavors.join(" · ")}</span>
+                  )}
+                </span>
+                <span className="flex shrink-0 items-center gap-1 text-[12px] font-semibold text-pm-orange-text">
+                  <span className="group-open:hidden">Why</span>
+                  <span className="hidden group-open:inline">Less</span>
+                  <svg
+                    aria-hidden="true"
+                    viewBox="0 0 12 12"
+                    className="h-3 w-3 transition-transform group-open:rotate-180 motion-reduce:transition-none"
+                  >
+                    <path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" strokeWidth={1.6} strokeLinecap="round" strokeLinejoin="round" />
+                  </svg>
+                </span>
+              </summary>
+              {WHY[personality.key] && (
+                <p className="mt-2 text-[13.5px] leading-snug text-zinc-600">{WHY[personality.key]}</p>
+              )}
+            </details>
+          ) : (
+            <>
+              <p className="mono-label text-zinc-500">Flavor wheel</p>
+              <p className="font-display mt-1 text-[22px] font-semibold leading-tight text-zinc-900">
+                {topFlavors.map((n) => `${n}.`).join(" ")}
+              </p>
+            </>
           )}
           {hasWheel && wheel && <FlavorConstellation data={wheel} />}
         </div>

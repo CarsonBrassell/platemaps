@@ -97,7 +97,7 @@ export default async function PhonePublicProfilePage({
           PhoneSwipeBack or the tab bar. */}
       <PhoneProfileTopLock />
 
-      <PhoneProfileCard profile={profile} wheel={publicWheel} personality={eater?.name ?? null} />
+      <PhoneProfileCard profile={profile} wheel={publicWheel} personality={eater ? { key: eater.key, name: eater.name } : null} />
 
       <div className="mx-4 mt-6">
         <PublicProfilePlates posts={posts} mosaic />
