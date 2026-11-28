@@ -1,8 +1,8 @@
-import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { RankRing } from "@/components/RankRing";
 import { PhoneProfileFriendButton } from "@/components/mobile/PhoneProfileFriendButton";
 import { PhoneProfileMenu } from "@/components/mobile/PhoneProfileMenu";
+import { PhoneProfileSwipeDown } from "@/components/mobile/PhoneProfileSwipeDown";
 import {
   getBlockStatus,
   getPublicProfile,
@@ -94,14 +94,11 @@ export default async function PhonePublicProfilePage({
 
   return (
     <div className="min-h-dvh">
-      <header className="px-4 pb-3 pt-4">
-        <Link
-          href={to(back.href)}
-          className="mono-label inline-flex min-h-11 items-center rounded-full pr-2 text-pm-grey-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pm-orange"
-        >
-          ← {back.label}
-        </Link>
-      </header>
+      {/* No back arrow (Calvin, 2026-11-28): the card sits at the top of the
+          screen and the screen is put away by swiping it down. The left-edge
+          swipe from PhoneSwipeBack still goes back as well. `back.href` is
+          where the swipe lands when there is no screen behind this one. */}
+      <PhoneProfileSwipeDown fallbackHref={to(back.href)} />
 
       {/* The card is `RankRing`, the owner's own rank card from the profile
           tab, so Plate Points read here the way they do on your own profile.
@@ -112,14 +109,14 @@ export default async function PhonePublicProfilePage({
           box on the cream (Calvin, 2026-11-28). It replaced a charcoal band
           across the top of the card, which he tried live for a day and did not
           keep. The wrapper's top margin is the half of the photo that stands
-          proud.
+          proud, plus a little air above it: nothing sits over the card now.
 
           `neighbors={false}`: a visitor sees this person's crest in its ring
           and not the ranks either side of it.
 
           Block and Report are behind the three dots (`PhoneProfileMenu`),
           which leaves Add friend as the card's only action. */}
-      <div className="mx-4 mt-12">
+      <div className="mx-4 mt-16">
         <RankRing
           points={profile.points}
           neighbors={false}
