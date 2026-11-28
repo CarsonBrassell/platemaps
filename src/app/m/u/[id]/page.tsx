@@ -104,36 +104,38 @@ export default async function PhonePublicProfilePage({
       </header>
 
       {/* The card is `RankRing`, the owner's own rank card from the profile
-          tab, so Plate Points read here the way they do on your own profile
-          (Calvin, 2026-11-27). The charcoal band, the photo on its edge, the
-          name and the one action ride in through its `identity` slot.
+          tab, so Plate Points read here the way they do on your own profile.
+          The photo, the name and the one action ride in through its
+          `identity` slot.
+
+          The photo sits on the card's top edge, half of it standing above the
+          box on the cream (Calvin, 2026-11-28). It replaced a charcoal band
+          across the top of the card, which he tried live for a day and did not
+          keep. The wrapper's top margin is the half of the photo that stands
+          proud.
 
           `neighbors={false}`: a visitor sees this person's crest in its ring
           and not the ranks either side of it.
 
-          Block and Report moved behind the three dots on the band
-          (`PhoneProfileMenu`), which leaves Add friend as the card's only
-          action. */}
-      <div className="mx-4">
+          Block and Report are behind the three dots (`PhoneProfileMenu`),
+          which leaves Add friend as the card's only action. */}
+      <div className="mx-4 mt-12">
         <RankRing
           points={profile.points}
           neighbors={false}
           identity={
             <>
-              {/* The band is the card's own top edge: it cancels RankRing's
-                  padding and takes its top corners. */}
-              <div className="-mx-5 -mt-4 h-24 rounded-t-[28px] bg-pm-charcoal" />
               <PhoneProfileMenu userId={profile.id} name={profile.name} />
-              <div className="-mt-12 mb-4 flex flex-col items-center text-center">
+              <div className="-mt-16 mb-4 flex flex-col items-center text-center">
                 {profile.avatarUrl ? (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img
                     src={profile.avatarUrl}
                     alt=""
-                    className="h-24 w-24 shrink-0 rounded-full object-cover ring-4 ring-white"
+                    className="h-24 w-24 shrink-0 rounded-full object-cover ring-4 ring-[#F7F4EC]"
                   />
                 ) : (
-                  <div className="flex h-24 w-24 shrink-0 items-center justify-center rounded-full bg-pm-grey-tint font-mono text-2xl font-medium text-pm-grey-text ring-4 ring-white">
+                  <div className="flex h-24 w-24 shrink-0 items-center justify-center rounded-full bg-pm-grey-tint font-mono text-2xl font-medium text-pm-grey-text ring-4 ring-[#F7F4EC]">
                     {initials(profile.name)}
                   </div>
                 )}
