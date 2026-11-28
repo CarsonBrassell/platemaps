@@ -14,8 +14,10 @@
  * score for that flavor (flavors they push away from subtract). One per
  * restaurant; drive-thru chains and catering items are left out.
  *
- * Read only by app/api/account/flavor-wheel/route.ts, which hands out the
- * caller's own entry and nothing else. Client code imports the TYPE only;
+ * Read in two places, both on the server, each handing out exactly one entry:
+ * app/api/account/flavor-wheel/route.ts gives the caller their own, and
+ * app/m/u/[id]/page.tsx gives a visitor the profile's own, without "next"
+ * (see the note on `publicWheel` there). Client code imports the TYPE only;
  * importing the data would ship every listed person's eating history to every browser.
  */
 export type FlavorWheel = {

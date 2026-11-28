@@ -45,6 +45,7 @@ import { HAVASU_POST_SQL } from "@/lib/havasu";
 /* Which driver this is depends on DATABASE_URL — see lib/sqlClient. */
 import type { DishRow, ProfileRow, ViewerPost } from "@/lib/dishTaste";
 import { sql } from "@/lib/sqlClient";
+import { eaterTypeOf, type EaterRow, type EaterType } from "@/lib/eaterType";
 import {
   applyOpToPrefs,
   EMPTY_PREFS,
@@ -1151,6 +1152,33 @@ export async function getUserPublicPosts(
     ORDER BY p.created_at DESC
   `;
   return hydratePosts(rows, viewerId, /* includeHearts */ false);
+}
+
+/**
+ * A person's flavor personality (lib/eaterType.ts: "The Challenger" and the
+ * like), computed from their posts, oldest first.
+ *
+ * The same read `/api/account/flavor-wheel` makes for the caller, for the
+ * public profile on the phone, which names the type under the person's card.
+ * It returns the type and nothing it was computed from. Null when they have
+ * no flavor signal yet, and null rather than a throw if the read fails: the
+ * profile draws without it.
+ */
+export async function getEaterTypeFor(userId: string): Promise<EaterType | null> {
+  try {
+    const rows = (await sql`
+      SELECT p.dish_name, p.rating, p.restaurant_id, p.restaurant_lat lat, p.restaurant_lng lng,
+             r.cuisine, d.place_count
+      FROM posts p
+      LEFT JOIN restaurants r ON r.id = p.restaurant_id
+      LEFT JOIN dish_names d ON d.name = p.dish_name_folded
+      WHERE p.user_id = ${userId}
+      ORDER BY p.created_at
+    `) as EaterRow[];
+    return eaterTypeOf(rows);
+  } catch {
+    return null;
+  }
 }
 
 /**
