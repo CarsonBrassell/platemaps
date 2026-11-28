@@ -2,7 +2,7 @@ import { notFound, redirect } from "next/navigation";
 import { RankRing } from "@/components/RankRing";
 import { PhoneProfileFriendButton } from "@/components/mobile/PhoneProfileFriendButton";
 import { PhoneProfileMenu } from "@/components/mobile/PhoneProfileMenu";
-import { PhoneProfileSwipeDown } from "@/components/mobile/PhoneProfileSwipeDown";
+import { PhoneProfileTopLock } from "@/components/mobile/PhoneProfileTopLock";
 import {
   getBlockStatus,
   getPublicProfile,
@@ -33,10 +33,8 @@ import { PublicProfilePlates } from "@/components/ProfileShelves";
  */
 export default async function PhonePublicProfilePage({
   params,
-  searchParams,
 }: {
   params: Promise<{ id: string }>;
-  searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const { id } = await params;
   const [profile, viewer] = await Promise.all([getPublicProfile(id), getCurrentUser()]);
@@ -61,30 +59,6 @@ export default async function PhonePublicProfilePage({
     if (blockStatus !== "none") notFound();
   }
 
-  /* The nav-variant switcher rides in `?nav=` and every link has to carry it or
-     the first tap drops you back to the default. Goes away with the switcher. */
-  const sp = await searchParams;
-  const rawNav = sp.nav;
-  const nav = Array.isArray(rawNav) ? rawNav[0] : rawNav;
-  const to = (href: string) => (nav ? `${href}?nav=${nav}` : href);
-
-  /* The back link used to be hardcoded to Friends regardless of where the
-     visitor actually came from (BACKLOG: "Profile's back link is hardcoded
-     to Friends"). This page is a server component and `document.referrer`
-     doesn't update on client-side navigation, so every link site that sends
-     someone here tags `?from=<surface>` instead (PhoneFriendsScreen,
-     PhoneProfileScreen, PhoneFeedPostCard, PhoneFindFriends). Anything
-     missing or unrecognized — a bookmarked or shared link — falls back to
-     the surface root rather than a guess. */
-  const rawFrom = sp.from;
-  const from = Array.isArray(rawFrom) ? rawFrom[0] : rawFrom;
-  const BACK_TARGETS: Record<string, { href: string; label: string }> = {
-    feed: { href: "/m/feed", label: "Feed" },
-    friends: { href: "/m/friends", label: "Friends" },
-    account: { href: "/m/account", label: "Profile" },
-  };
-  const back = (from && BACK_TARGETS[from]) || { href: "/m", label: "Discover" };
-
   /* The card is the person and their plates, nothing else (Calvin,
      2026-11-27). The taste match, the food personality wheel and the two
      favorites used to be read and drawn here; they are gone from this screen,
@@ -95,10 +69,10 @@ export default async function PhonePublicProfilePage({
   return (
     <div className="min-h-dvh">
       {/* No back arrow (Calvin, 2026-11-28): the card sits at the top of the
-          screen and the screen is put away by swiping it down. The left-edge
-          swipe from PhoneSwipeBack still goes back as well. `back.href` is
-          where the swipe lands when there is no screen behind this one. */}
-      <PhoneProfileSwipeDown fallbackHref={to(back.href)} />
+          screen and is held there, so the page cannot be pulled down
+          (PhoneProfileTopLock). Leaving is the left-edge swipe from
+          PhoneSwipeBack or the tab bar. */}
+      <PhoneProfileTopLock />
 
       {/* The card is `RankRing`, the owner's own rank card from the profile
           tab, so Plate Points read here the way they do on your own profile.
