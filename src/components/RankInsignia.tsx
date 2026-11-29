@@ -2,8 +2,11 @@ import type { CSSProperties, ReactNode } from "react";
 import { rankByKey, type RankKey } from "@/lib/ranks";
 
 /**
- * The rank crest — a plate that gains cutlery, then stars, then a laurel as the
- * ladder in `lib/ranks.ts` is climbed. Six drawings, one 100×100 grid.
+ * The rank crest — a plate that gains cutlery, then stars, then a laurel, then
+ * wings as the ladder in `lib/ranks.ts` is climbed. Ten drawings, one 100×100
+ * grid. The first six are the supplied artwork; Connoisseur, Tastemaker,
+ * Legend and Icon (2026-11-28) are built from the same marks plus two new
+ * ones, the wings and the ribbon.
  *
  * The six share three marks (the plate, the crossed cutlery, the star), and the
  * obvious way to share them in SVG is `<defs>` plus `<use href="#…">`. That is
@@ -157,6 +160,44 @@ function LaurelFull() {
 }
 
 /**
+ * Legend's and Icon's wings: three stacked feathers a side, the top one
+ * longest, in the wreath's grey. Drawn for the right side and mirrored. The
+ * feathers are squeezed toward their root (x = 71) so the wings stay close to
+ * the wreath; at full width they read as a second, competing shape.
+ */
+function Wings() {
+  const side = (
+    <g transform="translate(71 0) scale(0.68 1) translate(-71 0)">
+      <path d="M71 57C80 52 90 45 99 33C97 46 89 57 75 63Z" />
+      <path d="M72 64C81 61 90 56 96 47C94 58 87 66 75 70Z" />
+      <path d="M72 71C79 70 86 67 91 61C89 69 83 75 74 77Z" />
+    </g>
+  );
+  return (
+    <g className="crest-laurel text-zinc-400" fill="currentColor">
+      {side}
+      <g transform="translate(100 0) scale(-1 1)">{side}</g>
+    </g>
+  );
+}
+
+/**
+ * Institution's wreath, plate and cutlery drawn a little smaller, so wings
+ * fit beside them inside the same grid. `children` rides the same scale: that
+ * is Legend's bar.
+ */
+function WingedCore({ children }: { children?: ReactNode }) {
+  return (
+    <g transform="translate(50 64) scale(0.86) translate(-50 -64)">
+      <LaurelFull />
+      <Plate cy={62} r={15} faceR={10.5} />
+      <CrossedCutlery x={50} y={62} scale={0.5} />
+      {children}
+    </g>
+  );
+}
+
+/**
  * Painting order is the drawing order: wreath and stars go down first so the
  * plate lands on top of them and the crest reads as one object rather than as a
  * plate with decoration parked behind it.
@@ -200,6 +241,24 @@ function Mark({ rank }: { rank: RankKey }) {
           ]}
         />
       );
+    case "connoisseur":
+      // Two stars, and the wreath arrives before the third star does.
+      return (
+        <Crest
+          starsFirst
+          stars={[
+            { x: 41, y: 15, scale: 0.6 },
+            { x: 59, y: 15, scale: 0.6 },
+          ]}
+          body={
+            <>
+              <LaurelHalf />
+              <Plate cy={52} r={18} faceR={12.5} />
+              <CrossedCutlery x={50} y={52} scale={0.58} />
+            </>
+          }
+        />
+      );
     case "critic":
       return (
         <Crest
@@ -214,6 +273,76 @@ function Mark({ rank }: { rank: RankKey }) {
               <LaurelHalf />
               <Plate cy={52} r={18} faceR={12.5} />
               <CrossedCutlery x={50} y={52} scale={0.58} />
+            </>
+          }
+        />
+      );
+    case "tastemaker":
+      // Four stars, and the wreath closes into the full one. No bar yet.
+      return (
+        <Crest
+          starsFirst
+          stars={[
+            { x: 30, y: 18, scale: 0.52 },
+            { x: 43, y: 11, scale: 0.52 },
+            { x: 57, y: 11, scale: 0.52 },
+            { x: 70, y: 18, scale: 0.52 },
+          ]}
+          body={
+            <>
+              <LaurelFull />
+              <Plate cy={62} r={15} faceR={10.5} />
+              <CrossedCutlery x={50} y={62} scale={0.5} />
+            </>
+          }
+        />
+      );
+    case "legend":
+      // Institution's crest takes wing.
+      return (
+        <Crest
+          starsFirst
+          stars={[
+            { x: 32, y: 17, scale: 0.5 },
+            { x: 41, y: 12, scale: 0.5 },
+            { x: 50, y: 9, scale: 0.5 },
+            { x: 59, y: 12, scale: 0.5 },
+            { x: 68, y: 17, scale: 0.5 },
+          ]}
+          body={
+            <>
+              <Wings />
+              <WingedCore>
+                <path
+                  d="M40 92h20"
+                  fill="none"
+                  stroke="var(--pm-orange)"
+                  strokeWidth="4.5"
+                  strokeLinecap="round"
+                />
+              </WingedCore>
+            </>
+          }
+        />
+      );
+    case "icon":
+      // The top: wings, the bar grown into a ribbon, and one large star
+      // leading the row.
+      return (
+        <Crest
+          starsFirst
+          stars={[
+            { x: 27, y: 21, scale: 0.5 },
+            { x: 37, y: 14, scale: 0.5 },
+            { x: 50, y: 9.5, scale: 0.95 },
+            { x: 63, y: 14, scale: 0.5 },
+            { x: 73, y: 21, scale: 0.5 },
+          ]}
+          body={
+            <>
+              <Wings />
+              <WingedCore />
+              <path d="M28 88.5H72L67.5 92.5L72 96.5H28L32.5 92.5Z" fill="var(--pm-orange)" />
             </>
           }
         />
