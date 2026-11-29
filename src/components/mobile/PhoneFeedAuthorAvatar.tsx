@@ -71,7 +71,7 @@ export function PhoneFeedAuthorAvatar({
         aria-hidden="true"
         className="absolute -bottom-[3px] -right-px flex h-[19px] w-[19px] items-center justify-center [&_.crest-star_path]:[paint-order:stroke] [&_.crest-star_path]:[stroke-linejoin:round] [&_.crest-star_path]:[stroke-width:1px] [&_.crest-star_path]:[vector-effect:non-scaling-stroke] [&_.crest-star_path]:stroke-white"
       >
-        <RankInsignia rank={rank.key} size={24} className="shrink-0" />
+        <RankInsignia rank={rank.key} size={29} className="shrink-0" />
       </span>
     </span>
   );

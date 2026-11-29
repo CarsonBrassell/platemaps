@@ -135,7 +135,7 @@ export function PhoneProfileCard({
               the empty margin. There is no white disc behind it. The star
               alone gets a plain white outline (a stroke painted under its
               fill, set from the wrapper), so it reads on the photo. */}
-          <RankInsignia rank={rank.key} size={74} className="shrink-0" />
+          <RankInsignia rank={rank.key} size={88} className="shrink-0" />
         </span>
       </div>
 
