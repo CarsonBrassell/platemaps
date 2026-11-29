@@ -128,7 +128,7 @@ export function PhoneProfileCard({
         )}
         <span
           aria-hidden="true"
-          className="absolute -bottom-3 -right-3 flex h-[60px] w-[60px] items-center justify-center rounded-full bg-white"
+          className="absolute -bottom-3 -right-3 flex h-[60px] w-[60px] items-center justify-center"
         >
           {/* The art fills about half of its own 100x100 grid (the plate is 46
               wide), so it is drawn larger than the disc and left to overflow
