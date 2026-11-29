@@ -11,9 +11,10 @@ import { RANKS, rankFor } from "@/lib/ranks";
  * at the top rank. The track is translucent white rather than the card's tan,
  * because this sits on a photo under the card's dark top scrim.
  *
- * The crest is drawn for a light ground, so it rides on a white disc. At 16px
- * it reads as an emblem more than a specific rank; the ring is what carries
- * the progress.
+ * The crest matches the profile card's: no white disc behind it, the plate
+ * sitting on the ring and the stars outlined in white so they read on the
+ * photo. At 24px the lower ranks are legible and the upper ones read as an
+ * emblem more than a specific rank; the ring is what carries the progress.
  *
  * Until this, a rank showed only on profiles and the phone Friends' Table.
  * It is on every feed card with a photo now, which is deliberate.
@@ -63,11 +64,14 @@ export function PhoneFeedAuthorAvatar({
           {name.trim().charAt(0).toUpperCase()}
         </span>
       )}
+      {/* The profile card's crest scaled by 44/136: same spot on the ring,
+          same size against the photo, no disc behind it, and a thin white
+          outline on the stars only (see PhoneProfileCard). */}
       <span
         aria-hidden="true"
-        className="absolute -bottom-1 -right-1.5 flex h-[19px] w-[19px] items-center justify-center rounded-full bg-white"
+        className="absolute -bottom-[3px] -right-px flex h-[19px] w-[19px] items-center justify-center [&_.crest-star_path]:[paint-order:stroke] [&_.crest-star_path]:[stroke-linejoin:round] [&_.crest-star_path]:[stroke-width:1px] [&_.crest-star_path]:[vector-effect:non-scaling-stroke] [&_.crest-star_path]:stroke-white"
       >
-        <RankInsignia rank={rank.key} size={16} />
+        <RankInsignia rank={rank.key} size={24} className="shrink-0" />
       </span>
     </span>
   );
