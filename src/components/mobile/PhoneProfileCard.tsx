@@ -128,9 +128,14 @@ export function PhoneProfileCard({
         )}
         <span
           aria-hidden="true"
-          className="absolute -bottom-1 -right-1 flex h-11 w-11 items-center justify-center rounded-full bg-white"
+          className="absolute -bottom-2 -right-0.5 flex h-[60px] w-[60px] items-center justify-center [&_.crest-star_path]:[paint-order:stroke] [&_.crest-star_path]:[stroke-linejoin:round] [&_.crest-star_path]:[stroke-width:3px] [&_.crest-star_path]:[vector-effect:non-scaling-stroke] [&_.crest-star_path]:stroke-white"
         >
-          <RankInsignia rank={rank.key} size={38} />
+          {/* The art fills about half of its own 100x100 grid (the plate is 46
+              wide), so it is drawn larger than its box and left to overflow
+              the empty margin. There is no white disc behind it. The star
+              alone gets a plain white outline (a stroke painted under its
+              fill, set from the wrapper), so it reads on the photo. */}
+          <RankInsignia rank={rank.key} size={74} className="shrink-0" />
         </span>
       </div>
 
