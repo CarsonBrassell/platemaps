@@ -128,7 +128,7 @@ export function PhoneProfileCard({
         )}
         <span
           aria-hidden="true"
-          className="absolute -bottom-2 -right-0.5 flex h-[60px] w-[60px] items-center justify-center [&_.crest-star_path]:[paint-order:stroke] [&_.crest-star_path]:[stroke-linejoin:round] [&_.crest-star_path]:[stroke-width:7] [&_.crest-star_path]:stroke-white"
+          className="absolute -bottom-2 -right-0.5 flex h-[60px] w-[60px] items-center justify-center [&_.crest-star_path]:[paint-order:stroke] [&_.crest-star_path]:[stroke-linejoin:round] [&_.crest-star_path]:[stroke-width:3px] [&_.crest-star_path]:[vector-effect:non-scaling-stroke] [&_.crest-star_path]:stroke-white"
         >
           {/* The art fills about half of its own 100x100 grid (the plate is 46
               wide), so it is drawn larger than its box and left to overflow
