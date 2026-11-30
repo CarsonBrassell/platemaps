@@ -78,7 +78,15 @@ export const PROFILE_V2_USER_IDS: ReadonlySet<string> = new Set([
   "55588429-b166-414b-8cea-c5ee2b019164",
 ]);
 
-/** Whether the account with this id gets the new phone profile. Signed out is never. */
+/**
+ * Whether the account with this id gets the new phone profile. Signed out is
+ * never.
+ *
+ * Everyone, since 2026-11-29 (Calvin): the list above was the trial and is
+ * kept only as the record of who had it first. The flavor wheel itself is
+ * still per-person snapshots (lib/flavorWheelSnapshots.ts), so opening the
+ * layout does not give anyone a wheel they did not already have.
+ */
 export function isProfileV2User(id?: string | null): boolean {
-  return typeof id === "string" && PROFILE_V2_USER_IDS.has(id);
+  return typeof id === "string" && id.length > 0;
 }

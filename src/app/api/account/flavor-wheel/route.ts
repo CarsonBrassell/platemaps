@@ -1,34 +1,55 @@
 import { NextResponse } from "next/server";
 import { eaterTypeOf, type EaterRow } from "@/lib/eaterType";
-import { isForMeUser, isProfileV2User } from "@/lib/forMeGate";
+import { getFlavorWheelFor } from "@/lib/db";
 import { FLAVOR_WHEELS } from "@/lib/flavorWheelSnapshots";
 import { getCurrentUser } from "@/lib/session";
 import { sql } from "@/lib/sqlClient";
 
 /**
- * The caller's own flavor wheel, for the gated accounts only (lib/forMeGate.ts).
+ * The caller's own flavor wheel.
  *
- * No `userId` parameter, and there must never be one: the snapshot holds what
- * each person ate, plate by plate, and the only id that can reach it is the
- * session's own. Everyone else, signed out included, gets `wheel: null` rather
- * than a status code, the same way /api/account/activity answers.
+ * No `userId` parameter, and there must never be one: a wheel holds what a
+ * person ate, plate by plate, and the only id that can reach it is the
+ * session's own. Signed out gets `wheel: null` rather than a status code, the
+ * same way /api/account/activity answers.
  *
- * `eaterType` (lib/eaterType.ts) is computed live from the same caller's posts,
- * for the new-profile list only (isProfileV2User); everyone else gets null.
+ * Every signed-in account, since 2026-11-29. The five hand-built snapshots
+ * (lib/flavorWheelSnapshots.ts) are served as they are, with their Try next;
+ * everyone else gets the wheel calculated from their own posts
+ * (`getFlavorWheelFor` in lib/db.ts), or null until they have a few plates.
+ *
+ * `eaterType` (lib/eaterType.ts) is computed live from the same caller's posts.
  */
 export async function GET() {
   const user = await getCurrentUser();
-  if (!user || !isForMeUser(user.id)) return NextResponse.json({ wheel: null, eaterType: null });
+  if (!user) return NextResponse.json({ wheel: null, eaterType: null });
   let eaterType = null;
-  if (isProfileV2User(user.id)) try {
-    const rows = (await sql`SELECT p.dish_name, p.rating, p.restaurant_id, p.restaurant_lat lat, p.restaurant_lng lng,
-        r.cuisine, d.place_count
+  let wheel = null;
+  try {
+    const rows = (await sql`SELECT p.dish_name, p.rating, p.rating_kind, p.text, p.restaurant, p.restaurant_id,
+        p.restaurant_lat lat, p.restaurant_lng lng, r.cuisine, d.place_count
       FROM posts p LEFT JOIN restaurants r ON r.id = p.restaurant_id
       LEFT JOIN dish_names d ON d.name = p.dish_name_folded
-      WHERE p.user_id = ${user.id} ORDER BY p.created_at`) as EaterRow[];
+      WHERE p.user_id = ${user.id} ORDER BY p.created_at`) as (EaterRow & {
+      text: string | null;
+      restaurant: string | null;
+      rating_kind: string | null;
+    })[];
     eaterType = eaterTypeOf(rows);
+    wheel = await getFlavorWheelFor(
+      user.id,
+      rows.map((r) => ({
+        restaurant: r.restaurant,
+        restaurantId: r.restaurant_id,
+        dishName: r.dish_name,
+        text: r.text,
+        rating: r.rating == null ? null : Number(r.rating),
+        ratingKind: r.rating_kind,
+      })),
+    );
   } catch {
-    // The wheel still renders without a type.
+    // No wheel and no type is a valid answer; the profile draws without them.
+    wheel = wheel ?? FLAVOR_WHEELS[user.id] ?? null;
   }
-  return NextResponse.json({ wheel: FLAVOR_WHEELS[user.id] ?? null, eaterType });
+  return NextResponse.json({ wheel, eaterType });
 }

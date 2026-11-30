@@ -14,8 +14,8 @@ import { RANKS, rankFor } from "@/lib/ranks";
  * One circle instead of two. The rank progress ring that used to hold the
  * crest (`RankRing`) holds the person's photo, and the crest rides on the ring
  * as a badge. The ringed photo stands half above the card on the cream, so the
- * card itself is only words: the name, the rank and points on one line, the
- * distance to the next title, and Add friend. The three dots in the corner are
+ * card itself is only words: the name, the rank and the points side by side,
+ * and Add friend. The three dots in the corner are
  * `PhoneProfileMenu`.
  *
  * Under a rule inside the same card: `personality`, the name of their flavor
@@ -128,9 +128,14 @@ export function PhoneProfileCard({
         )}
         <span
           aria-hidden="true"
-          className="absolute -bottom-1 -right-1 flex h-11 w-11 items-center justify-center rounded-full bg-white"
+          className="absolute -bottom-2 -right-0.5 flex h-[60px] w-[60px] items-center justify-center [&_.crest-star_path]:[paint-order:stroke] [&_.crest-star_path]:[stroke-linejoin:round] [&_.crest-star_path]:[stroke-width:3px] [&_.crest-star_path]:[vector-effect:non-scaling-stroke] [&_.crest-star_path]:stroke-white"
         >
-          <RankInsignia rank={rank.key} size={38} />
+          {/* The art fills about half of its own 100x100 grid (the plate is 46
+              wide), so it is drawn larger than its box and left to overflow
+              the empty margin. There is no white disc behind it. The star
+              alone gets a plain white outline (a stroke painted under its
+              fill, set from the wrapper), so it reads on the photo. */}
+          <RankInsignia rank={rank.key} size={74} className="shrink-0" />
         </span>
       </div>
 
@@ -139,16 +144,26 @@ export function PhoneProfileCard({
         <VerifiedBadge userId={profile.id} />
       </h1>
 
-      {/* Points are the one number a profile prints. There is deliberately no
+      {/* Rank and Plate Points side by side at equal weight, a hairline
+          between them (Calvin, 2026-11-28). They used to share one small line
+          with the distance to the next title under it; the points were easy
+          to miss, and how far someone else is from their next rank is the
+          owner's business, so that line is gone from this card.
+
+          Points are the one number a profile prints. There is deliberately no
           friend or follower total beside it. */}
-      <p className="mt-2 flex items-baseline justify-center gap-1.5 font-mono tabular-nums">
-        <span className="mono-label text-pm-orange-text">{rank.title} ·</span>
-        <span className="text-[15px] font-semibold leading-none text-pm-orange">{formatPoints(points)}</span>
-        <span className="text-[11px] text-zinc-500">PP</span>
-      </p>
-      <p className="mt-1.5 font-mono text-[11px] uppercase tracking-[0.12em] tabular-nums text-zinc-500">
-        {next ? `${formatPoints(next.minPoints - points)} PP to ${next.title}` : "Top rank"}
-      </p>
+      <div className="mx-auto mt-4 grid max-w-[260px] grid-cols-2 divide-x divide-[#ece6dc]">
+        <div className="px-3">
+          <p className="font-display text-[22px] font-semibold leading-none text-zinc-900">{rank.title}</p>
+          <p className="mono-label mt-1.5 text-zinc-500">Rank</p>
+        </div>
+        <div className="px-3">
+          <p className="font-mono text-[24px] font-semibold leading-none tabular-nums text-pm-orange">
+            {formatPoints(points)}
+          </p>
+          <p className="mono-label mt-1.5 text-zinc-500">Plate Points</p>
+        </div>
+      </div>
 
       <div className="mt-4 empty:hidden">
         <PhoneProfileFriendButton userId={profile.id} compact />

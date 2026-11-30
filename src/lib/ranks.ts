@@ -32,8 +32,28 @@
  * - **Critic, 1,200** — on the order of a hundred plates plus the upvotes and
  *   comments they draw, or rather fewer if the posts land (a single 100-upvote
  *   milestone is +50 on top of the +1 each).
- * - **Institution, 4,000** — deliberately out of reach for a normal year. The
- *   top of a ladder that everybody reaches is not a top.
+ * - **Icon, 4,000** — deliberately out of reach for a normal year. The top of
+ *   a ladder that everybody reaches is not a top.
+ *
+ * **Ten rungs since 2026-11-28 (Calvin).** The ladder had six and the upper
+ * gaps were long (400 to 1,200 to 4,000), which is slow going while the app
+ * has few users and so few upvotes to earn from. Four titles were added in the
+ * upper half and the top stayed where it was: Icon now sits at the 4,000 that
+ * used to be Institution, and Institution moved down to 2,500. From Local up
+ * the thresholds are 400, 700 (Connoisseur), 1,200, 1,800 (Tastemaker), 2,500,
+ * 3,200 (Legend), 4,000. Newcomer through Local and Critic did not move, so
+ * nobody lost a title. The weights were re-spaced inside the same 0.8 to 1.2
+ * band with Regular still exactly 1.0; Institution's went from 1.2 to 1.15
+ * because 1.2 belongs to the top rung, which is now Icon.
+ *
+ * **Halved above Regular on 2026-11-29 (Calvin).** With few users there are
+ * few upvotes to earn, and a person posting steadily (22 plates, 217 points)
+ * was still on the first star. Everything from Local up now sits at roughly
+ * half its old threshold: Local 200, Connoisseur 350, Critic 550, Tastemaker
+ * 800, Institution 1,100, Legend 1,500, Icon 2,000. Newcomer, Taster and
+ * Regular did not move, so the 1.0 weight anchor means what it always meant.
+ * Every threshold only went down, so nobody lost a title. The per-rung notes
+ * above describe the original spacing; raise these again as the app fills up.
  *
  * A rank displays in three places: on the public profile (see the comment at
  * the render site in `app/u/[id]/page.tsx`); since 2026-08, at Calvin's
@@ -78,7 +98,17 @@
  * weight would.
  */
 
-export type RankKey = "newcomer" | "taster" | "regular" | "local" | "critic" | "institution";
+export type RankKey =
+  | "newcomer"
+  | "taster"
+  | "regular"
+  | "local"
+  | "connoisseur"
+  | "critic"
+  | "tastemaker"
+  | "institution"
+  | "legend"
+  | "icon";
 
 export type Rank = {
   key: RankKey;
@@ -99,9 +129,13 @@ export const RANKS: readonly Rank[] = [
   { key: "newcomer", title: "Newcomer", minPoints: 0, weight: 0.8 },
   { key: "taster", title: "Taster", minPoints: 10, weight: 0.9 },
   { key: "regular", title: "Regular", minPoints: 100, weight: 1.0 },
-  { key: "local", title: "Local", minPoints: 400, weight: 1.05 },
-  { key: "critic", title: "Critic", minPoints: 1200, weight: 1.1 },
-  { key: "institution", title: "Institution", minPoints: 4000, weight: 1.2 },
+  { key: "local", title: "Local", minPoints: 200, weight: 1.05 },
+  { key: "connoisseur", title: "Connoisseur", minPoints: 350, weight: 1.08 },
+  { key: "critic", title: "Critic", minPoints: 550, weight: 1.1 },
+  { key: "tastemaker", title: "Tastemaker", minPoints: 800, weight: 1.13 },
+  { key: "institution", title: "Institution", minPoints: 1100, weight: 1.15 },
+  { key: "legend", title: "Legend", minPoints: 1500, weight: 1.18 },
+  { key: "icon", title: "Icon", minPoints: 2000, weight: 1.2 },
 ];
 
 /**

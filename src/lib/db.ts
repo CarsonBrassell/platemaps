@@ -46,6 +46,8 @@ import { HAVASU_POST_SQL } from "@/lib/havasu";
 import type { DishRow, ProfileRow, ViewerPost } from "@/lib/dishTaste";
 import { sql } from "@/lib/sqlClient";
 import { uniqueViolationConstraint } from "@/lib/uniqueViolation";
+import { buildLiveWheel, MIN_PLATES, type WheelPlate } from "@/lib/flavorWheelLive";
+import { FLAVOR_WHEELS, type FlavorWheel } from "@/lib/flavorWheelSnapshots";
 import { eaterTypeOf, type EaterRow, type EaterType } from "@/lib/eaterType";
 import {
   applyOpToPrefs,
@@ -1244,6 +1246,71 @@ export async function getUserPublicPosts(
     ORDER BY p.created_at DESC
   `;
   return hydratePosts(rows, viewerId, /* includeHearts */ false);
+}
+
+/** What the flavor wheel needs from a post; `Post` satisfies it. */
+export type WheelSource = {
+  restaurant?: string | null;
+  restaurantId?: string | null;
+  dishName?: string | null;
+  text?: string | null;
+  rating?: number | null;
+  ratingKind?: string | null;
+};
+
+const foldDishName = (s: string) =>
+  s
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, " ")
+    .trim();
+
+/**
+ * A person's flavor wheel, built from the posts the caller hands in.
+ *
+ * **The caller chooses the posts, and that is the privacy rule.** The owner's
+ * route passes the owner's own posts; the public profile passes what
+ * `getUserPublicPosts` already returned for that viewer. This function never
+ * looks up anybody's posts itself, so it cannot show a visitor a plate the
+ * profile page would not.
+ *
+ * A hand-built snapshot (lib/flavorWheelSnapshots.ts) wins where one exists;
+ * everyone else gets the live calculation (lib/flavorWheelLive.ts), which
+ * returns null until there are a few plates to read. The one query here is
+ * for menu descriptions of the restaurants involved, which are public data.
+ * Any failure is "no wheel", never an error on the page.
+ */
+export async function getFlavorWheelFor(
+  userId: string,
+  posts: readonly WheelSource[],
+): Promise<FlavorWheel | null> {
+  const snapshot = FLAVOR_WHEELS[userId];
+  if (snapshot) return snapshot;
+  try {
+    const named = posts.filter((p) => p.dishName?.trim() && p.restaurant?.trim());
+    if (named.length < MIN_PLATES) return null;
+    const ids = Array.from(new Set(named.map((p) => p.restaurantId).filter((x): x is string => !!x)));
+    const menu = new Map<string, string>();
+    if (ids.length > 0) {
+      const rows = await sql`
+        SELECT restaurant_id, name, description FROM dishes
+        WHERE restaurant_id = ANY(${ids}) AND description IS NOT NULL AND description <> ''
+      `;
+      for (const r of rows) menu.set(`${r.restaurant_id}|${foldDishName(r.name as string)}`, r.description as string);
+    }
+    const plates: WheelPlate[] = named.map((p) => ({
+      restaurant: p.restaurant!.trim(),
+      dish: p.dishName!.trim(),
+      text: p.text ?? null,
+      menu: p.restaurantId ? (menu.get(`${p.restaurantId}|${foldDishName(p.dishName!)}`) ?? null) : null,
+      /* A pre-2026 restaurant review carries 1-5 stars; the wheel reads 0-100. */
+      rating: typeof p.rating === "number" ? (p.ratingKind === "restaurant" ? p.rating * 20 : p.rating) : null,
+    }));
+    return buildLiveWheel(plates);
+  } catch {
+    return null;
+  }
 }
 
 /**
