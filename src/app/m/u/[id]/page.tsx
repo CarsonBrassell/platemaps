@@ -4,12 +4,13 @@ import { PhoneProfileTopLock } from "@/components/mobile/PhoneProfileTopLock";
 import {
   getBlockStatus,
   getEaterTypeFor,
+  getFlavorWheelFor,
   getPublicProfile,
   getUserPublicPosts,
 } from "@/lib/db";
 import { getCurrentUser } from "@/lib/session";
 import { signInHrefFor } from "@/lib/signInGate";
-import { FLAVOR_WHEELS, type FlavorWheel } from "@/lib/flavorWheelSnapshots";
+import type { FlavorWheel } from "@/lib/flavorWheelSnapshots";
 import { PublicProfilePlates } from "@/components/ProfileShelves";
 
 /**
@@ -83,10 +84,12 @@ export default async function PhonePublicProfilePage({
 
      The lookup is by the profile's id on the server. The snapshot file is
      never imported into client code, so no other person's entry is sent. */
-  const snapshot = FLAVOR_WHEELS[profile.id];
-  const publicWheel: FlavorWheel | null = snapshot
-    ? { wheel: snapshot.wheel, flavors: snapshot.flavors, next: [] }
-    : null;
+  /* Built from `posts`, which is what this viewer may already see of this
+     profile, so the wheel can never name a plate the page would not show.
+     A hand-built snapshot wins where one exists; everyone else's is
+     calculated (see `getFlavorWheelFor`). */
+  const full = await getFlavorWheelFor(profile.id, posts);
+  const publicWheel: FlavorWheel | null = full ? { wheel: full.wheel, flavors: full.flavors, next: [] } : null;
 
 
   return (
