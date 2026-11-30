@@ -18,6 +18,7 @@ import { ProfileShelves, useRollCallArrival } from "@/components/ProfileShelves"
 import { ShimmerImage } from "@/components/ShimmerImage";
 import { VerifiedBadge } from "@/components/VerifiedBadge";
 import { AccountFlavorProfile } from "@/components/AccountFlavorProfile";
+import { PhoneOwnFlavorWheel } from "@/components/mobile/PhoneOwnFlavorWheel";
 import { ProfileTicket } from "@/components/mobile/freefood/ProfileTicket";
 
 /**
@@ -445,6 +446,10 @@ function ProfileOverview() {
               twin of the wiring in app/account/page.tsx, and for the same
               reason: this screen owns the array the thread and the tile counts
               both read. */}
+          {/* Your flavor wheel, calculated from your own plates. Draws
+              nothing until there are a few plates to read. */}
+          <PhoneOwnFlavorWheel className="mb-5" />
+
           {postError && (
             <p role="alert" className="mb-2 text-xs text-red-700">
               {postError}
