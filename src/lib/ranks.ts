@@ -46,6 +46,15 @@
  * band with Regular still exactly 1.0; Institution's went from 1.2 to 1.15
  * because 1.2 belongs to the top rung, which is now Icon.
  *
+ * **Halved above Regular on 2026-11-29 (Calvin).** With few users there are
+ * few upvotes to earn, and a person posting steadily (22 plates, 217 points)
+ * was still on the first star. Everything from Local up now sits at roughly
+ * half its old threshold: Local 200, Connoisseur 350, Critic 550, Tastemaker
+ * 800, Institution 1,100, Legend 1,500, Icon 2,000. Newcomer, Taster and
+ * Regular did not move, so the 1.0 weight anchor means what it always meant.
+ * Every threshold only went down, so nobody lost a title. The per-rung notes
+ * above describe the original spacing; raise these again as the app fills up.
+ *
  * A rank displays in three places: on the public profile (see the comment at
  * the render site in `app/u/[id]/page.tsx`); since 2026-08, at Calvin's
  * request, on the owner's own points panel, as a title plus a progress track
@@ -120,13 +129,13 @@ export const RANKS: readonly Rank[] = [
   { key: "newcomer", title: "Newcomer", minPoints: 0, weight: 0.8 },
   { key: "taster", title: "Taster", minPoints: 10, weight: 0.9 },
   { key: "regular", title: "Regular", minPoints: 100, weight: 1.0 },
-  { key: "local", title: "Local", minPoints: 400, weight: 1.05 },
-  { key: "connoisseur", title: "Connoisseur", minPoints: 700, weight: 1.08 },
-  { key: "critic", title: "Critic", minPoints: 1200, weight: 1.1 },
-  { key: "tastemaker", title: "Tastemaker", minPoints: 1800, weight: 1.13 },
-  { key: "institution", title: "Institution", minPoints: 2500, weight: 1.15 },
-  { key: "legend", title: "Legend", minPoints: 3200, weight: 1.18 },
-  { key: "icon", title: "Icon", minPoints: 4000, weight: 1.2 },
+  { key: "local", title: "Local", minPoints: 200, weight: 1.05 },
+  { key: "connoisseur", title: "Connoisseur", minPoints: 350, weight: 1.08 },
+  { key: "critic", title: "Critic", minPoints: 550, weight: 1.1 },
+  { key: "tastemaker", title: "Tastemaker", minPoints: 800, weight: 1.13 },
+  { key: "institution", title: "Institution", minPoints: 1100, weight: 1.15 },
+  { key: "legend", title: "Legend", minPoints: 1500, weight: 1.18 },
+  { key: "icon", title: "Icon", minPoints: 2000, weight: 1.2 },
 ];
 
 /**
