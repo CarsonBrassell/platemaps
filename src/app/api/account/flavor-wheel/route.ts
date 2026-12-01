@@ -16,7 +16,7 @@ import { sql } from "@/lib/sqlClient";
  * Every signed-in account, since 2026-11-29. The five hand-built snapshots
  * (lib/flavorWheelSnapshots.ts) are served as they are, with their Try next;
  * everyone else gets the wheel calculated from their own posts
- * (`getFlavorWheelFor` in lib/db.ts), or null until they have a few plates.
+ * (`getFlavorWheelFor` in lib/db.ts), or null until they have 5 posts.
  *
  * `eaterType` (lib/eaterType.ts) is read off that same wheel, with the caller's
  * own posts for the Explorer/Regular half.

@@ -98,7 +98,7 @@ const FAMILIES: readonly (readonly string[])[] = [
  */
 const ACQUIRED = ["Spicy", "World foods", "Seafood", "Raw fish", "Offal", "Fermented", "Bitter", "Pickled, tangy", "Warm spice", "Sour"];
 
-/** Fewer plates with a dish name than this and there is no type yet: a wheel exists from 3, but 3 plates is one meal. */
+/** Fewer plates with a dish name than this and there is no type yet (the wheel unlocks at the same count). */
 export const MIN_TYPE_PLATES = 5;
 /** The winning group needs one flavor the wheel is at least this sure of (the wheel's third number; 2 = clearly). */
 const SURE = 1.5;

@@ -6,6 +6,7 @@ import type { PriceBand } from "@/data/priceBands";
 import { localDay, type Hours } from "@/lib/openState";
 import { plateScore, type PlateScore, type RatedDish } from "@/lib/plateScore";
 import type { RatedPlate } from "@/lib/ratedPlates";
+import { uniqueViolationConstraint } from "@/lib/uniqueViolation";
 import {
   FEED_SORT_DEFAULT,
   TRENDING_COMMENT_WEIGHT,
@@ -45,8 +46,7 @@ import { HAVASU_POST_SQL } from "@/lib/havasu";
 /* Which driver this is depends on DATABASE_URL — see lib/sqlClient. */
 import type { DishRow, ProfileRow, ViewerPost } from "@/lib/dishTaste";
 import { sql } from "@/lib/sqlClient";
-import { uniqueViolationConstraint } from "@/lib/uniqueViolation";
-import { buildLiveWheel, MIN_PLATES, type WheelPlate } from "@/lib/flavorWheelLive";
+import { buildLiveWheel, UNLOCK_POSTS, type WheelPlate } from "@/lib/flavorWheelLive";
 import { FLAVOR_WHEELS, type FlavorWheel } from "@/lib/flavorWheelSnapshots";
 import { isForMeUser } from "@/lib/forMeGate";
 import { norm as tnNorm, prepTryNext, rankTryNext, TRY_NEXT_VERSION, type PoolRow, type TryNextPlate } from "@/lib/tryNext";
@@ -1300,7 +1300,7 @@ export async function getFlavorWheelFor(
   }
   try {
     const named = posts.filter((p) => p.dishName?.trim() && p.restaurant?.trim());
-    if (named.length < MIN_PLATES) return null;
+    if (named.length < UNLOCK_POSTS) return null;
     const ids = Array.from(new Set(named.map((p) => p.restaurantId).filter((x): x is string => !!x)));
     const menu = new Map<string, string>();
     if (ids.length > 0) {
