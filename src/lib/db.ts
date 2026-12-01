@@ -5503,3 +5503,48 @@ export async function getTryNextFor(
     return null;
   }
 }
+
+// ---------------------------------------------------------------------------
+// One-off "go post" push nudge (app/api/push/nudge). Admin-triggered, sent
+// once per campaign per user; marketing_sends is the re-run guard.
+// ---------------------------------------------------------------------------
+
+/**
+ * Everyone with a live push device who has not posted in `quietDays` days,
+ * and who has not already been claimed for `campaign`. `hasPosted` picks the
+ * wording: "it's been a minute" makes no sense to someone with no plates.
+ */
+export async function getPostNudgeAudience(
+  campaign: string,
+  quietDays: number
+): Promise<{ userId: string; hasPosted: boolean }[]> {
+  const rows = await sql`
+    WITH reach AS (
+      SELECT DISTINCT d.user_id
+      FROM push_devices d
+      JOIN sessions s ON s.token = d.session_token
+      WHERE s.expires_at > now()
+    ), last AS (
+      SELECT r.user_id, (SELECT max(p.created_at) FROM posts p WHERE p.user_id = r.user_id) AS last_post
+      FROM reach r
+    )
+    SELECT l.user_id, (l.last_post IS NOT NULL) AS has_posted
+    FROM last l
+    WHERE (l.last_post IS NULL OR l.last_post < now() - make_interval(days => ${quietDays}::int))
+      AND NOT EXISTS (
+        SELECT 1 FROM marketing_sends m WHERE m.user_id = l.user_id AND m.campaign = ${campaign}
+      )
+  `;
+  return rows.map((r) => ({ userId: r.user_id as string, hasPosted: r.has_posted === true }));
+}
+
+/** Claims one user for a campaign. False means somebody already sent it. */
+export async function claimMarketingSend(userId: string, campaign: string): Promise<boolean> {
+  const rows = await sql`
+    INSERT INTO marketing_sends (user_id, campaign, provider_id)
+    VALUES (${userId}, ${campaign}, 'apns')
+    ON CONFLICT (user_id, campaign) DO NOTHING
+    RETURNING user_id
+  `;
+  return rows.length > 0;
+}
