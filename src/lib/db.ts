@@ -5128,7 +5128,7 @@ export async function markNotificationsSeen(userId: string): Promise<void> {
  * The person-independent half is the `try_next_pool` table; the person-dependent half is lib/tryNext.ts.
  * Only the accounts in lib/forMeGate.ts get computed picks until this flag is flipped on Calvin's say.
  */
-export const TRY_NEXT_AUTO_EVERYONE = false;
+export const TRY_NEXT_AUTO_EVERYONE = true;
 
 const TN_COLS =
   "t.id, t.restaurant, t.rkey, t.dish, t.dkey, t.description, t.section, t.s, " +
@@ -5205,19 +5205,51 @@ export async function getTryNextFor(
     }
     const beenKeys: string[] = [];
     if (lookup.length > 0) {
+      /* A post's flavor scores, best source first: the same dish at the same restaurant; the closest
+         named dish on that restaurant's menu; dishes with the same or a very similar name anywhere
+         (averaged); the average of that restaurant's menu. Free-typed names rarely match exactly, and
+         without these steps most people would have no profile at all. */
+      const idx = lookup.map((_, i) => i);
       const rk = lookup.map((r) => tnNorm(r.restaurant));
       const dk = lookup.map((r) => tnNorm(r.dish));
-      const rows = await sql`
-        SELECT DISTINCT ON (t.rkey, t.dkey) t.rkey, t.dkey, t.s
-        FROM try_next_pool t
-        JOIN unnest(${rk}::text[], ${dk}::text[]) AS q(rkey, dkey) ON t.rkey = q.rkey AND t.dkey = q.dkey
-        ORDER BY t.rkey, t.dkey, t.id`;
-      const byKey = new Map(rows.map((x) => [`${x.rkey}|${x.dkey}`, (x.s as unknown[]).map(Number)]));
-      for (const r of lookup) {
-        const s = byKey.get(`${tnNorm(r.restaurant)}|${tnNorm(r.dish)}`);
-        if (s && s.length === 41) plates.push({ restaurant: r.restaurant, dish: r.dish, rating: r.rating, s });
+      const [here, near] = await Promise.all([
+        sql`
+          SELECT q.i, t.s, similarity(t.dkey, q.dkey) AS sim
+          FROM unnest(${idx}::int[], ${rk}::text[], ${dk}::text[]) AS q(i, rkey, dkey)
+          JOIN try_next_pool t ON t.rkey = q.rkey`,
+        sql`
+          SELECT q.i, x.s, x.sim
+          FROM unnest(${idx}::int[], ${dk}::text[]) AS q(i, dkey)
+          CROSS JOIN LATERAL (
+            SELECT t.s, similarity(t.dkey, q.dkey) AS sim FROM try_next_pool t
+            WHERE t.dkey % q.dkey ORDER BY sim DESC, t.id LIMIT 6
+          ) x`.catch(() => []),
+      ]);
+      const vec = (x: unknown) => (x as unknown[]).map(Number);
+      const avg = (vs: number[][]) => vs[0].map((_, k) => vs.reduce((s, v) => s + v[k], 0) / vs.length);
+      const group = (rows: Record<string, unknown>[]) => {
+        const m = new Map<number, { s: number[]; sim: number }[]>();
+        for (const x of rows) {
+          const s = vec(x.s);
+          if (s.length !== 41) continue;
+          const l = m.get(Number(x.i)) ?? [];
+          l.push({ s, sim: Number(x.sim) });
+          m.set(Number(x.i), l);
+        }
+        return m;
+      };
+      const hereBy = group(here as Record<string, unknown>[]);
+      const nearBy = group(near as Record<string, unknown>[]);
+      lookup.forEach((r, i) => {
+        const h = (hereBy.get(i) ?? []).sort((x, y) => y.sim - x.sim);
+        const n = (nearBy.get(i) ?? []).sort((x, y) => y.sim - x.sim);
+        let s: number[] | null = null;
+        if (h[0] && h[0].sim >= 0.4) s = h[0].s;
+        else if (n[0] && n[0].sim >= 0.5) s = avg(n.filter((x) => x.sim >= n[0].sim - 0.1).map((x) => x.s));
+        else if (h.length > 0) s = avg(h.map((x) => x.s));
+        if (s) plates.push({ restaurant: r.restaurant, dish: r.dish, rating: r.rating, s });
         else beenKeys.push(tnNorm(r.restaurant));
-      }
+      });
     }
     if (plates.length === 0) return null;
 
