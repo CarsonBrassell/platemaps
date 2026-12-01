@@ -120,6 +120,8 @@ export type WheelPlate = {
 
 /** Fewer plates with a readable flavor than this and there is no wheel yet. */
 export const MIN_PLATES = 3;
+/** Posts with a dish and a restaurant a person needs before the wheel and Try next unlock (Calvin 2026-11-30). */
+export const UNLOCK_POSTS = 5;
 /** Pseudo-plates at the menu's own rate, so two plates cannot swing a spoke to the rim. */
 const SHRINK = 4;
 
