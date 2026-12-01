@@ -2,7 +2,6 @@ import type { CSSProperties } from "react";
 import { avatarPalette, initials } from "@/lib/format";
 import { firstName } from "@/lib/friendRivals";
 import { POINT_RULES } from "@/lib/points";
-import { nextRankFor, rankFor } from "@/lib/ranks";
 import type { Seat } from "./types";
 
 /**
@@ -12,10 +11,6 @@ import type { Seat } from "./types";
  */
 export function platesToPass(gap: number) {
   return Math.max(1, Math.ceil((Math.max(0, gap) + 1) / POINT_RULES.createPost));
-}
-
-export function plates(n: number) {
-  return n === 1 ? "1 plate" : `${n} plates`;
 }
 
 /** How a seat is named in a sentence. */
@@ -107,25 +102,3 @@ export function Sparks({ count = 18, spread = 70, delay = 0 }: { count?: number;
   );
 }
 
-/** Title chip plus a track toward the next title on the `ranks.ts` ladder. */
-export function RankProgress({ points }: { points: number }) {
-  const rank = rankFor(points);
-  const next = nextRankFor(points);
-  const progress = next ? (points - rank.minPoints) / (next.minPoints - rank.minPoints) : 1;
-  return (
-    <div className="flex items-center gap-2">
-      <span className="shrink-0 rounded-full bg-pm-grey-tint px-2 py-px font-mono text-[10px] font-medium uppercase tracking-[0.1em] text-pm-grey-text">
-        {rank.title}
-      </span>
-      <span className="relative h-1.5 flex-1 overflow-hidden rounded-full bg-pm-grey-tint" aria-hidden="true">
-        <span
-          className="lb-bar absolute inset-0 rounded-full bg-pm-orange"
-          style={{ "--lb-scale": Math.max(0.04, Math.min(1, progress)) } as CSSProperties}
-        />
-      </span>
-      <span className="shrink-0 font-mono text-[10px] tabular-nums text-zinc-500">
-        {next ? `${(next.minPoints - points).toLocaleString("en-US")} PP to ${next.title}` : "Top rung"}
-      </span>
-    </div>
-  );
-}

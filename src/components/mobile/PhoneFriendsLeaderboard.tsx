@@ -11,11 +11,10 @@ import {
 } from "react";
 import Link from "next/link";
 import { POINT_RULES, formatPoints } from "@/lib/points";
-import { LONG_LIST_FOLD_AT, ShowAllToggle } from "@/components/ShowAllToggle";
 import { PhoneSectionLabel } from "@/components/mobile/PhoneSectionLabel";
 import { VerifiedBadge } from "@/components/VerifiedBadge";
 import { ChangeMark } from "@/components/mobile/leaderboard/ChangeMark";
-import { MovementBanner } from "@/components/mobile/leaderboard/MovementBanner";
+import { RemoveButton } from "@/components/mobile/leaderboard/RemoveButton";
 import { Podium } from "@/components/mobile/leaderboard/Podium";
 import { RivalCallout } from "@/components/mobile/leaderboard/RivalCallout";
 import { deriveMovement, readSnapshot, writeSnapshot } from "@/components/mobile/leaderboard/memory";
@@ -48,9 +47,8 @@ export type { Seat } from "@/components/mobile/leaderboard/types";
  *   that person's profile, nothing else (Calvin, 2026-11-18: the old tap-to-
  *   open standing panel was retired — tapping a person should open them).
  *   Rows that moved since last visit slide in from their old seat; yours
- *   climbs past the people you overtook, then bursts. A table of
- *   `LONG_LIST_FOLD_AT` or more folds the line to №4, №5 and your own row, so
- *   "You" is never behind the arrow; the `Show all` toggle carries no count.
+ *   climbs past the people you overtook, then bursts. The line never folds:
+ *   every friend carries on down from the podium in plate-point order.
  *
  * Every animation is transform/opacity (CSS keyframes, plus WAAPI for the
  * climb, measured off the offset chain so no layout is read mid-animation),
@@ -87,13 +85,14 @@ export function rankSeats(friends: Entry[], you: Entry): Seat[] {
 const CLIMB_DELAY = 900;
 const CLIMB_MS = 1000;
 
-/** A folded table shows seats down to this rank, plus the viewer's own. */
-const SEATS_KEPT = 5;
 
 /** Where a row starts its entrance: staggered in behind the podium on arrival. */
 const rowDelay = (index: number) => 520 + index * 70;
-/** Rows revealed by Show all answer the tap, so they skip the podium's wait. */
-const revealDelay = (index: number) => Math.min(index, 6) * 40;
+
+/** Usernames are derived from the display name everywhere else in the app. */
+function handleFor(name: string) {
+  return name.trim().toLowerCase().replace(/\s+/g, "");
+}
 
 function SeatRow({ seat, ctx, delay }: { seat: Seat; ctx: BoardCtx; delay: number }) {
   const { entry, rank, isYou } = seat;
@@ -109,7 +108,7 @@ function SeatRow({ seat, ctx, delay }: { seat: Seat; ctx: BoardCtx; delay: numbe
     >
       <div
         ref={ctx.moverRef(entry.id)}
-        className={`relative rounded-xl ${isYou ? "lb-you bg-pm-orange-tint" : ""} ${
+        className={`relative flex items-center rounded-xl ${isYou ? "lb-you bg-pm-orange-tint" : ""} ${
           isYou && climbed ? "lb-climber" : ""
         }`}
       >
@@ -117,23 +116,24 @@ function SeatRow({ seat, ctx, delay }: { seat: Seat; ctx: BoardCtx; delay: numbe
         {/* The whole row is one link to the profile. */}
         <Link
           href={ctx.hrefFor(seat)}
-          className="relative flex min-h-14 w-full items-center gap-3 rounded-xl px-2 py-2 text-left transition-transform active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pm-orange"
+          className="relative flex min-h-14 min-w-0 flex-1 items-center gap-3 rounded-xl px-2 py-2 text-left transition-transform active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pm-orange"
         >
-          <span className="flex w-8 shrink-0 flex-col items-start gap-0.5">
-            <span className="font-mono text-[12px] font-semibold tabular-nums text-zinc-500">№{rank}</span>
-            <ChangeMark id={entry.id} ctx={ctx} />
+          <span className="w-6 shrink-0 text-center font-mono text-[13px] font-semibold tabular-nums text-zinc-500">
+            <span className="sr-only">№</span>
+            {rank}
           </span>
 
           <span className="flex min-h-11 min-w-0 items-center gap-3">
             <Avatar entry={entry} size={40} className={isYou ? "ring-2 ring-pm-orange" : ""} />
 
             <span className="min-w-0">
-              <span className="font-display flex min-w-0 items-center gap-1 text-[15px] font-semibold leading-tight text-zinc-900">
+              <span className="font-display flex min-w-0 items-center gap-1.5 text-[15px] font-semibold leading-tight text-zinc-900">
                 <span className="truncate">{isYou ? "You" : entry.name}</span>
                 <VerifiedBadge userId={entry.id} />
+                <ChangeMark id={entry.id} ctx={ctx} />
               </span>
-              <span className="mt-0.5 block truncate font-mono text-[11px] leading-tight tabular-nums text-zinc-500">
-                {seat.gap > 0 ? `${formatPoints(seat.gap)} PP to №${rank - 1}` : `Level with №${rank - 1}`}
+              <span className="mt-0.5 block truncate font-mono text-[11px] leading-tight text-zinc-500">
+                @{handleFor(entry.name)}
               </span>
             </span>
           </span>
@@ -161,8 +161,8 @@ function SeatRow({ seat, ctx, delay }: { seat: Seat; ctx: BoardCtx; delay: numbe
               </span>
             )}
           </span>
-
         </Link>
+        <RemoveButton seat={seat} ctx={ctx} className="mr-2" />
       </div>
     </li>
   );
@@ -173,6 +173,10 @@ export function PhoneFriendsLeaderboard({
   you,
   profileHref,
   accountHref,
+  onRemove,
+  confirmingId,
+  onCancelConfirm,
+  busyId,
 }: {
   friends: Entry[];
   you: Entry;
@@ -180,6 +184,11 @@ export function PhoneFriendsLeaderboard({
   profileHref: (id: string) => string;
   /** Where your own seat leads. */
   accountHref: string;
+  /** Two-tap removal, owned by the screen: first call arms, second removes. */
+  onRemove: (id: string) => void;
+  confirmingId: string | null;
+  onCancelConfirm: (id: string) => void;
+  busyId: string | null;
 }) {
   const seats = useMemo(() => rankSeats(friends, you), [friends, you]);
   const youSeat = seats.find((s) => s.isYou) ?? seats[0];
@@ -189,9 +198,8 @@ export function PhoneFriendsLeaderboard({
   const [memory] = useState(() => readSnapshot(you.id));
   const movement = useMemo(() => deriveMovement(memory, seats, you.id), [memory, seats, you.id]);
 
-  const [bannerOpen, setBannerOpen] = useState(true);
+  const [manage, setManage] = useState(false);
   const [landed, setLanded] = useState(false);
-  const [expanded, setExpanded] = useState(false);
 
   const slots = useRef(new Map<number, HTMLElement>());
   const movers = useRef(new Map<string, HTMLElement>());
@@ -268,75 +276,49 @@ export function PhoneFriendsLeaderboard({
     movement,
     reduced,
     landed,
+    manage: { on: manage, confirmingId, busyId, onRemove, onCancelConfirm },
   };
 
   const top = seats.slice(0, 3);
   const rest = seats.slice(3);
 
-  /* Kept rows stay mounted across the fold with the delay they arrived on: a
-     new delay would restart their CountUp when the table opens. */
-  const foldable = seats.length >= LONG_LIST_FOLD_AT;
-  const kept = rest.filter((s) => !foldable || s.rank <= SEATS_KEPT || s.isYou);
-  const folded = rest.filter((s) => !kept.includes(s));
-  const onFoldChange = (next: boolean) => setExpanded(next);
+  /* One list, no fold: every friend carries on down from the podium. */
 
   return (
-    <section aria-labelledby="phone-leaderboard-heading" className="lb-root mb-7 px-4">
-      <PhoneSectionLabel>Leaderboard</PhoneSectionLabel>
-
-      <div className="overflow-hidden rounded-2xl bg-white pb-3">
-        <div className="lb-cover relative overflow-hidden bg-pm-charcoal px-4 py-4 text-center">
-          <span className="lb-cover-sweep" aria-hidden="true" />
-          <p className="mono-label relative text-pm-orange-tint">Tonight&rsquo;s service</p>
-          <h2
-            id="phone-leaderboard-heading"
-            className="font-display relative mt-1.5 text-[22px] font-semibold leading-tight text-[#F7F4EC]"
-          >
-            Friends&rsquo; Table
-          </h2>
-          <p className="relative mt-1 font-mono text-[10px] uppercase tracking-[0.14em] text-[#bdb3a4]">
-            Out-post your friends · tap anyone
-          </p>
-        </div>
-
-        {movement && bannerOpen && (
-          <MovementBanner
-            passed={movement.passed}
-            passedBy={movement.passedBy}
-            youSeat={youSeat}
-            reduced={reduced}
-            onDismiss={() => setBannerOpen(false)}
-          />
-        )}
-
-        <RivalCallout seats={seats} youSeat={youSeat} />
-
-        <Podium top={top} ctx={ctx} />
-
-        {rest.length > 0 && (
-          <ol id="lb-line" start={4} className="mt-1 flex flex-col gap-1 px-2">
-            {(expanded ? rest : kept).map((seat) => {
-              const keptAt = kept.indexOf(seat);
-              const delay = keptAt >= 0 ? rowDelay(keptAt) : revealDelay(folded.indexOf(seat));
-              return <SeatRow key={seat.entry.id} seat={seat} ctx={ctx} delay={delay} />;
-            })}
-          </ol>
-        )}
-
-        {foldable && (
-          <ShowAllToggle
-            expanded={expanded}
-            onChange={onFoldChange}
-            controls="lb-line"
-            background="bg-pm-grey-tint"
-          />
-        )}
-
-        <p className="mt-3 px-4 text-center font-mono text-[10px] uppercase tracking-[0.14em] text-pm-grey-text">
-          Plate +{POINT_RULES.createPost} · upvote +{POINT_RULES.receiveUpvote} · comment +
-          {POINT_RULES.receiveComment}
-        </p>
+    <section aria-labelledby="phone-leaderboard-heading" className="lb-root mb-7 mt-5 px-4">
+      <div className="mb-1 flex items-center justify-between [&>p]:mb-0">
+        <PhoneSectionLabel id="phone-leaderboard-heading">Leaderboard</PhoneSectionLabel>
+        <button
+          type="button"
+          onClick={() => {
+            if (manage && confirmingId) onCancelConfirm(confirmingId);
+            setManage(!manage);
+          }}
+          aria-pressed={manage}
+          className="-mr-2 flex min-h-11 items-center rounded-full px-3 font-mono text-[11px] font-semibold uppercase tracking-[0.1em] text-pm-grey-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pm-orange"
+        >
+          {manage ? "Done" : "Manage"}
+        </button>
       </div>
+
+      <Podium top={top} ctx={ctx} />
+
+      <RivalCallout seats={seats} youSeat={youSeat} />
+
+      {rest.length > 0 && (
+        <div className="mt-3 overflow-hidden rounded-2xl bg-white pb-1">
+          <ol id="lb-line" start={4} className="flex flex-col gap-1 p-2">
+            {rest.map((seat, i) => (
+              <SeatRow key={seat.entry.id} seat={seat} ctx={ctx} delay={rowDelay(Math.min(i, 8))} />
+            ))}
+          </ol>
+        </div>
+      )}
+
+      <p className="mt-3 px-1 text-center font-mono text-[10px] uppercase tracking-[0.14em] text-pm-grey-text">
+        Plate +{POINT_RULES.createPost} · upvote +{POINT_RULES.receiveUpvote} · comment +
+        {POINT_RULES.receiveComment}
+      </p>
     </section>
   );
 }
