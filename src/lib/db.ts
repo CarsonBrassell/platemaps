@@ -508,6 +508,25 @@ export async function touchSession(token: string): Promise<void> {
 }
 
 /**
+ * Visit log: marks that this user opened the signed-in app today (Pacific
+ * day). One row per user per day; later opens the same day only bump `opens`
+ * and `last_at`. Called from the `/api/auth/me` heartbeat. Never throws: a
+ * failed write here must not sign anyone out or slow the app open.
+ */
+export async function recordVisit(userId: string): Promise<void> {
+  try {
+    await sql`
+      INSERT INTO user_visits (user_id, day)
+      VALUES (${userId}, (now() AT TIME ZONE 'America/Los_Angeles')::date)
+      ON CONFLICT (user_id, day)
+      DO UPDATE SET last_at = now(), opens = user_visits.opens + 1
+    `;
+  } catch {
+    /* analytics only */
+  }
+}
+
+/**
  * Deletes the session for this raw token, hashing it the same way
  * `getSessionUser` does before matching. Never matches the raw value: it comes
  * straight off the request's cookie, so a raw match would turn a leaked stored

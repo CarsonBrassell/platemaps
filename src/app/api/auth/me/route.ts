@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { accountJson } from "@/lib/account";
 import { cookies } from "next/headers";
-import { getSessionUser, touchSession } from "@/lib/db";
+import { getSessionUser, recordVisit, touchSession } from "@/lib/db";
 import { SESSION_COOKIE, setSessionCookie } from "@/lib/session";
 
 /**
@@ -40,7 +40,8 @@ export async function GET() {
   }
 
   await setSessionCookie(token);
-  await touchSession(token);
+  /* recordVisit: the visit log, one row per user per day (lib/db.ts). */
+  await Promise.all([touchSession(token), recordVisit(user.id)]);
 
   return NextResponse.json({ user: accountJson(user) });
 }

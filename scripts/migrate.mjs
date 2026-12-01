@@ -1459,6 +1459,19 @@ const statements = [
   // Notification center: when the user last opened the platter. Anything newer
   // than this counts as unread; NULL means never opened (everything unread).
   `ALTER TABLE users ADD COLUMN IF NOT EXISTS notifications_seen_at TIMESTAMPTZ`,
+  // Visit log (lib/db.ts `recordVisit`): one row per user per Pacific day the
+  // signed-in app was opened, written by the /api/auth/me heartbeat. Exists
+  // so "who came back" is a count and not a guess from logins and posts.
+  // Nothing in the app reads it.
+  `CREATE TABLE IF NOT EXISTS user_visits (
+    user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    day DATE NOT NULL,
+    first_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+    last_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+    opens INTEGER NOT NULL DEFAULT 1,
+    PRIMARY KEY (user_id, day)
+  )`,
+  `CREATE INDEX IF NOT EXISTS user_visits_day_idx ON user_visits (day)`,
 ];
 
 for (const statement of statements) {
