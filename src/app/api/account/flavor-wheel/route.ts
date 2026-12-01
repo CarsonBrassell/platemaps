@@ -18,7 +18,8 @@ import { sql } from "@/lib/sqlClient";
  * everyone else gets the wheel calculated from their own posts
  * (`getFlavorWheelFor` in lib/db.ts), or null until they have a few plates.
  *
- * `eaterType` (lib/eaterType.ts) is computed live from the same caller's posts.
+ * `eaterType` (lib/eaterType.ts) is read off that same wheel, with the caller's
+ * own posts for the Explorer/Regular half.
  */
 export async function GET() {
   const user = await getCurrentUser();
@@ -26,16 +27,14 @@ export async function GET() {
   let eaterType = null;
   let wheel = null;
   try {
-    const rows = (await sql`SELECT p.dish_name, p.rating, p.rating_kind, p.text, p.restaurant, p.restaurant_id,
-        p.restaurant_lat lat, p.restaurant_lng lng, r.cuisine, d.place_count
+    const rows = (await sql`SELECT p.dish_name, p.rating, p.rating_kind, p.text, p.restaurant, p.restaurant_id, r.cuisine
       FROM posts p LEFT JOIN restaurants r ON r.id = p.restaurant_id
-      LEFT JOIN dish_names d ON d.name = p.dish_name_folded
       WHERE p.user_id = ${user.id} ORDER BY p.created_at`) as (EaterRow & {
+      rating: number | string | null;
       text: string | null;
       restaurant: string | null;
       rating_kind: string | null;
     })[];
-    eaterType = eaterTypeOf(rows);
     wheel = await getFlavorWheelFor(
       user.id,
       rows.map((r) => ({
@@ -47,6 +46,8 @@ export async function GET() {
         ratingKind: r.rating_kind,
       })),
     );
+    /* The type is read off the wheel that was just built, so the two can never disagree. */
+    eaterType = eaterTypeOf(wheel?.wheel, rows);
   } catch {
     // No wheel and no type is a valid answer; the profile draws without them.
     wheel = wheel ?? FLAVOR_WHEELS[user.id] ?? null;

@@ -37,17 +37,17 @@ import { RANKS, rankFor } from "@/lib/ranks";
  */
 const WHY: Record<string, string> = {
   enthusiast:
-    "A sweet tooth and a restless map: they chase joy. Life's too short for a boring dessert, and they eat like it.",
+    "They go wherever the good stuff is and rarely the same place twice. They chase joy, and life's too short for a boring plate.",
   nurturer: "They eat the way they love: warm, generous, no pretense. People feel at home around them.",
   investigator:
-    "Chasing every kind of smoke means they're curious to the core. They want to know how things work, then master them.",
+    "They order the thing nobody else at the table will, because they're curious to the core. They want to know how things work, then master them.",
   devotee:
-    "Once they find the best, they commit. Loyal, driven, and they know quality the second they taste it.",
+    "They know their fire and they keep it lit. Steady, easy company, and they know quality the second they taste it.",
   individualist:
-    "Bright, sharp flavors and hidden spots: they see the world a little differently, and would rather be original than safe.",
+    "They hunt bright plates in places most people walk past. They see the world a little differently, and would rather be original than safe.",
   purist: "Clean flavors done right, every time. They hold themselves to high standards and actually live by them.",
   challenger:
-    "A hunger for heat and bold flavor shows a real passion for life. They go after intensity and never back down from it.",
+    "They go straight for the heat and the flame. They go after intensity and never back down from it.",
   loyalist:
     "Deep, savory, familiar: they value what's real and lasting, and the people they trust can always count on them.",
 };

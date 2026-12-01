@@ -1223,26 +1223,39 @@ export async function getFlavorWheelFor(
 
 /**
  * A person's flavor personality (lib/eaterType.ts: "The Challenger" and the
- * like), computed from their posts, oldest first.
+ * like), read off their flavor wheel.
  *
  * The same read `/api/account/flavor-wheel` makes for the caller, for the
  * public profile on the phone, which names the type under the person's card.
- * It returns the type and nothing it was computed from. Null when they have
- * no flavor signal yet, and null rather than a throw if the read fails: the
- * profile draws without it.
+ * It builds the wheel from all of their posts, the way that route does, and
+ * hands back the type's key and name and nothing it was computed from: the
+ * reading (which names the flavors they lean toward), `because` and `streak`
+ * are blanked here, because those are the owner's to see. Null when the wheel
+ * cannot support a type yet, and null rather than a throw if the read fails:
+ * the profile draws without it.
  */
 export async function getEaterTypeFor(userId: string): Promise<EaterType | null> {
   try {
     const rows = (await sql`
-      SELECT p.dish_name, p.rating, p.restaurant_id, p.restaurant_lat lat, p.restaurant_lng lng,
-             r.cuisine, d.place_count
+      SELECT p.dish_name, p.rating, p.rating_kind, p.text, p.restaurant, p.restaurant_id, r.cuisine
       FROM posts p
       LEFT JOIN restaurants r ON r.id = p.restaurant_id
-      LEFT JOIN dish_names d ON d.name = p.dish_name_folded
       WHERE p.user_id = ${userId}
       ORDER BY p.created_at
-    `) as EaterRow[];
-    return eaterTypeOf(rows);
+    `) as (EaterRow & { rating: number | string | null; rating_kind: string | null; text: string | null; restaurant: string | null })[];
+    const wheel = await getFlavorWheelFor(
+      userId,
+      rows.map((r) => ({
+        restaurant: r.restaurant,
+        restaurantId: r.restaurant_id,
+        dishName: r.dish_name,
+        text: r.text,
+        rating: r.rating == null ? null : Number(r.rating),
+        ratingKind: r.rating_kind,
+      })),
+    );
+    const type = eaterTypeOf(wheel?.wheel, rows);
+    return type && { ...type, read: "", because: [], streak: null };
   } catch {
     return null;
   }
