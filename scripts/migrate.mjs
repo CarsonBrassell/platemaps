@@ -1472,6 +1472,17 @@ const statements = [
     PRIMARY KEY (user_id, day)
   )`,
   `CREATE INDEX IF NOT EXISTS user_visits_day_idx ON user_visits (day)`,
+  // Notification center per-row read state (lib/db.ts markNotificationsRead).
+  // `key` is the center's row key (`up:<postId>`, `comment:<id>`, ...). A row
+  // is unread while its newest event is newer than both this read_at and
+  // users.notifications_seen_at, so a new upvote re-opens a read plate row.
+  // "Mark all read" moves the floor and deletes the user's rows here.
+  `CREATE TABLE IF NOT EXISTS notification_reads (
+    user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    key TEXT NOT NULL,
+    read_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+    PRIMARY KEY (user_id, key)
+  )`,
 ];
 
 for (const statement of statements) {

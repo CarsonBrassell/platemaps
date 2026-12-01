@@ -5,7 +5,11 @@ import { usePathname } from "next/navigation";
 import { useAuth } from "./auth";
 
 /**
- * The unread dots on the nav's Friends and Profile slots.
+ * The unread dot on the nav's Friends slot. (Profile used to have one here,
+ * from /api/account/activity against a localStorage stamp; it is now the
+ * unread notification count from lib/notifications.ts, so the Profile badge
+ * and the feed's bell read one source. That old dot also never cleared on the
+ * phone: it only treated "/account" as the profile page, not "/m/account".)
  *
  * "Unread" is computed, not stored server-side: each source already carries a
  * `createdAt`, so the newest one is compared against a timestamp we write to
@@ -14,13 +18,8 @@ import { useAuth } from "./auth";
  * server-side `read_at` column would be a schema change buying nothing the
  * timestamps don't already answer.
  *
- * Two sources, matching what each page actually shows:
- * - Friends → incoming friend requests, the same `/api/friends` read the header
- *   already made for its request dot.
- * - Profile → other people's comments, hearts and upvotes on your own plates,
- *   i.e. the "Activity on your plates" list. `/api/account/activity` takes no
- *   userId and must never grow one (see its route comment), so this is safe to
- *   call from the client — it can only ever return the caller's own activity.
+ * Source: incoming friend requests, the same `/api/friends` read the header
+ * already made for its request dot.
  *
  * Never having opened a page counts as unread. Someone signing in on a new
  * device lands with dots on whatever is waiting, which is the honest reading of
@@ -32,9 +31,9 @@ import { useAuth } from "./auth";
    driver into the browser bundle — db.ts is server-only. */
 type Stamped = { createdAt: string };
 
-export type NavAlerts = { friends: boolean; profile: boolean };
+export type NavAlerts = { friends: boolean };
 
-const NONE: NavAlerts = { friends: false, profile: false };
+const NONE: NavAlerts = { friends: false };
 
 /** Per account: signing in as someone else must not inherit their seen marks. */
 const seenKey = (userId: string, slot: keyof NavAlerts) =>
@@ -80,28 +79,20 @@ export function useNavAlerts(): NavAlerts {
 
     let cancelled = false;
 
-    Promise.all([
-      fetch("/api/friends")
-        .then((res) => res.json())
-        .then((data: { incoming?: Stamped[] }) => newest(data.incoming))
-        .catch(() => 0),
-      fetch("/api/account/activity")
-        .then((res) => res.json())
-        .then((data: { activity?: Stamped[] }) => newest(data.activity))
-        .catch(() => 0),
-    ]).then(([friendsAt, profileAt]) => {
+    fetch("/api/friends")
+      .then((res) => res.json())
+      .then((data: { incoming?: Stamped[] }) => newest(data.incoming))
+      .catch(() => 0)
+      .then((friendsAt) => {
       if (cancelled) return;
 
       // Landing on the page is what marks it read, so the dot is already gone
       // by the time that page paints rather than clearing a beat later.
       const onFriends = pathname === "/friends";
-      const onProfile = pathname === "/account";
       if (onFriends) writeSeen(seenKey(userId, "friends"), friendsAt);
-      if (onProfile) writeSeen(seenKey(userId, "profile"), profileAt);
 
       setAlerts({
         friends: !onFriends && friendsAt > readSeen(seenKey(userId, "friends")),
-        profile: !onProfile && profileAt > readSeen(seenKey(userId, "profile")),
       });
     });
 

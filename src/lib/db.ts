@@ -5144,8 +5144,65 @@ export async function getNotificationsSeenAt(userId: string): Promise<string | n
   return v ? new Date(v).toISOString() : null;
 }
 
+/**
+ * "Mark all read": moves the floor to now. Per-row reads are all at or before
+ * now (markNotificationsRead clamps them), so the floor covers every one of
+ * them and the caller's rows are dropped to keep the table small.
+ */
 export async function markNotificationsSeen(userId: string): Promise<void> {
   await sql`UPDATE users SET notifications_seen_at = now() WHERE id = ${userId}`;
+  try {
+    await sql`DELETE FROM notification_reads WHERE user_id = ${userId}`;
+  } catch {
+    // Table not migrated yet: nothing to prune.
+  }
+}
+
+/**
+ * When each notification row was last clicked, keyed by the center's row key
+ * (`up:<postId>`, `comment:<id>`, `heart:<post>:<user>`, `req:<id>`). Only the
+ * caller's own rows. Before the `notification_reads` migration has run this
+ * returns {} and the center falls back to the `notifications_seen_at` floor.
+ */
+export async function getNotificationReads(userId: string): Promise<Record<string, string>> {
+  try {
+    const rows = await sql`
+      SELECT key, read_at FROM notification_reads WHERE user_id = ${userId}
+    `;
+    const out: Record<string, string> = {};
+    for (const r of rows) out[r.key as string] = new Date(r.read_at as string).toISOString();
+    return out;
+  } catch {
+    return {};
+  }
+}
+
+/**
+ * Mark rows read for the caller. `at` is the newest event time the client was
+ * showing for that row — stored instead of now() so an upvote that landed
+ * after the list was drawn still counts as unread — clamped to now() so a
+ * future time cannot pre-read events, and never moved backwards. Keys must be
+ * de-duplicated by the caller. Returns false if the table does not exist yet.
+ */
+export async function markNotificationsRead(
+  userId: string,
+  items: { key: string; at: string | null }[],
+): Promise<boolean> {
+  if (items.length === 0) return true;
+  const keys = items.map((i) => i.key);
+  const ats = items.map((i) => i.at);
+  try {
+    await sql`
+      INSERT INTO notification_reads (user_id, key, read_at)
+      SELECT ${userId}, t.k, LEAST(COALESCE(t.a, now()), now())
+      FROM unnest(${keys}::text[], ${ats}::timestamptz[]) AS t(k, a)
+      ON CONFLICT (user_id, key)
+      DO UPDATE SET read_at = GREATEST(notification_reads.read_at, EXCLUDED.read_at)
+    `;
+    return true;
+  } catch {
+    return false;
+  }
 }
 
 /**

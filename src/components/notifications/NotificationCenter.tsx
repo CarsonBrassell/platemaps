@@ -1,8 +1,9 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
-import { useAuth } from "@/lib/auth";
+import { useNotifications, type NotificationRow } from "@/lib/notifications";
+import { NavCount } from "@/components/NavDot";
 import { Dialog } from "@/components/feed/Dialog";
 import { BellIcon } from "@/components/icons";
 import {
@@ -17,9 +18,13 @@ import { UpvotersSheet } from "@/components/feed/UpvotersSheet";
 import { ShimmerImage } from "@/components/ShimmerImage";
 
 /**
- * The platter: top-right of the feed's tabs row. A badge counts what has
- * arrived since the last time it was opened; tapping opens the list of what
- * other people did to your plates plus incoming friend requests.
+ * The platter: top-right of the feed's tabs row and of the profile. A badge
+ * counts unread rows; tapping opens the list of what other people did to your
+ * plates plus incoming friend requests. Unread rows stay pinned under "New"
+ * until that row is clicked, then drop into "Earlier" and the count goes down
+ * by one. Opening the list alone reads nothing. Rows, read state and the
+ * count all come from lib/notifications.ts, the same store the nav's Profile
+ * count reads, so the two can never disagree.
  *
  * Data comes from /api/notifications, which is author-scoped (see its header):
  * upvotes are grouped per plate here ("Carson and 3 others upvoted…") and
@@ -28,44 +33,7 @@ import { ShimmerImage } from "@/components/ShimmerImage";
  * it, it does not appear.
  */
 
-type Activity = {
-  id: string;
-  kind: "comment" | "heart" | "upvote";
-  createdAt: string;
-  actorName?: string;
-  postId: string;
-  postRestaurant?: string;
-  postRestaurantId?: string;
-  postDishName?: string;
-  postThumbUrl?: string;
-  text?: string;
-};
-type FriendReq = {
-  id: string;
-  userId: string;
-  name: string;
-  createdAt: string;
-};
-type Payload = {
-  activity: Activity[];
-  requests: FriendReq[];
-  seenAt: string | null;
-};
-
-type Row = {
-  key: string;
-  kind: "comment" | "heart" | "upvote" | "friend";
-  at: string;
-  who?: string;
-  text: string;
-  postId?: string;
-  /** The plate's first photo, shown at the right of the row. */
-  thumbUrl?: string;
-  /** Upvote rows only: the plate's name for the "Upvoted by" sheet. */
-  subject?: string;
-  unread: boolean;
-  requestId?: string;
-};
+type Row = NotificationRow;
 
 type Filter = "all" | "comments" | "likes" | "friends";
 const FILTERS: { id: Filter; label: string }[] = [
@@ -74,72 +42,6 @@ const FILTERS: { id: Filter; label: string }[] = [
   { id: "likes", label: "Likes" },
   { id: "friends", label: "Friends" },
 ];
-
-function plateName(a: Activity) {
-  return a.postDishName ?? a.postRestaurant ?? "plate";
-}
-
-function buildRows(data: Payload): Row[] {
-  const seen = data.seenAt ? new Date(data.seenAt).getTime() : 0;
-  const isNew = (iso: string) => new Date(iso).getTime() > seen;
-  const rows: Row[] = [];
-
-  for (const r of data.requests) {
-    rows.push({
-      key: `req:${r.id}`,
-      kind: "friend",
-      at: r.createdAt,
-      who: r.name,
-      text: "wants to be friends",
-      unread: isNew(r.createdAt),
-      requestId: r.id,
-    });
-  }
-
-  // One row per plate: "Carson and 3 others upvoted your Birria".
-  const ups = new Map<string, Activity[]>();
-  for (const a of data.activity) {
-    if (a.kind === "upvote") {
-      const list = ups.get(a.postId) ?? [];
-      list.push(a);
-      ups.set(a.postId, list);
-      continue;
-    }
-    rows.push({
-      key: a.id,
-      kind: a.kind,
-      at: a.createdAt,
-      who: a.actorName ?? "Someone",
-      text:
-        a.kind === "comment"
-          ? `commented on your ${plateName(a)}${a.text ? `: “${a.text.slice(0, 80)}”` : ""}`
-          : `hearted your ${plateName(a)}`,
-      postId: a.postId,
-      thumbUrl: a.postThumbUrl,
-      unread: isNew(a.createdAt),
-    });
-  }
-  for (const list of ups.values()) {
-    // Newest first from the server, so list[0] is the latest upvoter.
-    const first = list[0];
-    const n = list.length;
-    const others =
-      n === 1 ? "" : n === 2 ? `and ${list[1].actorName ?? "1 other"} ` : `and ${n - 1} others `;
-    rows.push({
-      key: `up:${first.postId}`,
-      kind: "upvote",
-      at: first.createdAt,
-      who: first.actorName ?? "Someone",
-      text: `${others}upvoted your ${plateName(first)}`,
-      postId: first.postId,
-      thumbUrl: first.postThumbUrl,
-      subject: plateName(first),
-      unread: list.some((a) => isNew(a.createdAt)),
-    });
-  }
-
-  return rows.sort((a, b) => b.at.localeCompare(a.at));
-}
 
 /**
  * The plate a row is about, small at the right edge. A plate with no photo
@@ -182,13 +84,11 @@ function Face({ name }: { name?: string }) {
   );
 }
 
-export function NotificationCenter() {
-  const { account } = useAuth();
-  const signedIn = !!account;
-  const [data, setData] = useState<Payload | null>(null);
+export function NotificationCenter({ className = "" }: { className?: string }) {
+  const { signedIn, loaded, rows, unreadCount, reload, markRead, markAllRead, dismiss } =
+    useNotifications();
   const [open, setOpen] = useState(false);
   const [filter, setFilter] = useState<Filter>("all");
-  const [handled, setHandled] = useState<Set<string>>(new Set());
   const [mounted, setMounted] = useState(false);
   const [plate, setPlate] = useState<ShelfPost | null>(null);
   const [voters, setVoters] = useState<{ postId: string; subject?: string } | null>(null);
@@ -196,25 +96,6 @@ export function NotificationCenter() {
   // Portal target only exists after mount.
   // eslint-disable-next-line react-hooks/set-state-in-effect
   useEffect(() => setMounted(true), []);
-
-  const load = useCallback(async () => {
-    try {
-      const res = await fetch("/api/notifications", { cache: "no-store" });
-      if (res.ok) setData((await res.json()) as Payload);
-    } catch {}
-  }, []);
-
-  useEffect(() => {
-    // Fetching on sign-in is the effect's job; load() sets state when it lands.
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    if (signedIn) void load();
-  }, [signedIn, load]);
-
-  const rows = useMemo(
-    () => (data ? buildRows(data).filter((r) => !handled.has(r.key)) : []),
-    [data, handled],
-  );
-  const unreadCount = rows.filter((r) => r.unread).length;
 
   const visible = rows.filter((r) =>
     filter === "all"
@@ -228,14 +109,11 @@ export function NotificationCenter() {
   const fresh = visible.filter((r) => r.unread);
   const earlier = visible.filter((r) => !r.unread);
 
-  const openCenter = async () => {
+  // Opening refreshes the list but reads nothing: a row is read when it is
+  // clicked (markRead), or by "Mark all read".
+  const openCenter = () => {
     setOpen(true);
-    await load();
-    // Stamp seen server-side; the payload just loaded keeps its old seenAt so
-    // the rows stay highlighted until the next open.
-    try {
-      await fetch("/api/notifications/seen", { method: "POST" });
-    } catch {}
+    void reload();
   };
 
   /* Your plate opens in the same sheet the profile uses, over the list, so
@@ -248,7 +126,8 @@ export function NotificationCenter() {
   };
 
   const respond = async (row: Row, action: "accept" | "decline") => {
-    setHandled((s) => new Set(s).add(row.key));
+    markRead(row);
+    dismiss(row.key);
     try {
       await fetch("/api/friends/respond", {
         method: "POST",
@@ -285,11 +164,12 @@ export function NotificationCenter() {
         {r.postId ? (
           <button
             type="button"
-            onClick={() =>
-              r.kind === "upvote"
-                ? setVoters({ postId: r.postId!, subject: r.subject })
-                : void openPlate(r.postId!)
-            }
+            onClick={() => {
+              markRead(r);
+              if (r.kind === "upvote") setVoters({ postId: r.postId!, subject: r.subject });
+              else void openPlate(r.postId!);
+            }}
+            aria-label={r.unread ? `New: ${r.who ? `${r.who} ` : ""}${r.text}` : undefined}
             className="flex min-h-11 min-w-0 flex-1 items-center gap-3 text-left"
           >
             {body}
@@ -348,7 +228,7 @@ export function NotificationCenter() {
               <div className="mx-auto w-full max-w-2xl pb-[max(1.5rem,env(safe-area-inset-bottom))]">
                 {visible.length === 0 ? (
                   <p className="px-4 py-10 text-center text-[13px] text-pm-grey-text">
-                    {data
+                    {loaded
                       ? "Nothing here yet. Comments, upvotes and friend requests land here."
                       : "Loading…"}
                   </p>
@@ -356,7 +236,16 @@ export function NotificationCenter() {
                   <>
                     {fresh.length > 0 && (
                       <>
-                        <h3 className="px-4 pb-1 pt-3 text-[13px] font-semibold text-pm-charcoal">New</h3>
+                        <div className="flex items-center justify-between px-4 pt-1.5">
+                          <h3 className="text-[13px] font-semibold text-pm-charcoal">New</h3>
+                          <button
+                            type="button"
+                            onClick={markAllRead}
+                            className="-mr-2 min-h-11 rounded-full px-2 text-[12px] font-medium text-pm-orange-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pm-orange"
+                          >
+                            Mark all read
+                          </button>
+                        </div>
                         <ul>{fresh.map(renderRow)}</ul>
                       </>
                     )}
@@ -384,14 +273,10 @@ export function NotificationCenter() {
         onClick={openCenter}
         aria-label={label}
         data-notification-button
-        className="relative -mr-2 ml-auto flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-pm-charcoal active:bg-pm-grey-tint"
+        className={`relative flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-pm-charcoal active:bg-pm-grey-tint focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pm-orange ${className || "-mr-2 ml-auto"}`}
       >
         <BellIcon className="h-6 w-6" />
-        {unreadCount > 0 && (
-          <span className="absolute right-[3px] top-[5px] flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-pm-red px-1 font-mono text-[10px] font-semibold leading-none text-white">
-            {unreadCount > 9 ? "9+" : unreadCount}
-          </span>
-        )}
+        <NavCount count={unreadCount} className="absolute right-[3px] top-[5px]" />
       </button>
       {overlay}
       {voters && (

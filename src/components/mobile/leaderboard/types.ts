@@ -34,11 +34,15 @@ export type BoardCtx = {
   manage: ManageCtx;
 };
 
-/** Manage mode: the per-seat Remove / Confirm control (see `RemoveButton`). */
+/** Manage mode: the per-seat Remove button and its confirm bubble (see `RemoveButton`). */
 export type ManageCtx = {
   on: boolean;
+  /** Whose confirm bubble is open — one at a time. */
   confirmingId: string | null;
   busyId: string | null;
-  onRemove: (id: string) => void;
+  /** Remove tapped: opens that seat's bubble, or closes it if already open. */
+  onAskRemove: (id: string) => void;
+  /** The bubble's Remove: actually removes. */
+  onConfirmRemove: (id: string) => void;
   onCancelConfirm: (id: string) => void;
 };

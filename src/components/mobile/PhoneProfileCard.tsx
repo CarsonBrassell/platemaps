@@ -2,6 +2,7 @@ import { FlavorConstellation } from "@/components/mobile/FlavorConstellation";
 import { PhoneProfileFriendButton } from "@/components/mobile/PhoneProfileFriendButton";
 import { PhoneProfileMenu } from "@/components/mobile/PhoneProfileMenu";
 import { RankInsignia } from "@/components/RankInsignia";
+import { RankLadderButton } from "@/components/RankLadderButton";
 import { VerifiedBadge } from "@/components/VerifiedBadge";
 import { initials } from "@/lib/format";
 import type { FlavorWheel } from "@/lib/flavorWheelSnapshots";
@@ -126,9 +127,12 @@ export function PhoneProfileCard({
             {initials(profile.name)}
           </div>
         )}
-        <span
-          aria-hidden="true"
-          className="absolute -bottom-2 -right-0.5 flex h-[60px] w-[60px] items-center justify-center [&_.crest-star_path]:[paint-order:stroke] [&_.crest-star_path]:[stroke-linejoin:round] [&_.crest-star_path]:[stroke-width:3px] [&_.crest-star_path]:[vector-effect:non-scaling-stroke] [&_.crest-star_path]:stroke-white"
+        {/* Tapping the crest opens every rank (RankLadderModal). */}
+        <RankLadderButton
+          points={points}
+          name={profile.name}
+          rankTitle={rank.title}
+          className="absolute -bottom-2 -right-0.5 flex h-[60px] w-[60px] items-center justify-center rounded-full [&_.crest-star_path]:[paint-order:stroke] [&_.crest-star_path]:[stroke-linejoin:round] [&_.crest-star_path]:[stroke-width:3px] [&_.crest-star_path]:[vector-effect:non-scaling-stroke] [&_.crest-star_path]:stroke-white"
         >
           {/* The art fills about half of its own 100x100 grid (the plate is 46
               wide), so it is drawn larger than its box and left to overflow
@@ -136,7 +140,7 @@ export function PhoneProfileCard({
               alone gets a plain white outline (a stroke painted under its
               fill, set from the wrapper), so it reads on the photo. */}
           <RankInsignia rank={rank.key} size={74} className="shrink-0" />
-        </span>
+        </RankLadderButton>
       </div>
 
       <h1 className="font-display mt-4 flex max-w-full items-center justify-center gap-1.5 text-[24px] font-semibold leading-tight tracking-tight text-zinc-900">
@@ -153,10 +157,15 @@ export function PhoneProfileCard({
           Points are the one number a profile prints. There is deliberately no
           friend or follower total beside it. */}
       <div className="mx-auto mt-4 grid max-w-[260px] grid-cols-2 divide-x divide-[#ece6dc]">
-        <div className="px-3">
-          <p className="font-display text-[22px] font-semibold leading-none text-zinc-900">{rank.title}</p>
-          <p className="mono-label mt-1.5 text-zinc-500">Rank</p>
-        </div>
+        <RankLadderButton
+          points={points}
+          name={profile.name}
+          rankTitle={rank.title}
+          className="block min-h-11 w-full rounded-2xl px-3"
+        >
+          <span className="block font-display text-[22px] font-semibold leading-none text-zinc-900">{rank.title}</span>
+          <span className="mono-label mt-1.5 block text-zinc-500">Rank</span>
+        </RankLadderButton>
         <div className="px-3">
           <p className="font-mono text-[24px] font-semibold leading-none tabular-nums text-pm-orange">
             {formatPoints(points)}

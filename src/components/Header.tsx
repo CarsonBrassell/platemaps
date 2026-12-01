@@ -8,7 +8,7 @@ import { useNavAlerts } from "@/lib/navAlerts";
 import { BrandMark, WordMark } from "@/components/BrandMark";
 import { RestaurantSearch } from "@/components/RestaurantSearch";
 import { MobileNav, COACH_KEYS } from "@/components/MobileNav";
-import { NavDot } from "@/components/NavDot";
+import { NavDot, NotificationCount } from "@/components/NavDot";
 import { PlusIcon } from "@/components/icons";
 
 /* Still split in two so the compose button sits in the middle of the row
@@ -29,9 +29,8 @@ const NAV_RIGHT = [
    two carry one: they are the only slots whose content arrives without you
    doing anything. Feed and Discover change constantly and a permanent dot on
    them would mean nothing. */
-const DOTS: Record<string, { slot: "friends" | "profile"; label: string }> = {
+const DOTS: Record<string, { slot: "friends"; label: string }> = {
   "/friends": { slot: "friends", label: "You have friend requests waiting" },
-  "/account": { slot: "profile", label: "You have new activity on your plates" },
 };
 
 export function Header() {
@@ -101,6 +100,9 @@ export function Header() {
         />
         {link.label}
         {dot && alerts[dot.slot] && <NavDot label={dot.label} className="ml-0.5" />}
+        {/* Profile carries the unread notification count, from the same
+            store as the bell (lib/notifications.ts). */}
+        {link.href === "/account" && <NotificationCount className="ml-0.5" />}
       </Link>
     );
   };

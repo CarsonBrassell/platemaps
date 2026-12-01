@@ -192,7 +192,7 @@ export function RankRing({
       <button
         type="button"
         onClick={onOpenLadder}
-        aria-label={`${rank.title}, level ${cur + 1} of ${RANKS.length}. See the ladder.`}
+        aria-label={`${rank.title}, level ${cur + 1} of ${RANKS.length}. See all ranks.`}
         className="relative -mx-5 mt-1 block h-[136px] w-[calc(100%+40px)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pm-orange"
         style={
           neighbors
