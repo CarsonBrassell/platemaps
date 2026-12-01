@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { RankRing } from "@/components/RankRing";
 import { ProfileShelves, useRollCallArrival, type ShelfPost } from "@/components/ProfileShelves";
 import { SettingsIcon } from "@/components/icons";
@@ -31,6 +32,7 @@ const TAN2 = "#b8a88c";
 const TONES = ["var(--pm-tone-1)", "var(--pm-tone-2)", "var(--pm-tone-3)"];
 
 type Flavor = [string, number];
+const triedKey = (d: { spot: string; dish: string }) => `${norm(d.spot)}|${norm(d.dish)}`;
 
 const norm = (x?: string) => (x ?? "").trim().toLowerCase();
 function flavorFor(FLAVORS: FlavorWheel["flavors"], p: ShelfPost) {
@@ -122,6 +124,9 @@ export function PhoneFlavorProfile({ settingsHref, footer }: { settingsHref: str
   const [data, setData] = useState<FlavorWheel | null>(null);
   const [eater, setEater] = useState<EaterType | null>(null);
   const [wheelOpen, setWheelOpen] = useState(false);
+  const [tried, setTried] = useState<Set<string>>(new Set());
+  const [asking, setAsking] = useState<string | null>(null);
+  const router = useRouter();
   const arrival = useRollCallArrival(account, myPosts, postsReady);
   useEffect(() => {
     if (!account) return;
@@ -138,6 +143,11 @@ export function PhoneFlavorProfile({ settingsHref, footer }: { settingsHref: str
       .then((res) => res.json())
       .then((d: { wheel: FlavorWheel | null; eaterType?: EaterType | null }) => {
         if (cancelled) return;
+        try {
+          setTried(new Set(JSON.parse(localStorage.getItem(`pm:try-next-tried:${account.id}`) ?? "[]") as string[]));
+        } catch {
+          // A corrupt entry just shows every card.
+        }
         setData(d.wheel);
         setEater(d.eaterType ?? null);
       })
@@ -149,6 +159,21 @@ export function PhoneFlavorProfile({ settingsHref, footer }: { settingsHref: str
   const patchPost = (postId: string, fn: (p: ShelfPost) => ShelfPost) =>
     setMyPosts((prev) => prev.map((p) => (p.id === postId ? fn(p) : p)));
   const you = useMemo(() => new Set((data?.wheel ?? []).filter(([, s, t]) => s > 0 && t >= 1).map(([n]) => n)), [data]);
+  /* "Already tried this" (Calvin 2026-11-30): Try next is new places only, so
+     a tried pick leaves the list. Kept on this device until the snapshot is
+     regenerated, which skips posted places on its own. */
+  const triedStore = account ? `pm:try-next-tried:${account.id}` : null;
+  const markTried = (key: string) => {
+    setAsking(null);
+    setTried((prev) => {
+      const next = new Set(prev).add(key);
+      try {
+        if (triedStore) localStorage.setItem(triedStore, JSON.stringify([...next]));
+      } catch {}
+      return next;
+    });
+  };
+  const nextShown = (data?.next ?? []).filter((d) => !tried.has(triedKey(d)));
   if (!account) return null;
   const spots = new Set(myPosts.map((p) => p.restaurant)).size;
 
@@ -294,31 +319,83 @@ export function PhoneFlavorProfile({ settingsHref, footer }: { settingsHref: str
         </section>
       )}
 
-      {data && data.next.length > 0 && (
+      {nextShown.length > 0 && (
         <section className="pb-3 pt-5">
           <Label>Try next</Label>
           <h2 className="font-display mt-1 text-[22px] font-semibold leading-tight text-zinc-900">New mixes of what you go back for</h2>
           <Note />
-          {data.next.map((d, i) => (
-            <div key={d.dish} className={v2 ? `rounded-2xl bg-white p-4 ${i ? "mt-3" : "mt-4"}` : `py-4 ${i ? "border-t border-[#e4dccb]" : "pt-3"}`}>
-              <div className="grid grid-cols-[56px_1fr] items-center gap-3">
-                <div className="h-14 w-14 rounded-xl" style={{ background: TONES[(i + 1) % 3] }} />
-                <div>
-                  <span className="font-display block text-base font-semibold leading-tight text-zinc-900">{d.dish}</span>
-                  <span className={`mt-0.5 block text-xs ${v2 ? "text-zinc-500" : "text-pm-grey-text"}`}>{d.spot}</span>
+          {nextShown.map((d, i) => {
+            const key = triedKey(d);
+            const href = d.restaurantId ? `/m/restaurant/${encodeURIComponent(d.restaurantId)}` : null;
+            const body = (
+              <>
+                <div className="grid grid-cols-[56px_1fr_auto] items-center gap-3">
+                  <div className="h-14 w-14 rounded-xl" style={{ background: TONES[(i + 1) % 3] }} />
+                  <div className="min-w-0">
+                    <span className="font-display block text-base font-semibold leading-tight text-zinc-900">{d.dish}</span>
+                    <span className={`mt-0.5 block text-xs ${v2 ? "text-zinc-500" : "text-pm-grey-text"}`}>{d.spot}</span>
+                  </div>
+                  {href && (
+                    <svg aria-hidden viewBox="0 0 12 12" className="h-3.5 w-3.5 text-pm-grey-text">
+                      <path d="M4.5 2.5 8 6l-3.5 3.5" fill="none" stroke="currentColor" strokeWidth={1.6} strokeLinecap="round" strokeLinejoin="round" />
+                    </svg>
+                  )}
                 </div>
+                <p className="mt-2.5 text-[12.5px] leading-snug text-zinc-600">{d.ing}</p>
+                <Bars fl={d.fl} you={you} />
+                <p className={`mt-3 rounded-xl px-3 py-2.5 ${v2 ? "bg-[#F7F4EC]" : "bg-white"} text-[12.5px] leading-snug text-zinc-700`}>
+                  {d.from.map(([f, dish], j) => (
+                    <span key={f}>
+                      <b className="font-semibold text-pm-orange-text">{f}</b> like your {dish}{j < d.from.length - 1 ? ", " : "."}
+                    </span>
+                  ))}
+                </p>
+              </>
+            );
+            return (
+              <div key={key} data-try-next className={v2 ? `rounded-2xl bg-white p-4 ${i ? "mt-3" : "mt-4"}` : `py-4 ${i ? "border-t border-[#e4dccb]" : "pt-3"}`}>
+                {href ? (
+                  <Link href={href} aria-label={`${d.dish} at ${d.spot}`} className="-m-2 block rounded-xl p-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pm-orange">
+                    {body}
+                  </Link>
+                ) : (
+                  body
+                )}
+                {asking === key ? (
+                  <div className="mt-3 rounded-xl bg-[#F7F4EC] px-3 py-3">
+                    <p className="text-[13px] font-medium text-zinc-800">Nice. Post about it?</p>
+                    <div className="mt-2.5 flex gap-2">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          markTried(key);
+                          router.push(d.restaurantId ? `/m/post?restaurant=${encodeURIComponent(d.restaurantId)}` : "/m/post");
+                        }}
+                        className="min-h-11 flex-1 rounded-full bg-pm-orange px-4 text-sm font-semibold text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pm-orange focus-visible:ring-offset-2"
+                      >
+                        Post about it
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => markTried(key)}
+                        className="min-h-11 flex-1 rounded-full bg-white px-4 text-sm font-medium text-pm-grey-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pm-orange"
+                      >
+                        No thanks
+                      </button>
+                    </div>
+                  </div>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => setAsking(key)}
+                    className="mt-3 min-h-11 w-full rounded-full bg-[#F7F4EC] px-4 text-sm font-medium text-zinc-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pm-orange"
+                  >
+                    Already tried this
+                  </button>
+                )}
               </div>
-              <p className="mt-2.5 text-[12.5px] leading-snug text-zinc-600">{d.ing}</p>
-              <Bars fl={d.fl} you={you} />
-              <p className={`mt-3 rounded-xl px-3 py-2.5 ${v2 ? "bg-[#F7F4EC]" : "bg-white"} text-[12.5px] leading-snug text-zinc-700`}>
-                {d.from.map(([f, dish], j) => (
-                  <span key={f}>
-                    <b className="font-semibold text-pm-orange-text">{f}</b> like your {dish}{j < d.from.length - 1 ? ", " : "."}
-                  </span>
-                ))}
-              </p>
-            </div>
-          ))}
+            );
+          })}
         </section>
       )}
 

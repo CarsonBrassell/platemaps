@@ -52,5 +52,19 @@ export async function GET() {
     // No wheel and no type is a valid answer; the profile draws without them.
     wheel = wheel ?? FLAVOR_WHEELS[user.id] ?? null;
   }
+  // Try next cards link to the restaurant (Calvin 2026-11-30). Picks carry
+  // only the name, so resolve it here against listed rows; a chain with
+  // several locations takes the first by sort_order, and a name that matches
+  // nothing leaves the card unlinked rather than guessing.
+  if (wheel && wheel.next.length) try {
+    const w = wheel;
+    const names = [...new Set(w.next.map((d) => d.spot.trim().toLowerCase()))];
+    const rows = (await sql`SELECT DISTINCT ON (lower(name)) id, lower(name) n FROM restaurants
+      WHERE listed AND lower(name) = ANY(${names}) ORDER BY lower(name), sort_order, id`) as { id: string; n: string }[];
+    const byName = new Map(rows.map((r) => [r.n, r.id]));
+    wheel = { ...w, next: w.next.map((d) => ({ ...d, restaurantId: byName.get(d.spot.trim().toLowerCase()) })) };
+  } catch {
+    // Cards render unlinked.
+  }
   return NextResponse.json({ wheel, eaterType });
 }
