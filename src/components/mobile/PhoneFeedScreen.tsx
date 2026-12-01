@@ -684,7 +684,7 @@ export function PhoneFeedScreen() {
               body={
                 isSignedIn
                   ? "Add a few friends whose taste you trust and their plates will land here."
-                  : "Sign in to add friends and build a feed of the eaters you actually trust."
+                  : "Sign in to add friends and build a feed of the people you actually trust."
               }
               action={
                 isSignedIn ? (
