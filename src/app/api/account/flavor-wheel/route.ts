@@ -45,6 +45,7 @@ export async function GET() {
         rating: r.rating == null ? null : Number(r.rating),
         ratingKind: r.rating_kind,
       })),
+      { withNext: true },
     );
     /* The type is read off the wheel that was just built, so the two can never disagree. */
     eaterType = eaterTypeOf(wheel?.wheel, rows);
