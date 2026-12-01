@@ -46,10 +46,10 @@ import { HAVASU_POST_SQL } from "@/lib/havasu";
 /* Which driver this is depends on DATABASE_URL — see lib/sqlClient. */
 import type { DishRow, ProfileRow, ViewerPost } from "@/lib/dishTaste";
 import { sql } from "@/lib/sqlClient";
-import { buildLiveWheel, UNLOCK_POSTS, type WheelPlate } from "@/lib/flavorWheelLive";
+import { buildLiveWheel, MIN_PLATES, UNLOCK_POSTS, type WheelPlate } from "@/lib/flavorWheelLive";
 import { FLAVOR_WHEELS, type FlavorWheel } from "@/lib/flavorWheelSnapshots";
 import { isForMeUser } from "@/lib/forMeGate";
-import { norm as tnNorm, prepTryNext, rankTryNext, TRY_NEXT_VERSION, type PoolRow, type TryNextPlate } from "@/lib/tryNext";
+import { AX as TN_AX, LABEL as TN_LABEL, norm as tnNorm, prepTryNext, rankTryNext, TRY_NEXT_VERSION, wheelOf, type PoolRow, type TryNextPlate } from "@/lib/tryNext";
 import { TRY_NEXT_DATA, WHEEL_CONSTS } from "@/lib/tryNextData";
 import { eaterTypeOf, type EaterRow, type EaterType } from "@/lib/eaterType";
 import {
@@ -568,6 +568,25 @@ export async function touchSession(token: string): Promise<void> {
     SET expires_at = now() + make_interval(secs => ${SESSION_TTL_SECONDS})
     WHERE token = ${hashToken(token)}
   `;
+}
+
+/**
+ * Visit log: marks that this user opened the signed-in app today (Pacific
+ * day). One row per user per day; later opens the same day only bump `opens`
+ * and `last_at`. Called from the `/api/auth/me` heartbeat. Never throws: a
+ * failed write here must not sign anyone out or slow the app open.
+ */
+export async function recordVisit(userId: string): Promise<void> {
+  try {
+    await sql`
+      INSERT INTO user_visits (user_id, day)
+      VALUES (${userId}, (now() AT TIME ZONE 'America/Los_Angeles')::date)
+      ON CONFLICT (user_id, day)
+      DO UPDATE SET last_at = now(), opens = user_visits.opens + 1
+    `;
+  } catch {
+    /* analytics only */
+  }
 }
 
 /**
@@ -1278,7 +1297,8 @@ const foldDishName = (s: string) =>
  * looks up anybody's posts itself, so it cannot show a visitor a plate the
  * profile page would not.
  *
- * A hand-built snapshot (lib/flavorWheelSnapshots.ts) wins where one exists;
+ * The scored wheel (scoredWheelFor) comes first, for everyone. Failing that, a
+ * hand-built snapshot (lib/flavorWheelSnapshots.ts) where one exists;
  * everyone else gets the live calculation (lib/flavorWheelLive.ts), which
  * returns null until there are a few plates to read. The one query here is
  * for menu descriptions of the restaurants involved, which are public data.
@@ -1294,6 +1314,12 @@ export async function getFlavorWheelFor(
   const auto = async () =>
     opts.withNext && (TRY_NEXT_AUTO_EVERYONE || isForMeUser(userId)) ? ((await getTryNextFor(userId, posts)) ?? []) : [];
   const snapshot = FLAVOR_WHEELS[userId];
+  /* The scored wheel first: the same plates and the same maths as the hand-built ones, for everyone,
+     redone on every post. The snapshot, then the word-list wheel, are what is left when it cannot be built. */
+  if (snapshot || posts.filter((p) => p.dishName?.trim() && p.restaurant?.trim()).length >= UNLOCK_POSTS) {
+    const scored = await scoredWheelFor(userId, posts, snapshot).catch(() => null);
+    if (scored) return { ...scored, next: await auto() };
+  }
   if (snapshot) {
     const next = await auto();
     return next.length > 0 ? { ...snapshot, next } : snapshot;
@@ -5915,8 +5941,65 @@ export async function getNotificationsSeenAt(userId: string): Promise<string | n
   return v ? new Date(v).toISOString() : null;
 }
 
+/**
+ * "Mark all read": moves the floor to now. Per-row reads are all at or before
+ * now (markNotificationsRead clamps them), so the floor covers every one of
+ * them and the caller's rows are dropped to keep the table small.
+ */
 export async function markNotificationsSeen(userId: string): Promise<void> {
   await sql`UPDATE users SET notifications_seen_at = now() WHERE id = ${userId}`;
+  try {
+    await sql`DELETE FROM notification_reads WHERE user_id = ${userId}`;
+  } catch {
+    // Table not migrated yet: nothing to prune.
+  }
+}
+
+/**
+ * When each notification row was last clicked, keyed by the center's row key
+ * (`up:<postId>`, `comment:<id>`, `heart:<post>:<user>`, `req:<id>`). Only the
+ * caller's own rows. Before the `notification_reads` migration has run this
+ * returns {} and the center falls back to the `notifications_seen_at` floor.
+ */
+export async function getNotificationReads(userId: string): Promise<Record<string, string>> {
+  try {
+    const rows = await sql`
+      SELECT key, read_at FROM notification_reads WHERE user_id = ${userId}
+    `;
+    const out: Record<string, string> = {};
+    for (const r of rows) out[r.key as string] = new Date(r.read_at as string).toISOString();
+    return out;
+  } catch {
+    return {};
+  }
+}
+
+/**
+ * Mark rows read for the caller. `at` is the newest event time the client was
+ * showing for that row — stored instead of now() so an upvote that landed
+ * after the list was drawn still counts as unread — clamped to now() so a
+ * future time cannot pre-read events, and never moved backwards. Keys must be
+ * de-duplicated by the caller. Returns false if the table does not exist yet.
+ */
+export async function markNotificationsRead(
+  userId: string,
+  items: { key: string; at: string | null }[],
+): Promise<boolean> {
+  if (items.length === 0) return true;
+  const keys = items.map((i) => i.key);
+  const ats = items.map((i) => i.at);
+  try {
+    await sql`
+      INSERT INTO notification_reads (user_id, key, read_at)
+      SELECT ${userId}, t.k, LEAST(COALESCE(t.a, now()), now())
+      FROM unnest(${keys}::text[], ${ats}::timestamptz[]) AS t(k, a)
+      ON CONFLICT (user_id, key)
+      DO UPDATE SET read_at = GREATEST(notification_reads.read_at, EXCLUDED.read_at)
+    `;
+    return true;
+  } catch {
+    return false;
+  }
 }
 
 /**
@@ -5952,6 +6035,173 @@ function tnPoolRow(r: Record<string, unknown>): PoolRow {
   };
 }
 
+/* How many of each cuisine sit in the 1,524 hand-scored menu dishes the wheel is measured against
+   (probe compute.mjs `base`); 345 more are coffee, drinks and desserts, which never count as a cuisine. */
+const WORLD_BASE = 1524;
+const WORLD_COUNTS: Record<string, number> = {
+  american: 373, mexican: 305, japanese: 118, italian: 116, chinese: 69, vietnamese: 26, thai: 25, mediterranean: 23,
+  indian: 22, other: 15, "middle-eastern": 15, korean: 14, hawaiian: 14, "seafood-generic": 13, "bbq-southern": 11,
+  "latin-other": 7, french: 5, "european-other": 4, caribbean: 1, filipino: 1, spanish: 1, "southeast-asian-other": 1,
+};
+/* The app's restaurant cuisines in those terms. Coffee, juice and bakeries are left out on purpose. */
+const WORLD_CUISINE: Record<string, string> = {
+  Mexican: "mexican", American: "american", Japanese: "japanese", Pizza: "italian", Bars: "american",
+  "Breakfast & Brunch": "american", Sandwiches: "american", Mediterranean: "mediterranean", Italian: "italian",
+  Chinese: "chinese", Seafood: "seafood-generic", Burgers: "american", Thai: "thai", Vietnamese: "vietnamese",
+  Chicken: "american", Asian: "southeast-asian-other", Indian: "indian", BBQ: "bbq-southern", Hawaiian: "hawaiian",
+  Korean: "korean", Steakhouse: "american", "Latin American": "latin-other", Vegetarian: "other", French: "french",
+  "Fast Food": "american", African: "other",
+};
+
+/** "World foods": how many cuisines these plates span against the same number of menu dishes drawn at random, as a z-score. */
+function worldFoodsZ(n: number, distinct: number): number {
+  const p = Object.values(WORLD_COUNTS).map((c) => c / WORLD_BASE);
+  const q = p.map((x) => Math.pow(1 - x, n));
+  const mean = q.reduce((s, x) => s + (1 - x), 0);
+  let v = q.reduce((s, x) => s + x * (1 - x), 0);
+  for (let i = 0; i < p.length; i++)
+    for (let j = 0; j < p.length; j++) if (i !== j) v += Math.pow(1 - p[i] - p[j], n) - q[i] * q[j];
+  return v > 1e-9 ? (distinct - mean) / Math.sqrt(v) : 0;
+}
+
+/**
+ * The flavor wheel worked out from scored plates, the way the hand-built ones were: every flavor's lean
+ * against the menu baseline, weighted by the ratings, plus the World foods line. Null when fewer than a
+ * few plates could be scored.
+ */
+async function scoredWheelFor(
+  userId: string,
+  posts: readonly WheelSource[],
+  snapshot: FlavorWheel | undefined,
+): Promise<FlavorWheel | null> {
+  const rated = tnRated(posts);
+  if (rated.length === 0) return null;
+  const { plates, reads } = await tnPlatesFor(userId, rated);
+  if (plates.length < MIN_PLATES) return null;
+  const idOf = new Map<string, string>();
+  for (const p of posts) if (p.restaurant?.trim() && p.restaurantId) idOf.set(tnNorm(p.restaurant), p.restaurantId);
+  const ids = Array.from(new Set(idOf.values()));
+  const cuisineOf = new Map<string, string>();
+  if (ids.length > 0) {
+    const rows = await sql`SELECT id, cuisine FROM restaurants WHERE id = ANY(${ids})`;
+    for (const r of rows) if (r.cuisine) cuisineOf.set(String(r.id), String(r.cuisine));
+  }
+  const cuisines = new Set<string>();
+  for (const m of plates) {
+    const c = WORLD_CUISINE[cuisineOf.get(idOf.get(tnNorm(m.restaurant)) ?? "") ?? ""];
+    if (c) cuisines.add(c);
+  }
+  const wz = worldFoodsZ(plates.length, cuisines.size);
+  const wheel: FlavorWheel["wheel"] = [
+    ...wheelOf(plates, WHEEL_CONSTS).res,
+    ["World foods", +(wz / 10).toFixed(2), +wz.toFixed(2)],
+  ];
+  wheel.sort((a, b) => b[1] - a[1] || b[2] - a[2]);
+  const sentence = (w: string[]) => (w.length > 1 ? `${w.slice(0, -1).join(", ")} and ${w[w.length - 1]}` : (w[0] ?? ""));
+  const flavors: FlavorWheel["flavors"] = {};
+  for (const m of plates) {
+    const key = `${m.restaurant}|${m.dish}`;
+    const fl = TN_AX.map((x, a): [string, number] => [TN_LABEL[x], +m.s[a].toFixed(1)])
+      .filter(([, v]) => v > 0)
+      .sort((a, b) => b[1] - a[1])
+      .slice(0, 6);
+    const read =
+      snapshot?.flavors[key]?.read ??
+      reads.get(key) ??
+      `${m.dish} at ${m.restaurant}. Reads as ${sentence(fl.slice(0, 5).map(([n]) => n.toLowerCase()))}.`;
+    flavors[key] = { read, fl };
+  }
+  return { wheel, flavors, next: [] };
+}
+
+type TnRated = { restaurant: string; dish: string; rating: number | null };
+
+/** A person's named plates, ratings on the 0-100 scale (a pre-2026 restaurant review carries 1-5 stars). */
+const tnRated = (posts: readonly WheelSource[]): TnRated[] =>
+  posts
+    .filter((p) => p.restaurant?.trim() && p.dishName?.trim() && !/forgot the name/i.test(p.dishName))
+    .map((p) => ({
+      restaurant: p.restaurant!.trim(),
+      dish: p.dishName!.trim(),
+      rating: typeof p.rating === "number" ? (p.ratingKind === "restaurant" ? p.rating * 20 : p.rating) : null,
+    }));
+
+/**
+ * The scored plates behind both the flavor wheel and Try next: one 41-flavor vector per post. `reads`
+ * holds the menu description for posts matched to a named dish on the restaurant's own menu, and
+ * `beenKeys` the restaurants of posts that could not be scored at all.
+ */
+async function tnPlatesFor(
+  userId: string,
+  rated: readonly TnRated[],
+): Promise<{ plates: TryNextPlate[]; beenKeys: string[]; reads: Map<string, string> }> {
+  const own = TRY_NEXT_DATA[userId];
+  const reads = new Map<string, string>();
+  /* Plates: the hand-scored vector where the account has one, otherwise the pool table's. */
+  const left = [...(own?.plates ?? [])];
+  const plates: TryNextPlate[] = [];
+  const lookup: { restaurant: string; dish: string; rating: number | null }[] = [];
+  for (const r of rated) {
+    const i = left.findIndex((m) => tnNorm(m.restaurant) === tnNorm(r.restaurant) && tnNorm(m.dish) === tnNorm(r.dish));
+    if (i >= 0) {
+      const [m] = left.splice(i, 1);
+      plates.push({ restaurant: r.restaurant, dish: r.dish, rating: r.rating, adj: m.rating === r.rating ? m.adj : undefined, s: m.s });
+    } else lookup.push(r);
+  }
+  const beenKeys: string[] = [];
+  if (lookup.length > 0) {
+    /* A post's flavor scores, best source first: the same dish at the same restaurant; the closest
+       named dish on that restaurant's menu; dishes with the same or a very similar name anywhere
+       (averaged); the average of that restaurant's menu. Free-typed names rarely match exactly, and
+       without these steps most people would have no profile at all. */
+    const idx = lookup.map((_, i) => i);
+    const rk = lookup.map((r) => tnNorm(r.restaurant));
+    const dk = lookup.map((r) => tnNorm(r.dish));
+    const [here, near] = await Promise.all([
+      sql`
+        SELECT q.i, t.s, t.description, similarity(t.dkey, q.dkey) AS sim
+        FROM unnest(${idx}::int[], ${rk}::text[], ${dk}::text[]) AS q(i, rkey, dkey)
+        JOIN try_next_pool t ON t.rkey = q.rkey`,
+      sql`
+        SELECT q.i, x.s, x.sim
+        FROM unnest(${idx}::int[], ${dk}::text[]) AS q(i, dkey)
+        CROSS JOIN LATERAL (
+          SELECT t.s, similarity(t.dkey, q.dkey) AS sim FROM try_next_pool t
+          WHERE t.dkey % q.dkey ORDER BY sim DESC, t.id LIMIT 6
+        ) x`.catch(() => []),
+    ]);
+    const vec = (x: unknown) => (x as unknown[]).map(Number);
+    const avg = (vs: number[][]) => vs[0].map((_, k) => vs.reduce((s, v) => s + v[k], 0) / vs.length);
+    const group = (rows: Record<string, unknown>[]) => {
+      const m = new Map<number, { s: number[]; sim: number; d: string }[]>();
+      for (const x of rows) {
+        const s = vec(x.s);
+        if (s.length !== 41) continue;
+        const l = m.get(Number(x.i)) ?? [];
+        l.push({ s, sim: Number(x.sim), d: typeof x.description === "string" ? x.description.trim() : "" });
+        m.set(Number(x.i), l);
+      }
+      return m;
+    };
+    const hereBy = group(here as Record<string, unknown>[]);
+    const nearBy = group(near as Record<string, unknown>[]);
+    lookup.forEach((r, i) => {
+      const h = (hereBy.get(i) ?? []).sort((x, y) => y.sim - x.sim);
+      const n = (nearBy.get(i) ?? []).sort((x, y) => y.sim - x.sim);
+      let s: number[] | null = null;
+      if (h[0] && h[0].sim >= 0.4) {
+        s = h[0].s;
+        if (h[0].d) reads.set(`${r.restaurant}|${r.dish}`, h[0].d);
+      }
+      else if (n[0] && n[0].sim >= 0.5) s = avg(n.filter((x) => x.sim >= n[0].sim - 0.1).map((x) => x.s));
+      else if (h.length > 0) s = avg(h.map((x) => x.s));
+      if (s) plates.push({ restaurant: r.restaurant, dish: r.dish, rating: r.rating, s });
+      else beenKeys.push(tnNorm(r.restaurant));
+    });
+  }
+  return { plates, beenKeys, reads };
+}
+
 /**
  * The person's Try next cards, or null when they cannot be computed (no plates with flavor scores, the
  * pool table is missing, any failure). Callers fall back to what they showed before.
@@ -5967,14 +6217,7 @@ export async function getTryNextFor(
 ): Promise<FlavorWheel["next"] | null> {
   try {
     const own = TRY_NEXT_DATA[userId];
-    const rated = posts
-      .filter((p) => p.restaurant?.trim() && p.dishName?.trim() && !/forgot the name/i.test(p.dishName))
-      .map((p) => ({
-        restaurant: p.restaurant!.trim(),
-        dish: p.dishName!.trim(),
-        rating:
-          typeof p.rating === "number" ? (p.ratingKind === "restaurant" ? p.rating * 20 : p.rating) : null,
-      }));
+    const rated = tnRated(posts);
     if (rated.length === 0) return null;
     const fb = own?.feedback ?? {};
     const sig = createHash("sha1")
@@ -5989,65 +6232,7 @@ export async function getTryNextFor(
       /* no cache table yet: compute every time */
     }
 
-    /* Plates: the hand-scored vector where the account has one, otherwise the pool table's. */
-    const left = [...(own?.plates ?? [])];
-    const plates: TryNextPlate[] = [];
-    const lookup: { restaurant: string; dish: string; rating: number | null }[] = [];
-    for (const r of rated) {
-      const i = left.findIndex((m) => tnNorm(m.restaurant) === tnNorm(r.restaurant) && tnNorm(m.dish) === tnNorm(r.dish));
-      if (i >= 0) {
-        const [m] = left.splice(i, 1);
-        plates.push({ restaurant: r.restaurant, dish: r.dish, rating: r.rating, adj: m.rating === r.rating ? m.adj : undefined, s: m.s });
-      } else lookup.push(r);
-    }
-    const beenKeys: string[] = [];
-    if (lookup.length > 0) {
-      /* A post's flavor scores, best source first: the same dish at the same restaurant; the closest
-         named dish on that restaurant's menu; dishes with the same or a very similar name anywhere
-         (averaged); the average of that restaurant's menu. Free-typed names rarely match exactly, and
-         without these steps most people would have no profile at all. */
-      const idx = lookup.map((_, i) => i);
-      const rk = lookup.map((r) => tnNorm(r.restaurant));
-      const dk = lookup.map((r) => tnNorm(r.dish));
-      const [here, near] = await Promise.all([
-        sql`
-          SELECT q.i, t.s, similarity(t.dkey, q.dkey) AS sim
-          FROM unnest(${idx}::int[], ${rk}::text[], ${dk}::text[]) AS q(i, rkey, dkey)
-          JOIN try_next_pool t ON t.rkey = q.rkey`,
-        sql`
-          SELECT q.i, x.s, x.sim
-          FROM unnest(${idx}::int[], ${dk}::text[]) AS q(i, dkey)
-          CROSS JOIN LATERAL (
-            SELECT t.s, similarity(t.dkey, q.dkey) AS sim FROM try_next_pool t
-            WHERE t.dkey % q.dkey ORDER BY sim DESC, t.id LIMIT 6
-          ) x`.catch(() => []),
-      ]);
-      const vec = (x: unknown) => (x as unknown[]).map(Number);
-      const avg = (vs: number[][]) => vs[0].map((_, k) => vs.reduce((s, v) => s + v[k], 0) / vs.length);
-      const group = (rows: Record<string, unknown>[]) => {
-        const m = new Map<number, { s: number[]; sim: number }[]>();
-        for (const x of rows) {
-          const s = vec(x.s);
-          if (s.length !== 41) continue;
-          const l = m.get(Number(x.i)) ?? [];
-          l.push({ s, sim: Number(x.sim) });
-          m.set(Number(x.i), l);
-        }
-        return m;
-      };
-      const hereBy = group(here as Record<string, unknown>[]);
-      const nearBy = group(near as Record<string, unknown>[]);
-      lookup.forEach((r, i) => {
-        const h = (hereBy.get(i) ?? []).sort((x, y) => y.sim - x.sim);
-        const n = (nearBy.get(i) ?? []).sort((x, y) => y.sim - x.sim);
-        let s: number[] | null = null;
-        if (h[0] && h[0].sim >= 0.4) s = h[0].s;
-        else if (n[0] && n[0].sim >= 0.5) s = avg(n.filter((x) => x.sim >= n[0].sim - 0.1).map((x) => x.s));
-        else if (h.length > 0) s = avg(h.map((x) => x.s));
-        if (s) plates.push({ restaurant: r.restaurant, dish: r.dish, rating: r.rating, s });
-        else beenKeys.push(tnNorm(r.restaurant));
-      });
-    }
+    const { plates, beenKeys } = await tnPlatesFor(userId, rated);
     if (plates.length === 0) return null;
 
     /* The dishes feedback names, whether or not they are eligible picks. */

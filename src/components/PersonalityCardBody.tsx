@@ -61,7 +61,7 @@ export function PersonalityCardBody({ flavor, stacked }: { flavor: PersonalityPr
             <span className="font-mono tabular-nums text-zinc-500">{formatLift(least.l)}</span>
           </p>
           <p className="mt-2 text-xs text-zinc-500">
-            <span className="font-mono tabular-nums">1.0x</span> is the average eater
+            <span className="font-mono tabular-nums">1.0x</span> is the average person
           </p>
         </div>
       </div>

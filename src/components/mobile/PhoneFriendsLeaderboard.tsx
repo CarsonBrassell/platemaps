@@ -173,7 +173,8 @@ export function PhoneFriendsLeaderboard({
   you,
   profileHref,
   accountHref,
-  onRemove,
+  onAskRemove,
+  onConfirmRemove,
   confirmingId,
   onCancelConfirm,
   busyId,
@@ -184,8 +185,9 @@ export function PhoneFriendsLeaderboard({
   profileHref: (id: string) => string;
   /** Where your own seat leads. */
   accountHref: string;
-  /** Two-tap removal, owned by the screen: first call arms, second removes. */
-  onRemove: (id: string) => void;
+  /** Removal, owned by the screen: the first opens a seat's confirm bubble, the second removes. */
+  onAskRemove: (id: string) => void;
+  onConfirmRemove: (id: string) => void;
   confirmingId: string | null;
   onCancelConfirm: (id: string) => void;
   busyId: string | null;
@@ -276,7 +278,7 @@ export function PhoneFriendsLeaderboard({
     movement,
     reduced,
     landed,
-    manage: { on: manage, confirmingId, busyId, onRemove, onCancelConfirm },
+    manage: { on: manage, confirmingId, busyId, onAskRemove, onConfirmRemove, onCancelConfirm },
   };
 
   const top = seats.slice(0, 3);

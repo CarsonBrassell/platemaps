@@ -1,12 +1,13 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { Header } from "@/components/Header";
 import { PointsBadge } from "@/components/feed/PointsBadge";
 import { useAuth } from "@/lib/auth";
 import { initials } from "@/lib/format";
 import { VerifiedBadge } from "@/components/VerifiedBadge";
+import { ConfirmBubble, firstName } from "@/components/ConfirmBubble";
 import {
   FRIENDS_KEPT,
   LONG_LIST_FOLD_AT,
@@ -44,6 +45,57 @@ function Avatar({ name, avatarUrl }: { name: string; avatarUrl?: string }) {
 }
 
 /**
+ * A friend row's Remove: a tap opens a confirm bubble pointing at it ("Remove
+ * Sam?"), and only the bubble's own Remove acts. Tapping Remove again while
+ * it's open closes it, so a double-tap can't remove anybody.
+ */
+function FriendRemoveButton({
+  friend,
+  open,
+  busy,
+  onAsk,
+  onConfirm,
+  onCancel,
+}: {
+  friend: Friend;
+  open: boolean;
+  busy: boolean;
+  onAsk: () => void;
+  onConfirm: () => void;
+  onCancel: () => void;
+}) {
+  const ref = useRef<HTMLButtonElement>(null);
+  const name = firstName(friend.name);
+  return (
+    <>
+      <button
+        ref={ref}
+        type="button"
+        onClick={onAsk}
+        disabled={busy}
+        aria-haspopup="dialog"
+        aria-expanded={open}
+        aria-label={`Remove ${friend.name}`}
+        className="min-h-11 shrink-0 rounded-full bg-pm-grey-tint px-4 text-xs font-medium text-pm-grey-text transition-colors hover:text-zinc-900 disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pm-orange"
+      >
+        Remove
+      </button>
+      <ConfirmBubble
+        open={open}
+        anchorRef={ref}
+        title={`Remove ${name}?`}
+        body={`You'd need to send ${name} a new request to add them back.`}
+        busy={busy}
+        busyLabel="Removing…"
+        onConfirm={onConfirm}
+        onCancel={onCancel}
+        bottomInset="var(--friends-nav-space, 0px)"
+      />
+    </>
+  );
+}
+
+/**
  * Everything about who you know, on one screen — and nothing else. Requests to
  * answer, and the people you've already added.
  *
@@ -66,7 +118,7 @@ export default function FriendsPage() {
   const [outgoing, setOutgoing] = useState<FriendRequest[]>([]);
   const [query, setQuery] = useState("");
   const [busyId, setBusyId] = useState<string | null>(null);
-  /** Which friend has been tapped once for removal — see the two-step note. */
+  /** Whose remove-confirm bubble is open — one at a time. */
   const [confirmingId, setConfirmingId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -110,17 +162,14 @@ export default function FriendsPage() {
     }
   }
 
-  /* Two taps, not a browser confirm(): removing someone is quiet and
+  /* A confirm bubble, not a browser confirm(): removing someone is quiet and
      irreversible from this side — they'd have to be requested again — and a
-     native dialog on a phone is a modal you dismiss without reading. */
+     native dialog on a phone is a modal you dismiss without reading. Not
+     optimistic: the row (and the bubble anchored to it) stays, buttons
+     disabled, until the server answers — then the row goes. */
   async function remove(userId: string) {
-    if (confirmingId !== userId) {
-      setConfirmingId(userId);
-      return;
-    }
+    if (busyId) return;
     setBusyId(userId);
-    const snapshot = friends;
-    setFriends((prev) => (prev ? prev.filter((f) => f.id !== userId) : prev));
     try {
       const res = await fetch("/api/friends", {
         method: "DELETE",
@@ -128,8 +177,8 @@ export default function FriendsPage() {
         body: JSON.stringify({ userId }),
       });
       if (!res.ok) throw new Error("failed");
+      setFriends((prev) => (prev ? prev.filter((f) => f.id !== userId) : prev));
     } catch {
-      setFriends(snapshot);
       setError("Couldn't remove that friend.");
     } finally {
       setBusyId(null);
@@ -158,7 +207,9 @@ export default function FriendsPage() {
   const outgoingFold = useFoldedList(outgoing, FRIENDS_KEPT, false, LONG_LIST_FOLD_AT);
 
   return (
-    <div className="mx-auto w-full max-w-7xl pb-12">
+    // --friends-nav-space: what MobileNav covers below xl (matches globals.css),
+    // so a confirm bubble on the last row flips above instead of hiding under it.
+    <div className="mx-auto w-full max-w-7xl pb-12 [--friends-nav-space:calc(73px+env(safe-area-inset-bottom))] xl:[--friends-nav-space:0px]">
       <Header />
 
       <div className="mx-auto w-full max-w-2xl px-4 sm:px-6">
@@ -392,24 +443,18 @@ export default function FriendsPage() {
                       </span>
                       <PointsBadge points={friend.points} className="mt-0.5" />
                     </Link>
-                    <button
-                      type="button"
-                      onClick={() => remove(friend.id)}
-                      onBlur={() => setConfirmingId((id) => (id === friend.id ? null : id))}
-                      disabled={busyId === friend.id}
-                      aria-label={
-                        confirmingId === friend.id
-                          ? `Confirm removing ${friend.name}`
-                          : `Remove ${friend.name}`
+                    <FriendRemoveButton
+                      friend={friend}
+                      open={confirmingId === friend.id}
+                      busy={busyId === friend.id}
+                      onAsk={() =>
+                        setConfirmingId((cur) => (cur === friend.id ? null : friend.id))
                       }
-                      className={`min-h-11 shrink-0 rounded-full px-4 text-xs font-medium transition-colors disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pm-orange ${
-                        confirmingId === friend.id
-                          ? "bg-pm-orange text-[#F7F4EC]"
-                          : "bg-pm-grey-tint text-pm-grey-text hover:text-zinc-900"
-                      }`}
-                    >
-                      {confirmingId === friend.id ? "Confirm" : "Remove"}
-                    </button>
+                      onConfirm={() => remove(friend.id)}
+                      onCancel={() =>
+                        setConfirmingId((cur) => (cur === friend.id ? null : cur))
+                      }
+                    />
                   </li>
                 ))}
               </ul>

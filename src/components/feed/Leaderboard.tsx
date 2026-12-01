@@ -83,7 +83,7 @@ export function Leaderboard({
           id="leaderboard-heading"
           className="font-display mt-1 text-xl font-semibold text-zinc-900"
         >
-          Top Eaters
+          Top Posters
         </h2>
         <p className="mt-0.5 text-xs text-zinc-500">Served daily, ranked by Plate Points</p>
       </header>

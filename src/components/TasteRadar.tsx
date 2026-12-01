@@ -105,7 +105,7 @@ export function TasteRadar({
       >
         <desc>
           {average
-            ? `How ${them ? "each of you eats" : "you eat"} against the average eater, 1x is average. ${summary}.`
+            ? `How ${them ? "each of you eats" : "you eat"} against the average person, 1x is average. ${summary}.`
             : `Share of ${them ? "each person's" : "your"} posts by cuisine. ${summary}.`}
         </desc>
 
@@ -230,7 +230,7 @@ export function TasteRadar({
             <svg width="26" height="10" aria-hidden="true">
               <line x1="0" y1="5" x2="26" y2="5" className="stroke-zinc-400" strokeWidth={1.25} strokeDasharray="3 3" />
             </svg>
-            Average eater
+            Average person
           </li>
         ) : (
           <li className="font-mono text-zinc-600">Outer ring {axisMax}%</li>

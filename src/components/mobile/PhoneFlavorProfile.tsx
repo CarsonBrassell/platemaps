@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { RankRing } from "@/components/RankRing";
+import { RankLadderModal } from "@/components/RankLadderModal";
 import { ProfileShelves, useRollCallArrival, type ShelfPost } from "@/components/ProfileShelves";
 import { SettingsIcon } from "@/components/icons";
 import { VerifiedBadge } from "@/components/VerifiedBadge";
@@ -124,6 +125,7 @@ export function PhoneFlavorProfile({ settingsHref, footer }: { settingsHref: str
   const [data, setData] = useState<FlavorWheel | null>(null);
   const [eater, setEater] = useState<EaterType | null>(null);
   const [wheelOpen, setWheelOpen] = useState(false);
+  const [ladderOpen, setLadderOpen] = useState(false);
   const [tried, setTried] = useState<Set<string>>(new Set());
   const [asking, setAsking] = useState<string | null>(null);
   const router = useRouter();
@@ -206,7 +208,7 @@ export function PhoneFlavorProfile({ settingsHref, footer }: { settingsHref: str
               </Link>
             </div>
             <div className="mt-4">
-              <RankRing points={arrival.displayPoints} />
+              <RankRing points={arrival.displayPoints} onOpenLadder={() => setLadderOpen(true)} />
             </div>
             {postsReady && (
               <div className="mt-2 flex justify-center gap-4 text-[12.5px] text-zinc-600">
@@ -220,6 +222,7 @@ export function PhoneFlavorProfile({ settingsHref, footer }: { settingsHref: str
         <div className="mt-10">
           <RankRing
             points={arrival.displayPoints}
+            onOpenLadder={() => setLadderOpen(true)}
             identity={
               <>
                 <Link href={settingsHref} aria-label="Settings" className="absolute right-2 top-2 flex h-11 w-11 items-center justify-center rounded-full text-pm-grey-text transition-colors hover:bg-pm-grey-tint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pm-orange">
@@ -286,6 +289,7 @@ export function PhoneFlavorProfile({ settingsHref, footer }: { settingsHref: str
           </RankRing>
         </div>
         )}
+        {ladderOpen && <RankLadderModal points={arrival.displayPoints} onClose={() => setLadderOpen(false)} />}
       </section>
 
       <div className={v2 ? "pt-4" : "pt-5"}>

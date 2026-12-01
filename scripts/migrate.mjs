@@ -1459,6 +1459,30 @@ const statements = [
   // Notification center: when the user last opened the platter. Anything newer
   // than this counts as unread; NULL means never opened (everything unread).
   `ALTER TABLE users ADD COLUMN IF NOT EXISTS notifications_seen_at TIMESTAMPTZ`,
+  // Visit log (lib/db.ts `recordVisit`): one row per user per Pacific day the
+  // signed-in app was opened, written by the /api/auth/me heartbeat. Exists
+  // so "who came back" is a count and not a guess from logins and posts.
+  // Nothing in the app reads it.
+  `CREATE TABLE IF NOT EXISTS user_visits (
+    user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    day DATE NOT NULL,
+    first_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+    last_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+    opens INTEGER NOT NULL DEFAULT 1,
+    PRIMARY KEY (user_id, day)
+  )`,
+  `CREATE INDEX IF NOT EXISTS user_visits_day_idx ON user_visits (day)`,
+  // Notification center per-row read state (lib/db.ts markNotificationsRead).
+  // `key` is the center's row key (`up:<postId>`, `comment:<id>`, ...). A row
+  // is unread while its newest event is newer than both this read_at and
+  // users.notifications_seen_at, so a new upvote re-opens a read plate row.
+  // "Mark all read" moves the floor and deletes the user's rows here.
+  `CREATE TABLE IF NOT EXISTS notification_reads (
+    user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    key TEXT NOT NULL,
+    read_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+    PRIMARY KEY (user_id, key)
+  )`,
   // Sign in with Apple / Google (src/lib/oauth). An account made that way has
   // no password, so the column stops being NOT NULL; NULL means "no password"
   // and the login route refuses a password for it outright. No NULL row

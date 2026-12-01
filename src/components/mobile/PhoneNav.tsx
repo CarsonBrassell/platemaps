@@ -4,7 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useQueryParams } from "@/lib/queryString";
-import { NavDot } from "@/components/NavDot";
+import { NavDot, NotificationCount } from "@/components/NavDot";
 import { COACH_KEYS } from "@/components/MobileNav";
 import { useNavAlerts } from "@/lib/navAlerts";
 import { useAuth } from "@/lib/auth";
@@ -46,13 +46,15 @@ export function parseNavVariant(raw: string | string[] | undefined): NavVariant 
   return NAV_VARIANTS.includes(value as NavVariant) ? (value as NavVariant) : DEFAULT_VARIANT;
 }
 
-/* `dot` names the useNavAlerts slot the row watches, same two slots the web
-   header and MobileNav watch. One alert model, three renderings. */
+/* `dot` names the useNavAlerts slot the row watches (Friends), same as the web
+   header and MobileNav. Profile carries the unread notification count
+   instead (`count`), from the same store as the feed's bell. */
 type Slot = {
   href: string;
   label: string;
   Icon: typeof UsersIcon;
-  dot?: { slot: "friends" | "profile"; label: string };
+  dot?: { slot: "friends"; label: string };
+  count?: true;
 };
 
 const SLOTS: readonly Slot[] = [
@@ -68,7 +70,7 @@ const SLOTS: readonly Slot[] = [
     href: "/m/account",
     label: "Profile",
     Icon: UserIcon,
-    dot: { slot: "profile", label: "You have new activity on your plates" },
+    count: true,
   },
 ];
 
@@ -103,7 +105,9 @@ export function PhoneNav({ variant = DEFAULT_VARIANT }: { variant?: NavVariant }
     pathname === href || (href !== "/m" && pathname.startsWith(`${href}/`));
 
   const dotFor = (slot: Slot) =>
-    slot.dot && alerts[slot.dot.slot] ? (
+    slot.count ? (
+      <NotificationCount className="absolute -right-2.5 -top-1.5" />
+    ) : slot.dot && alerts[slot.dot.slot] ? (
       <NavDot label={slot.dot.label} className="absolute -right-1 -top-0.5" />
     ) : null;
 

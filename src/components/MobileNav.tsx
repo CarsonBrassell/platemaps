@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { NavAlerts } from "@/lib/navAlerts";
-import { NavDot } from "@/components/NavDot";
+import { NavDot, NotificationCount } from "@/components/NavDot";
 import { HomeIcon, CompassIcon, UsersIcon, UserIcon, PlusIcon } from "@/components/icons";
 
 /**
@@ -47,13 +47,13 @@ const RIGHT = [
     href: "/account",
     label: "Profile",
     Icon: UserIcon,
-    dot: { slot: "profile", label: "You have new activity on your plates" },
+    // No dot: Profile shows the unread notification count instead.
   },
 ] as const satisfies ReadonlyArray<{
   href: string;
   label: string;
   Icon: typeof UsersIcon;
-  dot: { slot: keyof NavAlerts; label: string };
+  dot?: { slot: keyof NavAlerts; label: string };
 }>;
 
 type Slot = (typeof LEFT)[number] | (typeof RIGHT)[number];
@@ -103,6 +103,9 @@ export function MobileNav({ alerts }: { alerts: NavAlerts }) {
           <Icon className="h-6 w-6" />
           {dot && alerts[dot.slot] && (
             <NavDot label={dot.label} className="absolute -right-1 -top-0.5" />
+          )}
+          {href === "/account" && (
+            <NotificationCount className="absolute -right-2.5 -top-1.5" />
           )}
         </span>
         {label}

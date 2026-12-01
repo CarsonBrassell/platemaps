@@ -15,6 +15,7 @@ import { signInHrefFor } from "@/lib/signInGate";
 import { initials } from "@/lib/format";
 import { PlateStarIcon } from "@/components/icons";
 import { RankInsignia } from "@/components/RankInsignia";
+import { RankLadderButton } from "@/components/RankLadderButton";
 import { rankFor } from "@/lib/ranks";
 import { ProfileFriendButton } from "@/components/ProfileFriendButton";
 import { ProfileBlockButton } from "@/components/ProfileBlockButton";
@@ -105,10 +106,16 @@ export default async function PublicProfilePage({
             title names it, because a wreath alone is a puzzle; the raw total
             follows underneath for anyone who wants the number.
             Thresholds and the leaderboard's unrelated other "rank": lib/ranks.ts. */}
-        <div className="mt-5 flex flex-col items-center">
+        {/* Tapping the crest or title opens every rank (RankLadderModal). */}
+        <RankLadderButton
+          points={profile.points}
+          name={profile.name}
+          rankTitle={rank.title}
+          className="mx-auto mt-5 flex w-fit flex-col items-center rounded-2xl px-4 py-1"
+        >
           <RankInsignia rank={rank.key} size={76} />
-          <p className="mt-2 font-display text-lg font-semibold text-zinc-900">{rank.title}</p>
-        </div>
+          <span className="mt-2 font-display text-lg font-semibold text-zinc-900">{rank.title}</span>
+        </RankLadderButton>
 
         <div className="mx-auto mt-3 inline-flex items-center gap-2 rounded-full bg-pm-grey-tint px-4 py-1.5">
           <PlateStarIcon className="h-4 w-5 text-zinc-500" />

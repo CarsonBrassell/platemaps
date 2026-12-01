@@ -92,7 +92,7 @@ export function PhoneFriendsScreen() {
   const [query, setQuery] = useState("");
   const [sheetOpen, setSheetOpen] = useState(false);
   const [busyId, setBusyId] = useState<string | null>(null);
-  /** Which friend has been tapped once for removal — see the two-step note. */
+  /** Whose remove-confirm bubble is open — one at a time. */
   const [confirmingId, setConfirmingId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -139,17 +139,21 @@ export function PhoneFriendsScreen() {
     }
   }
 
-  /* Two taps, not a browser confirm(): removing someone is quiet and
+  /* A confirm bubble, not a browser confirm(): removing someone is quiet and
      irreversible from this side — they'd have to be requested again — and a
-     native dialog on a phone is a modal you dismiss without reading. */
+     native dialog on a phone is a modal you dismiss without reading. The
+     bubble points at the row, so you can see whom you're removing. Tapping
+     Remove again while it's open closes it rather than confirming, so a
+     double-tap can't remove anybody. */
+  function askRemove(userId: string) {
+    setConfirmingId((cur) => (cur === userId ? null : userId));
+  }
+
+  /* Not optimistic: the row (and the bubble anchored to it) stays, buttons
+     disabled, until the server answers — then the row goes. */
   async function remove(userId: string) {
-    if (confirmingId !== userId) {
-      setConfirmingId(userId);
-      return;
-    }
+    if (busyId) return;
     setBusyId(userId);
-    const snapshot = friends;
-    setFriends((prev) => (prev ? prev.filter((f) => f.id !== userId) : prev));
     try {
       const res = await fetch("/api/friends", {
         method: "DELETE",
@@ -157,8 +161,8 @@ export function PhoneFriendsScreen() {
         body: JSON.stringify({ userId }),
       });
       if (!res.ok) throw new Error("failed");
+      setFriends((prev) => (prev ? prev.filter((f) => f.id !== userId) : prev));
     } catch {
-      setFriends(snapshot);
       setError("Couldn't remove that friend.");
     } finally {
       setBusyId(null);
@@ -286,7 +290,8 @@ export function PhoneFriendsScreen() {
                   you={account}
                   profileHref={profileHref}
                   accountHref={to("/m/account")}
-                  onRemove={remove}
+                  onAskRemove={askRemove}
+                  onConfirmRemove={remove}
                   confirmingId={confirmingId}
                   onCancelConfirm={(id) => setConfirmingId((cur) => (cur === id ? null : cur))}
                   busyId={busyId}
