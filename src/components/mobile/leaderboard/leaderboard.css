@@ -1,4 +1,4 @@
-/* Friends' Table (PhoneFriendsLeaderboard) — every class is `lb-` prefixed
+/* Leaderboard (PhoneFriendsLeaderboard) — every class is `lb-` prefixed
    and only animates transform / opacity. `--lb-delay` staggers entrances.
    Reduced motion collapses all of it at the bottom of this file. */
 
@@ -7,29 +7,11 @@
   --lb-out: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-/* ---- Cover: a slow light sweep across the charcoal head ---------------- */
-.lb-cover-sweep {
-  position: absolute;
-  inset: -40% auto -40% 0;
-  width: 40%;
-  background: linear-gradient(100deg, transparent, rgb(201 89 31 / 0.28), transparent);
-  transform: translateX(-120%) skewX(-12deg);
-  animation: lb-sweep 4.5s var(--lb-out) 0.4s infinite;
-  pointer-events: none;
-}
-@keyframes lb-sweep {
-  0% { transform: translateX(-120%) skewX(-12deg); }
-  45%, 100% { transform: translateX(380%) skewX(-12deg); }
-}
-
 /* ---- Podium ------------------------------------------------------------ */
 .lb-plinth {
   transform-origin: 50% 100%;
   animation: lb-rise 0.75s var(--lb-spring) var(--lb-delay, 0ms) both;
 }
-.lb-plinth-1 { background: var(--pm-orange); }
-.lb-plinth-2 { background: var(--pm-charcoal); }
-.lb-plinth-3 { background: var(--pm-charcoal-light); }
 @keyframes lb-rise {
   from { transform: scaleY(0); }
   to { transform: scaleY(1); }
@@ -42,19 +24,6 @@
   0% { opacity: 0; transform: translateY(-36px) scale(0.4); }
   60% { opacity: 1; }
   100% { opacity: 1; transform: none; }
-}
-
-.lb-halo {
-  position: absolute;
-  inset: -14px;
-  border-radius: 9999px;
-  background: radial-gradient(circle, rgb(201 89 31 / 0.55) 0%, rgb(201 89 31 / 0.18) 45%, transparent 70%);
-  animation: lb-halo 2.4s ease-in-out 1s infinite;
-  pointer-events: none;
-}
-@keyframes lb-halo {
-  0%, 100% { opacity: 0.55; transform: scale(0.92); }
-  50% { opacity: 1; transform: scale(1.12); }
 }
 
 .lb-crown {
@@ -143,23 +112,6 @@
   100% { opacity: 1; transform: scale(1); }
 }
 
-.lb-panel-in {
-  transform-origin: 50% 0;
-  animation: lb-panel-in 0.32s var(--lb-out) both;
-}
-@keyframes lb-panel-in {
-  from { opacity: 0; transform: translateY(-8px) scaleY(0.92); }
-}
-
-.lb-bar {
-  transform-origin: 0 50%;
-  transform: scaleX(var(--lb-scale, 0));
-  animation: lb-bar 0.9s var(--lb-out) 0.15s both;
-}
-@keyframes lb-bar {
-  from { transform: scaleX(0); }
-}
-
 /* ---- Rival callout ----------------------------------------------------- */
 .lb-callout {
   animation: lb-callout-in 0.7s var(--lb-spring) 0.15s both;
@@ -174,88 +126,6 @@
 @keyframes lb-num {
   0% { opacity: 0; transform: scale(2.2) rotate(-8deg); }
   100% { opacity: 1; transform: none; }
-}
-
-.lb-target {
-  position: absolute;
-  inset: -5px;
-  border-radius: 9999px;
-  border: 2px dashed var(--pm-orange);
-  animation: lb-spin 9s linear infinite;
-}
-@keyframes lb-spin {
-  to { transform: rotate(360deg); }
-}
-
-.lb-pip {
-  width: 18px;
-  height: 18px;
-  border-radius: 9999px;
-  background: #fff;
-  box-shadow: inset 0 0 0 2px var(--pm-orange), inset 0 0 0 5px #fff, inset 0 0 0 9px var(--pm-orange-border);
-  animation: lb-pip 0.45s var(--lb-spring) var(--lb-delay, 0ms) both;
-}
-@keyframes lb-pip {
-  from { opacity: 0; transform: scale(0) translateY(10px); }
-}
-.lb-pip-flag {
-  animation: lb-gain 0.5s var(--lb-spring) 1.2s both;
-}
-
-.lb-cta {
-  position: relative;
-  overflow: hidden;
-  transition: scale 0.15s;
-  animation: lb-nudge 3.6s ease-in-out 2.2s infinite;
-}
-.lb-cta:active {
-  scale: 0.96;
-}
-.lb-cta::after {
-  content: "";
-  position: absolute;
-  inset: 0 auto 0 0;
-  width: 35%;
-  background: linear-gradient(100deg, transparent, rgb(247 244 236 / 0.45), transparent);
-  transform: translateX(-120%) skewX(-15deg);
-  animation: lb-shine 3.6s ease-in-out 2.2s infinite;
-  pointer-events: none;
-}
-@keyframes lb-nudge {
-  0%, 70%, 100% { transform: scale(1); }
-  76% { transform: scale(1.05) rotate(-1deg); }
-  82% { transform: scale(0.98) rotate(1deg); }
-  88% { transform: scale(1.02); }
-}
-@keyframes lb-shine {
-  0%, 60% { transform: translateX(-120%) skewX(-15deg); }
-  85%, 100% { transform: translateX(330%) skewX(-15deg); }
-}
-
-/* ---- Movement banner --------------------------------------------------- */
-.lb-banner {
-  animation: lb-banner-in 0.75s var(--lb-spring) 0.2s both;
-}
-@keyframes lb-banner-in {
-  0% { opacity: 0; transform: translateY(-18px) scale(0.85); }
-  100% { opacity: 1; transform: none; }
-}
-.lb-banner-lost {
-  animation: lb-banner-in 0.6s var(--lb-spring) 0.2s both, lb-shake 0.5s ease-in-out 0.85s;
-}
-@keyframes lb-shake {
-  0%, 100% { transform: translateX(0); }
-  20% { transform: translateX(-6px); }
-  40% { transform: translateX(5px); }
-  60% { transform: translateX(-3px); }
-  80% { transform: translateX(2px); }
-}
-.lb-arrow-up {
-  animation: lb-arrow 1s ease-in-out 0.8s 3;
-}
-@keyframes lb-arrow {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-5px); }
 }
 
 /* ---- Sparks ------------------------------------------------------------ */
@@ -306,8 +176,6 @@
     transition-duration: 0.01ms !important;
   }
   .lb-sparks,
-  .lb-cover-sweep,
-  .lb-cta::after,
   .lb-you::after,
   .lb-you-ring::after {
     display: none;

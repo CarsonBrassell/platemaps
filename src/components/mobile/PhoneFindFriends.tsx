@@ -4,7 +4,6 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { avatarPalette, initials } from "@/lib/format";
-import { PhoneSectionLabel } from "@/components/mobile/PhoneSectionLabel";
 import { VerifiedBadge } from "@/components/VerifiedBadge";
 import { askForPushInContext } from "@/lib/pushClient";
 import { ChevronIcon } from "@/components/icons";
@@ -111,7 +110,15 @@ export function PhoneFindFriends({
   incomingIds,
   outgoingIds,
   onSent,
+  query,
+  onQueryChange,
+  trailing,
 }: {
+  /** Controlled by the screen, which hides the leaderboard while it is non-empty. */
+  query: string;
+  onQueryChange: (q: string) => void;
+  /** Sits beside the field in the same row (the Requests pill). */
+  trailing?: ReactNode;
   viewerId: string;
   friends: FriendLite[];
   friendIds: string[];
@@ -122,7 +129,7 @@ export function PhoneFindFriends({
   const router = useRouter();
   const { account } = useAuth();
   const contactsOn = account?.contactsAvailable === true;
-  const [query, setQuery] = useState("");
+  const setQuery = onQueryChange;
   const searchRef = useRef<HTMLInputElement>(null);
   // Null until the plugin has answered; the row waits rather than flashing in.
   const [contactsSupport, setContactsSupport] = useState<ContactsSupport | null>(null);
@@ -290,12 +297,9 @@ export function PhoneFindFriends({
         if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setFocused(false);
       }}
     >
-      <PhoneSectionLabel>Find friends</PhoneSectionLabel>
-      {/* Warm tone instead of plain white — a small echo of the hero and
-          leaderboard cards above and below it, rather than a bare pill
-          floating on cream. */}
+      <div className="mb-2 flex items-center gap-2">
       <div
-        className={`mb-2 flex min-h-11 items-center gap-2.5 rounded-full bg-[var(--pm-tone-2)] px-4 focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-pm-orange`}
+        className={`flex min-h-11 min-w-0 flex-1 items-center gap-2.5 rounded-full bg-white px-4 focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-pm-orange`}
       >
         <svg
           width="16"
@@ -324,7 +328,7 @@ export function PhoneFindFriends({
               setQuery("");
             }
           }}
-          placeholder="Search names or @usernames"
+          placeholder="Search or add friends"
           aria-label="Search people by name or username"
           autoComplete="off"
           autoCapitalize="none"
@@ -343,6 +347,8 @@ export function PhoneFindFriends({
             <CloseIcon />
           </button>
         )}
+      </div>
+      {trailing}
       </div>
 
       {trimmed ? (
@@ -403,8 +409,10 @@ export function PhoneFindFriends({
             </div>
           )}
 
-          {contactsOn && contactsSupport !== null && contactsSupport !== "unsupported" && (
-            /* One button, and deliberately not orange-filled: the primary
+          {focused && contactsOn && contactsSupport !== null && contactsSupport !== "unsupported" && (
+            /* Behind `focused` like recents and suggestions: at rest this screen is
+               the search row and the leaderboard, nothing between them.
+               One button, and deliberately not orange-filled: the primary
                action on this screen stays the Add pills. */
             <button
               type="button"
@@ -443,9 +451,11 @@ export function PhoneFindFriends({
             </button>
           )}
 
-          <FindableQuestion title="Let people find you from their contacts?" className="mb-3" />
+          {focused && (
+            <FindableQuestion title="Let people find you from their contacts?" className="mb-3" />
+          )}
 
-          {visibleSuggestions.length > 0 && (
+          {focused && visibleSuggestions.length > 0 && (
             <div className="mb-2">
               <p className="mono-label mb-1.5 mt-1 pl-1 text-pm-grey-text">People you may know</p>
               <ul className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
@@ -598,7 +608,7 @@ export function StatusOrAdd({
 }) {
   if (status === "friend") return <span className="mono-label shrink-0 text-zinc-500">Friends</span>;
   if (status === "incoming")
-    return <span className="mono-label shrink-0 text-zinc-500">Respond below</span>;
+    return <span className="mono-label shrink-0 text-zinc-500">In requests</span>;
   if (status === "requested")
     return <span className="mono-label shrink-0 text-zinc-500">Requested</span>;
   return (

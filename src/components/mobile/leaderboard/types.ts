@@ -30,4 +30,15 @@ export type BoardCtx = {
   reduced: boolean;
   /** The viewer's climb animation has landed — time for sparks. */
   landed: boolean;
+  /** Remove-a-friend controls, shown only while Manage is on. */
+  manage: ManageCtx;
+};
+
+/** Manage mode: the per-seat Remove / Confirm control (see `RemoveButton`). */
+export type ManageCtx = {
+  on: boolean;
+  confirmingId: string | null;
+  busyId: string | null;
+  onRemove: (id: string) => void;
+  onCancelConfirm: (id: string) => void;
 };

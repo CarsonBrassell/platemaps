@@ -1,5 +1,5 @@
 import { del } from "@vercel/blob";
-import { randomUUID } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 import type { MatchedDish, Restaurant, RestaurantView } from "@/data/restaurantTypes";
 import type { Dish } from "@/data/dishes";
 import type { PriceBand } from "@/data/priceBands";
@@ -48,6 +48,9 @@ import { sql } from "@/lib/sqlClient";
 import { uniqueViolationConstraint } from "@/lib/uniqueViolation";
 import { buildLiveWheel, MIN_PLATES, type WheelPlate } from "@/lib/flavorWheelLive";
 import { FLAVOR_WHEELS, type FlavorWheel } from "@/lib/flavorWheelSnapshots";
+import { isForMeUser } from "@/lib/forMeGate";
+import { norm as tnNorm, prepTryNext, rankTryNext, TRY_NEXT_VERSION, type PoolRow, type TryNextPlate } from "@/lib/tryNext";
+import { TRY_NEXT_DATA, WHEEL_CONSTS } from "@/lib/tryNextData";
 import { eaterTypeOf, type EaterRow, type EaterType } from "@/lib/eaterType";
 import {
   applyOpToPrefs,
@@ -1284,9 +1287,17 @@ const foldDishName = (s: string) =>
 export async function getFlavorWheelFor(
   userId: string,
   posts: readonly WheelSource[],
+  opts: { withNext?: boolean } = {},
 ): Promise<FlavorWheel | null> {
+  /* Computed Try next (getTryNextFor): the owner's own view only, and only for the gated accounts. Any
+     failure or an empty answer keeps what was shown before. */
+  const auto = async () =>
+    opts.withNext && (TRY_NEXT_AUTO_EVERYONE || isForMeUser(userId)) ? ((await getTryNextFor(userId, posts)) ?? []) : [];
   const snapshot = FLAVOR_WHEELS[userId];
-  if (snapshot) return snapshot;
+  if (snapshot) {
+    const next = await auto();
+    return next.length > 0 ? { ...snapshot, next } : snapshot;
+  }
   try {
     const named = posts.filter((p) => p.dishName?.trim() && p.restaurant?.trim());
     if (named.length < MIN_PLATES) return null;
@@ -1307,7 +1318,10 @@ export async function getFlavorWheelFor(
       /* A pre-2026 restaurant review carries 1-5 stars; the wheel reads 0-100. */
       rating: typeof p.rating === "number" ? (p.ratingKind === "restaurant" ? p.rating * 20 : p.rating) : null,
     }));
-    return buildLiveWheel(plates);
+    const live = buildLiveWheel(plates);
+    if (!live) return live;
+    const next = await auto();
+    return next.length > 0 ? { ...live, next } : live;
   } catch {
     return null;
   }
@@ -1315,26 +1329,39 @@ export async function getFlavorWheelFor(
 
 /**
  * A person's flavor personality (lib/eaterType.ts: "The Challenger" and the
- * like), computed from their posts, oldest first.
+ * like), read off their flavor wheel.
  *
  * The same read `/api/account/flavor-wheel` makes for the caller, for the
  * public profile on the phone, which names the type under the person's card.
- * It returns the type and nothing it was computed from. Null when they have
- * no flavor signal yet, and null rather than a throw if the read fails: the
- * profile draws without it.
+ * It builds the wheel from all of their posts, the way that route does, and
+ * hands back the type's key and name and nothing it was computed from: the
+ * reading (which names the flavors they lean toward), `because` and `streak`
+ * are blanked here, because those are the owner's to see. Null when the wheel
+ * cannot support a type yet, and null rather than a throw if the read fails:
+ * the profile draws without it.
  */
 export async function getEaterTypeFor(userId: string): Promise<EaterType | null> {
   try {
     const rows = (await sql`
-      SELECT p.dish_name, p.rating, p.restaurant_id, p.restaurant_lat lat, p.restaurant_lng lng,
-             r.cuisine, d.place_count
+      SELECT p.dish_name, p.rating, p.rating_kind, p.text, p.restaurant, p.restaurant_id, r.cuisine
       FROM posts p
       LEFT JOIN restaurants r ON r.id = p.restaurant_id
-      LEFT JOIN dish_names d ON d.name = p.dish_name_folded
       WHERE p.user_id = ${userId}
       ORDER BY p.created_at
-    `) as EaterRow[];
-    return eaterTypeOf(rows);
+    `) as (EaterRow & { rating: number | string | null; rating_kind: string | null; text: string | null; restaurant: string | null })[];
+    const wheel = await getFlavorWheelFor(
+      userId,
+      rows.map((r) => ({
+        restaurant: r.restaurant,
+        restaurantId: r.restaurant_id,
+        dishName: r.dish_name,
+        text: r.text,
+        rating: r.rating == null ? null : Number(r.rating),
+        ratingKind: r.rating_kind,
+      })),
+    );
+    const type = eaterTypeOf(wheel?.wheel, rows);
+    return type && { ...type, read: "", because: [], streak: null };
   } catch {
     return null;
   }
@@ -5890,4 +5917,201 @@ export async function getNotificationsSeenAt(userId: string): Promise<string | n
 
 export async function markNotificationsSeen(userId: string): Promise<void> {
   await sql`UPDATE users SET notifications_seen_at = now() WHERE id = ${userId}`;
+}
+
+/**
+ * Try next, computed from the person's own plates (2026-11-30, SPEC probe/for-me/try-next-auto/SPEC.md).
+ *
+ * The person-independent half is the `try_next_pool` table; the person-dependent half is lib/tryNext.ts.
+ * Only the accounts in lib/forMeGate.ts get computed picks until this flag is flipped on Calvin's say.
+ */
+export const TRY_NEXT_AUTO_EVERYONE = true;
+
+const TN_COLS =
+  "t.id, t.restaurant, t.rkey, t.dish, t.dkey, t.description, t.section, t.s, " +
+  Array.from({ length: 41 }, (_, k) => `t.z${k}`).join(", ") +
+  ", t.novel, t.near, t.known, t.bigchain, t.meat, t.fmt";
+
+function tnPoolRow(r: Record<string, unknown>): PoolRow {
+  return {
+    id: Number(r.id),
+    restaurant: String(r.restaurant),
+    rkey: String(r.rkey),
+    dish: String(r.dish),
+    dkey: String(r.dkey),
+    description: (r.description as string | null) ?? "",
+    section: (r.section as string | null) ?? null,
+    s: (r.s as unknown[]).map(Number),
+    z: Array.from({ length: 41 }, (_, k) => Number(r[`z${k}`])),
+    novel: Number(r.novel),
+    near: Number(r.near),
+    known: !!r.known,
+    bigchain: !!r.bigchain,
+    meat: !!r.meat,
+    fmt: String(r.fmt),
+  };
+}
+
+/**
+ * The person's Try next cards, or null when they cannot be computed (no plates with flavor scores, the
+ * pool table is missing, any failure). Callers fall back to what they showed before.
+ *
+ * Plates come from lib/tryNextData.ts for the five hand-scored accounts and from the pool table, by
+ * (restaurant, dish) name, for everything else. A post with no match adds nothing to the profile but its
+ * restaurant still counts as "been". Picks are cached in `try_next_cache` and recomputed only when the
+ * person's posts or the formula version change.
+ */
+export async function getTryNextFor(
+  userId: string,
+  posts: readonly WheelSource[],
+): Promise<FlavorWheel["next"] | null> {
+  try {
+    const own = TRY_NEXT_DATA[userId];
+    const rated = posts
+      .filter((p) => p.restaurant?.trim() && p.dishName?.trim() && !/forgot the name/i.test(p.dishName))
+      .map((p) => ({
+        restaurant: p.restaurant!.trim(),
+        dish: p.dishName!.trim(),
+        rating:
+          typeof p.rating === "number" ? (p.ratingKind === "restaurant" ? p.rating * 20 : p.rating) : null,
+      }));
+    if (rated.length === 0) return null;
+    const fb = own?.feedback ?? {};
+    const sig = createHash("sha1")
+      .update(TRY_NEXT_VERSION + JSON.stringify([rated.map((r) => [tnNorm(r.restaurant), tnNorm(r.dish), r.rating]), fb]))
+      .digest("hex");
+    try {
+      const hit = await sql`SELECT sig, next FROM try_next_cache WHERE user_id = ${userId}`;
+      if (hit[0] && hit[0].sig === sig && Array.isArray(hit[0].next) && hit[0].next.length > 0) {
+        return hit[0].next as FlavorWheel["next"];
+      }
+    } catch {
+      /* no cache table yet: compute every time */
+    }
+
+    /* Plates: the hand-scored vector where the account has one, otherwise the pool table's. */
+    const left = [...(own?.plates ?? [])];
+    const plates: TryNextPlate[] = [];
+    const lookup: { restaurant: string; dish: string; rating: number | null }[] = [];
+    for (const r of rated) {
+      const i = left.findIndex((m) => tnNorm(m.restaurant) === tnNorm(r.restaurant) && tnNorm(m.dish) === tnNorm(r.dish));
+      if (i >= 0) {
+        const [m] = left.splice(i, 1);
+        plates.push({ restaurant: r.restaurant, dish: r.dish, rating: r.rating, adj: m.rating === r.rating ? m.adj : undefined, s: m.s });
+      } else lookup.push(r);
+    }
+    const beenKeys: string[] = [];
+    if (lookup.length > 0) {
+      /* A post's flavor scores, best source first: the same dish at the same restaurant; the closest
+         named dish on that restaurant's menu; dishes with the same or a very similar name anywhere
+         (averaged); the average of that restaurant's menu. Free-typed names rarely match exactly, and
+         without these steps most people would have no profile at all. */
+      const idx = lookup.map((_, i) => i);
+      const rk = lookup.map((r) => tnNorm(r.restaurant));
+      const dk = lookup.map((r) => tnNorm(r.dish));
+      const [here, near] = await Promise.all([
+        sql`
+          SELECT q.i, t.s, similarity(t.dkey, q.dkey) AS sim
+          FROM unnest(${idx}::int[], ${rk}::text[], ${dk}::text[]) AS q(i, rkey, dkey)
+          JOIN try_next_pool t ON t.rkey = q.rkey`,
+        sql`
+          SELECT q.i, x.s, x.sim
+          FROM unnest(${idx}::int[], ${dk}::text[]) AS q(i, dkey)
+          CROSS JOIN LATERAL (
+            SELECT t.s, similarity(t.dkey, q.dkey) AS sim FROM try_next_pool t
+            WHERE t.dkey % q.dkey ORDER BY sim DESC, t.id LIMIT 6
+          ) x`.catch(() => []),
+      ]);
+      const vec = (x: unknown) => (x as unknown[]).map(Number);
+      const avg = (vs: number[][]) => vs[0].map((_, k) => vs.reduce((s, v) => s + v[k], 0) / vs.length);
+      const group = (rows: Record<string, unknown>[]) => {
+        const m = new Map<number, { s: number[]; sim: number }[]>();
+        for (const x of rows) {
+          const s = vec(x.s);
+          if (s.length !== 41) continue;
+          const l = m.get(Number(x.i)) ?? [];
+          l.push({ s, sim: Number(x.sim) });
+          m.set(Number(x.i), l);
+        }
+        return m;
+      };
+      const hereBy = group(here as Record<string, unknown>[]);
+      const nearBy = group(near as Record<string, unknown>[]);
+      lookup.forEach((r, i) => {
+        const h = (hereBy.get(i) ?? []).sort((x, y) => y.sim - x.sim);
+        const n = (nearBy.get(i) ?? []).sort((x, y) => y.sim - x.sim);
+        let s: number[] | null = null;
+        if (h[0] && h[0].sim >= 0.4) s = h[0].s;
+        else if (n[0] && n[0].sim >= 0.5) s = avg(n.filter((x) => x.sim >= n[0].sim - 0.1).map((x) => x.s));
+        else if (h.length > 0) s = avg(h.map((x) => x.s));
+        if (s) plates.push({ restaurant: r.restaurant, dish: r.dish, rating: r.rating, s });
+        else beenKeys.push(tnNorm(r.restaurant));
+      });
+    }
+    if (plates.length === 0) return null;
+
+    /* The dishes feedback names, whether or not they are eligible picks. */
+    const fbKeys = [fb.liked, fb.okay, fb.disliked, fb.seen]
+      .flatMap((l) => l ?? [])
+      .map((e) => {
+        const [dish, spot] = e.split(" @ ");
+        return `${tnNorm(dish)}@${tnNorm(spot ?? "")}`;
+      });
+    const fbRows: PoolRow[] =
+      fbKeys.length > 0
+        ? (
+            await sql.query(
+              `SELECT ${TN_COLS} FROM try_next_pool t WHERE (t.dkey || '@' || t.rkey) = ANY($1) ORDER BY t.id`,
+              [fbKeys],
+            )
+          ).map(tnPoolRow)
+        : [];
+
+    const P = prepTryNext({ plates, beenKeys, feedback: fb, wheel: WHEEL_CONSTS }, fbRows);
+    /* Raw fit is summed in the database; the top 3000 come back whole for the in-process rerank. */
+    const params: unknown[] = [];
+    const bind = (v: unknown) => {
+      params.push(v);
+      return "$" + params.length;
+    };
+    const terms = Object.entries(P.prof)
+      .filter(([, w]) => Number.isFinite(w) && w !== 0)
+      .map(([k, w]) => `(${w})*t.z${Number(k)}`);
+    const where = [
+      "t.eligible",
+      "(t.restaurant_id IS NULL OR (r.id IS NOT NULL AND r.listed AND r.hold_reason IS NULL AND r.lat IS NOT NULL AND r.lng IS NOT NULL))",
+      `NOT (t.rkey = ANY(${bind([...P.been])}))`,
+      `NOT ((t.dkey || '@' || t.rkey) = ANY(${bind([...P.gone])}))`,
+    ];
+    if (P.meatMode === "yes" || P.needMeat) where.push("t.meat");
+    else if (P.meatMode === "no") where.push("NOT t.meat");
+    for (const a of P.avoidAx) where.push(`t.s[${Number(a) + 1}] < 6`);
+    if (!P.wantsDrinks) where.push("t.z26 < 1");
+    if (fb.niche) where.push("NOT t.bigchain");
+    for (const a of (fb.avoid ?? []).map(tnNorm)) where.push(`position(${bind(a)} in t.rkey) = 0`);
+    const cand = (
+      await sql.query(
+        `SELECT ${TN_COLS}, (${terms.join(" + ") || "0"}) AS raw
+         FROM try_next_pool t LEFT JOIN restaurants r ON r.id = t.restaurant_id
+         WHERE ${where.join(" AND ")}
+         ORDER BY raw DESC, t.id LIMIT 3000`,
+        params,
+      )
+    ).map(tnPoolRow);
+
+    const next = rankTryNext({ plates, beenKeys, feedback: fb, wheel: WHEEL_CONSTS, candidates: cand, feedbackRows: fbRows });
+    if (next.length > 0) {
+      try {
+        await sql`
+          INSERT INTO try_next_cache (user_id, sig, next, updated_at)
+          VALUES (${userId}, ${sig}, ${JSON.stringify(next)}::jsonb, now())
+          ON CONFLICT (user_id) DO UPDATE SET sig = EXCLUDED.sig, next = EXCLUDED.next, updated_at = now()`;
+      } catch {
+        /* cache is optional */
+      }
+    }
+    return next;
+  } catch {
+    return null;
+  }
 }
