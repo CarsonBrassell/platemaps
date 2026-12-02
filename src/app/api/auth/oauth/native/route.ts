@@ -124,6 +124,7 @@ export async function POST(req: NextRequest) {
           provider: outcome.provider,
           email: maskEmail(outcome.email),
           needsEmail: outcome.email === null,
+          existing: outcome.existing,
         },
         { headers: NO_STORE }
       );

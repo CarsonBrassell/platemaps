@@ -3823,6 +3823,17 @@ export async function updatePasswordHash(userId: string, passwordHash: string): 
   await sql`UPDATE users SET password_hash = ${passwordHash} WHERE id = ${userId}`;
 }
 
+/**
+ * Leaves the account with no password (NULL), so only a connected Apple or
+ * Google sign-in opens it until the owner adds one. Used when a provider
+ * proves the inbox of an account whose address was never confirmed — see
+ * `connectByVerifiedEmail` in lib/oauth/complete.ts — because whoever chose
+ * that password may not own the inbox.
+ */
+export async function clearPasswordHash(userId: string): Promise<void> {
+  await sql`UPDATE users SET password_hash = NULL WHERE id = ${userId}`;
+}
+
 /* --- Email verification ----------------------------------------------------
  *
  * The rule these functions exist to hold: **`users.email` changes in exactly

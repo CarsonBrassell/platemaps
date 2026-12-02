@@ -1,4 +1,4 @@
-import { NextRequest, NextResponse, after } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 import { randomUUID } from "node:crypto";
 import { accountJson } from "@/lib/account";
 import {
@@ -18,8 +18,7 @@ import { limitOrReject } from "@/lib/rateLimit";
 import { setSessionCookie } from "@/lib/session";
 import { uniqueViolationConstraint, userConflictMessage } from "@/lib/uniqueViolation";
 import { checkNewUsername } from "@/lib/username";
-import { revokeStoredTokens } from "@/lib/oauth/apple";
-import { maskEmail } from "@/lib/oauth/complete";
+import { describeExisting, linkParkedIdentity, linkTargetFor, maskEmail } from "@/lib/oauth/complete";
 import { OAUTH_ERRORS } from "@/lib/oauth/errorCodes";
 import { PENDING_COOKIE, clearFlowCookie, readFlowCookie } from "@/lib/oauth/flowCookies";
 import { readiness } from "@/lib/oauth/providers";
@@ -56,11 +55,15 @@ export async function GET() {
     return NextResponse.json({ error: "Not found." }, { status: 404, headers: NO_STORE });
   }
 
+  const target = await linkTargetFor(pending);
+
   return NextResponse.json(
     {
       provider: pending.provider,
       email: maskEmail(pending.email),
       needsEmail: pending.email === null,
+      // The address already has an account: the screen offers to link it.
+      existing: target ? describeExisting(target) : null,
       // Where the visitor was headed before signing in. Went through safeNext
       // when the flow began; the screen runs it through again before using it.
       next: pending.nextPath,
@@ -108,7 +111,7 @@ export async function POST(req: NextRequest) {
   if (!body || typeof body !== "object") {
     return NextResponse.json({ error: "Bad request." }, { status: 400 });
   }
-  const { name, agreedToTerms, email } = body as Record<string, unknown>;
+  const { name, agreedToTerms, email, link } = body as Record<string, unknown>;
 
   const tokenHash = await readFlowCookie(PENDING_COOKIE);
   const pending = tokenHash ? await getPendingSignup(tokenHash) : null;
@@ -129,6 +132,30 @@ export async function POST(req: NextRequest) {
     await createSession(token, owner.user.id);
     await setSessionCookie(token);
     return NextResponse.json(accountJson(owner.user), { headers: NO_STORE });
+  }
+
+  /* "Link" on the prompt shown when the provider's address already has an
+     account. Nothing in the body chooses the account: it is whoever holds
+     the parked row's vouched address right now. */
+  if (link === true) {
+    const linked = await linkParkedIdentity({
+      provider: pending.provider,
+      subject: pending.subject,
+      email: pending.email,
+      emailVerified: pending.emailVerified,
+      emailIsPrivate: pending.emailIsPrivate,
+      clientId: pending.clientId,
+      refreshTokenEnc: pending.refreshTokenEnc,
+    });
+    if (!linked) {
+      return NextResponse.json(
+        { error: OAUTH_ERRORS.email_in_use, code: "email_in_use" },
+        { status: 409, headers: NO_STORE }
+      );
+    }
+    await deletePendingSignup(tokenHash);
+    await clearFlowCookie(PENDING_COOKIE);
+    return NextResponse.json(accountJson(linked), { headers: NO_STORE });
   }
 
   const badName = checkNewUsername(name);
@@ -241,7 +268,7 @@ export async function DELETE(req: NextRequest) {
   if (enabled()) {
     const tokenHash = await readFlowCookie(PENDING_COOKIE);
     const dropped = tokenHash ? await deletePendingSignup(tokenHash) : null;
-    if (dropped) after(() => revokeStoredTokens([dropped]));
+    void dropped; // a cancelled sign-up is not revoked: see lib/oauth/complete.ts
   }
   await clearFlowCookie(PENDING_COOKIE);
 

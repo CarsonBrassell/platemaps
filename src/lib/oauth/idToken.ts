@@ -262,6 +262,10 @@ export async function verifyIdToken(
   const form = nonceForm(payload.nonce, opts.expectedNonce);
   if (!form) return fail("nonce");
 
+  // Claim NAMES only, for the one-device rollout check (see the native route).
+  if (process.env.OAUTH_DEBUG_CLAIMS === "1") {
+    console.info(`oauth token: ${opts.provider} claims=${Object.keys(payload).sort().join(",")}`);
+  }
   const rawEmail = typeof payload.email === "string" ? payload.email : "";
   const email = rawEmail && rawEmail.length <= 254 && rawEmail.includes("@") ? normalizeEmail(rawEmail) : null;
 

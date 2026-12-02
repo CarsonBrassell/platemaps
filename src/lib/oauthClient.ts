@@ -210,7 +210,14 @@ function ensureInitialized(config: OAuthConfig): Promise<void> {
 export type OAuthResult =
   | { status: "signed_in"; account: Account }
   /** A new person: no account exists yet. The finish screen asks for a username and consent. */
-  | { status: "needs_signup"; provider: SocialProvider; email: string | null; needsEmail: boolean }
+  | {
+      status: "needs_signup";
+      provider: SocialProvider;
+      email: string | null;
+      needsEmail: boolean;
+      /** The address already has an account; the screen offers to link to it. */
+      existing: ExistingAccount | null;
+    }
   | { status: "linked" }
   | { status: "reauthed"; purpose: ReauthPurpose }
   /** The person closed the sheet. Not an error; say nothing. */
@@ -218,6 +225,15 @@ export type OAuthResult =
   /** The tab is on its way to Google. Nothing more happens on this page. */
   | { status: "redirecting" }
   | { status: "error"; message: string; code?: string };
+
+export type ExistingAccount = { username: string; passwordReset: boolean };
+
+/** Reads the `existing` field off a server answer; anything malformed is "no account". */
+export function parseExisting(value: unknown): ExistingAccount | null {
+  if (!value || typeof value !== "object") return null;
+  const { username, passwordReset } = value as Record<string, unknown>;
+  return typeof username === "string" ? { username, passwordReset: passwordReset === true } : null;
+}
 
 const GENERIC = "Something went wrong signing in. Try again.";
 
@@ -272,6 +288,14 @@ export async function startOAuth(
   intent: OAuthIntent,
   options: StartOAuthOptions
 ): Promise<OAuthResult> {
+  return startOAuthOnce(provider, intent, options);
+}
+
+async function startOAuthOnce(
+  provider: SocialProvider,
+  intent: OAuthIntent,
+  options: StartOAuthOptions
+): Promise<OAuthResult> {
   try {
     const availability = await socialAvailability();
     if (availability.mode === "none" || !availability.providers.includes(provider)) {
@@ -315,12 +339,15 @@ export async function startOAuth(
     let authorizationCode: string | undefined;
     try {
       if (provider === "apple") {
-        /* Email only. PlateMaps names people by a handle they choose, so the
-           real name is never asked for — which also sidesteps "Apple sends
-           the name only on the first sign-in". */
+        /* No `scopes`. The plugin casts the JS array straight to
+           `[ASAuthorization.Scope]`; the cast "succeeds" but Apple receives
+           an EMPTY scope list (seen in the device log, 2026-11-28), so the
+           token comes back with no email and nothing can match an account.
+           Omitting it takes the plugin's default, full name + email. The
+           name is never read or stored: PlateMaps uses a chosen handle. */
         const { result } = await social.login({
           provider: "apple",
-          options: { scopes: ["email"], nonce },
+          options: { nonce },
         });
         idToken = result.idToken;
         authorizationCode = result.authorizationCode;
@@ -344,7 +371,11 @@ export async function startOAuth(
 
     if (!idToken) return { status: "error", message: GENERIC };
 
-    const done = await postJson("/api/auth/oauth/native", { provider, idToken, authorizationCode });
+    const done = await postJson("/api/auth/oauth/native", {
+      provider,
+      idToken,
+      authorizationCode,
+    });
     if (!done.ok) return failure(done);
 
     const data = (await done.json()) as {
@@ -353,6 +384,7 @@ export async function startOAuth(
       provider?: unknown;
       email?: unknown;
       needsEmail?: unknown;
+      existing?: unknown;
       purpose?: unknown;
     };
     switch (data.status) {
@@ -364,6 +396,7 @@ export async function startOAuth(
           provider,
           email: typeof data.email === "string" ? data.email : null,
           needsEmail: data.needsEmail === true,
+          existing: parseExisting(data.existing),
         };
       case "linked":
         return { status: "linked" };
@@ -372,10 +405,16 @@ export async function startOAuth(
       default:
         return { status: "error", message: GENERIC };
     }
-  } catch {
+  } catch (err) {
     // A dropped connection, mostly. Whatever it was, the caller gets a
-    // sentence rather than an unhandled rejection under a button.
-    return { status: "error", message: "Couldn't reach the server. Check your connection and try again." };
+    // sentence rather than an unhandled rejection under a button. The reason
+    // stays on the device's console; it never carries a token.
+    console.warn("oauth: request failed:", (err as { message?: unknown } | null)?.message);
+    return {
+      status: "error",
+      message: "Couldn't reach the server. Check your connection and try again.",
+      code: "offline",
+    };
   }
 }
 

@@ -1,4 +1,4 @@
-import { NextRequest, NextResponse, after } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 import { cookies } from "next/headers";
 import { createHash, randomBytes } from "node:crypto";
 import {
@@ -17,7 +17,6 @@ import { confirmIdentity } from "@/lib/reauth";
 import { getCurrentUser, SESSION_COOKIE } from "@/lib/session";
 import { safeNext } from "@/lib/signInGate";
 import { hashToken, newToken } from "@/lib/tokens";
-import { revokeStoredTokens } from "@/lib/oauth/apple";
 import { OAUTH_ERRORS, type OAuthErrorReason } from "@/lib/oauth/errorCodes";
 import { FLOW_COOKIE, PENDING_COOKIE, issueFlowCookie, readFlowCookie } from "@/lib/oauth/flowCookies";
 import { PROVIDERS, googleRedirectUri, isProvider, isReady } from "@/lib/oauth/providers";
@@ -168,7 +167,7 @@ export async function POST(req: NextRequest) {
   const dropped = pendingHash ? await deletePendingSignup(pendingHash) : null;
   const expired = await pruneExpiredOAuth().catch(() => []);
   const toRevoke = dropped ? [dropped, ...expired] : expired;
-  if (toRevoke.length > 0) after(() => revokeStoredTokens(toRevoke));
+  void toRevoke; // expired, never-finished sign-ups are not revoked: see lib/oauth/complete.ts
 
   const nonce = newToken();
   /* `state` is its own random value, not the cookie's: it travels in a URL —

@@ -4,6 +4,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useAuth, type Account } from "@/lib/auth";
 import { PROVIDER_NAME, type PendingSignup } from "@/components/account/SocialButtons";
+import { parseExisting } from "@/lib/oauthClient";
 
 /**
  * The one screen a brand-new Apple / Google person sees before they have an
@@ -19,6 +20,12 @@ import { PROVIDER_NAME, type PendingSignup } from "@/components/account/SocialBu
  * tick, and an email address *only* when the provider gave none. Which
  * provider, which person and which address are read server-side from the
  * parked row behind an httpOnly cookie; nothing here names them.
+ *
+ * **When the provider's address already has an account** (`signup.existing`)
+ * this draws a different, shorter screen: it names that account and offers
+ * Link or Go back. One address is one account, so there is no username form
+ * to fill in. Link is the person's consent to connect; nothing is connected
+ * before it.
  *
  * Cancel tells the server to drop the parked row (and, for Apple, to revoke
  * the authorization) so an abandoned attempt does not leave PlateMaps in
@@ -85,7 +92,12 @@ export function FinishSignUp({
           setState({ kind: "expired" });
           return;
         }
-        const data = (await res.json()) as { provider?: unknown; email?: unknown; needsEmail?: unknown };
+        const data = (await res.json()) as {
+          provider?: unknown;
+          email?: unknown;
+          needsEmail?: unknown;
+          existing?: unknown;
+        };
         if (cancelled) return;
         if (data.provider !== "google" && data.provider !== "apple") {
           setState({ kind: "expired" });
@@ -97,6 +109,7 @@ export function FinishSignUp({
             provider: data.provider,
             email: typeof data.email === "string" ? data.email : null,
             needsEmail: data.needsEmail === true,
+            existing: parseExisting(data.existing),
           },
         });
       } catch {
@@ -198,6 +211,75 @@ export function FinishSignUp({
     // ten minutes and is swept (and revoked) then.
     await fetch("/api/auth/oauth/finish", { method: "DELETE" }).catch(() => undefined);
     onClose();
+  }
+
+  /** "Link" on the existing-account prompt. The server picks the account from
+      the parked row; this sends only the word. */
+  async function linkExisting() {
+    setError("");
+    setBusy(true);
+    try {
+      const res = await fetch("/api/auth/oauth/finish", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ link: true }),
+      });
+      const data = (await res.json().catch(() => null)) as { error?: unknown; code?: unknown } | null;
+      if (!res.ok) {
+        if (data?.code === "expired") setState({ kind: "expired" });
+        else setError(typeof data?.error === "string" ? data.error : "Something went wrong. Try again.");
+        setBusy(false);
+        return;
+      }
+      // Signed in: the parent swaps to its signed-in view and unmounts this.
+      completeOAuth(data as unknown as Account);
+    } catch {
+      setError("Couldn't reach the server. Check your connection and try again.");
+      setBusy(false);
+    }
+  }
+
+  if (signup.existing) {
+    return (
+      <div className={className}>
+        <h1 className={heading}>You already have an account</h1>
+        <p className="mb-3 text-sm text-zinc-500">
+          {signup.email ? (
+            <>
+              <span className="font-mono text-[13px] text-zinc-800">{signup.email}</span> already
+              belongs to the PlateMaps account{" "}
+            </>
+          ) : (
+            <>That email already belongs to the PlateMaps account </>
+          )}
+          <span className="font-mono text-[13px] text-zinc-800">@{signup.existing.username}</span>.
+          An email can only have one account, so link {providerName} to it and sign in with either
+          from now on.
+        </p>
+        {signup.existing.passwordReset && (
+          <p className="mb-3 text-sm text-zinc-500">
+            That account&rsquo;s email was never confirmed, so linking removes its old password and
+            signs it out everywhere else. You can set a new password in Settings.
+          </p>
+        )}
+        {error && (
+          <p role="alert" className="mb-4 text-sm text-red-700">
+            {error}
+          </p>
+        )}
+        <button
+          type="button"
+          onClick={() => void linkExisting()}
+          disabled={busy}
+          className={`mt-2 min-h-11 w-full rounded-full bg-pm-orange px-4 text-sm font-semibold text-[#F7F4EC] transition-transform active:scale-[0.97] disabled:opacity-60 ${FOCUS}`}
+        >
+          {busy ? "One moment…" : `Link ${providerName} to this account`}
+        </button>
+        <button type="button" onClick={() => void cancel()} disabled={busy} className={`mt-2 ${quiet}`}>
+          Go back
+        </button>
+      </div>
+    );
   }
 
   const consent = (

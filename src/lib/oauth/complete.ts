@@ -2,12 +2,20 @@ import { after } from "next/server";
 import { cookies } from "next/headers";
 import { randomUUID } from "node:crypto";
 import {
+  clearPasswordHash,
   createPendingSignup,
   createSession,
+  deleteAllSessions,
+  deleteEmailVerificationsForUser,
+  deletePasswordResetsForUser,
   deletePendingSignup,
+  evictUntrustedIdentities,
   getIdentity,
   getUserByEmail,
+  getUserById,
   linkIdentity,
+  markEmailVerified,
+  setPendingEmail,
   stampSessionReauth,
   touchIdentity,
   type IdentityInput,
@@ -31,15 +39,22 @@ import { SESSION_COOKIE, getCurrentUser, setSessionCookie } from "@/lib/session"
  *
  * ## The account rule, in full
  *
- * 1. A provider sign-in reaches an account ONLY through an identity row with
- *    the same `(provider, subject)`.
- * 2. Email never finds or attaches an account. Addresses here are mostly
- *    unverified — signup never made anyone prove theirs — so "same email,
- *    same person" would hand your Google sign-in to whoever registered under
- *    your address first.
- * 3. A new person whose address is already on an account gets nothing made
- *    and nothing linked; they are told to log in to that account and connect
- *    from Settings.
+ * 1. A returning provider sign-in reaches its account through the identity
+ *    row with the same `(provider, subject)`.
+ * 2. A first sign-in whose address the provider VOUCHES for (verified, not an
+ *    Apple relay) and that matches an account is OFFERED that account: the
+ *    identity is parked like a new sign-up, the screen asks "link it, or go
+ *    back", and only the person's Link connects it and signs them in
+ *    (`linkParkedIdentity`). Addresses here are mostly unconfirmed —
+ *    signup never made anyone prove theirs — so when the account's address
+ *    was never confirmed, the connection is treated as a password reset:
+ *    password cleared, sessions and pending links ended. That is what stops
+ *    whoever registered under your address first from keeping the account.
+ *    (Owner decision, 2026-11-28: a matching sign-in may take the account;
+ *    2026-12-01: after asking, not silently.)
+ * 3. A match the provider does not vouch for gets nothing made and nothing
+ *    linked; they are told to log in to that account and connect from
+ *    Settings.
  * 4. Connecting needs a live session, a *confirmed* account email, and a
  *    re-authentication, and the flow row is pinned to that user from start to
  *    finish (`flow.userId`).
@@ -62,10 +77,53 @@ export type OAuthErrorCode = Extract<
 
 export type OAuthOutcome =
   | { status: "signed_in"; user: User }
-  | { status: "needs_signup"; provider: OAuthProvider; email: string | null }
+  | {
+      status: "needs_signup";
+      provider: OAuthProvider;
+      email: string | null;
+      /** Set when the address already has an account: offer to link, not to create. */
+      existing: ExistingAccount | null;
+    }
   | { status: "linked" }
   | { status: "reauthed"; purpose: ReauthPurpose }
   | { status: "error"; code: OAuthErrorCode };
+
+/** What the link prompt may say about the account the address belongs to. */
+export type ExistingAccount = {
+  username: string;
+  /** Its address was never confirmed, so linking also clears its password. */
+  passwordReset: boolean;
+};
+
+/**
+ * The account a parked identity may be linked to: the one holding its
+ * address, and only when the provider vouches for that address (verified,
+ * not an Apple relay). Asked again at every step rather than remembered,
+ * because the row is up to ten minutes old.
+ */
+export async function linkTargetFor(p: {
+  email: string | null;
+  emailVerified: boolean;
+  emailIsPrivate: boolean;
+}): Promise<User | null> {
+  if (!p.email || !p.emailVerified || p.emailIsPrivate) return null;
+  return getUserByEmail(p.email);
+}
+
+export const describeExisting = (owner: User): ExistingAccount => ({
+  username: owner.name,
+  passwordReset: !owner.emailVerifiedAt,
+});
+
+/**
+ * "Link" on the prompt: connect the parked identity to the account that
+ * holds its address and sign in. Null when there is no such account any
+ * more, or it already has a different identity for this provider.
+ */
+export async function linkParkedIdentity(identity: IdentityInput): Promise<User | null> {
+  const owner = await linkTargetFor(identity);
+  return owner ? connectByVerifiedEmail(owner, identity, identity.provider) : null;
+}
 
 /**
  * `sam@example.com` → `s•••@example.com`. The finish screen shows which
@@ -77,6 +135,40 @@ export function maskEmail(email: string | null): string | null {
   const at = email.lastIndexOf("@");
   if (at < 1) return null;
   return `${email[0]}•••${email.slice(at)}`;
+}
+
+/**
+ * A provider sign-in whose verified address matches an existing account:
+ * connect it and sign in. Returns null (caller refuses) if the account
+ * already has a different identity for this provider.
+ *
+ * The provider proving the inbox is the same proof a password-reset email
+ * gives, so it is treated like one. If the account's address was already
+ * confirmed, nothing else changes. If it never was, whoever chose the
+ * password may have registered under someone else's address, so the account
+ * gets what a reset gives it: password cleared, every session and pending
+ * link ended, other untrusted identities removed, address marked confirmed.
+ * The owner can add a password again from Settings, and is emailed.
+ */
+async function connectByVerifiedEmail(
+  owner: User,
+  identity: IdentityInput,
+  provider: OAuthProvider
+): Promise<User | null> {
+  if (!(await linkIdentity(owner.id, identity))) return null;
+  if (!owner.emailVerifiedAt) {
+    await clearPasswordHash(owner.id);
+    await deletePasswordResetsForUser(owner.id);
+    await deleteAllSessions(owner.id);
+    await deleteEmailVerificationsForUser(owner.id);
+    await setPendingEmail(owner.id, null);
+    await markEmailVerified(owner.id);
+    const evicted = await evictUntrustedIdentities(owner.id, owner.email);
+    if (evicted.length) after(() => revokeStoredTokens(evicted));
+  }
+  await issueSession(owner.id);
+  after(() => sendSecurityNotice(owner.email, owner.name, "linked", provider));
+  return (await getUserById(owner.id)) ?? owner;
 }
 
 /** The same three calls the password login ends in — see auth/login. */
@@ -114,14 +206,15 @@ export async function completeOAuth(input: {
     refreshTokenEnc,
   };
 
-  /** Revoke the token just obtained, after the response. Only ever called
-      when this subject has no identity row: revoking ends the person's whole
-      authorization for the app, which would break a connected account's own
-      stored token. */
-  const revokeFresh = () => {
-    if (!refreshTokenEnc) return;
-    after(() => revokeStoredTokens([{ provider: flow.provider, refreshTokenEnc, clientId: claims.aud }]));
-  };
+  /* An attempt that ends without an account (refused, abandoned, replaced)
+     used to revoke the Apple authorization it had just been handed. That
+     broke the person's NEXT try: Apple's servers forget the consent at once
+     while the phone still treats the app as authorized, and the token that
+     comes back then carries no email at all, so nothing can match and they
+     are asked to make a second account (seen 2026-11-28). Revocation is for
+     identities that were actually connected: account deletion, disconnect
+     and reset eviction. An unused token is simply never stored. */
+  const revokeFresh = () => {};
 
   const existing = await getIdentity(flow.provider, claims.sub);
 
@@ -132,24 +225,28 @@ export async function completeOAuth(input: {
       return { status: "signed_in", user: existing.user };
     }
 
-    /* The one place an address is looked up, and it is to REFUSE, never to
-       select: nothing is created and nothing is attached. Checked again at
-       finish, since ten minutes pass in between. */
-    if (claims.email && (await getUserByEmail(claims.email))) {
-      revokeFresh();
-      return { status: "error", code: "email_in_use" };
+    const owner = claims.email ? await getUserByEmail(claims.email) : null;
+    let holder: ExistingAccount | null = null;
+    if (owner) {
+      /* Only an address the provider vouches for may select an account, and
+         never an Apple relay. Anything else is refused, as before. A vouched
+         match is parked below like a new sign-up and the person is asked. */
+      if (!(await linkTargetFor(identity))) {
+        revokeFresh();
+        return { status: "error", code: "email_in_use" };
+      }
+      holder = describeExisting(owner);
     }
 
-    // One pending sign-up per browser. Whatever was waiting is replaced, and
-    // its Apple token revoked so the abandoned attempt leaves nothing behind.
+    // One pending sign-up per browser. Whatever was waiting is replaced.
     const previous = await readFlowCookie(PENDING_COOKIE);
     if (previous) {
       const dropped = await deletePendingSignup(previous);
-      if (dropped) after(() => revokeStoredTokens([dropped]));
+      void dropped; // not revoked: see revokeFresh above
     }
     const tokenHash = await issueFlowCookie(PENDING_COOKIE);
     await createPendingSignup(tokenHash, { ...identity, nextPath: flow.nextPath });
-    return { status: "needs_signup", provider: flow.provider, email: claims.email };
+    return { status: "needs_signup", provider: flow.provider, email: claims.email, existing: holder };
   }
 
   /* link and reauth both act on an account, so both need the person at the

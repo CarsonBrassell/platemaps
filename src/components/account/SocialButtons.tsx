@@ -48,6 +48,8 @@ export type PendingSignup = {
   /** Already masked by the server (`j•••@gmail.com`), or null when the provider gave none. */
   email: string | null;
   needsEmail: boolean;
+  /** The address already has an account: the finish screen offers to link it instead. */
+  existing?: { username: string; passwordReset: boolean } | null;
 };
 
 /**
@@ -258,7 +260,12 @@ export function SocialButtons({
     setBusy(null);
     if (result.status === "signed_in") completeOAuth(result.account);
     else if (result.status === "needs_signup") {
-      onNeedsSignup({ provider: result.provider, email: result.email, needsEmail: result.needsEmail });
+      onNeedsSignup({
+        provider: result.provider,
+        email: result.email,
+        needsEmail: result.needsEmail,
+        existing: result.existing,
+      });
     } else if (result.status === "error") setError(result.message);
     // "cancelled": the person closed the sheet. Saying so would be noise.
   }
