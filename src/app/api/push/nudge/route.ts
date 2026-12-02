@@ -7,7 +7,7 @@ import { pushConfigured, sendPushToUser, type PushMessage } from "@/lib/push";
 
 /**
  * One-off "go post" nudge to people with notifications on who have gone
- * quiet. Admin only (lib/adminGate.ts). GET is a dry run that only counts;
+ * quiet. Admins (lib/adminGate.ts) and the named sender only. GET is a dry run that only counts;
  * POST sends. A user is claimed in marketing_sends before their push goes
  * out, so running it twice never pages anyone twice.
  */
@@ -15,6 +15,10 @@ export const maxDuration = 60;
 
 const CAMPAIGN = "push-post-nudge-2026-12";
 const QUIET_DAYS = 7;
+
+/** Calvin may run this one send; it grants nothing else an admin can do. */
+const SENDER_IDS: ReadonlySet<string> = new Set(["940561ca-05c8-4010-b8a9-f397235378b9"]);
+const maySend = (id: string) => isAdminUser(id) || SENDER_IDS.has(id);
 
 const RETURNING: PushMessage = {
   title: "It's been a minute",
@@ -32,7 +36,7 @@ const FIRST_PLATE: PushMessage = {
 async function requireAdmin() {
   const user = await getCurrentUser();
   if (!user) return NextResponse.json({ error: "Sign in." }, { status: 401 });
-  if (!isAdminUser(user.id)) return NextResponse.json({ error: "Not allowed." }, { status: 403 });
+  if (!maySend(user.id)) return NextResponse.json({ error: "Not allowed." }, { status: 403 });
   return null;
 }
 
@@ -51,7 +55,7 @@ export async function GET() {
 export async function POST() {
   const user = await getCurrentUser();
   if (!user) return NextResponse.json({ error: "Sign in." }, { status: 401 });
-  if (!isAdminUser(user.id)) return NextResponse.json({ error: "Not allowed." }, { status: 403 });
+  if (!maySend(user.id)) return NextResponse.json({ error: "Not allowed." }, { status: 403 });
 
   const limited = await limitOrReject({
     scope: "push-nudge:user",
