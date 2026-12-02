@@ -87,6 +87,8 @@ import { POINT_RULES } from "@/lib/points";
  * through six screens without ever letting them stand on one.
  */
 type Step = {
+  /** Which stretch of the walk this beat belongs to; the progress bar groups by it. */
+  chapter: string;
   /** Matches `data-coach` in the DOM. Absent on a dwell. */
   key?: string;
   title: string;
@@ -109,6 +111,12 @@ type Step = {
    */
   lock?: "scroll";
   /**
+   * Puts the caption at the top instead of where it would fall: above the
+   * control on a move, at the head of the screen on a dwell. For beats whose
+   * subject sits below the control, where the usual spot would cover it.
+   */
+  place?: "top";
+  /**
    * The nav control that leads back to the screen this step's control lives
    * on. Three marks — `map`, `feedtab`, `restaurant` — exist only on the feed
    * screen; if somebody is anywhere else when one of those steps comes up, the
@@ -123,11 +131,13 @@ type Step = {
 const STEPS: Step[] = [
   {
     key: "feed",
+    chapter: "The feed",
     title: "Start at the feed",
     body: "Plates people posted near you, newest and hottest first.",
     hint: "Tap Feed",
   },
   {
+    chapter: "The feed",
     title: "Have a scroll",
     body: "Every card is one dish somebody ordered — not a restaurant. The percent belongs to that plate.",
     lock: "scroll",
@@ -135,17 +145,20 @@ const STEPS: Step[] = [
   {
     key: "map",
     home: "feed",
+    chapter: "The map",
     title: "The same plates, on a map",
     body: "Pins instead of cards, so you can pick by what is close enough to walk to tonight.",
     hint: "Tap the map",
   },
   {
+    chapter: "The map",
     title: "Look around",
     body: "Drag it, pinch it, tap a pin. Brighter pins are the better-rated ones; dim means closed right now.",
   },
   {
     key: "feedtab",
     home: "feed",
+    chapter: "The map",
     title: "Back to the cards",
     body: "The map and the feed are the same plates drawn two ways.",
     /* "Up top": the phone nav has a Feed button too, and pressing that one
@@ -155,47 +168,126 @@ const STEPS: Step[] = [
   {
     key: "restaurant",
     home: "feed",
+    chapter: "A plate",
     title: "Open a plate",
     body: "The orange line on a card is the dish. It opens the restaurant it came from.",
     hint: "Tap a dish",
   },
   {
+    chapter: "A plate",
     title: "Every dish has its own score",
     body: "Nobody types in a rating for the restaurant. Its number is what its plates add up to — weighted by how many people rated each one — so a great place can still hold a weak dish, and you can see which is which.",
   },
   {
     key: "discover",
+    chapter: "Discover",
     title: "Or go looking",
     body: "Browse by neighbourhood, cuisine, price, and what is open right now.",
     hint: "Tap Discover",
   },
   {
+    chapter: "Discover",
     title: "Narrow it down",
     body: "Every filter counts what it would leave you, so you can see the size of a choice before you make it.",
   },
   {
     key: "friends",
+    chapter: "People",
     title: "Your people eat here too",
     body: "Friends get their own feed — and you see their photos, which stay private to everyone else by default.",
     hint: "Tap Friends",
   },
   {
     key: "profile",
+    chapter: "People",
     title: "Everything you have kept",
     body: "Your plates, the ones you saved to order later, and what you have earned for posting them.",
     hint: "Tap Profile",
   },
   {
+    key: "flavor",
+    home: "profile",
+    chapter: "Your taste",
+    title: "Your flavor sky",
+    body: "Every flavor is a star, and yours all start dark. Each plate you rate lights the ones it tasted of.",
+    hint: "Tap your flavor wheel",
+    place: "top",
+  },
+  {
+    chapter: "Your taste",
+    title: "Open a family",
+    body: "Tap Heat, Sea or Sweet to see its stars. Basics sit close in; regional and rare flavors are further out.",
+    place: "top",
+  },
+  {
+    chapter: "Your taste",
+    title: "It learns what you go back for",
+    place: "top",
+    body: "A few plates in, you get a type, read from what you order. Nobody asks you anything. Try next then picks new places built from it.",
+  },
+  {
     key: "post",
+    chapter: "Post",
     title: "Now add one",
     body: `A photo, the dish off the restaurant's real menu, and how good it was. Every photo you post earns ${POINT_RULES.createPost} Plate Points, and every upvote it gets earns you ${POINT_RULES.receiveUpvote} more.`,
     hint: "Tap to finish",
   },
 ];
 
+/** The chapters in walk order, each with where it starts and how many beats it holds. */
+const CHAPTERS = STEPS.reduce<{ name: string; start: number; count: number }[]>((acc, s, i) => {
+  const last = acc[acc.length - 1];
+  if (last && last.name === s.chapter) last.count += 1;
+  else acc.push({ name: s.chapter, start: i, count: 1 });
+  return acc;
+}, []);
+
+/**
+ * The head every caption shares: a progress bar cut into chapters, the chapter
+ * in the machine voice, the count, and the title. `dark` is the dwell's
+ * charcoal card; orange small text does not clear contrast there, so the
+ * chapter label goes cream.
+ */
+function CaptionHead({ step, index, dark }: { step: Step; index: number; dark?: boolean }) {
+  return (
+    <>
+      <div className="flex gap-1" aria-hidden="true">
+        {CHAPTERS.map((c) => {
+          const done = Math.max(0, Math.min(1, (index + 1 - c.start) / c.count));
+          return (
+            <span
+              key={c.name}
+              style={{ flexGrow: c.count }}
+              className={`h-[3px] basis-0 overflow-hidden rounded-full ${dark ? "bg-[#F7F4EC]/20" : "bg-[#ece6dc]"}`}
+            >
+              <span className="block h-full rounded-full bg-pm-orange" style={{ width: `${done * 100}%` }} />
+            </span>
+          );
+        })}
+      </div>
+      <div className="mt-3 flex items-baseline justify-between gap-3">
+        <span className={`mono-label ${dark ? "text-[#F7F4EC]/60" : "text-pm-orange-text"}`}>{step.chapter}</span>
+        <span className={`shrink-0 font-mono text-[11px] tabular-nums ${dark ? "text-[#F7F4EC]/60" : "text-zinc-500"}`}>
+          {String(index + 1).padStart(2, "0")} / {STEPS.length}
+        </span>
+      </div>
+      <h2 className={`font-display mt-1 text-[20px] font-semibold leading-tight tracking-tight ${dark ? "" : "text-zinc-900"}`}>
+        {step.title}
+      </h2>
+    </>
+  );
+}
+
+/* The slow pulse on the hint dot and the ring round the hole. Kept in this
+   file rather than globals.css, which is shared ground. */
+const BREATHE_CSS = `@keyframes coach-breathe{0%,100%{opacity:.3}50%{opacity:1}}
+.coach-breathe{animation:coach-breathe 2.4s ease-in-out infinite}
+@media (prefers-reduced-motion: reduce){.coach-breathe{animation:none;opacity:1}}`;
+
 /** What the caption says while a step is marking its `home` control instead. */
 const HOME_HINTS: Record<string, string> = {
   feed: "Tap Feed to get back",
+  profile: "Tap Profile to get back",
 };
 
 /** Breathing room between the target's own edge and the edge of the hole. */
@@ -663,18 +755,11 @@ function StepMark({
     return (
       <div
         data-coach-caption=""
-        className="fixed inset-x-4 bottom-28 z-[60] mx-auto max-w-sm animate-fade-in"
+        className={`fixed inset-x-4 z-[60] mx-auto max-w-sm animate-fade-in ${step.place === "top" ? "top-4" : "bottom-28"}`}
       >
         <div className="rounded-2xl bg-pm-charcoal p-4 text-[#F7F4EC]">
-          <div className="flex items-baseline justify-between gap-3">
-            <h2 className="font-display text-[16px] font-semibold leading-tight">
-              {step.title}
-            </h2>
-            <span className="shrink-0 font-mono text-[11px] tabular-nums text-[#F7F4EC]/60">
-              {index + 1} / {STEPS.length}
-            </span>
-          </div>
-          <p className="mt-1.5 text-[13px] leading-snug text-[#F7F4EC]/75">{step.body}</p>
+          <CaptionHead step={step} index={index} dark />
+          <p className="mt-2 text-[13.5px] leading-snug text-[#F7F4EC]/75">{step.body}</p>
 
           {/* Says out loud that presses are being held. A tap that silently
               does nothing reads as a broken app; a tap that does nothing
@@ -755,10 +840,16 @@ function StepMark({
      it. The clamps keep roughly a caption's height inside the viewport, above
      the nav band at the foot and below the edge at the top. */
   const vh = window.innerHeight;
-  const below = hole.y + hole.h < vh * 0.55;
+  const below = step.place !== "top" && hole.y + hole.h < vh * 0.55;
   const style = below
     ? { top: Math.max(8, Math.min(hole.y + hole.h + 12, vh - NAV_RESERVE - 200)) }
     : { bottom: Math.max(NAV_RESERVE, Math.min(vh - hole.y + 12, vh - 200)) };
+  /* Where the notch sits along the caption's edge: under the control's centre,
+     kept off the rounded corners. The caption is inset-x-4, capped at max-w-sm
+     and centred, so its left edge is arithmetic, not a measurement. */
+  const capW = Math.min(window.innerWidth - 32, 384);
+  const capLeft = (window.innerWidth - capW) / 2;
+  const notchX = Math.max(26, Math.min(hole.x + hole.w / 2 - capLeft, capW - 26));
 
   return (
     <div
@@ -802,23 +893,34 @@ function StepMark({
           opacity="0.66"
           mask="url(#coach-hole)"
         />
+        <rect
+          className="coach-breathe"
+          x={hole.x}
+          y={hole.y}
+          width={hole.w}
+          height={hole.h}
+          rx="16"
+          fill="none"
+          stroke="var(--pm-orange)"
+          strokeWidth="2"
+        />
       </svg>
+      <style>{BREATHE_CSS}</style>
 
       <div
         data-coach-caption=""
         className="pointer-events-auto absolute inset-x-4 mx-auto max-w-sm"
         style={style}
       >
-        <div className="rounded-2xl bg-white p-4">
-          <div className="flex items-baseline justify-between gap-3">
-            <h2 className="font-display text-[16px] font-semibold leading-tight text-zinc-900">
-              {step.title}
-            </h2>
-            <span className="shrink-0 font-mono text-[11px] tabular-nums text-zinc-500">
-              {index + 1} / {STEPS.length}
-            </span>
-          </div>
-          <p className="mt-1.5 text-[13px] leading-snug text-zinc-500">{step.body}</p>
+        <div className="relative rounded-2xl bg-white p-4">
+          {/* The notch: a corner of the card turned toward the control. */}
+          <span
+            aria-hidden="true"
+            className="absolute h-3 w-3 rotate-45 rounded-[2px] bg-white"
+            style={{ left: notchX - 6, ...(below ? { top: -5 } : { bottom: -5 }) }}
+          />
+          <CaptionHead step={step} index={index} />
+          <p className="mt-2 text-[13.5px] leading-snug text-zinc-500">{step.body}</p>
 
           {/* Said once, on the first step, because it is a rule about the whole
               walk rather than about this screen — and because nothing else on
@@ -841,7 +943,10 @@ function StepMark({
             {/* Not a button. The instruction is the affordance — the only way
                 on is the real control, and a Next here would be a second way
                 that skipped the thing the step is about. */}
-            <span className="mono-label ml-auto text-pm-orange-text">{hint}</span>
+            <span className="mono-label ml-auto flex items-center gap-2 text-pm-orange-text">
+              <span aria-hidden="true" className="coach-breathe h-1.5 w-1.5 rounded-full bg-pm-orange" />
+              {hint}
+            </span>
           </div>
         </div>
       </div>

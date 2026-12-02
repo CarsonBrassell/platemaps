@@ -259,6 +259,7 @@ export function PhoneFlavorProfile({ settingsHref, footer }: { settingsHref: str
                 <div className="-mx-5 mb-3 mt-3 h-px bg-[#ece6dc]" />
                 <button
                   type="button"
+                  data-coach="flavor"
                   aria-expanded={wheelOpen}
                   onClick={() => setWheelOpen((o) => !o)}
                   className="-mx-2 grid min-h-11 w-[calc(100%+16px)] grid-cols-[40px_1fr_auto] items-center gap-3 rounded-2xl px-2 py-1 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pm-orange"
