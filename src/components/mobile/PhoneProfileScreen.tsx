@@ -155,7 +155,7 @@ function PostTile({
   if (photo) {
     return (
       <div className="relative aspect-square w-full overflow-hidden rounded-[10px]">
-        <ShimmerImage src={photo.url} alt={photo.alt ?? ""} className="object-cover" />
+        <ShimmerImage src={photo.url} alt={photo.alt ?? ""} sizes="34vw" className="object-cover" />
       </div>
     );
   }

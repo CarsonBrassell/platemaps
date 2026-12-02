@@ -4628,6 +4628,25 @@ export async function getRestaurants(): Promise<RestaurantView[]> {
 }
 
 /**
+ * Listed restaurants whose current cover photo shows food, per the labels
+ * `scripts/classify-cover-photos.mjs` writes into `photo_labels`.
+ *
+ * Kept off `RestaurantView` on purpose: those rows go to the browser, and this
+ * is only an ordering signal for Discover's server-side query. Joined on the
+ * URL, so a photo that changed since the last labeling run is simply absent.
+ */
+export const FOOD_PHOTO_THRESHOLD = 0.5;
+
+export async function getFoodPhotoRestaurantIds(): Promise<Set<string>> {
+  const rows = await sql`
+    SELECT r.id FROM restaurants r
+    JOIN photo_labels p ON p.url = r.photo
+    WHERE r.listed AND p.food >= ${FOOD_PHOTO_THRESHOLD}
+  `;
+  return new Set(rows.map((r) => r.id as string));
+}
+
+/**
  * The projection `getRestaurants` and `searchRestaurants` share.
  *
  * Pulled out so the two cannot drift: a column added to one and not the other

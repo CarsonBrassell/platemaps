@@ -509,7 +509,7 @@ function CardPhoto({
   if (photo) {
     return (
       <span className={`relative overflow-hidden ${className}`}>
-        <ShimmerImage src={photo.url} className="object-cover" />
+        <ShimmerImage src={photo.url} sizes="(max-width: 640px) 34vw, 220px" className="object-cover" />
       </span>
     );
   }
@@ -547,7 +547,7 @@ function MealThumb({ post, tone }: { post: ShelfPost; tone: number }) {
         return (
           <span key={p.id} className="relative block min-h-0 min-w-0" style={{ gridArea: areas[i] }}>
             {photo ? (
-              <ShimmerImage src={photo.url} className="object-cover" />
+              <ShimmerImage src={photo.url} sizes="(max-width: 640px) 34vw, 220px" className="object-cover" />
             ) : (
               <span className="absolute inset-0" style={{ background: `var(--pm-tone-${tone})` }} />
             )}
