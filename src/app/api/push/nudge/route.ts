@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { claimMarketingSend, getPostNudgeAudience } from "@/lib/db";
 import { getCurrentUser } from "@/lib/session";
 import { isAdminUser } from "@/lib/adminGate";
+import { limitOrReject } from "@/lib/rateLimit";
 import { pushConfigured, sendPushToUser, type PushMessage } from "@/lib/push";
 
 /**
@@ -48,8 +49,17 @@ export async function GET() {
 }
 
 export async function POST() {
-  const denied = await requireAdmin();
-  if (denied) return denied;
+  const user = await getCurrentUser();
+  if (!user) return NextResponse.json({ error: "Sign in." }, { status: 401 });
+  if (!isAdminUser(user.id)) return NextResponse.json({ error: "Not allowed." }, { status: 403 });
+
+  const limited = await limitOrReject({
+    scope: "push-nudge:user",
+    key: user.id,
+    max: 5,
+    windowMinutes: 60,
+  });
+  if (limited) return limited;
   if (!pushConfigured()) {
     return NextResponse.json({ error: "Push is not configured on this deployment." }, { status: 503 });
   }
