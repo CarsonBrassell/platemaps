@@ -73,6 +73,10 @@ type State = {
   localReads: Record<string, number>;
   /** Optimistic "mark all read", epoch ms. */
   localFloor: number;
+  /** Newest row time on show when the bell was last opened, epoch ms. The
+   *  count badges only count rows newer than this; the rows themselves stay
+   *  unread until clicked. Per device (localStorage), like the plate acks. */
+  bellAt: number;
   /** Friend requests answered here; gone from the list at once. */
   dismissed: ReadonlySet<string>;
 };
@@ -82,8 +86,20 @@ const EMPTY: State = {
   data: null,
   localReads: {},
   localFloor: 0,
+  bellAt: 0,
   dismissed: new Set(),
 };
+
+const bellKey = (userId: string) => `platemaps:bell-opened:${userId}`;
+/* localStorage throws in Safari private mode; a count that comes back is a
+   fine failure, a crashed header is not. */
+function readBellAt(userId: string): number {
+  try {
+    return Number(window.localStorage.getItem(bellKey(userId))) || 0;
+  } catch {
+    return 0;
+  }
+}
 
 let state: State = EMPTY;
 const listeners = new Set<() => void>();
@@ -236,6 +252,42 @@ function markRead(row: NotificationRow) {
   }).catch(() => {});
 }
 
+/**
+ * Opening the bell spends the count badges (bell and Profile slot) without
+ * reading anything: rows stay under "New" until each is clicked. Row times,
+ * not Date.now(), for the same clock reason as `markAllRead`.
+ */
+function acknowledge() {
+  const userId = state.userId;
+  if (!userId) return;
+  const newest = buildRows(state).reduce((m, r) => Math.max(m, Date.parse(r.at) || 0), 0);
+  if (newest <= state.bellAt) return;
+  setState({ ...state, bellAt: newest });
+  try {
+    window.localStorage.setItem(bellKey(userId), String(newest));
+  } catch {
+    /* ignore */
+  }
+}
+
+/**
+ * Opening one of your plates reads every notification about it — the upvote
+ * row and each comment/heart row — in one request.
+ */
+export function markPostRead(postId: string) {
+  if (!state.userId) return;
+  const rows = buildRows(state).filter((r) => r.unread && r.postId === postId);
+  if (rows.length === 0) return;
+  const localReads = { ...state.localReads };
+  for (const r of rows) localReads[r.key] = Date.parse(r.at) || Date.now();
+  setState({ ...state, localReads });
+  void fetch("/api/notifications/read", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ items: rows.map((r) => ({ key: r.key, at: r.at })) }),
+  }).catch(() => {});
+}
+
 /** Everything currently listed becomes read. */
 function markAllRead() {
   if (!state.userId) return;
@@ -262,7 +314,7 @@ export function useNotifications() {
     if (!userId) return;
     // A different account (or the first badge to mount) starts from nothing,
     // so nobody inherits another account's rows or read marks.
-    if (state.userId !== userId) setState({ ...EMPTY, userId });
+    if (state.userId !== userId) setState({ ...EMPTY, userId, bellAt: readBellAt(userId) });
     if (!state.data) void load();
     attach();
     return detach;
@@ -273,12 +325,20 @@ export function useNotifications() {
     [s, userId],
   );
   const unreadCount = rows.reduce((n, r) => n + (r.unread ? 1 : 0), 0);
+  /* What the badges print: unread rows that arrived since the bell was last
+     opened. Never more than unreadCount, so reading a row still lowers it. */
+  const badgeCount = rows.reduce(
+    (n, r) => n + (r.unread && (Date.parse(r.at) || 0) > s.bellAt ? 1 : 0),
+    0,
+  );
 
   return {
     signedIn: !!userId,
     loaded: !!userId && s.userId === userId && s.data !== null,
     rows,
     unreadCount,
+    badgeCount,
+    acknowledge,
     reload: load,
     markRead,
     markAllRead,

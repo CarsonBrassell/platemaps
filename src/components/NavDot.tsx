@@ -33,7 +33,7 @@ export function NavCount({
 
 /** Profile slot's count, wired to the shared notification store. */
 export function NotificationCount({ className = "" }: { className?: string }) {
-  const { unreadCount } = useNotifications();
+  const { badgeCount: unreadCount } = useNotifications();
   return (
     <NavCount
       count={unreadCount}

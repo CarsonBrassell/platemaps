@@ -85,7 +85,7 @@ function Face({ name }: { name?: string }) {
 }
 
 export function NotificationCenter({ className = "" }: { className?: string }) {
-  const { signedIn, loaded, rows, unreadCount, reload, markRead, markAllRead, dismiss } =
+  const { signedIn, loaded, rows, badgeCount, acknowledge, reload, markRead, markAllRead, dismiss } =
     useNotifications();
   const [open, setOpen] = useState(false);
   const [filter, setFilter] = useState<Filter>("all");
@@ -111,9 +111,12 @@ export function NotificationCenter({ className = "" }: { className?: string }) {
 
   // Opening refreshes the list but reads nothing: a row is read when it is
   // clicked (markRead), or by "Mark all read".
+  // It does spend the count badges, though (bell and Profile slot): once now
+  // for what is listed, and again for anything the refresh brings in.
   const openCenter = () => {
     setOpen(true);
-    void reload();
+    acknowledge();
+    void reload().then(acknowledge);
   };
 
   /* Your plate opens in the same sheet the profile uses, over the list, so
@@ -140,7 +143,7 @@ export function NotificationCenter({ className = "" }: { className?: string }) {
   if (!signedIn) return null;
 
   const label =
-    unreadCount > 0 ? `Notifications, ${unreadCount} new` : "Notifications";
+    badgeCount > 0 ? `Notifications, ${badgeCount} new` : "Notifications";
 
   const renderRow = (r: Row) => {
     const body = (
@@ -276,7 +279,7 @@ export function NotificationCenter({ className = "" }: { className?: string }) {
         className={`relative flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-pm-charcoal active:bg-pm-grey-tint focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pm-orange ${className || "-mr-2 ml-auto"}`}
       >
         <BellIcon className="h-6 w-6" />
-        <NavCount count={unreadCount} className="absolute right-[3px] top-[5px]" />
+        <NavCount count={badgeCount} className="absolute right-[3px] top-[5px]" />
       </button>
       {overlay}
       {voters && (

@@ -1,11 +1,12 @@
 "use client";
 
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { UPVOTE_MILESTONES } from "@/lib/points";
 import { PLATES_KEPT, ShowAllToggle, useFoldedList } from "@/components/ShowAllToggle";
 import { ChatIcon, VoteArrowUpIcon } from "@/components/icons";
 import { useAdminAccess } from "@/lib/auth";
 import { postedDate } from "@/lib/format";
+import { markPostRead } from "@/lib/notifications";
 import { packBy } from "@/lib/photoShape";
 import { orderForCollage, type CollagePlate } from "@/components/feed/MealCollage";
 import { ShimmerImage } from "@/components/ShimmerImage";
@@ -240,6 +241,8 @@ export type RollCallArrival = {
      the badge now prints come off the posts themselves — upvoteCount,
      comments and heartCount are already in the /api/posts payload, so the
      number on a card no longer depends on the activity request resolving. */
+  /** Newest activity time per plate (ms), so reacted plates can lead the list. */
+  latestActivity: Record<string, number>;
   /** Tap a badged plate: acknowledge it, drop it from the chip sum. */
   clearBadge: (postId: string) => void;
 };
@@ -260,6 +263,7 @@ export function useRollCallArrival(
   const [pulsing, setPulsing] = useState<Record<string, boolean>>({});
   const [chip, setChip] = useState<number | null>(null);
   const [delta, setDelta] = useState<number | null>(null);
+  const [latestActivity, setLatestActivity] = useState<Record<string, number>>({});
   const ran = useRef(false);
   /**
    * The activity read, started as early as there is somebody to read it for.
@@ -361,6 +365,7 @@ export function useRollCallArrival(
         }
         /* clearBadge needs this to know how far to ack a plate forward. */
         latestRef.current = Object.fromEntries(latest);
+        setLatestActivity(latestRef.current);
         const freshIds = postsRef.current
           .map((p) => p.id)
           .filter((id) => totals[id]);
@@ -473,6 +478,7 @@ export function useRollCallArrival(
     pulsing,
     chip,
     delta,
+    latestActivity,
     clearBadge,
   };
 }
@@ -999,18 +1005,33 @@ export function ProfileShelves({
    */
   onDelete?: (postId: string) => void;
 }) {
-  const { badgeTotals, clearBadge } = arrival;
+  const { badgeTotals, clearBadge, shownBadges, pulsing, latestActivity } = arrival;
 
   /**
-   * One list: every plate, newest first, folded to the latest four.
+   * One list: every plate, folded to the first four — plates with
+   * unacknowledged reactions first (newest reaction first), then the rest
+   * newest first.
    *
    * There was a "New reactions" shelf above this, filing plates that had
    * drawn an upvote, comment or heart since the last visit. Calvin took it
    * out (2026-11-17): it pushed the flavor profile a long scroll down the
    * page, and the profile should open on the posts themselves. Do not add a
    * second shelf back above this one.
+   *
+   * Removing the shelf also removed the only place the roll-call drew its
+   * badges and ring pulses, so the arrival animation silently stopped
+   * showing. As of 2026-11-23 (Calvin: reacted posts should show up first,
+   * and the animation should come back) the reacted plates lead this one list
+   * and carry the badge + pulse themselves. Opening one acks it and it drops
+   * back to its date position.
    */
-  const all = posts;
+  const all = useMemo(() => {
+    const fresh = posts
+      .filter((p) => badgeTotals[p.id])
+      .sort((a, b) => (latestActivity[b.id] ?? 0) - (latestActivity[a.id] ?? 0));
+    if (fresh.length === 0) return posts;
+    return [...fresh, ...posts.filter((p) => !badgeTotals[p.id])];
+  }, [posts, badgeTotals, latestActivity]);
 
   /* Which plate is open, by id rather than by object, so the card the sheet
      is showing stays the one in `posts` as that array refreshes. */
@@ -1022,6 +1043,9 @@ export function ProfileShelves({
   const open = (post: ShelfPost) => {
     setOpenId(post.id);
     if (badgeTotals[post.id]) clearBadge(post.id);
+    /* Opening your plate also reads its rows in the bell, so the two never
+       disagree about what you have looked at. No-op for anyone else's. */
+    markPostRead(post.id);
   };
 
   if (posts.length === 0) return null;
@@ -1066,7 +1090,18 @@ export function ProfileShelves({
             id="profile-archive"
             posts={archive.visible}
             tile={(post, tone) => (
-              <PlateTile key={post.id} post={post} tone={tone} onOpen={() => open(post)} tab={tab} />
+              <PlateTile
+                key={post.id}
+                post={post}
+                tone={tone}
+                onOpen={() => open(post)}
+                tab={tab}
+                news={
+                  badgeTotals[post.id]
+                    ? { revealed: !!shownBadges[post.id], pulsing: !!pulsing[post.id] }
+                    : undefined
+                }
+              />
             )}
           />
           {archive.foldable && (
