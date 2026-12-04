@@ -5,6 +5,7 @@ import { PhoneNav, parseNavVariant } from "@/components/mobile/PhoneNav";
 import { useAuth } from "@/lib/auth";
 import { OPEN_BROWSING } from "@/lib/signInGate";
 import { PostFlash } from "@/components/mobile/PostFlash";
+import { FlavorFlash } from "@/components/FlavorFlash";
 import { PhonePointsFly } from "@/components/mobile/PhonePointsFly";
 import { PhoneRivalToast } from "@/components/mobile/PhoneRivalToast";
 import { PhoneSignUpSheet } from "@/components/mobile/PhoneSignUpSheet";
@@ -53,6 +54,8 @@ export function PhoneShell({ children }: { children: React.ReactNode }) {
       {/* First-open prompt for signed-out visitors; dismissible. */}
       <PhoneSignUpSheet />
       <PostFlash />
+      {/* Replaces the bite animation for accounts with a flavor wheel; see lib/flavorFlash. */}
+      <FlavorFlash />
       <PhonePointsFly />
       {/* After the points land: who you just passed on the Friends' Table. */}
       <PhoneRivalToast />

@@ -22,7 +22,8 @@ import { useQueryParams } from "@/lib/queryString";
    itself is only a type import there, so this does not drag the map into the
    eager bundle that PhoneFeedMapPanel's dynamic import exists to avoid. */
 import { MAP_GROUND } from "@/lib/mapStyle";
-import { announceAward, closePostFlash, takeLanding, usePostFlash } from "@/lib/postCelebration";
+import { announceAward, closePostFlash, takeLanding } from "@/lib/postCelebration";
+import { usePostCelebrating } from "@/lib/flavorFlash";
 import { PhoneFeedHeader } from "./PhoneFeedHeader";
 import { TicketButton } from "./freefood/TicketButton";
 import { NotificationCenter } from "@/components/notifications/NotificationCenter";
@@ -269,7 +270,7 @@ export function PhoneFeedScreen() {
    * announcement below keys off the data arriving, and should not be delayed
    * by a curtain PhonePointsFly already waits on itself.
    */
-  const flashOpen = usePostFlash();
+  const flashOpen = usePostCelebrating();
   const slammingId = slamId && !flashOpen ? slamId : null;
 
   /*

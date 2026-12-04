@@ -21,7 +21,9 @@ import { sql } from "@/lib/sqlClient";
  * `eaterType` (lib/eaterType.ts) is read off that same wheel, with the caller's
  * own posts for the Explorer/Regular half.
  */
-export async function GET() {
+export async function GET(req: Request) {
+  /* `?lite=1` (the post flash) skips Try next: it needs only the wheel and the plates. */
+  const lite = new URL(req.url).searchParams.get("lite") === "1";
   const user = await getCurrentUser();
   if (!user) return NextResponse.json({ wheel: null, eaterType: null });
   let eaterType = null;
@@ -45,7 +47,7 @@ export async function GET() {
         rating: r.rating == null ? null : Number(r.rating),
         ratingKind: r.rating_kind,
       })),
-      { withNext: true },
+      { withNext: !lite },
     );
     /* The type is read off the wheel that was just built, so the two can never disagree. */
     eaterType = eaterTypeOf(wheel?.wheel, rows);
