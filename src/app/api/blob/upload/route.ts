@@ -4,6 +4,9 @@ import { randomUUID } from "node:crypto";
 import { getCurrentUser } from "@/lib/session";
 import { MAX_UPLOAD_BYTES, isStoredPhotoUrl, looksLikeJpeg, storedPhotoOwner } from "@/lib/photos";
 import { limitOrReject } from "@/lib/rateLimit";
+import { checkPhoto } from "@/lib/photoModeration";
+
+export const maxDuration = 30;
 
 /**
  * The one door photos go through on their way to the blob store.
@@ -63,6 +66,16 @@ export async function POST(req: Request) {
   }
 
   const folder = form?.get("kind") === "avatar" ? "avatars" : "posts";
+
+  // Food-only (posts) and safe-only (avatars), checked before anything is stored.
+  const verdict = await checkPhoto(
+    new Uint8Array(await file.arrayBuffer()),
+    folder === "avatars" ? "avatar" : "post",
+  );
+  if (!verdict.ok) {
+    const status = verdict.reason === "unavailable" ? 503 : 422;
+    return NextResponse.json({ error: verdict.message, code: verdict.reason }, { status });
+  }
 
   try {
     const { url } = await put(`${folder}/${user.id}/${randomUUID()}.jpg`, file, {
