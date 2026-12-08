@@ -6161,6 +6161,16 @@ const tnRated = (posts: readonly WheelSource[]): TnRated[] =>
  * holds the menu description for posts matched to a named dish on the restaurant's own menu, and
  * `beenKeys` the restaurants of posts that could not be scored at all.
  */
+/**
+ * The menu number a normalized dish name starts with, or null. A post: "13", "no 13", "number 13",
+ * "13 pho tai" (rest "pho tai"). A menu item (`menu` true) may also carry a one- or two-letter section
+ * code: "p13 rare steak", "c 13 combo". Up to three digits, so "2024 special" or "12oz" is not a number.
+ */
+export function tnMenuNumber(k: string, menu = false): { n: number; rest: string } | null {
+  const m = (menu ? /^(?:[a-z]{1,2} ?)?0*(\d{1,3})(?: (.*))?$/ : /^(?:(?:no|number|num) )?0*(\d{1,3})(?: (.*))?$/).exec(k);
+  return m ? { n: Number(m[1]), rest: (m[2] ?? "").trim() } : null;
+}
+
 async function tnPlatesFor(
   userId: string,
   rated: readonly TnRated[],
@@ -6189,7 +6199,7 @@ async function tnPlatesFor(
     const dk = lookup.map((r) => tnNorm(r.dish));
     const [here, near] = await Promise.all([
       sql`
-        SELECT q.i, t.s, t.description, similarity(t.dkey, q.dkey) AS sim
+        SELECT q.i, t.s, t.description, t.dkey, similarity(t.dkey, q.dkey) AS sim
         FROM unnest(${idx}::int[], ${rk}::text[], ${dk}::text[]) AS q(i, rkey, dkey)
         JOIN try_next_pool t ON t.rkey = q.rkey`,
       sql`
@@ -6203,12 +6213,12 @@ async function tnPlatesFor(
     const vec = (x: unknown) => (x as unknown[]).map(Number);
     const avg = (vs: number[][]) => vs[0].map((_, k) => vs.reduce((s, v) => s + v[k], 0) / vs.length);
     const group = (rows: Record<string, unknown>[]) => {
-      const m = new Map<number, { s: number[]; sim: number; d: string }[]>();
+      const m = new Map<number, { s: number[]; sim: number; d: string; k: string }[]>();
       for (const x of rows) {
         const s = vec(x.s);
         if (s.length !== 41) continue;
         const l = m.get(Number(x.i)) ?? [];
-        l.push({ s, sim: Number(x.sim), d: typeof x.description === "string" ? x.description.trim() : "" });
+        l.push({ s, sim: Number(x.sim), d: typeof x.description === "string" ? x.description.trim() : "", k: typeof x.dkey === "string" ? x.dkey : "" });
         m.set(Number(x.i), l);
       }
       return m;
@@ -6219,7 +6229,21 @@ async function tnPlatesFor(
       const h = (hereBy.get(i) ?? []).sort((x, y) => y.sim - x.sim);
       const n = (nearBy.get(i) ?? []).sort((x, y) => y.sim - x.sim);
       let s: number[] | null = null;
-      if (h[0] && h[0].sim >= 0.4) {
+      /* A post named by its menu number ("#13", "No. 13", "13 pho tai") means that restaurant's item 13,
+         which menus write as "P13. RARE STEAK…", "13. …" or "#13 …". Its name looks nothing like "13" to
+         the similarity match, and the city-wide step then borrowed some other restaurant's "13" (a pho
+         scored as a chicken curry, 2026-12-07). So: match the number on this menu first, and never take a
+         bare number's flavors from another restaurant. */
+      const num = tnMenuNumber(dk[i]);
+      const coded = num ? h.filter((x) => tnMenuNumber(x.k, true)?.n === num.n) : [];
+      if (num && coded.length > 0) {
+        const best = num.rest ? Math.max(...coded.map((x) => x.sim)) : 0;
+        const pick = num.rest ? coded.filter((x) => x.sim >= best - 0.1) : coded;
+        s = avg(pick.map((x) => x.s));
+        if (pick[0].d) reads.set(`${r.restaurant}|${r.dish}`, pick[0].d);
+      }
+      else if (num && !num.rest) { if (h.length > 0) s = avg(h.map((x) => x.s)); }
+      else if (h[0] && h[0].sim >= 0.4) {
         s = h[0].s;
         if (h[0].d) reads.set(`${r.restaurant}|${r.dish}`, h[0].d);
       }
