@@ -2,6 +2,7 @@
 
 import { useCallback, useState } from "react";
 import { preload } from "react-dom";
+import { photoSource } from "@/lib/photoSource";
 
 type ShimmerImageProps = {
   src: string;
@@ -15,6 +16,9 @@ type ShimmerImageProps = {
   /** Ignored when `priority` is set. */
   loading?: "lazy" | "eager";
   draggable?: boolean;
+  /** A slot that never needs more than 600px: takes Yelp's own small file
+   *  instead of an optimized one (lib/photoSource.ts). */
+  small?: boolean;
 };
 
 /**
@@ -36,14 +40,23 @@ type ShimmerImageProps = {
  * image, which is the case this component exists for.
  */
 export function ShimmerImage({
-  src,
+  src: original,
   alt = "",
   className = "",
   sizes,
   priority = false,
   loading = "lazy",
   draggable,
+  small = false,
 }: ShimmerImageProps) {
+  /* A sized copy first (lib/photoSource.ts); if that fails, the untouched URL
+     once before the photo is declared dead. Keyed by `original` for the same
+     reason `settled` is keyed by `src`, below. */
+  const [rawFor, setRawFor] = useState<string | null>(null);
+  const sized = photoSource(original, { small });
+  const useRaw = rawFor === original || sized.src === original;
+  const src = useRaw ? original : sized.src;
+  const srcSet = useRaw ? undefined : sized.srcSet;
   /* The result is stored with the `src` it belongs to, so a new `src` reads as
      unsettled during the render that brings it. An effect resetting a flag
      would paint one frame of the old result, and could not tell a late event
@@ -52,7 +65,13 @@ export function ShimmerImage({
   const result = settled?.src === src ? settled.ok : null;
 
   // What `next/image` does for `priority`: a hint in the server's HTML.
-  if (priority) preload(src, { as: "image", fetchPriority: "high" });
+  if (priority)
+    preload(src, { as: "image", fetchPriority: "high", imageSrcSet: srcSet, imageSizes: sizes });
+
+  const failed = () => {
+    if (useRaw) setSettled({ src, ok: false });
+    else setRawFor(original);
+  };
 
   /* An image can finish before hydration attaches `onLoad` and `onError`, and
      then neither ever fires, so this reads the outcome off the element. A ref
@@ -70,10 +89,13 @@ export function ShimmerImage({
          is permanent. A separate attempt ends in an event, so ask that. */
       const attempt = new Image();
       attempt.onload = () => setSettled({ src, ok: true });
-      attempt.onerror = () => setSettled({ src, ok: false });
+      attempt.onerror = () => {
+        if (useRaw) setSettled({ src, ok: false });
+        else setRawFor(original);
+      };
       attempt.src = src;
     },
-    [src],
+    [src, useRaw, original, setSettled, setRawFor],
   );
 
   return (
@@ -95,14 +117,15 @@ export function ShimmerImage({
           key={src}
           ref={checkAlreadyFinished}
           src={src}
+          srcSet={srcSet}
           alt={alt}
-          sizes={sizes}
+          sizes={srcSet ? (sizes ?? "100vw") : sizes}
           loading={priority ? "eager" : loading}
           fetchPriority={priority ? "high" : undefined}
           decoding="async"
           draggable={draggable}
           onLoad={() => setSettled({ src, ok: true })}
-          onError={() => setSettled({ src, ok: false })}
+          onError={failed}
           /* `opacity-0`, not `hidden`: a `display: none` image would never
              lazy-load, so it would never finish. */
           className={`absolute inset-0 h-full w-full ${className} ${result === true ? "" : "opacity-0"}`}

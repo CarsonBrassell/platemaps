@@ -1598,6 +1598,26 @@ const statements = [
   `ALTER TABLE users ADD COLUMN IF NOT EXISTS phone_last4 TEXT`,
   `ALTER TABLE users ADD COLUMN IF NOT EXISTS phone_verified_at TIMESTAMPTZ`,
   `CREATE UNIQUE INDEX IF NOT EXISTS idx_users_phone_hmac ON users (phone_hmac) WHERE phone_hmac IS NOT NULL`,
+
+  // --- What a cover photo shows (2026-12-02) ------------------------------
+  //
+  // Discover's bare grid puts restaurants whose cover is a picture of food
+  // ahead of ones whose cover is a storefront, a dining room or a logo
+  // (lib/discover.ts). `scripts/classify-cover-photos.mjs` labels each photo
+  // with a small image model run locally, so it costs nothing per photo.
+  //
+  // Keyed by the photo URL rather than a column on restaurants, so nothing
+  // has to remember to clear it: a restaurant whose photo changes simply has
+  // an unlabeled URL until the script runs again, and reads as "not food".
+  // `food` is the model's probability that the photo shows food or drink;
+  // `label` is its best single guess, kept for auditing.
+  `CREATE TABLE IF NOT EXISTS photo_labels (
+    url TEXT PRIMARY KEY,
+    food REAL NOT NULL,
+    label TEXT NOT NULL,
+    model TEXT NOT NULL,
+    labeled_at TIMESTAMPTZ NOT NULL DEFAULT now()
+  )`,
 ];
 
 for (const statement of statements) {

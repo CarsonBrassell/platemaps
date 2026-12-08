@@ -12,6 +12,7 @@ import { isDiscoverModesUser, isFlavor40User, isForMeUser } from "@/lib/forMeGat
 import { NEARBY_RADIUS_MI, milesBetween, type Coords } from "@/lib/geo";
 import { TASTE_OP_KINDS, meanRating, scoreTaste, type TasteOp, type TastePick } from "@/lib/taste";
 import { resolveTasteContext } from "@/lib/tasteContext";
+import { loadCorpus } from "@/lib/discover";
 import { isBatchId, isTapOp, logTasteOpTap, logTasteShown } from "@/lib/tasteLog";
 
 /**
@@ -239,6 +240,17 @@ export async function POST(req: Request) {
         header = "Based on your posts";
         shortHeader = header;
       }
+    }
+
+    // Food covers first (Carson, 2026-12-02), the same rule as Discover's bare
+    // grid in lib/discover.ts: a pick whose cover shows food, then one with any
+    // other photo, then one with none. Stable, so the ranking holds inside each
+    // band. Before the log below, so logged positions are the ones shown.
+    if (picks.length > 1) {
+      const { foodPhotos } = await loadCorpus();
+      const band = (p: TastePick) =>
+        !p.restaurant.photo ? 2 : foodPhotos.has(p.restaurant.id) ? 0 : 1;
+      picks = [...picks].sort((a, b) => band(a) - band(b));
     }
 
     // The activity log: what this reply shows, and the Been here / Not for me (or undo) that asked for it.

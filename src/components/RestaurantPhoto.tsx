@@ -10,6 +10,8 @@ type RestaurantPhotoProps = {
   sizes: string;
   /** Set on above-the-fold photos so they are not lazy-loaded. */
   priority?: boolean;
+  /** A slot that never needs more than 600px; see ShimmerImage. */
+  small?: boolean;
   /** Extra classes on the image itself — used for hover transforms. */
   className?: string;
 };
@@ -40,6 +42,7 @@ export function RestaurantPhoto({
   fallback,
   sizes,
   priority,
+  small,
   className = "",
 }: RestaurantPhotoProps) {
   if (!photo) return <>{fallback}</>;
@@ -54,6 +57,7 @@ export function RestaurantPhoto({
       alt={photoAlt ?? ""}
       sizes={sizes}
       priority={priority}
+      small={small}
       className={`object-cover ${className}`}
     />
   );

@@ -170,6 +170,7 @@ export function PostMediaCarousel({
                    drag ghost for browsers that honour the attribute but not
                    the property. See that rule for why the photo moved. */
                 draggable={false}
+                sizes="(max-width: 640px) 100vw, 560px"
                 className="object-cover"
               />
             )}

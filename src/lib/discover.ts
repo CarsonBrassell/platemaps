@@ -70,6 +70,7 @@ import {
   dishMatchesFor,
   dishesNamedExactly,
   getAllRestaurantAspectTallies,
+  getFoodPhotoRestaurantIds,
   getAllRestaurantPlateScores,
   getDishesByRestaurant,
   getRestaurants,
@@ -159,6 +160,8 @@ export type Corpus = {
   restaurants: RestaurantView[];
   aspects: ReturnType<typeof strongAspectsFrom>;
   plates: Record<string, PlateScore>;
+  /** Restaurants whose cover shows food (see getFoodPhotoRestaurantIds). */
+  foodPhotos: Set<string>;
 };
 
 const CORPUS_TTL_MS = 60_000;
@@ -173,12 +176,15 @@ let refreshing: Promise<Corpus> | null = null;
 
 function readCorpus(): Promise<Corpus> {
   return (async (): Promise<Corpus> => {
-    const [restaurants, plates, tallies] = await Promise.all([
+    const [restaurants, plates, tallies, foodPhotos] = await Promise.all([
       getRestaurants(),
       getAllRestaurantPlateScores(),
       getAllRestaurantAspectTallies(),
+      // A missing labels table (migration not run yet) must not take
+      // Discover down: no labels just means no food-first ordering.
+      getFoodPhotoRestaurantIds().catch(() => new Set<string>()),
     ]);
-    return { restaurants, aspects: strongAspectsFrom(tallies), plates };
+    return { restaurants, aspects: strongAspectsFrom(tallies), plates, foodPhotos };
   })();
 }
 
@@ -259,7 +265,7 @@ export async function getDiscoverPage(
   search: string,
   { shown = PAGE_SIZE, here = null }: { shown?: number; here?: Coords | null } = {},
 ): Promise<DiscoverPage> {
-  const { restaurants, aspects, plates } = await loadCorpus();
+  const { restaurants, aspects, plates, foodPhotos } = await loadCorpus();
   const filters = filtersFromSearch(search, restaurants);
 
   // Evaluated against the server's clock rather than the browser's. The client
@@ -300,14 +306,22 @@ export async function getDiscoverPage(
   };
 
   const ordered = orderResults(applyFilters(restaurants, filters, ctx), filters, here, scores);
-  // The bare grid (no search text, no filter of any kind) puts every restaurant
-  // with a photo ahead of every one without. A stable partition: each half
-  // keeps the order `orderResults` gave it. "Has a photo" is exactly what the
-  // tile draws -- `RestaurantPhoto` shows its fallback when `photo` is falsy.
+  // The bare grid (no search text, no filter of any kind) leads with food: a
+  // restaurant whose cover is a picture of food, then one whose cover is
+  // something else (a storefront, a dining room, a logo), then one with no
+  // photo at all. Carson, 2026-12-02: Discover should open on plates. A stable
+  // three-way partition: each band keeps the order `orderResults` gave it, so
+  // distance still orders each band once there is a position. "Has a photo" is
+  // exactly what the tile draws -- `RestaurantPhoto` shows its fallback when
+  // `photo` is falsy -- and "food" comes from scripts/classify-cover-photos.mjs.
   // Any query or filter leaves the order untouched.
   const byPhoto =
     activeFilterCount(filters) === 0
-      ? [...ordered.filter((r) => r.photo), ...ordered.filter((r) => !r.photo)]
+      ? [
+          ...ordered.filter((r) => r.photo && foodPhotos.has(r.id)),
+          ...ordered.filter((r) => r.photo && !foodPhotos.has(r.id)),
+          ...ordered.filter((r) => !r.photo),
+        ]
       : ordered;
   // Lake Havasu City restaurants always come last (lib/havasu.ts), whatever
   // the sort or filter. Done here, before the page slice, so it holds across

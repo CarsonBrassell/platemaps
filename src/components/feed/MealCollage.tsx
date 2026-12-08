@@ -161,6 +161,7 @@ function PlateTile({
             // and only moves the moment to when the card nears the screen.
             loading={lazy ? "lazy" : "eager"}
             draggable={false}
+            sizes="(max-width: 640px) 60vw, 340px"
             className="object-cover"
           />
         ) : (

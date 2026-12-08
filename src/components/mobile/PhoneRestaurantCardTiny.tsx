@@ -33,6 +33,7 @@ export function PhoneRestaurantCardTiny({
           photo={restaurant.photo}
           photoAlt={restaurant.photoAlt}
           sizes="20vw"
+          small
           priority={priority}
           fallback={null}
         />
