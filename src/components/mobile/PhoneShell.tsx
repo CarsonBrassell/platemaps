@@ -10,6 +10,14 @@ import { PhonePointsFly } from "@/components/mobile/PhonePointsFly";
 import { PhoneRivalToast } from "@/components/mobile/PhoneRivalToast";
 import { PhoneSignUpSheet } from "@/components/mobile/PhoneSignUpSheet";
 import { PhoneSwipeBack } from "@/components/mobile/PhoneSwipeBack";
+import { usePageSlide } from "@/lib/usePageSlide";
+
+/* Left to right as the bottom nav lays them out (Post sits in the middle). */
+const SLIDE_ORDER = ["/m/feed", "/m", "/m/post", "/m/friends", "/m/account"] as const;
+/* Same rule as PhoneNav's isCurrent: a sub-screen belongs to its tab, and the
+   bare /m root only matches itself. */
+const onTab = (pathname: string, href: string) =>
+  pathname === href || (href !== "/m" && pathname.startsWith(`${href}/`));
 
 /**
  * The frame every /m screen sits in: the nav, the space reserved for it, and
@@ -45,10 +53,12 @@ export function PhoneShell({ children }: { children: React.ReactNode }) {
      the same rule in the web Header. Open-browsing demo mode
      (src/lib/signInGate.ts) makes the tabs reachable, so the bar shows. */
   const { account } = useAuth();
+  /* The whole screen slides toward the tab you picked (usePageSlide). */
+  const contentRef = usePageSlide<HTMLDivElement>(SLIDE_ORDER, onTab);
 
   return (
     <div className="pm-phone-shell" data-nav={variant}>
-      <div className="pm-phone-content">{children}</div>
+      <div ref={contentRef} className="pm-phone-content">{children}</div>
       {(account || OPEN_BROWSING) && <PhoneNav variant={variant} />}
       <PhoneSwipeBack />
       {/* First-open prompt for signed-out visitors; dismissible. */}
