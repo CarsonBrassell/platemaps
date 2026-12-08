@@ -16,7 +16,7 @@ import type { FlavorWheel } from "@/lib/flavorWheelSnapshots";
  */
 
 /** Bump when the formula (here or in the pool table) changes; it is part of the cache signature. */
-export const TRY_NEXT_VERSION = "tn2";
+export const TRY_NEXT_VERSION = "tn3";
 
 export const AX = "spicy,sweet,sour,salty,bitter,smoky,rich,crispy,meat,redmeat,poultry,seafood,rawfish,offal,sweetheat,dessert,citrus,funky,allium,cheese,lowslow,braised,brothy,warmspice,herbs,carbs,drinks,brunch,creamy,charred,fresh,fried,buttery,nutty,pickled,premium,fruity,greens,noodles,bread,cured".split(",");
 export const LABEL: Record<string, string> = { spicy: "Spicy", sweet: "Sweet", sour: "Sour", salty: "Salty", bitter: "Bitter", smoky: "Smoky", rich: "Rich", crispy: "Crispy", meat: "Meat", redmeat: "Red meat", poultry: "Poultry", seafood: "Seafood", rawfish: "Raw fish", offal: "Offal", sweetheat: "Sweet heat", dessert: "Dessert", citrus: "Citrus", funky: "Fermented", allium: "Garlic, onion", cheese: "Cheese", lowslow: "Low and slow", braised: "Braised", brothy: "Brothy", warmspice: "Warm spice", herbs: "Herbs", carbs: "Carbs", drinks: "Drinks", brunch: "Brunch", creamy: "Creamy", charred: "Charred", fresh: "Fresh, light", fried: "Fried", buttery: "Buttery", nutty: "Nutty", pickled: "Pickled, tangy", premium: "Premium", fruity: "Fruity", greens: "Greens", noodles: "Pasta, noodles", bread: "Bread, dough", cured: "Cured" };
@@ -28,6 +28,37 @@ const DSI = AX.indexOf("dessert");
 const SALT = AX.indexOf("salty");
 const DK = new Set(["drinks", "sweet", "bitter", "citrus", "fruity"]);
 const isDr = (s: number[]) => s[DI] >= 7;
+
+/**
+ * No flavor counts past this on the dish scale. A rare flavor has a tiny spread across the pool, so a
+ * strong dish sat at z = 12 or more (Sweet heat 8, Offal 8) and one flavor carried the whole list.
+ */
+export const ZCAP = 5;
+const capz = (x: number) => Math.max(-ZCAP, Math.min(ZCAP, x));
+
+/**
+ * The cards are split by kind, in the proportions the person eats: 0 drink, 1 dessert, 2 meat main,
+ * 3 meatless main. This replaced the on/off drink and meat gates, which hid whole kinds.
+ */
+const KIND_DEFAULT = [0, 0, 0.61, 0.39], KIND_PRIOR = 3;
+const kindOf = (s: number[]) => (isDr(s) ? 0 : s[DSI] >= 5 ? 1 : s[MI] >= 5 ? 2 : 3);
+/** The same kinds in SQL; -1 is a part-drink dish (drink z of 1 or more, not a drink), which is never shown. */
+export const kindSql = (t = "t") =>
+  `CASE WHEN ${t}.s[${DI + 1}] >= 7 THEN 0 WHEN ${t}.z${DI} >= 1 THEN -1 WHEN ${t}.s[${DSI + 1}] >= 5 THEN 1 WHEN ${t}.s[${MI + 1}] >= 5 THEN 2 ELSE 3 END`;
+/** How many of `n` cards each kind gets: the weight of the plates the person rated well, pulled toward a default split. */
+export function slotsFor(rows: readonly (TryNextPlate & { e: number })[], n: number, needMeat: boolean): number[] {
+  const liked = [0, 0, 0, 0], count = [0, 0, 0, 0];
+  for (const r of rows) { const k = kindOf(r.s); count[k]++; if (r.e > 0) liked[k] += r.e; }
+  const tot = liked.reduce((a, x) => a + x, 0);
+  const target = liked.map((x, k) => (x + KIND_PRIOR * KIND_DEFAULT[k]) / (tot + KIND_PRIOR));
+  const slots = target.map((t) => Math.floor(n * t));
+  const rem = target.map((t, k) => [n * t - slots[k], k] as [number, number]).sort((a, b) => b[0] - a[0] || a[1] - b[1]);
+  for (let i = 0; slots.reduce((a, x) => a + x, 0) < n; i++) slots[rem[i % 4][1]]++;
+  /* Two hard rules: someone with 8 or more mains and no meat among them gets no meat; a "meatless" turn-off gets no meatless mains. */
+  if (count[2] === 0 && count[3] >= 8) { slots[3] += slots[2]; slots[2] = 0; }
+  if (needMeat) { slots[2] += slots[3]; slots[3] = 0; }
+  return slots;
+}
 
 /** The wheel's own corpus constants (mean/sd per axis, before and after clipping), from the 1,500-dish base sample. */
 export type WheelConsts = { mu: number[]; sd: number[]; m1: number[]; s1: number[]; m2: number[]; v2: number[] };
@@ -119,6 +150,8 @@ type Prep = {
   meatMode: "yes" | "no" | "any";
   avoidAx: number[];
   needMeat: boolean;
+  /** Cards per kind out of 12 (drink, dessert, meat main, meatless main). */
+  slots: number[];
   avoidWords: string[];
   gone: Set<string>;
   been: Set<string>;
@@ -151,7 +184,7 @@ export function prepTryNext(
   for (const [list, sign] of lists) for (const e of list || []) {
     const [dish, spot] = e.split(" @ "), k = key(dish, spot || ""); gone.add(k);
     const c = byKey.get(k); if (!c) continue;
-    if (sign) c.z.forEach((z, a) => { prof[a] = (prof[a] ?? 0) + sign * LR * z; });
+    if (sign) c.z.forEach((z, a) => { prof[a] = (prof[a] ?? 0) + sign * LR * capz(z); });
   }
   const mains = rows.filter((r) => !isDr(r.s) && !(r.s[DSI] >= 5));
   const fbMeat = (FB.disliked || []).map((e) => byKey.get(key(e.split(" @ ")[0], e.split(" @ ")[1] ?? ""))).filter((x): x is PoolRow => !!x);
@@ -162,7 +195,8 @@ export function prepTryNext(
   const avoidAx = [...new Set(why.map((r) => AX.indexOf(r)).filter((a) => a >= 0))];
   const needMeat = why.includes("meatless");
   const avoidWords = [...new Set(why.filter((r) => AX.indexOf(r) < 0 && !["meatless", "generic"].includes(r)).map((r) => r.toLowerCase()))];
-  return { rows, res, prof, wantsDrinks, meatMode, avoidAx, needMeat, avoidWords, gone, been, byKey, fb: FB };
+  const slots = slotsFor(rows, 12, needMeat);
+  return { rows, res, prof, wantsDrinks, meatMode, avoidAx, needMeat, slots, avoidWords, gone, been, byKey, fb: FB };
 }
 
 type Cand = { d: PoolRow; z: number[]; hits: number[]; raw: number; fit: number; rare?: number; u?: number[]; sim?: number };
@@ -179,25 +213,19 @@ export function rankTryNext(input: TryNextInput): FlavorWheel["next"] {
 
   // ranked0: the person-dependent filters (the person-independent ones are the pool table's `eligible`).
   const niche = !!FB.niche, avoidR = (FB.avoid || []).map(norm);
-  const turnOff = (s: number[]) => P.avoidAx.some((a) => s[a] >= 6) || (P.needMeat && !(s[MI] >= 5));
-  const meatGate = (s: number[]) => P.meatMode === "yes" ? s[MI] >= 5 : P.meatMode === "no" ? !(s[MI] >= 5) : true;
+  const turnOff = (s: number[]) => P.avoidAx.some((a) => s[a] >= 6);
   const profKeys = Object.keys(prof).map(Number);
   const sorted = [...input.candidates].sort((a, b) => a.id - b.id);
   const ranked0: Cand[] = sorted
-    .filter((d) => !P.gone.has(d.dkey + "@" + d.rkey) && !(niche && d.bigchain) && !avoidR.some((a) => d.rkey.includes(a)) && meatGate(d.s) && !turnOff(d.s) && !P.been.has(d.rkey) && (P.wantsDrinks || d.z[DI] < 1))
+    .filter((d) => !P.gone.has(d.dkey + "@" + d.rkey) && !(niche && d.bigchain) && !avoidR.some((a) => d.rkey.includes(a)) && !turnOff(d.s) && !P.been.has(d.rkey) && (isDr(d.s) || d.z[DI] < 1))
     .map((d) => {
-      const z = d.z;
-      const hits = profKeys.filter((k) => k !== SALT && prof[k] > 0 && d.s[k] >= 5).sort((a, b) => prof[b] * z[b] - prof[a] * z[a]);
-      const raw = profKeys.reduce((t, k) => t + prof[k] * z[k], 0);
+      const z = d.z, zc = z.map(capz);
+      const hits = profKeys.filter((k) => k !== SALT && prof[k] > 0 && d.s[k] >= 5).sort((a, b) => prof[b] * zc[b] - prof[a] * zc[a]);
+      const raw = profKeys.reduce((t, k) => t + prof[k] * zc[k], 0);
       return { d, z, hits, raw, fit: raw };
     })
     .sort((a, b) => b.raw - a.raw);
 
-  // Commonness: `novel` is NOVEL * log2(1 + commonness), worked out offline for the whole pool.
-  const headC = ranked0.splice(0, NTOPC);
-  for (const c of headC) c.fit = c.raw - c.d.novel;
-  headC.sort((a, b) => b.fit - a.fit);
-  ranked0.unshift(...headC);
 
   // Format preference, learned from feedback.
   const fmtW = new Map<string, number[]>();
@@ -232,15 +260,17 @@ export function rankTryNext(input: TryNextInput): FlavorWheel["next"] {
     }
     return out.concat(list.slice(300));
   };
-  const ranked = rerank(ranked0);
-
-  const N = input.count ?? 12;
-  const picks: Cand[] = [], spots = new Set<string>();
-  for (const c of ranked) {
-    if (picks.length === N) break;
-    if (spots.has(c.d.rkey) || picks.some((p) => p.d.dkey === c.d.dkey)) continue;
-    spots.add(c.d.rkey); picks.push(c);
-  }
+  /* One lane per kind. Commonness: `novel` is NOVEL * log2(1 + commonness), worked out offline for the whole pool. */
+  const N = input.count ?? 12, slots = slotsFor(P.rows, N, P.needMeat);
+  const lanes = slots.map((n, k) => {
+    if (!n) return [] as Cand[];
+    const list = ranked0.filter((c) => kindOf(c.d.s) === k);
+    const head = list.splice(0, NTOPC);
+    for (const c of head) c.fit = c.raw - c.d.novel;
+    head.sort((a, b) => b.fit - a.fit);
+    list.unshift(...head);
+    return rerank(list);
+  });
 
   const plateName = (r: { dish: string; restaurant: string }) => (/forgot|^number \d|^#?\d+$/i.test(r.dish.trim()) || !r.dish.trim() ? r.restaurant : r.dish.trim());
   const lab = (k: number) => LABEL[AX[k]], low = (k: number) => lab(k).toLowerCase();
@@ -256,14 +286,32 @@ export function rankTryNext(input: TryNextInput): FlavorWheel["next"] {
     }
     return from;
   };
-  const card = (p: Cand) => ({
+  /* Fill each kind's slots from its lane; a card needs a citation, a new restaurant and a new dish. Slots a lane cannot fill go to the mains. */
+  const picks: { c: Cand; from: [string, string][]; pos: number }[] = [], spots = new Set<string>(), dishes = new Set<string>();
+  const take = (k: number, n: number, extra: boolean) => {
+    let got = 0;
+    for (const c of lanes[k]) {
+      if (got === n) break;
+      if (spots.has(c.d.rkey) || dishes.has(c.d.dkey)) continue;
+      const from = cite(c); if (!from.length) continue;
+      spots.add(c.d.rkey); dishes.add(c.d.dkey);
+      picks.push({ c, from, pos: (extra ? 1 : 0) + (got + 0.5) / n + k * 1e-6 }); got++;
+    }
+    return got;
+  };
+  let short = 0;
+  slots.forEach((n, k) => { if (n) short += n - take(k, n, false); });
+  for (const k of [2, 3].sort((a, b) => slots[b] - slots[a])) if (short > 0 && slots[k]) short -= take(k, short, true);
+  picks.sort((a, b) => a.pos - b.pos);
+
+  const card = ({ c: p, from }: { c: Cand; from: [string, string][] }) => ({
     dish: p.d.dish,
     spot: p.d.restaurant,
     ing: p.d.description.trim(),
     fl: AX.map((x, a) => [LABEL[x], p.d.s[a]] as [string, number]).filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1]).slice(0, 6),
-    from: cite(p),
+    from,
   });
-  return picks.map(card).filter((n) => n.from.length);
+  return picks.map(card);
 }
 
 /** Cache signature helper: the parts of a person's plates that decide the picks. */

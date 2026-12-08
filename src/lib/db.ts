@@ -49,7 +49,7 @@ import { sql } from "@/lib/sqlClient";
 import { buildLiveWheel, MIN_PLATES, UNLOCK_POSTS, type WheelPlate } from "@/lib/flavorWheelLive";
 import { FLAVOR_WHEELS, type FlavorWheel } from "@/lib/flavorWheelSnapshots";
 import { isForMeUser } from "@/lib/forMeGate";
-import { AX as TN_AX, LABEL as TN_LABEL, norm as tnNorm, prepTryNext, rankTryNext, TRY_NEXT_VERSION, wheelOf, type PoolRow, type TryNextPlate } from "@/lib/tryNext";
+import { AX as TN_AX, LABEL as TN_LABEL, norm as tnNorm, kindSql, prepTryNext, rankTryNext, ZCAP, TRY_NEXT_VERSION, wheelOf, type PoolRow, type TryNextPlate } from "@/lib/tryNext";
 import { TRY_NEXT_DATA, WHEEL_CONSTS } from "@/lib/tryNextData";
 import { eaterTypeOf, type EaterRow, type EaterType } from "@/lib/eaterType";
 import {
@@ -6272,25 +6272,29 @@ export async function getTryNextFor(
     };
     const terms = Object.entries(P.prof)
       .filter(([, w]) => Number.isFinite(w) && w !== 0)
-      .map(([k, w]) => `(${w})*t.z${Number(k)}`);
+      .map(([k, w]) => `(${w})*LEAST(${ZCAP}, GREATEST(${-ZCAP}, t.z${Number(k)}))`);
+    /* The best dishes of each kind the person gets cards for: about 3,600 rows, shared out by slots. */
+    const tnLimits = P.slots.map((n) => (n > 0 ? Math.max(600, Math.round((3600 * n) / 12)) : 0));
     const where = [
       "t.eligible",
       "(t.restaurant_id IS NULL OR (r.id IS NOT NULL AND r.listed AND r.hold_reason IS NULL AND r.lat IS NOT NULL AND r.lng IS NOT NULL))",
       `NOT (t.rkey = ANY(${bind([...P.been])}))`,
       `NOT ((t.dkey || '@' || t.rkey) = ANY(${bind([...P.gone])}))`,
     ];
-    if (P.meatMode === "yes" || P.needMeat) where.push("t.meat");
-    else if (P.meatMode === "no") where.push("NOT t.meat");
+    if (P.needMeat) where.push(`(${kindSql()}) <> 3`);
     for (const a of P.avoidAx) where.push(`t.s[${Number(a) + 1}] < 6`);
-    if (!P.wantsDrinks) where.push("t.z26 < 1");
     if (fb.niche) where.push("NOT t.bigchain");
     for (const a of (fb.avoid ?? []).map(tnNorm)) where.push(`position(${bind(a)} in t.rkey) = 0`);
     const cand = (
       await sql.query(
-        `SELECT ${TN_COLS}, (${terms.join(" + ") || "0"}) AS raw
-         FROM try_next_pool t LEFT JOIN restaurants r ON r.id = t.restaurant_id
-         WHERE ${where.join(" AND ")}
-         ORDER BY raw DESC, t.id LIMIT 3000`,
+        `SELECT x.* FROM (
+           SELECT y.*, row_number() OVER (PARTITION BY y.kind ORDER BY y.raw DESC, y.id) AS rn FROM (
+             SELECT ${TN_COLS}, (${terms.join(" + ") || "0"}) AS raw, (${kindSql()}) AS kind
+             FROM try_next_pool t LEFT JOIN restaurants r ON r.id = t.restaurant_id
+             WHERE ${where.join(" AND ")}
+           ) y WHERE y.kind >= 0
+         ) x WHERE x.rn <= (ARRAY[${tnLimits.join(", ")}])[x.kind + 1]
+         ORDER BY x.raw DESC, x.id`,
         params,
       )
     ).map(tnPoolRow);
