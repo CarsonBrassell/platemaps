@@ -6,6 +6,7 @@ import { CloseIcon } from "@/components/icons";
 import { PRICE_BANDS } from "@/data/priceBands";
 import { BEST_AT } from "@/data/reviewScales";
 import { useNearby } from "@/lib/nearby";
+import { useExitAnimation } from "@/lib/useExitAnimation";
 
 /**
  * Every filter dimension the web rail offers, as a phone bottom sheet.
@@ -520,11 +521,12 @@ function Facet({ group }: { group: PhoneFilterGroup }) {
 
 export function PhoneFilterSheet({
   model,
-  onClose,
+  onClose: onCloseProp,
 }: {
   model: PhoneFilterModel;
   onClose: () => void;
 }) {
+  const { closing, requestClose: onClose, exitEndProps } = useExitAnimation(onCloseProp);
   const panelRef = useRef<HTMLDivElement>(null);
   const restoreRef = useRef<HTMLElement | null>(null);
   const headingId = useId();
@@ -592,7 +594,7 @@ export function PhoneFilterSheet({
          `pb-[var(--phone-nav-space)]` change on the footer below is the real
          fix — it moves the buttons out of that shared strip entirely — this
          is just cheap insurance against relitigating the stacking order. */
-      className="animate-fade-in fixed inset-0 z-[60] flex items-end justify-center overflow-hidden bg-pm-charcoal/45 backdrop-blur-[2px]"
+      className={`${closing ? "animate-fade-out" : "animate-fade-in"} fixed inset-0 z-[60] flex items-end justify-center overflow-hidden bg-pm-charcoal/45 backdrop-blur-[2px]`}
       onMouseDown={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
@@ -606,7 +608,8 @@ export function PhoneFilterSheet({
         role="dialog"
         aria-modal="true"
         aria-labelledby={headingId}
-        className="animate-sheet-in flex max-h-[86dvh] w-full flex-col rounded-t-2xl bg-white"
+        className={`${closing ? "animate-sheet-out" : "animate-sheet-in"} flex max-h-[86dvh] w-full flex-col rounded-t-2xl bg-white`}
+        {...exitEndProps}
       >
         <div className="shrink-0 px-4 pb-1 pt-2.5">
           <div className="mx-auto h-1 w-10 rounded-full bg-zinc-300" />

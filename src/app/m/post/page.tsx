@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { useQueryParams } from "@/lib/queryString";
 import { useAuth } from "@/lib/auth";
 import { openPostFlash, closePostFlash, stashLanding } from "@/lib/postCelebration";
+import { flavorFlashReady, openFlavorFlash, planFlavorFlash, primeFlavorFlash } from "@/lib/flavorFlash";
 import { RivalPostChip } from "@/components/post/RivalPostChip";
 import { discardPhoto, type PhotoDraft } from "@/lib/photos";
 import { BEST_AT } from "@/data/reviewScales";
@@ -71,6 +72,10 @@ export default function PhonePost() {
   const router = useRouter();
   const params = useQueryParams();
   const { isSignedIn, loading, refresh } = useAuth();
+  /* The wheel as it is before this post, for the flavor flash (lib/flavorFlash). */
+  useEffect(() => {
+    if (isSignedIn) primeFlavorFlash();
+  }, [isSignedIn]);
 
   /* The nav variant travels in the URL and has to survive the composer, or
      posting throws you back to the default nav and the comparison is over.
@@ -349,7 +354,10 @@ export default function PhonePost() {
        confirmation and the cover over this request, the navigation after it
        and the feed's own first fetch. It comes down from the feed, once the
        plate is actually on screen. See lib/postCelebration. */
-    openPostFlash();
+    /* An account with a flavor wheel gets the flavor flash once the post is
+       saved instead; the composer just shows its busy state until then. */
+    const flavorTry = flavorFlashReady();
+    if (!flavorTry) openPostFlash();
     try {
       const res = await fetch("/api/posts", {
         method: "POST",
@@ -369,6 +377,9 @@ export default function PhonePost() {
       }
       await refresh();
       void askForPushInContext();
+      const flavorPlan = flavorTry ? await planFlavorFlash(dish.name) : null;
+      /* No plan (no change to the wheel, a slow answer, any failure): the old animation. */
+      if (flavorTry && !flavorPlan) openPostFlash();
       /*
        * The plate travels in memory rather than in the URL.
        *
@@ -381,6 +392,7 @@ export default function PhonePost() {
        */
       stashLanding({ postId: data.post.id, earned: Number(data.pointsEarned) || 0 });
       // Where the web flow ends, pointed at the phone tree's feed.
+      if (flavorPlan) openFlavorFlash(flavorPlan);
       router.push(to("/m/feed"));
     } catch {
       closePostFlash();

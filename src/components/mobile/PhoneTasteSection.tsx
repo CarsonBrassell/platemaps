@@ -12,6 +12,7 @@ import { qualityNote } from "@/lib/ratingDisplay";
 import { signInHrefFor } from "@/lib/signInGate";
 import { usePickLog } from "@/lib/usePickLog";
 import { useTaste } from "@/lib/useTaste";
+import { useExitAnimation } from "@/lib/useExitAnimation";
 
 /**
  * Phone "Your taste". Same behaviour as TasteSection (web), laid out for a
@@ -83,7 +84,7 @@ function EditSheet({
   onLove,
   onSkip,
   onReset,
-  onClose,
+  onClose: onCloseProp,
 }: {
   cuisines: string[];
   loves: string[];
@@ -93,6 +94,7 @@ function EditSheet({
   onReset: () => void;
   onClose: () => void;
 }) {
+  const { closing, requestClose: onClose, exitEndProps } = useExitAnimation(onCloseProp);
   const headingId = useId();
   useEffect(() => {
     const { overflow } = document.body.style;
@@ -112,7 +114,7 @@ function EditSheet({
 
   return (
     <div
-      className="animate-fade-in fixed inset-0 z-[60] flex items-end justify-center overflow-hidden bg-pm-charcoal/45 backdrop-blur-[2px]"
+      className={`${closing ? "animate-fade-out" : "animate-fade-in"} fixed inset-0 z-[60] flex items-end justify-center overflow-hidden bg-pm-charcoal/45 backdrop-blur-[2px]`}
       onMouseDown={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
@@ -121,7 +123,8 @@ function EditSheet({
         role="dialog"
         aria-modal="true"
         aria-labelledby={headingId}
-        className="animate-sheet-in flex max-h-[86dvh] w-full flex-col rounded-t-2xl bg-white"
+        className={`${closing ? "animate-sheet-out" : "animate-sheet-in"} flex max-h-[86dvh] w-full flex-col rounded-t-2xl bg-white`}
+        {...exitEndProps}
       >
         <div className="shrink-0 px-4 pb-1 pt-2.5">
           <div className="mx-auto h-1 w-10 rounded-full bg-zinc-300" />

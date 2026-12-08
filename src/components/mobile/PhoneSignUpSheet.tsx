@@ -6,6 +6,7 @@ import { useAuth } from "@/lib/auth";
 import { OPEN_BROWSING } from "@/lib/signInGate";
 import { PhoneProfileAuth } from "@/components/mobile/PhoneProfileAuth";
 import { CloseIcon } from "@/components/icons";
+import { useExitAnimation } from "@/lib/useExitAnimation";
 
 /**
  * The first-open sign-up sheet. A signed-out visitor to the phone app gets a
@@ -127,7 +128,8 @@ export function PhoneSignUpSheet() {
   return <Sheet onDismiss={dismiss} />;
 }
 
-function Sheet({ onDismiss }: { onDismiss: () => void }) {
+function Sheet({ onDismiss: onDismissProp }: { onDismiss: () => void }) {
+  const { closing, requestClose: onDismiss, exitEndProps } = useExitAnimation(onDismissProp);
   const panelRef = useRef<HTMLDivElement>(null);
   const headingId = useId();
   const [step, setStep] = useState<"intro" | "signup" | "login">("intro");
@@ -179,7 +181,7 @@ function Sheet({ onDismiss }: { onDismiss: () => void }) {
   return (
     <div
       data-signup-sheet
-      className="animate-fade-in fixed inset-0 z-[60] flex items-end justify-center overflow-hidden bg-pm-charcoal/45 backdrop-blur-[2px]"
+      className={`${closing ? "animate-fade-out" : "animate-fade-in"} fixed inset-0 z-[60] flex items-end justify-center overflow-hidden bg-pm-charcoal/45 backdrop-blur-[2px]`}
       onMouseDownCapture={tooSoon}
       onClickCapture={tooSoon}
       onMouseDown={(e) => {
@@ -191,7 +193,8 @@ function Sheet({ onDismiss }: { onDismiss: () => void }) {
         role="dialog"
         aria-modal="true"
         aria-labelledby={headingId}
-        className="animate-sheet-in flex max-h-[92dvh] w-full flex-col rounded-t-2xl bg-white"
+        className={`${closing ? "animate-sheet-out" : "animate-sheet-in"} flex max-h-[92dvh] w-full flex-col rounded-t-2xl bg-white`}
+        {...exitEndProps}
       >
         <div className="shrink-0 px-4 pb-1 pt-2.5">
           <div className="mx-auto h-1 w-10 rounded-full bg-zinc-300" />

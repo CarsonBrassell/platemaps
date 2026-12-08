@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import type { FlavorWheel } from "@/lib/flavorWheelSnapshots";
+import { FLASH, KICK_LEN, spokeLength, type FlavorFlashSpec } from "@/lib/flavorFlashTiming";
 
 /**
  * The flavor wheel drawn as a constellation (picked by Calvin 2026-11-24, mockup
@@ -47,7 +48,21 @@ const arcD = (r: number, a1: number, a2: number, rev?: boolean) => { const [x1, 
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
 const words = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
 
-function mount(svg: SVGSVGElement, note: HTMLDivElement, data: FlavorWheel) {
+/** The wheel's own flavor names: the first tier of every family in TREE. */
+export const FLAVOR_BASICS: ReadonlySet<string> = new Set(TREE.flatMap(([, , , tree]) => tree.split(";").map((bs) => bs.split(">")[0])));
+
+/** What one basic spoke looks like at an instant of the post flash (see `flashSpoke` in mount). */
+type SpokeOv = { len: number; lit: boolean; op: number; top: boolean; hot: boolean; tip: number };
+
+/*
+ * `flash` turns the same drawing into the post-flash wheel: the whole wheel at
+ * rest, no focus, no taps. Instead of `settle()` the overlay drives it by
+ * calling `flash.drive.current(ms)`, and each call redraws the basics with that
+ * instant's lengths, dimming and labels (spokes the posted dish grows rise from
+ * the `before` wheel's length to `data`'s). The arcs, lengths, colours and
+ * labels are `draw()` exactly as the profile uses it.
+ */
+function mount(svg: SVGSVGElement, note: HTMLDivElement, data: FlavorWheel, flash?: FlavorFlashSpec) {
   const store = { get: () => { try { return localStorage.getItem(HINT_KEY); } catch { return "1"; } }, set: () => { try { localStorage.setItem(HINT_KEY, "1"); } catch { /* private mode */ } } };
   const scoreOf = new Map(data.wheel.map(([n, s]) => [n, s]));
   const maxS = Math.max(0.01, ...data.wheel.map(([, s]) => s));
@@ -214,7 +229,44 @@ function mount(svg: SVGSVGElement, note: HTMLDivElement, data: FlavorWheel) {
     return (skyP = P);
   }
   /* the untangle is the one slow step: do it while idle so the tap is instant */
-  setTimeout(sky, 900);
+  if (!flash) setTimeout(sky, 900);
+
+  /* --- post flash: per-instant overrides for the basic spokes --- */
+  const fClamp = (v: number) => Math.max(0, Math.min(1, v));
+  const fEase = (v: number) => 1 - Math.pow(1 - fClamp(v), 3);
+  /* One bump's kick: 0 up to 1 (a quick out, at about a quarter of the bump) and back to 0, so it adds nothing once finished. */
+  const fKick = (v: number) => (v <= 0 || v >= 1 ? 0 : Math.sin(Math.PI * Math.pow(v, 0.55)));
+  const before = flash ? new Map(flash.before.wheel.map(([n, s]) => [n, s])) : null;
+  const maxBefore = flash ? Math.max(0.01, ...flash.before.wheel.map(([, s]) => s)) : 1;
+  const basicNames = S.filter((x) => x.t === 0).map((x) => x.s.name);
+  const topOf = (sc: Map<string, number>) => basicNames.filter((n) => (sc.get(n) ?? 0) > 0).sort((a, b) => (sc.get(b) ?? 0) - (sc.get(a) ?? 0)).slice(0, 3);
+  const topBefore = before ? topOf(before) : [], topAfter = topOf(scoreOf);
+  let flashT = 0;
+  function flashSpoke(name: string): SpokeOv | undefined {
+    if (!flash || !before) return undefined;
+    const t = flashT, s0 = before.get(name) ?? 0, s1 = scoreOf.get(name) ?? 0, a = spokeLength(s0, maxBefore), b = spokeLength(s1, maxS);
+    const topNow = t >= FLASH.UND0 ? topAfter : topBefore, i = flash.names.indexOf(name);
+    if (i < 0) {
+      const k = fEase((t - FLASH.UND0) / (FLASH.UND1 - FLASH.UND0));
+      const dim = fEase((t - FLASH.DIM0) / FLASH.DIMD) * (1 - k);
+      return { len: a + (b - a) * k, lit: (t >= FLASH.UND0 ? s1 : s0) > 0, op: 1 - 0.72 * dim, top: topNow.includes(name), hot: false, tip: -1 };
+    }
+    /* The real change a -> b is applied a share per bump (it may be tiny, nil or negative); each bump also kicks the tip out by a fixed KICK_LEN and back. The last bump lands on b exactly. */
+    const n = Math.max(1, Math.min(3, flash.bumps[name] ?? 1)), t0 = FLASH.GROW + i * FLASH.STAG;
+    let prog = 0, kick = 0, lastQ = 0, done = true;
+    for (let k = 0; k < n; k++) {
+      const q = (t - (t0 + k * FLASH.BUMP_GAP)) / FLASH.BUMP_D;
+      prog += fEase(q) / n;
+      kick += KICK_LEN * fKick(q);
+      if (q < 1) done = false;
+      if (q > 0 && q < 1) lastQ = q;
+    }
+    /* The pulse belongs to the bump in flight, so each bump restarts it. */
+    const tip = lastQ > 0 ? lastQ : -1;
+    const q0 = (t - t0) / FLASH.BUMP_D, lit = s0 > 0 || q0 > 0.08;
+    const len = done ? b : s0 <= 0 && q0 < 0.08 ? a : a + (b - a) * prog + kick;
+    return { len: Math.max(3, len), lit, op: 1, top: topNow.includes(name) || q0 > 0, hot: q0 > 0.08, tip };
+  }
 
   let focus: number | null = null, cur = target(null), rot = 0, anim = 0, dead = false;
   const el = (p: Element, t: string, a: Record<string, string | number>, txt?: string) => {
@@ -229,7 +281,7 @@ function mount(svg: SVGSVGElement, note: HTMLDivElement, data: FlavorWheel) {
     svg.replaceChildren();
     const L = layout(vis, rot, fo), staticCollapsed = !moving && ft === 0;
     const top = S.filter((x) => x.t === 0 && x.s.on).sort((a, b) => b.score - a.score).slice(0, 3);
-    const hint = staticCollapsed && !store.get();
+    const hint = staticCollapsed && !flash && !store.get();
     fams.forEach((f, fi) => {
       let famA1: number | null = null, famA2 = 0;
       const idx = all.filter((i) => S[i].f === fi && (fo === fi || fo === ALL || S[i].t === 0) && vis[i].w > 1e-3);
@@ -267,7 +319,7 @@ function mount(svg: SVGSVGElement, note: HTMLDivElement, data: FlavorWheel) {
       el(g, "text", { x: C, y: C + 24, "text-anchor": "middle", "font-size": 11, "font-weight": 600, fill: ORANGE }, "tap to fold");
       if (!moving) { const c = el(svg, "circle", { cx: C, cy: C, r: R0 - 12, fill: "transparent", style: "cursor:pointer", role: "button", "aria-label": "Fold back" }); c.addEventListener("click", () => go(null)); }
     }
-    if (ft < 1) {
+    if (ft < 1 && !flash) {
       const g = el(svg, "g", { opacity: 1 - ft });
       const a = el(g, "g", { class: hint ? "pmc-ctrA" : "" });
       ["tap to see", "entire", "constellation"].forEach((s, i) => el(a, "text", { x: C, y: C + (i - 1) * 14 + 4, "text-anchor": "middle", "font-size": 11, "font-weight": 600, fill: ORANGE }, s));
@@ -278,22 +330,26 @@ function mount(svg: SVGSVGElement, note: HTMLDivElement, data: FlavorWheel) {
     const hitLines: Element[] = [];
     S.forEach((x, i) => {
       const v = vis[i];
-      if (v.w < 1e-3 || x.t > 0 || v.len < 0.5) return;
-      const d = L[i].m, lk = !x.s.on, isTop = fo == null && top.includes(x);
-      const [x1, y1] = pt(R0 + GAP, d), [x2, y2] = pt(R0 + GAP + v.len, d);
-      el(svg, "line", { x1, y1, x2, y2, stroke: lk ? TAN2 : fams[x.f].col, "stroke-width": lk ? Math.min(5, v.wd) : isTop ? 8 : v.wd, "stroke-linecap": "round", opacity: lk ? 0.45 : 1 });
+      const ov = flashSpoke(x.s.name), len = ov ? ov.len : v.len;
+      if (v.w < 1e-3 || x.t > 0 || len < 0.5) return;
+      const d = L[i].m, lk = ov ? !ov.lit : !x.s.on, isTop = ov ? ov.top : fo == null && top.includes(x);
+      const gp = ov ? el(svg, "g", { opacity: ov.op }) : svg;
+      const [x1, y1] = pt(R0 + GAP, d), [x2, y2] = pt(R0 + GAP + len, d);
+      el(gp, "line", { x1, y1, x2, y2, stroke: lk ? TAN2 : fams[x.f].col, "stroke-width": lk ? Math.min(5, v.wd) : isTop ? 8 : v.wd, "stroke-linecap": "round", opacity: lk ? 0.45 : 1 });
       /* The bar itself opens its family too: a wide invisible hit line from the
          ring out past the label, so a thumb on the spoke or its word works. */
       if (!moving && fo !== x.f) {
-        const [hx1, hy1] = pt(R0 + 8, d), [hx2, hy2] = pt(R0 + GAP + v.len + (v.lab > 0.04 ? 9 + x.s.name.length * 6.5 : 6), d);
+        const [hx1, hy1] = pt(R0 + 8, d), [hx2, hy2] = pt(R0 + GAP + len + (v.lab > 0.04 ? 9 + x.s.name.length * 6.5 : 6), d);
         const hit = el(svg, "line", { x1: hx1, y1: hy1, x2: hx2, y2: hy2, stroke: "transparent", "stroke-width": 16, "stroke-linecap": "round", style: "cursor:pointer", "aria-label": `Open ${fams[x.f].full}` });
         hit.addEventListener("click", () => { store.set(); go(x.f); });
         hitLines.push(hit);
       }
       if (v.lab < 0.04) return;
-      const [lx, ly] = pt(R0 + GAP + v.len + 9, d), nd = ((d % 360) + 360) % 360, flip = nd > 90 && nd < 270;
-      el(svg, "text", { x: lx, y: ly, dy: "0.35em", "text-anchor": flip ? "end" : "start", transform: `rotate(${flip ? d + 180 : d} ${lx} ${ly})`, opacity: v.lab,
-        "font-size": lk ? 13 : isTop ? 14 : 11.5, "font-weight": lk ? 700 : isTop ? 800 : 600, fill: lk ? LOCKC : INK }, lk ? "?" : x.s.name);
+      const [lx, ly] = pt(R0 + GAP + len + 9, d), nd = ((d % 360) + 360) % 360, flip = nd > 90 && nd < 270;
+      el(gp, "text", { x: lx, y: ly, dy: "0.35em", "text-anchor": flip ? "end" : "start", transform: `rotate(${flip ? d + 180 : d} ${lx} ${ly})`, opacity: v.lab,
+        "font-size": lk ? 13 : ov?.hot ? 13 : isTop ? 14 : 11.5, "font-weight": lk ? 700 : ov?.hot || isTop ? 800 : 600, fill: lk ? LOCKC : INK }, lk ? "?" : (ov?.hot ? "+ " : "") + x.s.name);
+      /* The tip pulse: a ring that opens out from the end of a growing spoke. Scaled, not resized. */
+      if (ov && ov.hot && ov.tip >= 0) { const [tx, ty] = pt(R0 + GAP + len, d); el(gp, "circle", { cx: 0, cy: 0, r: 18, fill: "none", stroke: fams[x.f].col, "stroke-width": 3, opacity: 0.6 * (1 - ov.tip), transform: `translate(${tx} ${ty}) scale(${(5 + 13 * ov.tip) / 18})` }); }
     });
     hitLines.forEach((h) => svg.appendChild(h)); // above the labels, so taps on a word land
     /* open family: the constellation */
@@ -395,6 +451,13 @@ function mount(svg: SVGSVGElement, note: HTMLDivElement, data: FlavorWheel) {
   }
   /* while something is open, a tap anywhere that isn't one of the wheel's own targets folds it */
   const away = (e: MouseEvent) => { const h = (e.target as Element | null)?.closest?.("[aria-label]"); if (focus != null && !(h && h !== svg && (!h.isConnected || svg.contains(h)))) go(null); };
+  if (flash) {
+    /* The overlay owns the clock; the wheel draws the instant it is handed. Nothing here is tappable. */
+    const paint = () => draw(cur, 0, null, 0, true);
+    flash.drive.current = (t) => { flashT = t; paint(); };
+    paint();
+    return () => { dead = true; flash.drive.current = null; };
+  }
   document.addEventListener("click", away);
   settle();
   return () => { dead = true; if (anim) cancelAnimationFrame(anim); document.removeEventListener("click", away); };
@@ -404,13 +467,13 @@ function mount(svg: SVGSVGElement, note: HTMLDivElement, data: FlavorWheel) {
 const NOTE_REST = "-mt-3 text-center text-[12px] text-zinc-500";
 const NOTE_OPEN = "min-h-11 border-t border-[#efe6d4] pt-2.5 text-[13px] text-[#665c4e]";
 
-export function FlavorConstellation({ data }: { data: FlavorWheel }) {
+export function FlavorConstellation({ data, flash }: { data: FlavorWheel; flash?: FlavorFlashSpec }) {
   const svgRef = useRef<SVGSVGElement>(null);
   const noteRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (!svgRef.current || !noteRef.current) return;
-    return mount(svgRef.current, noteRef.current, data);
-  }, [data]);
+    return mount(svgRef.current, noteRef.current, data, flash);
+  }, [data, flash]);
   return (
     <div>
       <style>{`
@@ -422,7 +485,7 @@ export function FlavorConstellation({ data }: { data: FlavorWheel }) {
         .pmc-tw{animation:pmc-tk 5s ease-in-out infinite both}@keyframes pmc-tk{0%,100%{opacity:.16;transform:scale(1)}50%{opacity:.34;transform:scale(1.35)}}
         @media (prefers-reduced-motion: reduce){.pmc-sweep,.pmc-hintarc,.pmc-ctrA,.pmc-ctrB,.pmc-tw{animation:none}.pmc-ctrB,.pmc-flow{opacity:0}.pmc-flow{animation:none}}
       `}</style>
-      <svg ref={svgRef} viewBox="-85 -85 580 580" className="my-1 block h-auto w-full" style={{ touchAction: "manipulation" }} role="img" aria-label={`Flavor constellation: ${data.wheel.slice(0, 3).map(([n]) => n).join(", ")} lead`} />
+      <svg ref={svgRef} viewBox="-85 -85 580 580" className="my-1 block h-auto w-full" style={{ touchAction: "manipulation", overflow: flash ? "visible" : undefined }} role="img" aria-label={`Flavor constellation: ${data.wheel.slice(0, 3).map(([n]) => n).join(", ")} lead`} />
       <div ref={noteRef} className={NOTE_REST} aria-live="polite" />
     </div>
   );

@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Header } from "@/components/Header";
 import { useAuth } from "@/lib/auth";
+import { flavorFlashReady, openFlavorFlash, planFlavorFlash, primeFlavorFlash } from "@/lib/flavorFlash";
 import { discardPhoto, type PhotoDraft } from "@/lib/photos";
 import { BEST_AT } from "@/data/reviewScales";
 import { CloseIcon, ChevronIcon } from "@/components/icons";
@@ -82,6 +83,10 @@ function PostComposer() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const { isSignedIn, loading, refresh } = useAuth();
+  /* The wheel as it is before this post, for the flavor flash (lib/flavorFlash). */
+  useEffect(() => {
+    if (isSignedIn) primeFlavorFlash();
+  }, [isSignedIn]);
 
   // Always the camera: there is no longer a way to arrive holding photos, so
   // no step to skip past. See CameraCapture on why the pickers went.
@@ -324,6 +329,9 @@ function PostComposer() {
         return;
       }
       await refresh();
+      /* The poster's flavor wheel growing with this dish, when they have a wheel (lib/flavorFlash). */
+      const flavorPlan = flavorFlashReady() ? await planFlavorFlash(dish.name) : null;
+      if (flavorPlan) openFlavorFlash(flavorPlan);
       router.push(`/feed?post=${data.post.id}&earned=${data.pointsEarned}`);
     } catch {
       await Promise.allSettled(urlsByPlate.flat().map(discardPhoto));

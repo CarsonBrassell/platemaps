@@ -4,6 +4,7 @@ import { SiteAnalytics } from "@/components/SiteAnalytics";
 import { AuthProvider } from "@/lib/auth";
 import { CoachTourMount } from "@/components/tour/CoachTourMount";
 import { RequireSignIn } from "@/components/RequireSignIn";
+import { WebFlavorFlash } from "@/components/FlavorFlash";
 import "./globals.css";
 
 /* The machine voice: every number and machine-generated value — prices,
@@ -147,6 +148,8 @@ export default function RootLayout({
           {/* The first-run walkthrough. Here rather than on a page because
               every step of it ends in a navigation — see CoachTourMount. */}
           <CoachTourMount />
+          {/* The post-flavor flash for the web tree; /m mounts its own in PhoneShell. */}
+          <WebFlavorFlash />
           {/* Client-side backstop for the sign-in gate in src/proxy.ts — see
               its own doc comment for what it catches that the proxy can't. */}
           <RequireSignIn />

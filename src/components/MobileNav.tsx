@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { NavAlerts } from "@/lib/navAlerts";
+import { useNavMorph } from "@/components/mobile/NavMorph";
 import { NavDot, NotificationCount } from "@/components/NavDot";
 import { HomeIcon, CompassIcon, UsersIcon, UserIcon, PlusIcon } from "@/components/icons";
 
@@ -28,7 +29,7 @@ import { HomeIcon, CompassIcon, UsersIcon, UserIcon, PlusIcon } from "@/componen
  */
 
 const SLOT =
-  "flex min-h-14 flex-1 flex-col items-center justify-center gap-1 rounded-lg text-[11px] font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-pm-orange";
+  "flex min-h-14 flex-1 flex-col items-center justify-center gap-1 rounded-lg text-[11px] font-medium focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-pm-orange";
 
 /* `dot` names the useNavAlerts slot this row watches, and what the dot says out
    loud. Same two slots as the header — the two menus are one menu. */
@@ -79,13 +80,30 @@ export const COACH_KEYS: Record<string, string | undefined> = {
 export function MobileNav({ alerts }: { alerts: NavAlerts }) {
   const pathname = usePathname();
 
+  /* Same Morph as the phone nav (NavMorph.tsx): the active tab comes from the
+     pathname; colour follows `lit`, which lags it while the flight is in the
+     air. No top dot here — active is orange icon + label only (Calvin,
+     2026-12-07). */
+  const isCurrent = (href: string) =>
+    pathname === href || (href !== "/" && pathname.startsWith(`${href}/`));
+  const activeSlot = [...LEFT, ...RIGHT].find((s) => isCurrent(s.href));
+  const { attachRow, ...morph } = useNavMorph(
+    pathname === "/post" || pathname.startsWith("/post/")
+      ? "post"
+      : activeSlot
+        ? (COACH_KEYS[activeSlot.href] ?? activeSlot.href)
+        : null,
+  );
+
   const slot = ({ href, label, Icon, ...rest }: Slot) => {
     const dot = "dot" in rest ? rest.dot : undefined;
     /* Prefix match so a slot stays lit on its own sub-screens — /account/settings
        is Profile. "/" is excluded from the prefix arm: it is the root, and a
        bare startsWith would light Discover everywhere. Same rule the header row
        and PhoneNav follow. */
-    const current = pathname === href || (href !== "/" && pathname.startsWith(`${href}/`));
+    const current = isCurrent(href);
+    const key = COACH_KEYS[href] ?? href;
+    const kicking = morph.kick.key === key && morph.kick.n > 0;
     return (
       <Link
         key={href}
@@ -96,10 +114,17 @@ export function MobileNav({ alerts }: { alerts: NavAlerts }) {
            CoachTour.tsx. Keyed off the destination so the header row, this bar
            and the phone nav can all carry the same marks. */
         data-coach={COACH_KEYS[href]}
+        onClick={() => morph.tap(key)}
         /* Small text, so the accent uses its darker voice (DESIGN.md). */
-        className={`${SLOT} ${current ? "text-pm-orange-text" : "text-zinc-500"}`}
+        className={`${SLOT} ${morph.instant ? "" : "transition-colors"} ${
+          morph.lit === key ? "text-pm-orange-text" : "text-zinc-500"
+        }`}
       >
-        <span className="relative">
+        <span
+          data-nav-icon={key}
+          key={kicking ? morph.kick.n : "rest"}
+          className={`relative ${kicking ? "nav-kick" : ""}`}
+        >
           <Icon className="h-6 w-6" />
           {dot && alerts[dot.slot] && (
             <NavDot label={dot.label} className="absolute -right-1 -top-0.5" />
@@ -120,19 +145,26 @@ export function MobileNav({ alerts }: { alerts: NavAlerts }) {
       className="fixed inset-x-0 bottom-0 z-40 border-t border-zinc-200 bg-white/95 backdrop-blur-sm xl:hidden"
       style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
     >
-      <div className="mx-auto flex max-w-lg items-stretch gap-1 px-2 py-2">
+      <div ref={attachRow} className="relative mx-auto flex max-w-lg items-stretch gap-1 px-2 py-2">
         {LEFT.map(slot)}
         <Link
           href="/post"
           aria-label="Create post"
           data-coach="post"
+          onClick={() => morph.tap("post")}
           className="flex min-h-14 flex-1 items-center justify-center rounded-lg focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-pm-orange"
         >
-          <span className="flex h-14 w-14 items-center justify-center rounded-full bg-pm-orange text-[#F7F4EC] transition-transform active:scale-95">
+          <span
+            data-nav-icon="post"
+            className={`flex h-14 w-14 items-center justify-center rounded-full bg-pm-orange text-[#F7F4EC] transition-transform active:scale-95 ${
+              morph.plusHidden ? "[&>svg]:invisible" : ""
+            }`}
+          >
             <PlusIcon className="h-6 w-6" />
           </span>
         </Link>
         {RIGHT.map(slot)}
+        {morph.overlay}
       </div>
     </nav>
   );

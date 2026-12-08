@@ -1,6 +1,7 @@
 "use client";
 
 import type { FeedTab } from "@/components/feed/types";
+import { useSlidingIndicator } from "@/lib/tabMotion";
 
 /**
  * The feed's screen tabs, phone version.
@@ -74,13 +75,20 @@ export function PhoneFeedTabs({
      is what the larger size is spending, and it only exists because this row
      has nothing else on it — the sort switch and search sit on the row below
      (see PhoneFeedScreen). Anything that joins this row has to re-measure. */
+  const { listRef, indicatorRef, tabRef } = useSlidingIndicator(active, "phone-feed-tabs");
   return (
-    <div role="tablist" aria-label="Feed filter" className="flex items-center gap-5 text-base">
+    <div
+      ref={listRef}
+      role="tablist"
+      aria-label="Feed filter"
+      className="relative flex items-center gap-5 text-base"
+    >
       {TABS.map((tab) => {
         const on = tab.value === active;
         return (
           <button
             key={tab.value}
+            ref={tabRef(tab.value)}
             type="button"
             role="tab"
             aria-selected={on}
@@ -117,15 +125,15 @@ export function PhoneFeedTabs({
             }`}
           >
             {tab.label}
-            {on && (
-              <span
-                className="absolute bottom-1 left-0 h-[2px] w-5 rounded-full bg-pm-orange"
-                aria-hidden="true"
-              />
-            )}
           </button>
         );
       })}
+      {/* One bar that slides (transform only) to the active tab. */}
+      <span
+        ref={indicatorRef}
+        aria-hidden="true"
+        className="pointer-events-none absolute bottom-1 left-0 h-[2px] w-5 rounded-full bg-pm-orange opacity-0"
+      />
     </div>
   );
 }

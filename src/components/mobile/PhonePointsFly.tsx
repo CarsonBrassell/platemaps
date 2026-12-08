@@ -2,7 +2,8 @@
 
 import { useEffect, useRef, useState } from "react";
 import { PlateStarIcon } from "@/components/icons";
-import { landAward, usePointsAward, usePostFlash } from "@/lib/postCelebration";
+import { landAward, usePointsAward } from "@/lib/postCelebration";
+import { usePostCelebrating } from "@/lib/flavorFlash";
 
 /**
  * The +10 that flies from the plate you just posted into your points chip.
@@ -42,7 +43,7 @@ type Flight = { x: number; y: number; dx: number; dy: number };
 
 export function PhonePointsFly() {
   const award = usePointsAward();
-  const flashOpen = usePostFlash();
+  const flashOpen = usePostCelebrating();
   const layerRef = useRef<HTMLDivElement>(null);
   const [flight, setFlight] = useState<Flight | null>(null);
 
