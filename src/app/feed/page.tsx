@@ -17,6 +17,8 @@ import {
 
 import { FeedHeader } from "@/components/feed/FeedHeader";
 import { FeedTabs } from "@/components/feed/FeedTabs";
+import { useTabDirection } from "@/lib/tabMotion";
+import { useFlip } from "@/lib/useFlip";
 import { NotificationCenter } from "@/components/notifications/NotificationCenter";
 import { FoodPostCard, type FriendStatus } from "@/components/feed/FoodPostCard";
 import { usePostFeed } from "@/components/feed/usePostFeed";
@@ -78,6 +80,8 @@ function FeedPageInner() {
   const [reloadKey, setReloadKey] = useState(0);
 
   const [tab, setTab] = useState<FeedTab>("discover");
+  /* Slide-in class for the incoming tab's content; empty until the tab changes. */
+  const tabMotion = useTabDirection(tab);
   /* Discover's ordering. Its own state rather than part of `tab`, so leaving
      Discover for the map and coming back doesn't reset how you had it sorted
      — the same rule `mapSource` follows below. */
@@ -94,9 +98,6 @@ function FeedPageInner() {
   /* Asks for the reader's position once per tab session, so each post card can
      print how far the restaurant is from them. Without it the card says nothing. */
   const nearby = useNearby({ askOnLoad: true, askEveryone: true });
-  const handleSortChange = useCallback((next: FeedSort) => {
-    setSort(next);
-  }, []);
   /* The Nearby filter's own on/off — deliberately not part of `sort` and
      deliberately not in the URL (see NearbyChip's header comment): it's a
      per-visit narrowing, not a shareable view, and switching New/Trending
@@ -481,6 +482,17 @@ function FeedPageInner() {
     () => havasuLast(searchFeed(scopedPosts, places, query), isHavasu),
     [scopedPosts, places, query],
   );
+  /* Cards FLIP to their new places when the sort changes — see useFlip. The
+     old list stays up (inert) while the new order loads, in place of a skeleton. */
+  const { containerRef: flipRef, begin: beginSortFlip, held: flipHeld } = useFlip({ posts, shown: visiblePosts, endpoint });
+  const handleSortChange = useCallback(
+    (next: FeedSort) => {
+      beginSortFlip(`/api/posts/discover?sort=${next}`);
+      setSort(next);
+    },
+    [beginSortFlip],
+  );
+  const listPosts = posts === null && flipHeld ? flipHeld : visiblePosts;
   /** A term is on and it is hiding plates — what the "2 of 30" line reports. */
   const searched = query.length > 0 && posts !== null;
 
@@ -616,6 +628,7 @@ function FeedPageInner() {
         </div>
       )}
 
+      <div key={tab} className={tabMotion}>
       {showMap ? (
         <div className="overflow-hidden rounded-2xl bg-white">
           {/* Inset like the photo in a hero card, so the map's own radius
@@ -728,11 +741,11 @@ function FeedPageInner() {
         <>
           {showNearbyGate ? (
             <NearbyFeedGate nearby={nearby} />
-          ) : posts === null ? (
+          ) : posts === null && !flipHeld ? (
             <FeedSkeleton />
-          ) : loadError && posts.length === 0 ? (
+          ) : posts !== null && loadError && posts.length === 0 ? (
             <FeedErrorState onRetry={() => setReloadKey((k) => k + 1)} />
-          ) : visiblePosts.length === 0 ? (
+          ) : listPosts.length === 0 ? (
             /* Four different empties, and telling them apart is the point: a
                feed with nothing in it needs an invitation to post, a feed
                searched down to nothing needs the way back out, and Nearby
@@ -783,8 +796,13 @@ function FeedPageInner() {
             )
           ) : (
             <>
-              <div className="flex flex-col gap-4">
-                {visiblePosts.map((post) => {
+              <div
+                ref={flipRef}
+                inert={flipHeld ? true : undefined}
+                aria-busy={flipHeld ? true : undefined}
+                className="flex flex-col gap-4"
+              >
+                {listPosts.map((post) => {
                   /* Split at the call site rather than passed as a string:
                      FoodPostCard's props are a union on `surface`, so the
                      vote handler and the heart handler cannot both reach one
@@ -817,6 +835,7 @@ function FeedPageInner() {
                   return (
                     <div
                       key={post.id}
+                      data-flip-id={post.id}
                       ref={(el) => {
                         postRefs.current[post.id] = el;
                       }}
@@ -836,12 +855,17 @@ function FeedPageInner() {
                   );
                 })}
               </div>
-              <FeedLoadMore hasMore={hasMore} loading={loadingMore} onMore={loadMore} />
-              {!hasMore && <EndOfFeed />}
+              {!flipHeld && (
+                <>
+                  <FeedLoadMore hasMore={hasMore} loading={loadingMore} onMore={loadMore} />
+                  {!hasMore && <EndOfFeed />}
+                </>
+              )}
             </>
           )}
         </>
       )}
+      </div>
     </>
   );
 

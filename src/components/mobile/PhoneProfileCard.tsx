@@ -1,6 +1,7 @@
 import { FlavorConstellation } from "@/components/mobile/FlavorConstellation";
 import { PhoneProfileFriendButton } from "@/components/mobile/PhoneProfileFriendButton";
 import { PhoneProfileMenu } from "@/components/mobile/PhoneProfileMenu";
+import { ProfileRingArc } from "@/components/ProfileRingArc";
 import { RankInsignia } from "@/components/RankInsignia";
 import { RankLadderButton } from "@/components/RankLadderButton";
 import { VerifiedBadge } from "@/components/VerifiedBadge";
@@ -55,7 +56,6 @@ const WHY: Record<string, string> = {
 
 /* A 136px box around a 108px photo. */
 const R = 62;
-const C = 2 * Math.PI * R;
 /** How much of the ringed photo stands above the card, in px: half of it. */
 const PROUD = 68;
 
@@ -102,19 +102,7 @@ export function PhoneProfileCard({
         className="relative mx-auto h-[136px] w-[136px] rounded-full bg-[#F7F4EC]"
         style={{ marginTop: -PROUD }}
       >
-        <svg viewBox="0 0 136 136" className="absolute inset-0 -rotate-90" aria-hidden="true">
-          <circle cx="68" cy="68" r={R} fill="none" stroke="var(--pm-grey-tint)" strokeWidth="4" />
-          <circle
-            cx="68"
-            cy="68"
-            r={R}
-            fill="none"
-            stroke="var(--pm-orange)"
-            strokeWidth="4"
-            strokeLinecap="round"
-            strokeDasharray={`${C * frac} ${C}`}
-          />
-        </svg>
+        <ProfileRingArc size={136} r={R} frac={frac} animateIn />
         {profile.avatarUrl ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img

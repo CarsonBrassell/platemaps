@@ -16,7 +16,8 @@ import { initials } from "@/lib/format";
 import { PlateStarIcon } from "@/components/icons";
 import { RankInsignia } from "@/components/RankInsignia";
 import { RankLadderButton } from "@/components/RankLadderButton";
-import { rankFor } from "@/lib/ranks";
+import { RANKS, rankFor } from "@/lib/ranks";
+import { ProfileRingArc } from "@/components/ProfileRingArc";
 import { ProfileFriendButton } from "@/components/ProfileFriendButton";
 import { ProfileBlockButton } from "@/components/ProfileBlockButton";
 import { VerifiedBadge } from "@/components/VerifiedBadge";
@@ -73,6 +74,10 @@ export default async function PublicProfilePage({
   ]);
 
   const rank = rankFor(profile.points);
+  const nextRank = RANKS[RANKS.findIndex((r) => r.key === rank.key) + 1] ?? null;
+  const rankFrac = nextRank
+    ? Math.min(1, Math.max(0, (profile.points - rank.minPoints) / (nextRank.minPoints - rank.minPoints)))
+    : 1;
 
   return (
     <>
@@ -113,7 +118,10 @@ export default async function PublicProfilePage({
           rankTitle={rank.title}
           className="mx-auto mt-5 flex w-fit flex-col items-center rounded-2xl px-4 py-1"
         >
-          <RankInsignia rank={rank.key} size={76} />
+          <div className="relative flex h-[96px] w-[96px] items-center justify-center">
+            <ProfileRingArc size={96} r={44} frac={rankFrac} animateIn />
+            <RankInsignia rank={rank.key} size={76} />
+          </div>
           <span className="mt-2 font-display text-lg font-semibold text-zinc-900">{rank.title}</span>
         </RankLadderButton>
 

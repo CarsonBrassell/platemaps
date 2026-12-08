@@ -17,6 +17,7 @@ import {
   type ContactsSupport,
   type DevicePerson,
 } from "@/lib/contactsClient";
+import { useExitAnimation } from "@/lib/useExitAnimation";
 
 const FOCUS =
   "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pm-orange";
@@ -132,7 +133,7 @@ export function PhoneContactsSheet({
   cached,
   onResult,
   onSupport,
-  onClose,
+  onClose: onCloseProp,
   onSearchByUsername,
   sendRequest,
   statusFor,
@@ -153,6 +154,7 @@ export function PhoneContactsSheet({
   statusFor: (id: string) => RowStatus;
   pendingId: string | null;
 }) {
+  const { closing, requestClose: onClose, exitEndProps } = useExitAnimation(onCloseProp);
   const { account, refresh } = useAuth();
   const panelRef = useRef<HTMLDivElement>(null);
   const headingRef = useRef<HTMLHeadingElement>(null);
@@ -439,7 +441,7 @@ export function PhoneContactsSheet({
       /* Same shell and the same reasons as PhoneFilterSheet: `overflow-hidden`
          keeps the transformed desktop phone frame from scrolling the sheet
          off its bottom edge, and z-[60] clears PhoneNav. */
-      className="animate-fade-in fixed inset-0 z-[60] flex items-end justify-center overflow-hidden bg-pm-charcoal/45 backdrop-blur-[2px]"
+      className={`${closing ? "animate-fade-out" : "animate-fade-in"} fixed inset-0 z-[60] flex items-end justify-center overflow-hidden bg-pm-charcoal/45 backdrop-blur-[2px]`}
       onMouseDown={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
@@ -451,7 +453,8 @@ export function PhoneContactsSheet({
         role="dialog"
         aria-modal="true"
         aria-labelledby={headingId}
-        className="animate-sheet-in flex max-h-[86dvh] w-full flex-col rounded-t-2xl bg-[#F7F4EC]"
+        className={`${closing ? "animate-sheet-out" : "animate-sheet-in"} flex max-h-[86dvh] w-full flex-col rounded-t-2xl bg-[#F7F4EC]`}
+        {...exitEndProps}
       >
         <div className="shrink-0 px-4 pb-1 pt-2.5">
           <div className="mx-auto h-1 w-10 rounded-full bg-zinc-300" />

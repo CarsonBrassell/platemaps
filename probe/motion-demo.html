@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PlateMaps motion demo</title>
+<meta name="claude:search" content="A phone-sized mock of a food app feed for comparing interface motion. Switch tabs, flip a New and Trending sort, and open and close a comments sheet, with a Before and After toggle to compare instant swaps against short animations.">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Spline+Sans+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#F7F4EC; --ink:#232019; --orange:#C9591F; --orange-text:#A8481A; --orange-tint:#F3E0D3;
+  --tint:#EDE8DC; --grey-text:#665C4E; --z500:#7E7261; --z400:#A79E8D; --heat:#9a2c10;
+  --ease:cubic-bezier(0.2,0.8,0.3,1);
+  --display:"Fraunces",Georgia,serif;
+  --mono:"Spline Sans Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+  --sans:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:#E9E3D4;color:var(--ink);font-family:var(--sans);min-height:100vh;padding:24px 16px 48px;display:flex;flex-direction:column;align-items:center;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+:focus-visible{outline:2px solid var(--orange);outline-offset:2px}
+
+/* Before / After toggle */
+.cmp{display:flex;align-items:center;gap:10px;margin-bottom:16px;font-family:var(--mono);font-size:11px;text-transform:uppercase;letter-spacing:.18em;color:var(--grey-text)}
+.cmp .seg{display:inline-flex;background:var(--tint);border-radius:999px;padding:4px;border:1px solid #DDD5C2}
+.cmp .seg button{min-height:32px;padding:0 16px;border-radius:999px;font-family:var(--mono);font-size:11px;font-weight:500;letter-spacing:.12em;text-transform:uppercase;color:var(--grey-text)}
+.cmp .seg button[aria-pressed="true"]{background:#fff;color:var(--ink);box-shadow:0 1px 2px rgba(35,32,25,.12)}
+#rm-note{display:none;font-size:12px;text-transform:none;letter-spacing:0;font-family:var(--sans);color:var(--orange-text)}
+
+/* Phone */
+.phone{position:relative;width:390px;height:780px;max-width:100%;border:8px solid #232019;border-radius:46px;background:var(--bg);overflow:hidden;display:flex;flex-direction:column;box-shadow:0 18px 50px rgba(35,32,25,.25)}
+.status{height:34px;flex:none;display:flex;align-items:flex-end;justify-content:space-between;padding:0 26px 4px;font-family:var(--mono);font-size:11px;font-weight:500;color:var(--ink)}
+.tabs{position:relative;flex:none;display:flex;padding:0 8px;border-bottom:1px solid #E6DFCE}
+.tab{flex:1;min-height:44px;font-size:16px;color:var(--grey-text)}
+.tab span{display:inline-block;padding:10px 2px}
+.tab[aria-selected="true"]{color:var(--orange-text);font-weight:600}
+.ind{position:absolute;bottom:0;left:0;height:2px;width:0;background:var(--orange);border-radius:2px 2px 0 0}
+.glide{transition:none}
+.after .ind.glide{transition:left 240ms var(--ease),width 240ms var(--ease)}
+.after .pill.glide{transition:left 220ms var(--ease),width 220ms var(--ease)}
+.tab,.seg2 button{transition:none}
+.after .tab{transition:color 240ms var(--ease)}
+.viewport{position:relative;flex:1;overflow:hidden;min-height:0}
+.pane{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;padding:14px 14px 28px;will-change:transform,opacity}
+.pane.map{padding:0;overflow:hidden}
+
+/* sort switch (rank 3: tan track, white selected, mono) */
+.seg2{position:relative;display:inline-flex;background:var(--tint);border-radius:999px;padding:4px;margin-bottom:14px}
+.seg2 .pill{position:absolute;top:4px;bottom:4px;left:0;width:0;background:#fff;border-radius:999px;box-shadow:0 1px 2px rgba(35,32,25,.1)}
+.seg2 button{position:relative;z-index:1;display:flex;align-items:center;gap:4px;min-height:32px;padding:0 14px;border-radius:999px;font-family:var(--mono);font-size:11px;font-weight:500;color:var(--grey-text);white-space:nowrap}
+.seg2 button[aria-selected="true"]{color:var(--ink)}
+.seg2 button.trend{color:rgba(168,72,26,.8)}
+.seg2 button.trend[aria-selected="true"]{color:var(--heat)}
+.seg2 svg{width:12px;height:12px}
+
+/* cards */
+.list{display:flex;flex-direction:column;gap:14px}
+.card{background:#fff;border-radius:18px;overflow:hidden;box-shadow:0 1px 2px rgba(35,32,25,.06),0 4px 14px rgba(35,32,25,.05)}
+.photo{height:104px;display:flex;align-items:flex-end;padding:8px 10px;font-family:var(--mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:rgba(35,32,25,.4)}
+.body{padding:12px 14px 12px;display:flex;flex-direction:column;gap:3px}
+.row{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+h3{margin:0;font-family:var(--display);font-weight:600;font-size:18px;line-height:1.2}
+.by{font-family:var(--mono);font-size:11px;color:var(--z500)}
+.score{font-family:var(--mono);font-variant-numeric:tabular-nums;font-weight:600;font-size:20px;color:var(--orange);line-height:1}
+.foot{display:flex;align-items:center;justify-content:space-between;margin-top:6px}
+.who{font-size:12px;color:var(--z500);display:flex;align-items:center;gap:6px}
+.av{width:20px;height:20px;border-radius:50%;background:var(--orange-tint);color:var(--orange-text);font-size:10px;font-weight:600;display:inline-flex;align-items:center;justify-content:center}
+.cbtn{min-height:36px;padding:0 14px;border-radius:999px;background:var(--tint);font-size:13px;font-weight:500;color:var(--ink)}
+.cbtn:active{background:#E3DCCB}
+
+/* map */
+.map svg{display:block;width:100%;height:100%}
+.pin{cursor:default}
+
+/* sheet */
+.overlay{position:absolute;inset:0;z-index:20;display:flex;flex-direction:column;justify-content:flex-end}
+.backdrop{position:absolute;inset:0;background:rgba(35,32,25,.45)}
+.sheet{position:relative;background:#fff;border-radius:20px 20px 0 0;max-height:68%;display:flex;flex-direction:column;box-shadow:0 -8px 30px rgba(35,32,25,.2)}
+.sheet-head{display:flex;align-items:center;justify-content:space-between;padding:10px 8px 6px 20px}
+.sheet-head h3{font-size:19px}
+.sheet-head small{display:block;font-family:var(--mono);font-size:11px;color:var(--z500);font-weight:400;margin-top:2px}
+.xbtn{width:44px;height:44px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;color:var(--grey-text)}
+.xbtn:hover{background:var(--tint)}
+.comments{overflow-y:auto;padding:4px 20px 26px;display:flex;flex-direction:column;gap:16px}
+.cm{display:flex;gap:10px}
+.cm .av{width:28px;height:28px;font-size:12px;flex:none}
+.cm b{font-size:13px}
+.cm p{margin:2px 0 0;font-size:14px;line-height:1.4}
+.cm .t{font-family:var(--mono);font-size:10px;color:var(--z400);margin-left:6px;font-weight:400}
+
+/* captions */
+.caps{margin-top:22px;width:390px;max-width:100%;display:flex;flex-direction:column;gap:12px}
+.cap{display:flex;gap:12px;font-size:14px;line-height:1.45;color:#3a332a}
+.cap i{flex:none;width:24px;height:24px;border-radius:50%;background:var(--orange);color:#fff;font-style:normal;font-family:var(--mono);font-size:12px;font-weight:600;display:flex;align-items:center;justify-content:center;margin-top:1px}
+.cap b{font-weight:600}
+
+@media (prefers-reduced-motion: reduce){
+  .glide,.tab{transition:none !important}
+}
+</style>
+</head>
+<body>
+
+<div class="cmp" role="group" aria-label="Compare">
+  <span>Compare</span>
+  <div class="seg">
+    <button type="button" id="m-before" aria-pressed="false">Before</button>
+    <button type="button" id="m-after" aria-pressed="true">After</button>
+  </div>
+  <span id="rm-note">Reduced motion is on: everything snaps.</span>
+</div>
+
+<div class="phone after" id="phone">
+  <div class="status"><span>9:41</span><span>San Diego</span></div>
+  <div class="tabs" id="tabs" role="tablist" aria-label="Feed screens">
+    <button class="tab" role="tab" data-tab="feed"><span>Feed</span></button>
+    <button class="tab" role="tab" data-tab="friends"><span>Friends</span></button>
+    <button class="tab" role="tab" data-tab="map"><span>Map</span></button>
+    <div class="ind glide" id="tab-ind"></div>
+  </div>
+  <div class="viewport" id="viewport"></div>
+</div>
+
+<div class="caps">
+  <div class="cap"><i>1</i><div><b>Tabs.</b> The orange underline now slides to the tab you tap, and the screen below slides in from the side you are moving toward, with a soft fade. Before, it just swapped.</div></div>
+  <div class="cap"><i>2</i><div><b>New / Trending.</b> The white pill glides to the option you pick, and the posts glide into their new order instead of jumping. Tap it quickly back and forth: it turns around smoothly.</div></div>
+  <div class="cap"><i>3</i><div><b>Comments sheet.</b> Opening already slides up. Now closing (X, tapping the dark area, or Escape) slides it back down and fades the backdrop instead of vanishing.</div></div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var EASE = "cubic-bezier(0.2, 0.8, 0.3, 1)";
+  var EASE_OUT = "cubic-bezier(0.5, 0, 0.9, 0.4)";
+  var mq = window.matchMedia("(prefers-reduced-motion: reduce)");
+  var phone = document.getElementById("phone");
+  var tabsEl = document.getElementById("tabs");
+  var tabInd = document.getElementById("tab-ind");
+  var viewport = document.getElementById("viewport");
+  var rmNote = document.getElementById("rm-note");
+
+  var mode = "after", tab = "feed", sort = "new";
+  var TABS = ["feed", "friends", "map"];
+
+  function anim(){ return mode === "after" && !mq.matches; }
+  function syncRM(){ rmNote.style.display = mq.matches ? "inline" : "none"; }
+  syncRM();
+  if (mq.addEventListener) mq.addEventListener("change", syncRM);
+
+  /* ---------- data ---------- */
+  var FEED = {
+    1:{id:1,dish:"Carne asada fries",rest:"Casa Bahia",hood:"Ocean Beach",score:94,by:"maya",tone:["#F2D9B8","#E9B98A"]},
+    2:{id:2,dish:"Baja fish taco",rest:"Tidepool Taqueria",hood:"Pacific Beach",score:91,by:"dan",tone:["#E6DCC6","#CFC0A0"]},
+    3:{id:3,dish:"Spicy tuna crispy rice",rest:"Kelp & Ember",hood:"La Jolla",score:88,by:"priya",tone:["#F3E0D3","#E6B79B"]},
+    4:{id:4,dish:"Birria ramen",rest:"Barrio Noodle Co.",hood:"Barrio Logan",score:86,by:"theo",tone:["#EFE8DA","#D9C9A8"]},
+    5:{id:5,dish:"Lemon ricotta pancakes",rest:"Sunday Table",hood:"North Park",score:83,by:"jules",tone:["#F6E6B5","#EBCB7A"]},
+    6:{id:6,dish:"Wild mushroom pizza",rest:"Slice Bar Italia",hood:"Little Italy",score:79,by:"sam",tone:["#E3D6C0","#C9B38F"]}
+  };
+  var ORDER = { new:[5,3,6,1,4,2], trending:[1,2,3,4,5,6] };
+  var FRIENDS = [
+    {id:11,dish:"Pozole verde",rest:"La Mesa Verde",hood:"Hillcrest",score:90,by:"maya",tone:["#DDE5C8","#B9C78E"]},
+    {id:12,dish:"Uni toast",rest:"Harbor & Salt",hood:"Embarcadero",score:87,by:"dan",tone:["#F3E0D3","#E3B596"]},
+    {id:13,dish:"Breakfast burrito",rest:"Sunrise Cantina",hood:"Point Loma",score:92,by:"priya",tone:["#F2D9B8","#E5AE74"]},
+    {id:14,dish:"Pad see ew",rest:"Lotus Wok",hood:"Kearny Mesa",score:81,by:"theo",tone:["#E6DCC6","#CDBB97"]},
+    {id:15,dish:"Burnt honey gelato",rest:"Gelato Giorno",hood:"South Park",score:85,by:"jules",tone:["#F6E6B5","#E8C46C"]}
+  ];
+  var COMMENTS = [
+    ["maya","The fries were piled high and the salsa had real heat.","2h"],
+    ["dan","Went on a weeknight, no wait at all. Worth it.","5h"],
+    ["priya","Portion is big enough to share, and I did not.","1d"],
+    ["theo","Great with a cold drink after the beach.","2d"],
+    ["jules","Second time here and it held up.","3d"]
+  ];
+
+  /* ---------- helpers ---------- */
+  function el(tag, cls, html){ var n=document.createElement(tag); if(cls) n.className=cls; if(html!=null) n.innerHTML=html; return n; }
+  function esc(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;"); }
+  function cancelAll(n){ n.getAnimations().forEach(function(a){ a.cancel(); }); }
+  function snap(n){ var cs=getComputedStyle(n); return {transform:cs.transform, opacity:cs.opacity}; }
+  function place(ind, btn, instant){
+    if(!btn) return;
+    if(instant){ ind.style.transition="none"; }
+    ind.style.left = btn.offsetLeft + "px";
+    ind.style.width = btn.offsetWidth + "px";
+    if(instant){ void ind.offsetWidth; ind.style.transition=""; }
+  }
+
+  /* ---------- tab underline ---------- */
+  function placeTabInd(instant){
+    var b = tabsEl.querySelector('.tab[data-tab="'+tab+'"] span');
+    place(tabInd, b, instant);
+  }
+  function syncTabButtons(){
+    tabsEl.querySelectorAll(".tab").forEach(function(b){
+      var on = b.dataset.tab === tab;
+      b.setAttribute("aria-selected", on ? "true" : "false");
+      if(on) b.setAttribute("aria-current","page"); else b.removeAttribute("aria-current");
+    });
+  }
+
+  /* ---------- cards ---------- */
+  function cardEl(d, showWho){
+    var c = el("article","card");
+    c.dataset.id = d.id;
+    c.innerHTML =
+      '<div class="photo" style="background:linear-gradient(135deg,'+d.tone[0]+','+d.tone[1]+')">photo</div>'+
+      '<div class="body"><div class="row"><div><h3>'+esc(d.dish)+'</h3><div class="by">'+esc(d.rest)+' &middot; '+esc(d.hood)+'</div></div>'+
+      '<div class="score">'+d.score+'%</div></div>'+
+      '<div class="foot"><span class="who"><span class="av">'+esc(d.by[0].toUpperCase())+'</span>'+esc(d.by)+(showWho?' posted':'')+'</span>'+
+      '<button type="button" class="cbtn">Comments</button></div></div>';
+    c.querySelector(".cbtn").addEventListener("click", function(e){ openSheet(d, e.currentTarget); });
+    return c;
+  }
+
+  var FLAME = '<svg viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="fl" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#c62d12"/><stop offset="1" stop-color="#f0893a"/></linearGradient></defs><path fill="url(#fl)" d="M12 2c1 3.5 5 5.5 5 10.2A5 5 0 0 1 7 13c0-1.8.9-3 2-4 .2 1.2.8 2 1.7 2.2C10.4 8 10.8 4.5 12 2z"/></svg>';
+
+  /* ---------- panes ---------- */
+  function buildFeedPane(){
+    var pane = el("div","pane");
+    var seg = el("div","seg2"); seg.setAttribute("role","tablist"); seg.setAttribute("aria-label","Feed order");
+    var pill = el("div","pill glide");
+    seg.appendChild(pill);
+    [["new","New"],["trending","Trending"]].forEach(function(o){
+      var b = el("button", o[0]==="trending"?"trend":"", o[0]==="trending"? FLAME+o[1] : o[1]);
+      b.type="button"; b.setAttribute("role","tab"); b.dataset.sort=o[0];
+      b.addEventListener("click", function(){ setSort(o[0]); });
+      seg.appendChild(b);
+    });
+    var list = el("div","list");
+    ORDER[sort].forEach(function(id){ list.appendChild(cardEl(FEED[id], false)); });
+    pane.appendChild(seg); pane.appendChild(list);
+    pane._after = function(){ syncSortButtons(pane); placePill(pane, true); };
+    return pane;
+  }
+  function buildFriendsPane(){
+    var pane = el("div","pane"), list = el("div","list");
+    FRIENDS.forEach(function(d){ list.appendChild(cardEl(d, true)); });
+    pane.appendChild(list);
+    return pane;
+  }
+  function buildMapPane(){
+    var pane = el("div","pane map");
+    var pins = [[96,150,"Casa Bahia",94],[220,260,"Kelp & Ember",88],[150,390,"Sunday Table",83],[290,470,"Barrio Noodle",86],[110,560,"Tidepool",91]];
+    var s = '<svg viewBox="0 0 374 640" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Fake map with pins">'+
+      '<rect width="374" height="640" fill="#1f2a2d"/>'+
+      '<path d="M0 0H70C50 120 90 200 60 320S40 520 70 640H0Z" fill="#2b3d45"/>'+
+      '<g stroke="#34464d" stroke-width="10" fill="none" stroke-linecap="round"><path d="M80 0C140 160 120 300 200 420S300 560 374 600"/><path d="M0 330C120 300 250 330 374 270"/><path d="M230 0C250 120 330 200 374 220"/></g>'+
+      '<g stroke="#2b3a40" stroke-width="3" fill="none"><path d="M0 130H374M0 200H374M0 460H374M120 0V640M250 0V640"/></g>';
+    pins.forEach(function(p){
+      s += '<g class="pin" transform="translate('+p[0]+' '+p[1]+')"><circle r="17" fill="#C9591F" stroke="#F7F4EC" stroke-width="3"/>'+
+        '<text y="4" text-anchor="middle" font-family="Spline Sans Mono, monospace" font-size="11" font-weight="600" fill="#fff">'+p[3]+'</text>'+
+        '<text y="34" text-anchor="middle" font-family="Spline Sans Mono, monospace" font-size="10" fill="#cdbfa6">'+p[2].replace(/&/g,"&amp;")+'</text></g>';
+    });
+    s += '</svg>';
+    pane.innerHTML = s;
+    return pane;
+  }
+  function buildPane(name){
+    return name==="feed" ? buildFeedPane() : name==="friends" ? buildFriendsPane() : buildMapPane();
+  }
+  var current = null;
+
+  /* ---------- tab switching ---------- */
+  function setTab(next){
+    if(next === tab) return;
+    var dir = TABS.indexOf(next) > TABS.indexOf(tab) ? 1 : -1;
+    tab = next;
+    syncTabButtons();
+    placeTabInd(!anim());           // underline glides (After) or jumps (Before)
+
+    var old = current;
+    // anything still leaving from a previous quick tap goes now
+    Array.prototype.slice.call(viewport.children).forEach(function(p){
+      if(p !== old){ cancelAll(p); p.remove(); }
+    });
+    var neu = buildPane(next);
+    viewport.appendChild(neu);
+    current = neu;
+    if(neu._after) neu._after();
+
+    if(anim() && old){
+      neu.animate([{transform:"translateX("+(dir*28)+"%)",opacity:0},{transform:"translateX(0)",opacity:1}],{duration:240,easing:EASE});
+      var from = snap(old);
+      cancelAll(old);
+      old.style.pointerEvents = "none";
+      var a = old.animate([{transform:from.transform,opacity:from.opacity},{transform:"translateX("+(-dir*28)+"%)",opacity:0}],{duration:240,easing:EASE,fill:"forwards"});
+      a.onfinish = function(){ old.remove(); };
+    } else if(old){
+      old.remove();
+    }
+  }
+  tabsEl.addEventListener("click", function(e){
+    var b = e.target.closest(".tab"); if(b) setTab(b.dataset.tab);
+  });
+
+  /* ---------- sort: pill glide + FLIP ---------- */
+  function syncSortButtons(pane){
+    pane.querySelectorAll(".seg2 button").forEach(function(b){
+      b.setAttribute("aria-selected", b.dataset.sort===sort ? "true":"false");
+    });
+  }
+  function placePill(pane, instant){
+    var b = pane.querySelector('.seg2 button[data-sort="'+sort+'"]');
+    place(pane.querySelector(".pill"), b, instant || !anim());
+  }
+  function setSort(next){
+    if(next === sort) return;
+    sort = next;
+    var pane = current;
+    if(!pane || !pane.querySelector(".seg2")) return;
+    syncSortButtons(pane);
+    placePill(pane, false);
+    reorder(pane.querySelector(".list"), ORDER[sort]);
+  }
+  function reorder(list, order){
+    var cards = Array.prototype.slice.call(list.children);
+    var byId = {}; cards.forEach(function(c){ byId[c.dataset.id] = c; });
+    var animate = anim();
+    var first = new Map();
+    // FIRST: where each card visually is right now (includes any in-flight slide)
+    cards.forEach(function(c){ first.set(c, c.getBoundingClientRect()); });
+    if(animate) cards.forEach(cancelAll);
+    // reorder for real
+    order.forEach(function(id){ list.appendChild(byId[id]); });
+    if(!animate) return;
+    // LAST + INVERT + PLAY
+    order.forEach(function(id, i){
+      var c = byId[id], f = first.get(c), l = c.getBoundingClientRect();
+      var dx = f.left - l.left, dy = f.top - l.top;
+      if(Math.abs(dx) < 0.5 && Math.abs(dy) < 0.5) return;
+      c.animate([{transform:"translate("+dx+"px,"+dy+"px)"},{transform:"translate(0,0)"}],
+        {duration:260, delay:Math.min(i,5)*6, easing:EASE, fill:"backwards"});
+    });
+  }
+
+  /* ---------- comments sheet ---------- */
+  var sheet = null;
+  var X_ICON = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+  function openSheet(d, opener){
+    if(sheet && sheet.closing) removeSheet();
+    if(sheet) return;
+    var overlay = el("div","overlay");
+    var backdrop = el("div","backdrop");
+    var panel = el("div","sheet"); panel.setAttribute("role","dialog"); panel.setAttribute("aria-modal","true"); panel.setAttribute("aria-label","Comments");
+    var head = el("div","sheet-head");
+    head.innerHTML = '<div><h3>Comments</h3><small>'+esc(d.dish)+' &middot; '+esc(d.rest)+'</small></div>';
+    var x = el("button","xbtn",X_ICON); x.type="button"; x.setAttribute("aria-label","Close comments");
+    head.appendChild(x);
+    var body = el("div","comments");
+    COMMENTS.forEach(function(c){
+      body.appendChild(el("div","cm",'<span class="av">'+c[0][0].toUpperCase()+'</span><div><b>'+c[0]+'</b><span class="t">'+c[2]+'</span><p>'+esc(c[1])+'</p></div>'));
+    });
+    panel.appendChild(head); panel.appendChild(body);
+    overlay.appendChild(backdrop); overlay.appendChild(panel);
+    phone.appendChild(overlay);
+    sheet = {overlay:overlay, backdrop:backdrop, panel:panel, opener:opener, closing:false};
+    // opening animates in both modes (it already does in the app), unless reduced motion
+    if(!mq.matches){
+      backdrop.animate([{opacity:0},{opacity:1}],{duration:180,easing:"ease-out"});
+      panel.animate([{transform:"translateY(100%)"},{transform:"translateY(0)"}],{duration:260,easing:EASE});
+    }
+    backdrop.addEventListener("click", closeSheet);
+    x.addEventListener("click", closeSheet);
+    x.focus({preventScroll:true});
+  }
+  function removeSheet(){
+    if(!sheet) return;
+    var s = sheet; sheet = null;
+    s.overlay.remove();
+    if(s.opener && document.contains(s.opener)) s.opener.focus({preventScroll:true});
+  }
+  function closeSheet(){
+    if(!sheet || sheet.closing) return;
+    if(!anim()){ removeSheet(); return; }       // Before: vanishes
+    var s = sheet; s.closing = true;
+    var pf = snap(s.panel), bf = snap(s.backdrop);   // pick up from wherever an open animation is
+    cancelAll(s.panel); cancelAll(s.backdrop);
+    s.panel.style.pointerEvents = "none";
+    s.backdrop.animate([{opacity:bf.opacity},{opacity:0}],{duration:220,easing:"ease-out",fill:"forwards"});
+    var a = s.panel.animate([{transform:pf.transform==="none"?"translateY(0)":pf.transform},{transform:"translateY(100%)"}],
+      {duration:220,easing:EASE_OUT,fill:"forwards"});
+    a.onfinish = function(){ if(sheet === s) removeSheet(); };
+  }
+  document.addEventListener("keydown", function(e){
+    if(e.key === "Escape" && sheet) closeSheet();
+  });
+
+  /* ---------- mode toggle ---------- */
+  function setMode(m){
+    mode = m;
+    phone.classList.toggle("after", m === "after");
+    document.getElementById("m-before").setAttribute("aria-pressed", m==="before" ? "true":"false");
+    document.getElementById("m-after").setAttribute("aria-pressed", m==="after" ? "true":"false");
+  }
+  document.getElementById("m-before").addEventListener("click", function(){ setMode("before"); });
+  document.getElementById("m-after").addEventListener("click", function(){ setMode("after"); });
+
+  /* ---------- boot ---------- */
+  function boot(){
+    syncTabButtons();
+    current = buildPane(tab);
+    viewport.appendChild(current);
+    if(current._after) current._after();
+    placeTabInd(true);
+  }
+  boot();
+  function replace(){
+    placeTabInd(true);
+    if(current && current.querySelector(".seg2")) placePill(current, true);
+  }
+  window.addEventListener("resize", replace);
+  if(document.fonts && document.fonts.ready) document.fonts.ready.then(replace);
+})();
+</script>
+</body>
+</html>

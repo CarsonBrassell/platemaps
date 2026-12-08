@@ -1,11 +1,11 @@
 "use client";
 
-import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useQueryParams } from "@/lib/queryString";
 import { NavDot, NotificationCount } from "@/components/NavDot";
 import { COACH_KEYS } from "@/components/MobileNav";
+import { useNavMorph } from "@/components/mobile/NavMorph";
 import { useNavAlerts } from "@/lib/navAlerts";
 import { useAuth } from "@/lib/auth";
 import { OPEN_BROWSING } from "@/lib/signInGate";
@@ -115,7 +115,8 @@ export function PhoneNav({ variant = DEFAULT_VARIANT }: { variant?: NavVariant }
      it is how they find out posting needs an account (the proxy sends
      /m/post to sign-in). Still hidden on the sign-in form itself. */
   const showCreate = isSignedIn || (OPEN_BROWSING && pathname !== "/m/account");
-  const shared = { to, isCurrent, dotFor, showCreate, slots: SLOTS };
+  const postCurrent = pathname === CREATE.href || pathname.startsWith(`${CREATE.href}/`);
+  const shared = { to, isCurrent, dotFor, showCreate, slots: SLOTS, postCurrent };
 
   if (variant === "strip") return <StripNav {...shared} />;
   if (variant === "pill") return <PillNav {...shared} />;
@@ -133,7 +134,11 @@ type VariantProps = SlotLinkProps & {
       shown rather than landing on a page that just bounces back to sign-in. */
   showCreate: boolean;
   slots: readonly Slot[];
+  /** On the Post screen — the create button is the active tab (Morph target). */
+  postCurrent: boolean;
 };
+
+const slotKey = (slot: Slot) => COACH_KEYS[slot.href] ?? slot.href;
 
 /* ---------------------------------------------------------------------------
  * pill — a floating charcoal capsule, active slot expands to name itself.
@@ -231,13 +236,8 @@ function StripNav({ to, isCurrent, dotFor, showCreate, slots }: VariantProps) {
           current ? "text-pm-orange-text" : "text-zinc-500"
         }`}
       >
-        {/* The header's 5px orange bullet, moved to the top edge of the slot. */}
-        {current && (
-          <span
-            className="absolute top-0 h-[5px] w-[5px] rounded-full bg-pm-orange"
-            aria-hidden="true"
-          />
-        )}
+        {/* The 5px orange top-edge dot was removed here (Calvin, 2026-12-07):
+            it read like a notification. Active = orange icon + label only. */}
         <span className="relative">
           <item.Icon className="h-6 w-6" />
           {dotFor(item)}
@@ -285,34 +285,37 @@ function StripNav({ to, isCurrent, dotFor, showCreate, slots }: VariantProps) {
  * page has to reserve more bottom space than the bar's own height. That is what
  * `--phone-nav-space` in phone.css pays for.
  * ------------------------------------------------------------------------ */
-function ArcNav({ to, isCurrent, dotFor, showCreate, slots }: VariantProps) {
-  /* Same tap kick MobileNav's slots wear, and deliberately the same one: a
-     person moving between the two versions of the site should not have to
-     relearn what a tap feels like any more than they have to relearn where
-     Friends lives. State is local to this variant rather than lifted into
-     PhoneNav because `pill` and `strip` are runners-up awaiting deletion —
-     nothing new should be built on top of them. See `nav-kick` in globals.css
-     for why the keyframe starts below 1 and why only the icon carries it. */
-  const [tap, setTap] = useState({ href: "", n: 0 });
+function ArcNav({ to, isCurrent, dotFor, showCreate, slots, postCurrent }: VariantProps) {
+  /* The active tab drives the orange "Morph" (NavMorph.tsx): matter flows from
+     the old icon to the new one and the real icon + the nav-kick land at the
+     end, replacing the old kick-on-tap. Colour follows `lit`, which lags the
+     route while the flight is in the air; aria-current follows the route. */
+  const activeSlot = slots.find((s) => isCurrent(s.href));
+  const { attachRow, ...morph } = useNavMorph(postCurrent ? "post" : activeSlot ? slotKey(activeSlot) : null);
 
   const slot = (item: Slot) => {
     const current = isCurrent(item.href);
-    const kicking = tap.href === item.href && tap.n > 0;
+    const key = slotKey(item);
+    const kicking = morph.kick.key === key && morph.kick.n > 0;
     return (
       <Link
         key={item.href}
         href={to(item.href)}
-        onClick={() => setTap((prev) => ({ href: item.href, n: prev.n + 1 }))}
+        onClick={() => morph.tap(key)}
         aria-current={current ? "page" : undefined}
         /* First-run walkthrough anchors — see CoachTour.tsx. Marked on `arc`
            only: `pill` and `strip` are the runners-up awaiting deletion, and
            the note above this component says not to build on them. */
         data-coach={COACH_KEYS[item.href]}
-        className={`flex min-h-12 flex-1 flex-col items-center justify-center gap-0.5 text-[11px] font-medium transition-colors ${FOCUS} ${
-          current ? "text-pm-orange-text" : "text-pm-grey-text"
-        }`}
+        className={`flex min-h-12 flex-1 flex-col items-center justify-center gap-0.5 text-[11px] font-medium ${
+          morph.instant ? "" : "transition-colors"
+        } ${FOCUS} ${morph.lit === key ? "text-pm-orange-text" : "text-pm-grey-text"}`}
       >
-        <span key={kicking ? tap.n : "rest"} className={`relative ${kicking ? "nav-kick" : ""}`}>
+        <span
+          data-nav-icon={key}
+          key={kicking ? morph.kick.n : "rest"}
+          className={`relative ${kicking ? "nav-kick" : ""}`}
+        >
           <item.Icon className="h-[22px] w-[22px]" />
           {dotFor(item)}
         </span>
@@ -326,7 +329,10 @@ function ArcNav({ to, isCurrent, dotFor, showCreate, slots }: VariantProps) {
       aria-label="Main"
       className="pointer-events-none fixed inset-x-0 bottom-0 z-40 px-3 pb-[max(0.125rem,calc(env(safe-area-inset-bottom)-0.375rem))]"
     >
-      <div className="pointer-events-auto relative mx-auto max-w-lg rounded-full bg-pm-grey-tint px-2 py-1.5">
+      <div
+        ref={attachRow}
+        className="pointer-events-auto relative mx-auto max-w-lg rounded-full bg-pm-grey-tint px-2 py-1.5"
+      >
         {/* Raised, and centred on the bar's own top edge rather than the
             viewport — the bar is inset, so those are not the same line. */}
         {showCreate && (
@@ -334,9 +340,15 @@ function ArcNav({ to, isCurrent, dotFor, showCreate, slots }: VariantProps) {
             href={to(CREATE.href)}
             aria-label={CREATE.label}
             data-coach="post"
+            onClick={() => morph.tap("post")}
             className={`absolute left-1/2 top-0 -translate-x-1/2 -translate-y-1/2 rounded-full ${FOCUS}`}
           >
-            <span className="flex h-14 w-14 items-center justify-center rounded-full border-4 border-[#F7F4EC] bg-pm-orange text-[#F7F4EC] transition-transform active:scale-95">
+            <span
+              data-nav-icon="post"
+              className={`flex h-14 w-14 items-center justify-center rounded-full border-4 border-[#F7F4EC] bg-pm-orange text-[#F7F4EC] transition-transform active:scale-95 ${
+                morph.plusHidden ? "[&>svg]:invisible" : ""
+              }`}
+            >
               <PlusIcon className="h-6 w-6" />
             </span>
           </Link>
@@ -348,6 +360,7 @@ function ArcNav({ to, isCurrent, dotFor, showCreate, slots }: VariantProps) {
           <div className="w-16 shrink-0" aria-hidden="true" />
           {slots.slice(2).map(slot)}
         </div>
+        {morph.overlay}
       </div>
     </nav>
   );

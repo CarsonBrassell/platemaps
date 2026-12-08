@@ -1,5 +1,8 @@
+"use client";
+
 import { DishPosts } from "@/components/DishPosts";
 import { formatPrice } from "@/lib/format";
+import { useExitAnimation } from "@/lib/useExitAnimation";
 
 type SheetDish = {
   id: string;
@@ -14,7 +17,7 @@ export function DishSheet({
   dish,
   restaurantId,
   restaurantName,
-  onClose,
+  onClose: onCloseProp,
   onSeeAll,
 }: {
   dish: SheetDish;
@@ -25,16 +28,18 @@ export function DishSheet({
   onClose: () => void;
   onSeeAll: () => void;
 }) {
+  const { closing, requestClose: onClose, exitEndProps } = useExitAnimation(onCloseProp);
   return (
     <div
-      className="fixed inset-0 z-50 flex items-end justify-center bg-pm-charcoal/45 backdrop-blur-[2px]"
+      className={`${closing ? "animate-fade-out" : "animate-fade-in"} fixed inset-0 z-50 flex items-end justify-center bg-pm-charcoal/45 backdrop-blur-[2px]`}
       onClick={onClose}
     >
       {/* The sheet itself is a slice of the cream page, so the score card and
           the comments card inside it read as white cards on cream — the same
           grammar as everywhere else. */}
       <div
-        className="animate-sheet-in max-h-[92dvh] w-full max-w-md overflow-y-auto rounded-t-2xl bg-[#F7F4EC] pb-[env(safe-area-inset-bottom)]"
+        className={`${closing ? "animate-sheet-out" : "animate-sheet-in"} max-h-[92dvh] w-full max-w-md overflow-y-auto rounded-t-2xl bg-[#F7F4EC] pb-[env(safe-area-inset-bottom)]`}
+        {...exitEndProps}
         onClick={(e) => e.stopPropagation()}
       >
         <div className="relative flex justify-center pt-2.5">

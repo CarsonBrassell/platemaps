@@ -1,6 +1,8 @@
 "use client";
 
+import { useLayoutEffect, useRef } from "react";
 import { FEED_SORTS, type FeedSort } from "@/lib/feedSort";
+import { MOTION_EASE, prefersReducedMotion } from "@/lib/tabMotion";
 import { FlameIcon } from "@/components/icons";
 
 /** The same brick-red `RestaurantMap.tsx`'s `heatColorForPercent` gives a
@@ -35,30 +37,93 @@ export function FeedSortSwitch({
   active: FeedSort;
   onChange: (sort: FeedSort) => void;
 }) {
+  const trackRef = useRef<HTMLDivElement | null>(null);
+  const pillRef = useRef<HTMLSpanElement | null>(null);
+  const btns = useRef(new Map<string, HTMLButtonElement>());
+  const placed = useRef(false);
+
+  /* The white segment glides (220ms) to the selected option. It is sized to the
+     option instantly and moved FLIP-style with transform only: the pill is
+     given its final left/width, then animated from the previous visual
+     rectangle (translateX + scaleX) back to identity, so it rests undistorted
+     and a second tap mid-glide restarts from where the pill currently is. */
+  useLayoutEffect(() => {
+    const pill = pillRef.current;
+    const track = trackRef.current;
+    if (!pill || !track) return;
+    const place = () => {
+      const el = btns.current.get(active);
+      if (!el) return;
+      const before = placed.current ? pill.getBoundingClientRect() : null;
+      pill.getAnimations().forEach((a) => a.cancel());
+      pill.style.left = `${el.offsetLeft}px`;
+      pill.style.width = `${el.offsetWidth}px`;
+      pill.style.opacity = "1";
+      placed.current = true;
+      if (!before || before.width === 0 || prefersReducedMotion()) return;
+      const after = pill.getBoundingClientRect();
+      const dx = before.left - after.left;
+      const sx = before.width / after.width;
+      if (Math.abs(dx) < 0.5 && Math.abs(sx - 1) < 0.01) return;
+      pill.animate(
+        [
+          { transform: `translateX(${dx}px) scaleX(${sx})` },
+          { transform: "translateX(0) scaleX(1)" },
+        ],
+        { duration: 220, easing: MOTION_EASE },
+      );
+    };
+    place();
+    let initial = true;
+    const ro = new ResizeObserver(() => {
+      /* Observing fires once straight away; that is not a resize. */
+      if (initial) {
+        initial = false;
+        return;
+      }
+      /* A re-measure from a size change must snap, not glide. */
+      placed.current = false;
+      place();
+    });
+    ro.observe(track);
+    return () => ro.disconnect();
+  }, [active]);
+
   return (
     <div
+      ref={trackRef}
       role="tablist"
       aria-label="Feed order"
-      className="inline-flex rounded-full bg-pm-grey-tint p-1"
+      className="relative inline-flex rounded-full bg-pm-grey-tint p-1"
     >
+      <span
+        ref={pillRef}
+        aria-hidden="true"
+        className="pointer-events-none absolute bottom-1 top-1 rounded-full bg-white opacity-0"
+        style={{ transformOrigin: "left center" }}
+      />
       {FEED_SORTS.map((sort) => {
         const on = sort.value === active;
         const trending = sort.value === "trending";
         return (
           <button
             key={sort.value}
+            ref={(el) => {
+              if (el) btns.current.set(sort.value, el);
+              else btns.current.delete(sort.value);
+            }}
             type="button"
             role="tab"
             aria-selected={on}
             onClick={() => onChange(sort.value)}
             style={trending && on ? { color: HEAT_RED } : undefined}
-            className={`flex min-h-8 items-center gap-1 whitespace-nowrap rounded-full px-3.5 font-mono text-[11px] font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pm-orange ${
+            className={`relative z-10 flex min-h-8 items-center gap-1 whitespace-nowrap rounded-full px-3.5 font-mono text-[11px] font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pm-orange ${
               trending
                 ? on
-                  ? "bg-white"
+                  ? ""
                   : "text-pm-orange-text/80 hover:text-pm-orange-text"
                 : on
-                  ? "bg-white text-zinc-900"
+                  ? "text-zinc-900"
                   : "text-pm-grey-text hover:text-zinc-900"
             }`}
           >

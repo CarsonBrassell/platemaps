@@ -33,6 +33,8 @@ import { PhoneStickyBar } from "./PhoneStickyBar";
 import { PhoneFeedPostCard } from "./PhoneFeedPostCard";
 import { PhoneFeedMapPanel } from "./PhoneFeedMapPanel";
 import { PhonePullToRefresh } from "./PhonePullToRefresh";
+import { useTabDirection } from "@/lib/tabMotion";
+import { useFlip } from "@/lib/useFlip";
 
 /**
  * The feed, phone version.
@@ -85,6 +87,8 @@ export function PhoneFeedScreen() {
      downstream already handles every tab; the only thing this line changes is
      which one you land on. */
   const [tab, setTab] = useState<FeedTab>("discover");
+  /* Slide-in class for the incoming tab's content; empty until the tab changes. */
+  const tabMotion = useTabDirection(tab);
 
 
   /*
@@ -113,9 +117,6 @@ export function PhoneFeedScreen() {
   /* Asks for the reader's position once per tab session, so each post card can
      print how far the restaurant is from them. Without it the card says nothing. */
   const nearby = useNearby({ askOnLoad: true, askEveryone: true });
-  const handleSortChange = useCallback((next: FeedSort) => {
-    setSort(next);
-  }, []);
   /* The Nearby filter's own on/off — deliberately not part of `sort` and
      deliberately not in the URL (see NearbyChip's header comment): it's a
      per-visit narrowing, not a shareable view, and switching New/Trending
@@ -205,6 +206,7 @@ export function PhoneFeedScreen() {
     );
   }, [posts, tab]);
 
+
   const activePost = commentsPostId
     ? (posts?.find((p) => p.id === commentsPostId) ?? null)
     : null;
@@ -243,6 +245,18 @@ export function PhoneFeedScreen() {
       isHavasu,
     );
   }, [posts, restaurantFilter]);
+
+  /* Cards FLIP to their new places when the sort changes — see useFlip. The
+     old list stays up (inert) while the new order loads, in place of a skeleton. */
+  const { containerRef: flipRef, begin: beginSortFlip, held: flipHeld } = useFlip({ posts, shown: visiblePosts ?? [], endpoint });
+  const handleSortChange = useCallback(
+    (next: FeedSort) => {
+      beginSortFlip(`/api/posts/discover?sort=${next}`);
+      setSort(next);
+    },
+    [beginSortFlip],
+  );
+  const listPosts = posts === null ? flipHeld : visiblePosts;
 
   /*
    * Which card gets spat onto the feed — derived, never stored.
@@ -435,7 +449,7 @@ export function PhoneFeedScreen() {
         <div className="relative h-full">
           {/* The map fills the frame. `inset-0` rather than a flex child now
               that nothing sits above it to take a share of the height. */}
-          <div className="absolute inset-0">
+          <div key="map" className={`absolute inset-0 ${tabMotion}`}>
             <PhoneFeedMapPanel
               posts={posts}
               source={mapSource}
@@ -623,7 +637,7 @@ export function PhoneFeedScreen() {
         </div>
       </PhoneStickyBar>
 
-      <div className="px-4 pt-2">
+      <div key={tab} className={`px-4 pt-2 ${tabMotion}`}>
         {offline && <OfflineBanner />}
 
         {/* Fixed to the viewport, not this scroll container: an inline block
@@ -660,9 +674,9 @@ export function PhoneFeedScreen() {
 
         {showNearbyGate ? (
           <NearbyFeedGate nearby={nearby} />
-        ) : posts === null ? (
+        ) : posts === null && !flipHeld ? (
           <FeedSkeleton count={2} />
-        ) : loadError && posts.length === 0 ? (
+        ) : posts !== null && loadError && posts.length === 0 ? (
           <PhoneFeedState
             icon={<WifiOffIcon className="h-6 w-6" />}
             title="Couldn't load the feed"
@@ -677,7 +691,7 @@ export function PhoneFeedScreen() {
               </button>
             }
           />
-        ) : posts.length === 0 ? (
+        ) : posts !== null && posts.length === 0 ? (
           tab === "friends" ? (
             <PhoneFeedState
               icon={<CompassIcon className="h-6 w-6" />}
@@ -718,7 +732,7 @@ export function PhoneFeedScreen() {
               }
             />
           )
-        ) : visiblePosts && visiblePosts.length === 0 ? (
+        ) : listPosts && listPosts.length === 0 ? (
           <PhoneFeedState
             icon={<CompassIcon className="h-6 w-6" />}
             title="No posts match"
@@ -733,11 +747,16 @@ export function PhoneFeedScreen() {
           <>
             {/* The column takes the hit when the spat plate lands — see
                 post-impact in phone.css for why the jolt is delayed. */}
-            <div className={`-mx-4 flex flex-col gap-3 ${slammingId ? "post-impact" : ""}`}>
+            <div
+              ref={flipRef}
+              inert={flipHeld ? true : undefined}
+              aria-busy={flipHeld ? true : undefined}
+              className={`-mx-4 flex flex-col gap-3 ${slammingId ? "post-impact" : ""}`}
+            >
               {/* Every card runs its photo full width — the card used to take a
                   `featured` flag and this list set it on index 0 only. See
                   PhoneFeedPostCard's header for why the dense treatment went. */}
-              {(visiblePosts ?? []).map((post, cardIndex) => {
+              {(listPosts ?? []).map((post, cardIndex) => {
                 /* Split at the call site rather than passed as a string: the
                    card's props are a union on `surface`, so the vote handler
                    and the heart handler cannot both reach one card — the
@@ -777,6 +796,7 @@ export function PhoneFeedScreen() {
                      nothing from the card and so cannot drift from it. */
                   <div
                     key={post.id}
+                    data-flip-id={post.id}
                     ref={(el) => {
                       postRefs.current[post.id] = el;
                     }}
@@ -801,8 +821,12 @@ export function PhoneFeedScreen() {
                 );
               })}
             </div>
-            <FeedLoadMore hasMore={hasMore} loading={loadingMore} onMore={loadMore} />
-            {!hasMore && <EndOfFeed />}
+            {!flipHeld && (
+              <>
+                <FeedLoadMore hasMore={hasMore} loading={loadingMore} onMore={loadMore} />
+                {!hasMore && <EndOfFeed />}
+              </>
+            )}
           </>
         )}
       </div>

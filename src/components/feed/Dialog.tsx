@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { ChevronIcon, CloseIcon } from "@/components/icons";
+import { useExitAnimation } from "@/lib/useExitAnimation";
 
 const FOCUSABLE =
   'a[href],button:not([disabled]),textarea:not([disabled]),input:not([disabled]),select:not([disabled]),[tabindex]:not([tabindex="-1"])';
@@ -28,6 +29,14 @@ const PANEL_CLASS: Record<Variant, string> = {
   panel:
     "w-full sm:max-w-md rounded-t-2xl sm:rounded-2xl bg-white animate-sheet-in sm:animate-dialog-in max-h-[85dvh] sm:max-h-[80dvh] flex flex-col",
   screen: "h-dvh w-full bg-[#F7F4EC] animate-sheet-in flex flex-col",
+};
+
+/** Exit counterparts of PANEL_CLASS's entry animations (see globals.css). */
+const PANEL_EXIT_CLASS: Record<Variant, string> = {
+  modal: "animate-dialog-out",
+  sheet: "animate-sheet-out",
+  panel: "animate-sheet-out",
+  screen: "animate-sheet-out",
 };
 
 const WRAP_CLASS: Record<Variant, string> = {
@@ -100,7 +109,7 @@ function ownsGesture(axis: "x" | "y", node: EventTarget | null, panel: HTMLEleme
  */
 export function Dialog({
   title,
-  onClose,
+  onClose: onCloseProp,
   variant = "modal",
   footer,
   children,
@@ -128,6 +137,10 @@ export function Dialog({
   background?: string;
 }) {
   const panelRef = useRef<HTMLDivElement>(null);
+  const { closing, requestClose: onClose, exitEndProps } = useExitAnimation(onCloseProp);
+  /** Set when a swipe threw the panel away: it keeps sliding from where the
+      finger left it instead of restarting an exit keyframe from the top. */
+  const [thrown, setThrown] = useState(false);
   const restoreRef = useRef<HTMLElement | null>(null);
 
   const axis = SWIPE_AXIS[variant];
@@ -287,6 +300,8 @@ export function Dialog({
       g = null;
 
       if (offset > span * DISMISS_FRACTION || speed > DISMISS_VELOCITY) {
+        setThrown(true);
+        setDrag({ offset: span, live: false });
         onClose();
         return;
       }
@@ -312,7 +327,7 @@ export function Dialog({
 
   return (
     <div
-      className={`fixed inset-0 z-50 flex bg-pm-charcoal/45 backdrop-blur-[2px] animate-fade-in ${WRAP_CLASS[variant]}`}
+      className={`fixed inset-0 z-50 flex bg-pm-charcoal/45 backdrop-blur-[2px] ${closing ? "animate-fade-out" : "animate-fade-in"} ${WRAP_CLASS[variant]}`}
       onMouseDown={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
@@ -322,7 +337,14 @@ export function Dialog({
         role="dialog"
         aria-modal="true"
         aria-labelledby={headingId}
-        className={PANEL_CLASS[variant]}
+        className={
+          closing && !thrown
+            ? PANEL_CLASS[variant].replace(/\S*animate-(sheet|dialog)-in/g, "").trim() +
+              " " +
+              PANEL_EXIT_CLASS[variant]
+            : PANEL_CLASS[variant]
+        }
+        {...exitEndProps}
         style={{
           background,
           /* A screen claims sideways panning; the browser keeps the vertical

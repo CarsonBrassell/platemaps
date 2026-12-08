@@ -4,6 +4,7 @@ import { useEffect, useId, useRef } from "react";
 import Link from "next/link";
 import { relativeTime } from "@/lib/format";
 import { Avatar } from "@/components/mobile/leaderboard/parts";
+import { useExitAnimation } from "@/lib/useExitAnimation";
 
 /** Mirrors lib/db.ts's FriendRequestSummary — that module is server-only. */
 export type FriendRequest = {
@@ -43,7 +44,7 @@ export function PhoneRequestsSheet({
   outgoing,
   busyId,
   onRespond,
-  onClose,
+  onClose: onCloseProp,
   profileHref,
 }: {
   incoming: FriendRequest[];
@@ -53,6 +54,7 @@ export function PhoneRequestsSheet({
   onClose: () => void;
   profileHref: (userId: string) => string;
 }) {
+  const { closing, requestClose: onClose, exitEndProps } = useExitAnimation(onCloseProp);
   const headingId = useId();
   const panelRef = useRef<HTMLDivElement>(null);
   const onCloseRef = useRef(onClose);
@@ -101,7 +103,7 @@ export function PhoneRequestsSheet({
 
   return (
     <div
-      className="animate-fade-in fixed inset-0 z-[60] flex items-end justify-center overflow-hidden bg-pm-charcoal/45"
+      className={`${closing ? "animate-fade-out" : "animate-fade-in"} fixed inset-0 z-[60] flex items-end justify-center overflow-hidden bg-pm-charcoal/45`}
       onMouseDown={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
@@ -111,7 +113,8 @@ export function PhoneRequestsSheet({
         role="dialog"
         aria-modal="true"
         aria-labelledby={headingId}
-        className="animate-sheet-in flex max-h-[92dvh] w-full max-w-[34rem] flex-col rounded-t-2xl bg-[#F7F4EC] pb-[max(1rem,env(safe-area-inset-bottom))]"
+        className={`${closing ? "animate-sheet-out" : "animate-sheet-in"} flex max-h-[92dvh] w-full max-w-[34rem] flex-col rounded-t-2xl bg-[#F7F4EC] pb-[max(1rem,env(safe-area-inset-bottom))]`}
+        {...exitEndProps}
       >
         <span className="mx-auto mt-2.5 h-1 w-10 shrink-0 rounded-full bg-pm-grey-tint" aria-hidden="true" />
         <div className="flex items-center justify-between px-5 pt-2">

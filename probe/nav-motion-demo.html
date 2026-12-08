@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PlateMaps navigation motion demo</title>
+<meta name="claude:search" content="A demo of the phone bottom bar in a food app where the lit-up tab (orange icon and label, nothing else at rest) changes with a morph: the orange icon is drawn as a cloud of small dots that flows from the old tab's shape into the new tab's shape (house, compass, people, person) as it travels, with no blur, then settles as the new tab turns orange. Flows into and out of the centre Post button's plus too. Compare Morph against Current (instant colour change), with screens sliding in the direction of travel, plus the web header.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Spline+Sans+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#F7F4EC; --ink:#232019; --orange:#C9591F; --orange-text:#A8481A; --orange-tint:#F3E0D3;
+  --tint:#EDE8DC; --grey-text:#665C4E; --z500:#7E7261; --z400:#A79E8D; --heat:#9a2c10;
+  --ease:cubic-bezier(0.2,0.8,0.3,1);
+  --display:"Fraunces",Georgia,serif;
+  --mono:"Spline Sans Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+  --sans:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:#E9E3D4;color:var(--ink);font-family:var(--sans);min-height:100vh;padding:28px 16px 64px;display:flex;flex-direction:column;align-items:center;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+:focus-visible{outline:2px solid var(--orange);outline-offset:2px}
+h1{margin:0 0 4px;font-family:var(--display);font-weight:700;font-size:28px;text-align:center}
+h2{margin:0 0 4px;font-family:var(--display);font-weight:700;font-size:22px;text-align:center}
+.sub{margin:0 0 18px;font-size:14px;color:var(--grey-text);text-align:center}
+section{display:flex;flex-direction:column;align-items:center;width:100%}
+section + section{margin-top:56px;padding-top:40px;border-top:1px solid #D9D1BD}
+#rm-note{display:none;margin:0 0 12px;font-size:12px;color:var(--orange-text)}
+
+/* option chips */
+.chips{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-bottom:20px}
+.chip{min-height:40px;padding:0 16px;border-radius:999px;background:var(--tint);border:1px solid #DDD5C2;font-family:var(--mono);font-size:11px;font-weight:500;letter-spacing:.1em;text-transform:uppercase;color:var(--grey-text);transition:background-color 150ms var(--ease),color 150ms var(--ease)}
+.chip b{font-weight:600;margin-right:6px;color:var(--orange-text)}
+.chip[aria-pressed="true"]{background:#fff;color:var(--ink);box-shadow:0 1px 2px rgba(35,32,25,.14);border-color:#fff}
+.caption{margin:20px 0 0;max-width:390px;font-size:14px;line-height:1.45;color:#3a332a;text-align:center;min-height:42px}
+.caption b{font-weight:600}
+
+/* phone */
+.phone{position:relative;width:390px;height:780px;max-width:100%;border:8px solid #232019;border-radius:46px;background:var(--bg);overflow:hidden;display:flex;flex-direction:column;box-shadow:0 18px 50px rgba(35,32,25,.25)}
+.status{height:34px;flex:none;display:flex;align-items:flex-end;justify-content:space-between;padding:0 26px 4px;font-family:var(--mono);font-size:11px;font-weight:500}
+.viewport{position:relative;flex:1;overflow:hidden;min-height:0}
+.pane{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;padding:14px 14px 20px;will-change:transform,opacity}
+.pane h2{text-align:left;font-size:24px;margin:2px 0 12px}
+.list{display:flex;flex-direction:column;gap:14px}
+.card{background:#fff;border-radius:18px;overflow:hidden;box-shadow:0 1px 2px rgba(35,32,25,.06),0 4px 14px rgba(35,32,25,.05)}
+.photo{height:104px;display:flex;align-items:flex-end;padding:8px 10px;font-family:var(--mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:rgba(35,32,25,.42)}
+.body{padding:12px 14px;display:flex;flex-direction:column;gap:3px}
+.row{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+h3{margin:0;font-family:var(--display);font-weight:600;font-size:18px;line-height:1.2}
+.by{font-family:var(--mono);font-size:11px;color:var(--z500)}
+.score{font-family:var(--mono);font-variant-numeric:tabular-nums;font-weight:600;font-size:20px;color:var(--orange);line-height:1}
+.av{width:36px;height:36px;border-radius:50%;background:var(--orange-tint);color:var(--orange-text);font-size:13px;font-weight:600;display:inline-flex;align-items:center;justify-content:center;flex:none}
+.lb{display:flex;align-items:center;gap:12px;background:#fff;border-radius:16px;padding:10px 14px;box-shadow:0 1px 2px rgba(35,32,25,.06)}
+.lb .rk{font-family:var(--mono);font-weight:600;width:20px;color:var(--z500)}
+.lb .nm{flex:1;font-size:15px;font-weight:500}
+.lb.me{background:var(--orange-tint)}
+.prof{display:flex;flex-direction:column;align-items:center;gap:6px;padding-top:6px}
+.ring{position:relative;width:132px;height:132px}
+.ring svg{position:absolute;inset:0}
+.ring .av{position:absolute;inset:16px;width:auto;height:auto;font-family:var(--display);font-size:34px;font-weight:700}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;width:100%;margin-top:14px}
+.stat{background:#fff;border-radius:14px;padding:12px 8px;text-align:center}
+.stat b{display:block;font-family:var(--mono);font-size:20px;color:var(--orange)}
+.stat span{font-family:var(--mono);font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--z500)}
+.field{background:#fff;border-radius:14px;padding:14px;margin-bottom:10px;font-size:14px;color:var(--z500);border:1px solid #E6DFCE}
+.btnfull{display:block;width:100%;min-height:48px;border-radius:999px;background:var(--orange);color:var(--bg);font-weight:600;font-size:15px;margin-top:6px}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tile{height:120px;border-radius:16px;display:flex;align-items:flex-end;padding:10px;font-family:var(--mono);font-size:11px;color:rgba(35,32,25,.55)}
+
+/* bottom nav */
+.nav{position:relative;flex:none;border-top:1px solid #E4E4E7;background:rgba(247,244,236,.95)}
+.navrow{position:relative;display:flex;align-items:stretch;gap:4px;padding:8px}
+.slot{position:relative;z-index:1;flex:1;min-height:48px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:11px;font-weight:500;color:var(--grey-text)}
+.slot[aria-current="page"]{color:var(--orange-text)}
+.slot .ic{display:block;line-height:0}
+.slot svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.post{position:relative;z-index:1;flex:1;min-height:48px;display:flex;align-items:center;justify-content:center}
+.post span{width:48px;height:48px;border-radius:50%;background:var(--orange);color:var(--bg);display:flex;align-items:center;justify-content:center;transition:transform 120ms var(--ease)}
+.post:active span{transform:scale(.95)}
+.post svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
+.slot{transition:color 120ms linear}
+.slot .ic{color:var(--grey-text)}
+.slot[aria-current="page"] .ic{color:var(--orange-text)}
+@keyframes nav-kick{0%{transform:scale(.82)}40%{transform:scale(1.12)}100%{transform:scale(1)}}
+.nav-kick{animation:nav-kick .28s cubic-bezier(0.2,0.8,0.3,1)}
+
+/* web header */
+.hdrwrap{width:100%;max-width:980px}
+.hdr{position:relative;display:flex;align-items:center;gap:6px;background:var(--bg);border:1px solid #E6DFCE;border-radius:18px;padding:10px 18px;overflow:hidden}
+.hdr .logo{font-family:var(--display);font-weight:700;font-size:20px;margin-right:auto}
+.hdr .logo i{color:var(--orange);font-style:normal}
+.hdr nav{position:relative;display:flex;align-items:center}
+.hdr .lnk{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 10px;border-radius:999px;white-space:nowrap;font-family:var(--mono);font-size:12px;font-weight:500;letter-spacing:.14em;text-transform:uppercase;color:var(--grey-text);position:relative;z-index:1}
+.hdr .lnk:hover{background:var(--tint);color:#18181B}
+.hdr .lnk[aria-current="page"]{color:var(--orange-text)}
+.hdr .lnk[aria-current="page"]:hover{background:transparent}
+.hdr .gap{width:5px;height:5px;flex:none}
+.hdr .bullet{position:absolute;left:0;top:50%;margin-top:-2.5px;width:5px;height:5px;border-radius:50%;background:var(--orange);z-index:2;pointer-events:none;will-change:transform}
+.hdr .pill{margin-left:10px;min-height:44px;padding:0 18px;border-radius:999px;background:var(--orange);color:var(--bg);font-size:14px;font-weight:500;display:inline-flex;align-items:center}
+.h-smooth .lnk{transition:color 240ms var(--ease)}
+.pagepeek{margin-top:12px;padding:26px;border-radius:18px;background:#fff;font-family:var(--display);font-size:22px;font-weight:600;min-height:92px;display:flex;align-items:center}
+.pagepeek small{display:block;font-family:var(--mono);font-size:11px;font-weight:400;color:var(--z500);margin-top:4px}
+
+@media (prefers-reduced-motion: reduce){
+  .nav-kick{animation:none}
+  .slot,.chip,.lnk,.post span{transition:none !important}
+}
+</style>
+</head>
+<body>
+
+<h1>PlateMaps morphing-icon motion</h1>
+<p class="sub">Screens always slide in the direction you travel. At rest the active tab is simply orange. The orange icon itself reshapes as it travels, flowing from the old icon into the new one. Compare it with the current instant change, then tap around. Web header below.</p>
+<p id="rm-note">Reduced motion is on: everything snaps.</p>
+
+<section id="phone-sec">
+  <h2>Phone bottom bar</h2>
+  <div class="chips" id="pchips" role="group" aria-label="Lit-up tab option">
+    <button class="chip" type="button" data-v="morph" aria-pressed="true"><b>1</b>Morph</button>
+    <button class="chip" type="button" data-v="current" aria-pressed="false"><b>2</b>Current</button>
+  </div>
+
+  <div class="phone" id="phone">
+    <div class="status"><span>9:41</span><span>San Diego</span></div>
+    <div class="viewport" id="viewport"></div>
+    <div class="nav">
+      <nav class="navrow" id="navrow" aria-label="Main">
+        <button class="slot" type="button" data-s="feed"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9.5"/></svg></span>Feed</button>
+        <button class="slot" type="button" data-s="discover"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5.2-5.2 2 2-5.2z"/></svg></span>Discover</button>
+        <button class="post" type="button" data-s="post" aria-label="Post a plate"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span></button>
+        <button class="slot" type="button" data-s="friends"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 21a6.5 6.5 0 0 1 13 0"/><path d="M16 5.2a3.5 3.5 0 0 1 0 6.6"/><path d="M18 14.4a6.5 6.5 0 0 1 3.5 5.8"/></svg></span>Friends</button>
+        <button class="slot" type="button" data-s="profile"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M5 21a7 7 0 0 1 14 0"/></svg></span>Profile</button>
+      </nav>
+    </div>
+  </div>
+  <p class="caption" id="pcap"></p>
+</section>
+
+<section id="web-sec">
+  <h2>Web header</h2>
+  <p class="sub">Click a destination.</p>
+  <div class="chips" id="wchips" role="group" aria-label="Web header option">
+    <button class="chip" type="button" data-v="1" aria-pressed="false"><b>1</b>Current</button>
+    <button class="chip" type="button" data-v="2" aria-pressed="true"><b>2</b>Gliding bullet</button>
+    <button class="chip" type="button" data-v="3" aria-pressed="false"><b>3</b>Glide with stretch</button>
+  </div>
+  <div class="hdrwrap">
+    <header class="hdr h-smooth" id="hdr">
+      <span class="logo">Plate<i>Maps</i></span>
+      <nav id="hnav" aria-label="Main">
+        <span class="bullet" id="bullet"></span>
+        <a href="#" class="lnk" data-h="Feed"><span class="gap"></span>Feed</a>
+        <a href="#" class="lnk" data-h="Discover"><span class="gap"></span>Discover</a>
+        <a href="#" class="lnk" data-h="Friends"><span class="gap"></span>Friends</a>
+        <a href="#" class="lnk" data-h="Profile"><span class="gap"></span>Profile</a>
+      </nav>
+      <a href="#" class="pill" id="hpost">Post a plate</a>
+    </header>
+    <div class="pagepeek" id="peek"></div>
+  </div>
+  <p class="caption" id="wcap"></p>
+</section>
+
+<script>
+(function(){
+  var EASE='cubic-bezier(0.2,0.8,0.3,1)';
+  var rm=window.matchMedia('(prefers-reduced-motion: reduce)');
+  function reduced(){return rm.matches}
+  function syncRm(){document.getElementById('rm-note').style.display=reduced()?'block':'none'}
+  syncRm(); if(rm.addEventListener)rm.addEventListener('change',syncRm);
+
+  /* ---------- fake screens ---------- */
+  var tones=['#F3D9B8','#E5C9A0','#D7DDB9','#F0C4B0','#CFD9D3','#EBD3C2'];
+  var feedData=[['Birria tacos','Tijuana Flats','9.1','Maya R.','M'],['Cacio e pepe','Little Italy Social','8.6','Jordan K.','J'],['Poke bowl','Pacific Pantry','8.9','Sam T.','S'],['Pozole rojo','Casa Lupita','9.4','Ana V.','A']];
+  var friends=[['Maya R.','1,240'],['You','1,105'],['Jordan K.','980'],['Sam T.','860'],['Ana V.','742'],['Leo P.','611']];
+  var discTiles=[['Tacos','#F0C4B0'],['Ramen','#E5C9A0'],['Pizza','#F3D9B8'],['Sushi','#CFD9D3'],['Burgers','#EBD3C2'],['Dessert','#D7DDB9']];
+  function html(name){
+    if(name==='feed'){
+      return '<h2>Feed</h2><div class="list">'+feedData.map(function(d,i){
+        return '<div class="card"><div class="photo" style="background:'+tones[i%tones.length]+'">photo</div><div class="body"><div class="row"><h3>'+d[0]+'</h3><span class="score">'+d[2]+'</span></div><span class="by">'+d[1]+' &middot; '+d[3]+'</span></div></div>';
+      }).join('')+'</div>';
+    }
+    if(name==='discover'){
+      return '<h2>Discover</h2><div class="field">Search dishes and places</div><div class="tiles">'+discTiles.map(function(t){return '<div class="tile" style="background:'+t[1]+'">'+t[0]+'</div>'}).join('')+'</div>';
+    }
+    if(name==='friends'){
+      return '<h2>Friends</h2><div class="list" style="gap:8px">'+friends.map(function(f,i){
+        return '<div class="lb'+(f[0]==='You'?' me':'')+'"><span class="rk">'+(i+1)+'</span><span class="av" style="width:32px;height:32px;font-size:12px">'+f[0].charAt(0)+'</span><span class="nm">'+f[0]+'</span><span class="score" style="font-size:16px">'+f[1]+'</span></div>';
+      }).join('')+'</div>';
+    }
+    if(name==='profile'){
+      return '<h2>Profile</h2><div class="prof"><div class="ring"><svg viewBox="0 0 132 132"><circle cx="66" cy="66" r="60" fill="none" stroke="#EDE8DC" stroke-width="8"/><circle cx="66" cy="66" r="60" fill="none" stroke="#C9591F" stroke-width="8" stroke-linecap="round" stroke-dasharray="260 377" transform="rotate(-90 66 66)"/></svg><span class="av">C</span></div><h3>Calvin</h3><span class="by">Rank 2 of 6 friends</span></div><div class="stats"><div class="stat"><b>48</b><span>Plates</span></div><div class="stat"><b>17</b><span>Places</span></div><div class="stat"><b>9.0</b><span>Avg</span></div></div>';
+    }
+    return '<h2>Post a plate</h2><div class="field" style="height:120px;display:flex;align-items:center;justify-content:center">Add a photo</div><div class="field">What did you eat?</div><div class="field">Where?</div><button class="btnfull" type="button">Post</button>';
+  }
+  function makePane(name){var p=document.createElement('div');p.className='pane';p.innerHTML=html(name);return p}
+
+  /* ---------- phone ---------- */
+  var order=['feed','discover','post','friends','profile'];
+  var phone=document.getElementById('phone'),vp=document.getElementById('viewport');
+  var row=document.getElementById('navrow');
+  var btns={};Array.prototype.forEach.call(row.querySelectorAll('[data-s]'),function(b){btns[b.dataset.s]=b});
+  var lv='morph',cur='feed',paneAnim=null,flight=null,flyAnims=[];
+  var caps={
+    'morph':'<b>Morph.</b> At rest the active tab is just orange. Tap another tab and the orange icon scatters loosely as it travels, then gathers into the new icon (house, compass, people, person) as it arrives. The old label fades to grey and the new one turns orange as the shape lands. Tap Post and the dots flow into its plus; leave Post and they flow out of it to form the next icon.',
+    'current':'<b>Current.</b> The orange icon and label switch to the new tab the instant you tap, with the small kick on the new icon. Nothing travels.'
+  };
+  /* ---- particle stroke morph: N dots sampled along each icon's stroke ---- */
+  var N=110,STAG=40,DUR=400,INK='#A8481A',CREAM='#F7F4EC';
+  var NS='http://www.w3.org/2000/svg';
+  var ov=document.createElementNS(NS,'svg');
+  ov.setAttribute('aria-hidden','true');
+  ov.style.cssText='position:absolute;left:0;top:0;z-index:3;pointer-events:none;visibility:hidden;overflow:visible';
+  var dots=[];
+  for(var di=0;di<N;di++){var c=document.createElementNS(NS,'circle');c.setAttribute('fill',INK);ov.appendChild(c);dots.push(c)}
+  row.appendChild(ov);
+  var cache={},raf=0,px=new Float32Array(N),py=new Float32Array(N),pr=1;
+  function bez(x1,y1,x2,y2){return function(x){
+    if(x<=0)return 0;if(x>=1)return 1;var t=x;
+    for(var i=0;i<8;i++){
+      var cx=3*x1*t*(1-t)*(1-t)+3*x2*t*t*(1-t)+t*t*t-x;
+      var d=3*x1*(1-t)*(1-t)+6*(x2-x1)*t*(1-t)+3*(1-x2)*t*t;
+      if(Math.abs(d)<1e-6)break;t-=cx/d;t=Math.min(1,Math.max(0,t));
+    }
+    return 3*y1*t*(1-t)*(1-t)+3*y2*t*t*(1-t)+t*t*t;
+  }}
+  var ease=bez(0.2,0.8,0.3,1);
+  /* the icon's stroke as N points in navrow pixels; cached per icon */
+  function sample(name){
+    if(cache[name])return cache[name];
+    var host=name==='post'?btns.post.querySelector('span'):btns[name].querySelector('.ic');
+    var svg=host.querySelector('svg'),cs=getComputedStyle(svg);
+    var sw=parseFloat(cs.strokeWidth)||1.8,W=parseFloat(cs.width)||22,sc=W/24;
+    var ox=0,oy=0,o=host;
+    while(o&&o!==row){ox+=o.offsetLeft;oy+=o.offsetTop;o=o.offsetParent}
+    if(name==='post'){ox+=(host.offsetWidth-W)/2;oy+=(host.offsetHeight-W)/2}
+    var els=[].slice.call(svg.querySelectorAll('path,circle,line,rect,polyline'));
+    var lens=els.map(function(e){return e.getTotalLength()}),tot=lens.reduce(function(a,b){return a+b},0);
+    var cnt=lens.map(function(l){return Math.max(1,Math.floor(N*l/tot))}),sum=cnt.reduce(function(a,b){return a+b},0);
+    var rem=lens.map(function(l,i){return{i:i,f:N*l/tot-Math.floor(N*l/tot)}}).sort(function(a,b){return b.f-a.f});
+    var k=0;while(sum<N){cnt[rem[k%rem.length].i]++;sum++;k++}
+    k=0;while(sum>N){var big=cnt.indexOf(Math.max.apply(null,cnt));cnt[big]--;sum--}
+    var xs=new Float32Array(N),ys=new Float32Array(N),n=0;
+    els.forEach(function(e,j){
+      var closed=e.tagName==='circle'||e.tagName==='rect',m=cnt[j];
+      for(var i=0;i<m;i++){
+        var f=closed?i/m:(m>1?i/(m-1):.5),p=e.getPointAtLength(f*lens[j]);
+        xs[n]=ox+p.x*sc;ys[n]=oy+p.y*sc;n++;
+      }
+    });
+    var cx=0,cy=0;
+    if(name==='post'){cx=host.offsetLeft;cy=host.offsetTop;o=host.offsetParent;while(o&&o!==row){cx+=o.offsetLeft;cy+=o.offsetTop;o=o.offsetParent}cx+=host.offsetWidth/2;cy+=host.offsetHeight/2}
+    return cache[name]={x:xs,y:ys,r:sw*sc/2+0.1,dx:cx,dy:cy};
+  }
+  /* pair source i with target map[i]: best rotation / reversal after aligning centres */
+  function pairUp(sx,sy,tx,ty){
+    var i,k,mx=0,my=0,nx=0,ny=0;
+    for(i=0;i<N;i++){mx+=sx[i];my+=sy[i];nx+=tx[i];ny+=ty[i]}
+    mx/=N;my/=N;nx/=N;ny/=N;
+    var best=1e18,bk=0,br=false;
+    for(var rv=0;rv<2;rv++)for(k=0;k<N;k++){
+      var cost=0;
+      for(i=0;i<N;i++){
+        var j=(i+k)%N;if(rv)j=N-1-j;
+        var ax=sx[i]-mx-(tx[j]-nx),ay=sy[i]-my-(ty[j]-ny);cost+=ax*ax+ay*ay;
+      }
+      if(cost<best){best=cost;bk=k;br=!!rv}
+    }
+    var map=new Int16Array(N);
+    for(i=0;i<N;i++){var q=(i+bk)%N;map[i]=br?N-1-q:q}
+    return map;
+  }
+  function sstep(a,b,x){var t=Math.min(1,Math.max(0,(x-a)/(b-a)));return t*t*(3-2*t)}
+  function hex(c,i){return parseInt(c.substr(1+i*2,2),16)}
+  function mix(w){ /* w=0 cream, w=1 ink */
+    return 'rgb('+Math.round(hex(CREAM,0)+(hex(INK,0)-hex(CREAM,0))*w)+','+Math.round(hex(CREAM,1)+(hex(INK,1)-hex(CREAM,1))*w)+','+Math.round(hex(CREAM,2)+(hex(INK,2)-hex(CREAM,2))*w)+')';
+  }
+  function setCurrent(name,instant){
+    Array.prototype.forEach.call(row.querySelectorAll('[data-s]'),function(b){
+      var on=b.dataset.s===name;
+      if(instant&&on)b.style.transition='none';
+      if(on)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');
+      if(instant&&on){void b.offsetWidth;b.style.transition=''}
+    });
+  }
+  function stopFlight(){
+    if(raf){cancelAnimationFrame(raf);raf=0}
+    ov.style.visibility='hidden';flight=null;
+  }
+  function kick(name){
+    var els=[].slice.call(btns[name].querySelectorAll('.ic'));
+    if(!els.length)els=[btns[name].querySelector('span')];
+    els.forEach(function(el){
+      el.classList.remove('nav-kick');void el.offsetWidth;
+      el.classList.add('nav-kick');
+    });
+  }
+  /* screens always use the directional slide */
+  function runPane(p,dir){
+    if(paneAnim){paneAnim.cancel();paneAnim=null}
+    if(reduced())return;
+    var s=dir>0?24:-24;
+    paneAnim=p.animate([{opacity:0,transform:'translateX('+s+'px)'},{opacity:1,transform:'translateX(0)'}],{duration:200,easing:EASE,fill:'backwards'});
+  }
+  /* morph: from = {x,y,r} live or sampled; ~360ms, matter flows, no blur */
+  function launch(from,name,oldName){
+    var T=sample(name),sx=from.x,sy=from.y,tx=T.x,ty=T.y,sr=from.r,tr=T.r;
+    var map=pairUp(sx,sy,tx,ty),i;
+    var mxs=0,mxt=0;for(i=0;i<N;i++){mxs+=sx[i];mxt+=tx[i]}
+    var dir=(mxt-mxs)<0?-1:1,lo=1e9,hi=-1e9,pj=new Float32Array(N),del=new Float32Array(N);
+    for(i=0;i<N;i++){pj[i]=dir*sx[i];if(pj[i]<lo)lo=pj[i];if(pj[i]>hi)hi=pj[i]}
+    for(i=0;i<N;i++)del[i]=(1-(pj[i]-lo)/((hi-lo)||1))*STAG;
+    var postDisc=(name==='post'||oldName==='post')?sample('post'):null;
+    var pfill=!!postDisc;
+    var ox=new Float32Array(sx),oy=new Float32Array(sy); /* copy: sx may alias live arrays */
+    /* Travel and shape are separate: the centre glides the whole way, while the
+       shape holds together (pulled in slightly mid-flight) and only re-forms into
+       the new icon over the last stretch, as it arrives. */
+    var mys=0,myt=0;for(i=0;i<N;i++){mys+=sy[i];myt+=ty[i]}
+    var csx=mxs/N,csy=mys/N,ctx=mxt/N,cty=myt/N,FORM=0.2,SCATTER=6,SC_PEAK=0.4,SC_END=0.75;
+    /* mid-flight scatter, same as the app (src/lib/navMorph.ts) */
+    var rx=new Float32Array(N),ry=new Float32Array(N);
+    for(i=0;i<N;i++){var a=Math.random()*Math.PI*2,s=SCATTER*(0.45+Math.random()*0.55);rx[i]=Math.cos(a)*s*1.2;ry[i]=Math.sin(a)*s}
+    ov.setAttribute('width',row.offsetWidth);ov.setAttribute('height',row.offsetHeight);
+    var tok={to:name,t0:0};flight=tok;
+    function draw(tt){
+      var done=tt>=DUR;
+      for(var i=0;i<N;i++){
+        var u=done?1:Math.min(1,Math.max(0,(tt-del[i]*0.4)/(DUR-STAG*0.4))),e=ease(u),j=map[i];
+        var ff=u<=FORM?0:(u-FORM)/(1-FORM),m=ff*ff*(3-2*ff),sc=done||u>=SC_END?0:u<SC_PEAK?Math.sin(Math.PI/2*(u/SC_PEAK)):0.5*(1+Math.cos(Math.PI*(u-SC_PEAK)/(SC_END-SC_PEAK)));
+        var g=u*u*(3-2*u),cx0=csx+(ctx-csx)*g,cy0=csy+(cty-csy)*g;
+        var lx=(ox[i]-csx)+((tx[j]-ctx)-(ox[i]-csx))*m,ly=(oy[i]-csy)+((ty[j]-cty)-(oy[i]-csy))*m;
+        var x=cx0+lx+rx[i]*sc,y=cy0+ly+ry[i]*sc,c=dots[i];
+        px[i]=x;py[i]=y;
+        c.setAttribute('cx',x.toFixed(2));c.setAttribute('cy',y.toFixed(2));
+        if(sr!==tr)c.setAttribute('r',(sr+(tr-sr)*e).toFixed(3));
+        if(pfill){var dd=Math.hypot(x-postDisc.dx,y-postDisc.dy);c.setAttribute('fill',mix(sstep(14,25,dd)))}
+      }
+      pr=sr+(tr-sr)*ease(Math.min(1,tt/DUR));
+    }
+    for(i=0;i<N;i++)dots[i].setAttribute('r',sr.toFixed(3));
+    if(!pfill)for(i=0;i<N;i++)dots[i].setAttribute('fill',INK);
+    draw(0);ov.style.visibility='visible';
+    function step(now){
+      if(flight!==tok)return;
+      if(!tok.t0)tok.t0=now;
+      var tt=now-tok.t0;
+      draw(tt);
+      if(tt>=DUR){ /* land: hide overlay and light the real icon in the same frame */
+        raf=0;ov.style.visibility='hidden';flight=null;
+        setCurrent(name,true);if(name!=='post')kick(name);return;
+      }
+      raf=requestAnimationFrame(step);
+    }
+    raf=requestAnimationFrame(step);
+  }
+  function go(name,silent){
+    if(!btns[name])return;
+    if(name===cur&&!silent&&vp.firstChild)return;
+    var old=cur,dir=Math.sign(order.indexOf(name)-order.indexOf(old));
+    var fx=!silent&&lv==='morph'&&!reduced(),from=null;
+    if(fx){
+      if(flight)from={x:new Float32Array(px),y:new Float32Array(py),r:pr};
+      else{var s=sample(old);from={x:s.x,y:s.y,r:s.r}}
+    }
+    if(raf){cancelAnimationFrame(raf);raf=0}
+    flight=null;
+    cur=name;
+    var p=makePane(name);vp.replaceChildren(p);
+    if(!silent)runPane(p,dir);
+    if(fx){setCurrent(null);launch(from,name,old)}
+    else{ov.style.visibility='hidden';setCurrent(name);if(!silent)kick(name)}
+  }
+  row.addEventListener('click',function(e){var b=e.target.closest('[data-s]');if(b)go(b.dataset.s)});
+  function setLv(v){
+    lv=v;stopFlight();setCurrent(cur);
+    Array.prototype.forEach.call(document.querySelectorAll('#pchips .chip'),function(c){c.setAttribute('aria-pressed',c.dataset.v===v?'true':'false')});
+    document.getElementById('pcap').innerHTML=caps[v];
+  }
+  document.getElementById('pchips').addEventListener('click',function(e){var c=e.target.closest('.chip');if(c)setLv(c.dataset.v)});
+  window.addEventListener('resize',function(){cache={};stopFlight();setCurrent(cur);placeBullet(hcur,true)});
+
+  /* ---------- web header ---------- */
+  var hv='2',hcur='Feed',bAnim=null;
+  var hnav=document.getElementById('hnav'),bullet=document.getElementById('bullet'),hdr=document.getElementById('hdr');
+  var links={};Array.prototype.forEach.call(hnav.querySelectorAll('[data-h]'),function(a){links[a.dataset.h]=a});
+  var hcaps={
+    '1':'<b>Current.</b> The orange bullet and the orange text jump to the new destination the instant you click.',
+    '2':'<b>Gliding bullet.</b> The little orange bullet slides across to the new destination while the text colour fades from grey to orange.',
+    '3':'<b>Glide with stretch.</b> The bullet slides across like option 2, but stretches out a little in the middle of the trip and settles back to a dot.'
+  };
+  function bx(name){var a=links[name];return a.offsetLeft+10}
+  function placeBullet(name,snap){
+    if(bAnim){bAnim.cancel();bAnim=null}
+    bullet.style.transform='translateX('+bx(name)+'px)';
+  }
+  function hgo(name){
+    if(name===hcur)return;
+    var from=curTx(bullet),sx=1;
+    var m=getComputedStyle(bullet).transform.match(/matrix\(([^)]+)\)/);if(m)sx=parseFloat(m[1].split(',')[0]);
+    var to=bx(name);
+    hcur=name;
+    Array.prototype.forEach.call(hnav.querySelectorAll('[data-h]'),function(a){
+      if(a.dataset.h===name)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');
+    });
+    document.getElementById('peek').innerHTML=name+'<small>Page content would appear here</small>';
+    if(bAnim){bAnim.cancel();bAnim=null}
+    bullet.style.transform='translateX('+to+'px)';
+    if(hv==='1'||reduced())return;
+    var kf;
+    if(hv==='2'){kf=[{transform:'translateX('+from+'px) scaleX('+sx+')'},{transform:'translateX('+to+'px) scaleX(1)'}];bAnim=bullet.animate(kf,{duration:240,easing:EASE})}
+    else{
+      var mid=(from+to)/2;
+      kf=[{transform:'translateX('+from+'px) scaleX('+sx+')'},{transform:'translateX('+mid+'px) scaleX(4)',offset:.45},{transform:'translateX('+to+'px) scaleX(1)'}];
+      bAnim=bullet.animate(kf,{duration:260,easing:EASE});
+    }
+  }
+  hnav.addEventListener('click',function(e){var a=e.target.closest('[data-h]');if(a){e.preventDefault();hgo(a.dataset.h)}});
+  document.getElementById('hpost').addEventListener('click',function(e){e.preventDefault()});
+  function setH(v){
+    hv=v;
+    if(bAnim){bAnim.cancel();bAnim=null}
+    placeBullet(hcur);
+    hdr.classList.toggle('h-smooth',v!=='1');
+    Array.prototype.forEach.call(document.querySelectorAll('#wchips .chip'),function(c){c.setAttribute('aria-pressed',c.dataset.v===v?'true':'false')});
+    document.getElementById('wcap').innerHTML=hcaps[v];
+  }
+  document.getElementById('wchips').addEventListener('click',function(e){var c=e.target.closest('.chip');if(c)setH(c.dataset.v)});
+
+  /* init */
+  function init(){
+    setLv('morph');go('feed',true);
+    links.Feed.setAttribute('aria-current','page');
+    document.getElementById('peek').innerHTML='Feed<small>Page content would appear here</small>';
+    setH('2');
+  }
+  init();
+  if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){cache={};place(cur);placeBullet(hcur)});
+})();
+</script>
+</body>
+</html>
