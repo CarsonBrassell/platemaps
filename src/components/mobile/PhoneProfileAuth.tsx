@@ -8,6 +8,7 @@ import { PASSWORD_HINT, checkPassword } from "@/lib/password";
 import { useQueryParams } from "@/lib/queryString";
 import { SocialButtons, useSocialSignIn } from "@/components/account/SocialButtons";
 import { FinishSignUp } from "@/components/account/FinishSignUp";
+import { useSurfaceHref } from "@/lib/surfaceHref";
 
 /**
  * Signed-out profile: create an account or log in.
@@ -70,6 +71,7 @@ export function PhoneProfileAuth({
   initialMode?: "signup" | "login";
 }) {
   const { signUp, signIn } = useAuth();
+  const sh = useSurfaceHref();
   const [mode, setMode] = useState<"signup" | "login">(initialMode);
   const inSheet = variant === "sheet";
   const [name, setName] = useState("");
@@ -283,7 +285,7 @@ export function PhoneProfileAuth({
         <SocialButtons
           availability={social.availability}
           variant={variant}
-          returnTo="/m/account"
+          returnTo={sh("/m/account") === "/account" ? "/account" : "/m/account"}
           next={inSheet ? currentPath() : rawNext}
           onNeedsSignup={social.openFinish}
           initialError={social.notice}
@@ -361,7 +363,7 @@ export function PhoneProfileAuth({
         {mode === "login" && (
           <p className="-mt-2 mb-4">
             <Link
-              href="/m/forgot-password"
+              href={sh("/m/forgot-password")}
               className="inline-flex min-h-11 items-center text-xs text-zinc-500 underline underline-offset-2"
             >
               Forgot your password?
@@ -427,11 +429,11 @@ export function PhoneProfileAuth({
             />
             <span className="leading-relaxed">
               I am 13 or older and I agree to the{" "}
-              <Link href="/m/terms" className="underline underline-offset-2">
+              <Link href={sh("/m/terms")} className="underline underline-offset-2">
                 Terms of Service
               </Link>{" "}
               and{" "}
-              <Link href="/m/privacy" className="underline underline-offset-2">
+              <Link href={sh("/m/privacy")} className="underline underline-offset-2">
                 Privacy Policy
               </Link>
               .

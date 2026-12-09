@@ -79,7 +79,7 @@ const SIGNED_IN_ONLY_PREFIXES: readonly string[] = [
 /** True when `pathname` may be visited without a session cookie. */
 export function isPublicPath(pathname: string): boolean {
   /* The flavor-flash preview pages (dev only; they 404 in production anyway). */
-  if (process.env.NODE_ENV === "development" && (pathname === "/dev/flavor-flash" || pathname === "/m/dev/flavor-flash")) return true;
+  if (process.env.NODE_ENV === "development" && (pathname === "/dev/flavor-flash" || pathname === "/m/dev/flavor-flash" || pathname === "/m/dev/saved-preview")) return true;
   if (PUBLIC_EXACT_PATHS.has(pathname)) return true;
   if (PUBLIC_PREFIXES.some((prefix) => pathname.startsWith(prefix))) return true;
   if (!OPEN_BROWSING) return false;

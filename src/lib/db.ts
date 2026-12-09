@@ -49,7 +49,7 @@ import { sql } from "@/lib/sqlClient";
 import { buildLiveWheel, MIN_PLATES, UNLOCK_POSTS, type WheelPlate } from "@/lib/flavorWheelLive";
 import { FLAVOR_WHEELS, type FlavorWheel } from "@/lib/flavorWheelSnapshots";
 import { isForMeUser } from "@/lib/forMeGate";
-import { AX as TN_AX, LABEL as TN_LABEL, norm as tnNorm, kindSql, prepTryNext, rankTryNext, ZCAP, TRY_NEXT_VERSION, wheelOf, type PoolRow, type TryNextPlate } from "@/lib/tryNext";
+import { AX as TN_AX, LABEL as TN_LABEL, norm as tnNorm, kindSql, prepTryNext, rankTryNext, ZCAP, TRY_NEXT_VERSION, wheelOf, type PoolRow, type TryNextFeedback, type TryNextPlate } from "@/lib/tryNext";
 import { TRY_NEXT_DATA, WHEEL_CONSTS } from "@/lib/tryNextData";
 import { eaterTypeOf, type EaterRow, type EaterType } from "@/lib/eaterType";
 import {
@@ -6273,7 +6273,11 @@ export async function getTryNextFor(
     const own = TRY_NEXT_DATA[userId];
     const rated = tnRated(posts);
     if (rated.length === 0) return null;
-    const fb = own?.feedback ?? {};
+    const fb: TryNextFeedback = { ...(own?.feedback ?? {}) };
+    /* Looks good / Not for me taps. Only keys that have entries are added, so everyone without reactions keeps their old signature. */
+    const rx = await tnReactionsFor(userId);
+    if (rx.wanted.length) fb.wanted = rx.wanted;
+    if (rx.passed.length) fb.passed = rx.passed;
     const sig = createHash("sha1")
       .update(TRY_NEXT_VERSION + JSON.stringify([rated.map((r) => [tnNorm(r.restaurant), tnNorm(r.dish), r.rating]), fb]))
       .digest("hex");
@@ -6290,7 +6294,7 @@ export async function getTryNextFor(
     if (plates.length === 0) return null;
 
     /* The dishes feedback names, whether or not they are eligible picks. */
-    const fbKeys = [fb.liked, fb.okay, fb.disliked, fb.seen]
+    const fbKeys = [fb.liked, fb.okay, fb.disliked, fb.seen, fb.wanted, fb.passed]
       .flatMap((l) => l ?? [])
       .map((e) => {
         const [dish, spot] = e.split(" @ ");
@@ -6357,6 +6361,141 @@ export async function getTryNextFor(
   } catch {
     return null;
   }
+}
+
+// ---------------------------------------------------------------------------
+// Saved + Try next reactions (2026-12-08, For me users only; SPEC probe/for-me/must-try/SPEC.md).
+// Tables: try_next_reactions, saved_restaurants (scripts/migrate.mjs). Feed posts reuse post_saves.
+// Everything here is keyed by the session's own user id and never reachable with someone else's.
+// ---------------------------------------------------------------------------
+
+/** "dish @ spot" strings the Try next ranking reads, from the person's live reactions. */
+async function tnReactionsFor(userId: string): Promise<{ wanted: string[]; passed: string[] }> {
+  const out = { wanted: [] as string[], passed: [] as string[] };
+  if (!isForMeUser(userId)) return out;
+  try {
+    const rows = await sql`
+      SELECT r.reaction, t.dish, t.restaurant
+        FROM try_next_reactions r JOIN try_next_pool t ON t.id = r.pool_id
+       WHERE r.user_id = ${userId} AND r.removed_at IS NULL`;
+    for (const r of rows) {
+      const e = `${String(r.dish).replace(/ @ /g, " ")} @ ${String(r.restaurant).replace(/ @ /g, " ")}`;
+      (r.reaction === "want" ? out.wanted : out.passed).push(e);
+    }
+  } catch {
+    /* table not migrated yet: no reactions */
+  }
+  /* Sorted so the cache signature does not depend on row order. */
+  out.wanted.sort();
+  out.passed.sort();
+  return out;
+}
+
+export type SavedCard = { flavors: string[]; from: [string, string] | null; restaurantId: string | null };
+
+/** The pool dish a Try next card names, or null. */
+async function tnPoolIdFor(dish: string, spot: string): Promise<number | null> {
+  const rows = await sql`SELECT id FROM try_next_pool WHERE dkey = ${tnNorm(dish)} AND rkey = ${tnNorm(spot)} ORDER BY id LIMIT 1`;
+  return rows[0] ? Number(rows[0].id) : null;
+}
+
+/**
+ * Records, replaces or undoes a reaction to a Try next card. "want" is Looks good (needs the card to
+ * draw the Saved tile from), "pass" is Not for me, "clear" undoes either. False when the dish is not in the pool.
+ */
+export async function setTryNextReaction(
+  userId: string,
+  dish: string,
+  spot: string,
+  reaction: "want" | "pass" | "clear",
+  card: SavedCard | null,
+): Promise<boolean> {
+  const poolId = await tnPoolIdFor(dish, spot);
+  if (poolId == null) return false;
+  if (reaction === "clear") {
+    await sql`UPDATE try_next_reactions SET removed_at = now() WHERE user_id = ${userId} AND pool_id = ${poolId}`;
+    return true;
+  }
+  await sql`
+    INSERT INTO try_next_reactions (user_id, pool_id, reaction, card, created_at, removed_at)
+    VALUES (${userId}, ${poolId}, ${reaction}, ${reaction === "want" && card ? JSON.stringify(card) : null}::jsonb, now(), NULL)
+    ON CONFLICT (user_id, pool_id) DO UPDATE
+      SET reaction = EXCLUDED.reaction, card = EXCLUDED.card, created_at = now(), removed_at = NULL`;
+  return true;
+}
+
+/** Saves or unsaves a listed restaurant for the person. False when no such restaurant. */
+export async function setRestaurantSaved(userId: string, restaurantId: string, saved: boolean): Promise<boolean> {
+  if (!saved) {
+    await sql`DELETE FROM saved_restaurants WHERE user_id = ${userId} AND restaurant_id = ${restaurantId}`;
+    return true;
+  }
+  const ok = await sql`SELECT 1 FROM restaurants WHERE id = ${restaurantId} AND listed`;
+  if (ok.length === 0) return false;
+  await sql`INSERT INTO saved_restaurants (user_id, restaurant_id) VALUES (${userId}, ${restaurantId}) ON CONFLICT DO NOTHING`;
+  return true;
+}
+
+/** Ids only: the cheap read the restaurant page's bookmark uses. */
+export async function getSavedRestaurantIds(userId: string): Promise<string[]> {
+  try {
+    const rows = await sql`SELECT restaurant_id FROM saved_restaurants WHERE user_id = ${userId}`;
+    return rows.map((r) => r.restaurant_id as string);
+  } catch {
+    return [];
+  }
+}
+
+export type SavedListItem =
+  | { kind: "post"; at: string; post: Post; by: string; restaurantId: string | null }
+  | { kind: "dish"; at: string; dish: string; spot: string; flavors: string[]; from: [string, string] | null; restaurantId: string | null }
+  | { kind: "spot"; at: string; id: string; name: string; area: string; cuisine: string; lat: number | null; lng: number | null; percent: number | null };
+
+/** Everything the person saved, newest first. Posts have no save time, so they sit at the post's own date. */
+export async function getSavedFor(userId: string): Promise<SavedListItem[]> {
+  const [blocked, postRows, dishRows, spotRows] = await Promise.all([
+    getBlockedEitherWayIds(userId).catch(() => [] as string[]),
+    sql.query(
+      `${POST_SELECT} WHERE p.meal_id IS NULL AND p.id IN (SELECT post_id FROM post_saves WHERE user_id = $1) ORDER BY p.created_at DESC LIMIT 200`,
+      [userId],
+    ),
+    sql`SELECT r.card, r.created_at, t.dish, t.restaurant FROM try_next_reactions r JOIN try_next_pool t ON t.id = r.pool_id
+         WHERE r.user_id = ${userId} AND r.reaction = 'want' AND r.removed_at IS NULL ORDER BY r.created_at DESC LIMIT 200`.catch(() => []),
+    sql`SELECT s.created_at, x.id, x.name, x.cuisine, x.neighborhood, x.lat, x.lng
+          FROM saved_restaurants s JOIN restaurants x ON x.id = s.restaurant_id
+         WHERE s.user_id = ${userId} AND x.listed ORDER BY s.created_at DESC LIMIT 200`.catch(() => []),
+  ]);
+  const items: SavedListItem[] = [];
+  const hidden = new Set(blocked);
+  const posts = (await hydratePosts(postRows, userId)).filter((p) => !hidden.has(p.userId));
+  for (const p of posts) items.push({ kind: "post", at: p.createdAt, post: p, by: p.authorName, restaurantId: p.restaurantId ?? null });
+  for (const r of dishRows) {
+    const c = (r.card ?? {}) as Partial<SavedCard>;
+    items.push({
+      kind: "dish",
+      at: new Date(r.created_at as string).toISOString(),
+      dish: String(r.dish),
+      spot: String(r.restaurant),
+      flavors: Array.isArray(c.flavors) ? c.flavors.slice(0, 2).map(String) : [],
+      from: Array.isArray(c.from) && c.from.length === 2 ? [String(c.from[0]), String(c.from[1])] : null,
+      restaurantId: typeof c.restaurantId === "string" ? c.restaurantId : null,
+    });
+  }
+  const scores = await Promise.all(spotRows.map((r) => getRestaurantPlateScore(r.id as string).catch(() => null)));
+  spotRows.forEach((r, i) =>
+    items.push({
+      kind: "spot",
+      at: new Date(r.created_at as string).toISOString(),
+      id: r.id as string,
+      name: r.name as string,
+      area: (r.neighborhood as string | null) ?? "",
+      cuisine: (r.cuisine as string | null) ?? "",
+      lat: r.lat == null ? null : Number(r.lat),
+      lng: r.lng == null ? null : Number(r.lng),
+      percent: scores[i]?.percent ?? null,
+    }),
+  );
+  return items.sort((a, b) => b.at.localeCompare(a.at));
 }
 
 // ---------------------------------------------------------------------------

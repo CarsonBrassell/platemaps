@@ -10,6 +10,8 @@ import { PhoneProfileAuth } from "@/components/mobile/PhoneProfileAuth";
 import { useAuth, useForMeAccess, useProfileV2Access } from "@/lib/auth";
 import { PointsBadge } from "@/components/feed/PointsBadge";
 import { PhoneFlavorProfile } from "@/components/mobile/PhoneFlavorProfile";
+import { ProfileSavedProvider } from "@/components/ProfileSaved";
+import { useSurfaceHref } from "@/lib/surfaceHref";
 import { initials } from "@/lib/format";
 import { AvatarCropper } from "@/components/AvatarCropper";
 import { uploadAvatar } from "@/lib/photos";
@@ -182,7 +184,8 @@ function ProfileOverview() {
      else keeps the name row above the rank card. */
   const v2 = useProfileV2Access();
   const nav = useQueryParams().get("nav");
-  const to = (href: string) => (nav ? `${href}?nav=${nav}` : href);
+  const sh = useSurfaceHref();
+  const to = (href: string) => (nav ? `${sh(href)}?nav=${nav}` : sh(href));
 
   /* Tags the one link out to the public profile with `from=account` so its
      back link reads "← Profile" — see BACKLOG "Profile's back link is
@@ -190,7 +193,7 @@ function ProfileOverview() {
   const profileHref = (id: string) => {
     const params = new URLSearchParams({ from: "account" });
     if (nav) params.set("nav", nav);
-    return `/m/u/${id}?${params.toString()}`;
+    return sh(`/m/u/${id}?${params.toString()}`);
   };
 
   const [myPosts, setMyPosts] = useState<Post[]>([]);
@@ -572,20 +575,21 @@ function ProfileOverview() {
  * min-h-11 because a thumb has to hit them.
  */
 function LegalLinks({ className = "" }: { className?: string }) {
+  const sh = useSurfaceHref();
   return (
     <nav
       aria-label="Legal"
       className={`flex items-center justify-center gap-3 pb-4 text-xs text-pm-grey-text ${className}`}
     >
       <Link
-        href="/m/terms"
+        href={sh("/m/terms")}
         className="inline-flex min-h-11 items-center rounded-sm px-1 underline underline-offset-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pm-orange"
       >
         Terms of Service
       </Link>
       <span aria-hidden="true">&middot;</span>
       <Link
-        href="/m/privacy"
+        href={sh("/m/privacy")}
         className="inline-flex min-h-11 items-center rounded-sm px-1 underline underline-offset-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pm-orange"
       >
         Privacy Policy
@@ -599,6 +603,7 @@ export function PhoneProfileScreen() {
   const forMe = useForMeAccess();
   const router = useRouter();
   const params = useQueryParams();
+  const sh = useSurfaceHref();
 
   /* Twin of the redirect in app/account/page.tsx: once signed in, return to
      wherever the sign-in gate (src/proxy.ts / RequireSignIn) pulled the
@@ -622,10 +627,12 @@ export function PhoneProfileScreen() {
     <>
       {isSignedIn && forMe ? (
         /* The two gated accounts get the flavor-wheel profile (lib/forMeGate.ts). */
-        <PhoneFlavorProfile
-          settingsHref={params.get("nav") ? `/m/account/settings?nav=${params.get("nav")}` : "/m/account/settings"}
-          footer={<LegalLinks className="mt-3" />}
-        />
+        <ProfileSavedProvider>
+          <PhoneFlavorProfile
+            settingsHref={params.get("nav") ? `${sh("/m/account/settings")}?nav=${params.get("nav")}` : sh("/m/account/settings")}
+            footer={<LegalLinks className="mt-3" />}
+          />
+        </ProfileSavedProvider>
       ) : isSignedIn ? (
         <ProfileOverview />
       ) : (

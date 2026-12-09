@@ -6,7 +6,9 @@ import { useRouter } from "next/navigation";
 import { RankRing } from "@/components/RankRing";
 import { RankLadderModal } from "@/components/RankLadderModal";
 import { ProfileShelves, useRollCallArrival, type ShelfPost } from "@/components/ProfileShelves";
-import { SettingsIcon } from "@/components/icons";
+import { BookmarkIcon, SettingsIcon } from "@/components/icons";
+import { dishKey, useProfileSaved } from "@/components/ProfileSaved";
+import { useSurfaceHref } from "@/lib/surfaceHref";
 import { VerifiedBadge } from "@/components/VerifiedBadge";
 import { useAuth, useProfileV2Access } from "@/lib/auth";
 import { initials } from "@/lib/format";
@@ -120,6 +122,7 @@ function PostFlavor({ post, data, you: YOU }: { post: ShelfPost; data: FlavorWhe
 export function PhoneFlavorProfile({ settingsHref, footer }: { settingsHref: string; footer?: React.ReactNode }) {
   const { account, signOut } = useAuth();
   const v2 = useProfileV2Access();
+  const savedCtx = useProfileSaved();
   const [myPosts, setMyPosts] = useState<ShelfPost[]>([]);
   const [postsReady, setPostsReady] = useState(false);
   const [data, setData] = useState<FlavorWheel | null>(null);
@@ -129,6 +132,7 @@ export function PhoneFlavorProfile({ settingsHref, footer }: { settingsHref: str
   const [tried, setTried] = useState<Set<string>>(new Set());
   const [asking, setAsking] = useState<string | null>(null);
   const router = useRouter();
+  const sh = useSurfaceHref();
   const arrival = useRollCallArrival(account, myPosts, postsReady);
   useEffect(() => {
     if (!account) return;
@@ -175,7 +179,7 @@ export function PhoneFlavorProfile({ settingsHref, footer }: { settingsHref: str
       return next;
     });
   };
-  const nextShown = (data?.next ?? []).filter((d) => !tried.has(triedKey(d)));
+  const nextShown = (data?.next ?? []).filter((d) => !tried.has(triedKey(d)) && !savedCtx?.passed?.has(dishKey(d.dish, d.spot)));
   if (!account) return null;
   const spots = new Set(myPosts.map((p) => p.restaurant)).size;
 
@@ -331,7 +335,7 @@ export function PhoneFlavorProfile({ settingsHref, footer }: { settingsHref: str
           <Note />
           {nextShown.map((d, i) => {
             const key = triedKey(d);
-            const href = d.restaurantId ? `/m/restaurant/${encodeURIComponent(d.restaurantId)}` : null;
+            const href = d.restaurantId ? sh(`/m/restaurant/${encodeURIComponent(d.restaurantId)}`) : null;
             const body = (
               <>
                 <div className="grid grid-cols-[56px_1fr_auto] items-center gap-3">
@@ -374,7 +378,7 @@ export function PhoneFlavorProfile({ settingsHref, footer }: { settingsHref: str
                         type="button"
                         onClick={() => {
                           markTried(key);
-                          router.push(d.restaurantId ? `/m/post?restaurant=${encodeURIComponent(d.restaurantId)}` : "/m/post");
+                          router.push(sh(d.restaurantId ? `/m/post?restaurant=${encodeURIComponent(d.restaurantId)}` : "/m/post"));
                         }}
                         className="min-h-11 flex-1 rounded-full bg-pm-orange px-4 text-sm font-semibold text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pm-orange focus-visible:ring-offset-2"
                       >
@@ -389,6 +393,27 @@ export function PhoneFlavorProfile({ settingsHref, footer }: { settingsHref: str
                       </button>
                     </div>
                   </div>
+                ) : savedCtx?.tryNextActions ? (
+                  /* Only with a ProfileSavedContext (For me accounts and the dev preview); everyone else gets the one button below. */
+                  <>
+                    <div className="mt-3 flex gap-2">
+                      <button type="button" onClick={() => void savedCtx.react?.(d, "pass")} className="min-h-11 flex-1 rounded-full bg-[#F7F4EC] px-4 text-sm font-medium text-zinc-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pm-orange">
+                        Not for me
+                      </button>
+                      <button
+                        type="button"
+                        aria-pressed={savedCtx.wanted?.has(dishKey(d.dish, d.spot)) ?? false}
+                        onClick={() => void savedCtx.react?.(d, savedCtx.wanted?.has(dishKey(d.dish, d.spot)) ? "clear" : "want")}
+                        className="inline-flex min-h-11 flex-1 items-center justify-center gap-1.5 rounded-full bg-pm-orange px-4 text-sm font-semibold text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pm-orange focus-visible:ring-offset-2"
+                      >
+                        <BookmarkIcon filled={savedCtx.wanted?.has(dishKey(d.dish, d.spot)) ?? false} className="h-4 w-4" />
+                        {savedCtx.wanted?.has(dishKey(d.dish, d.spot)) ? "Saved" : "Looks good"}
+                      </button>
+                    </div>
+                    <button type="button" onClick={() => setAsking(key)} className="mx-auto mt-1 flex min-h-11 items-center px-3 text-[13px] font-medium text-pm-grey-text underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pm-orange">
+                      Already tried this
+                    </button>
+                  </>
                 ) : (
                   <button
                     type="button"

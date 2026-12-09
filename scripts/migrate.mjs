@@ -1618,6 +1618,42 @@ const statements = [
     model TEXT NOT NULL,
     labeled_at TIMESTAMPTZ NOT NULL DEFAULT now()
   )`,
+
+  // --- Saved + Try next reactions (2026-12-08, For me users only) -----------
+  //
+  // SPEC: probe/for-me/must-try/SPEC.md. The profile's Saved tab holds three
+  // kinds of thing, and each has a home:
+  //   - feed posts      -> the existing post_saves table (the feed bookmark),
+  //                        unchanged; it has no timestamp, so the list orders
+  //                        those by the post's own date
+  //   - Try next dishes -> try_next_reactions, below
+  //   - restaurants     -> saved_restaurants, below
+  // All private: only ever read with the session's own user id.
+  //
+  // try_next_reactions: one row per (person, pool dish). 'want' is "Looks good"
+  // (shows in Saved, +0.4 in getTryNextFor), 'pass' is "Not for me" (the dish
+  // never comes back, -0.6). removed_at is the undo / un-save: the row stays
+  // and getTryNextFor ignores a removed row. `card` is the Try next card as it
+  // was shown (flavor words, the "like your X" line) so Saved can draw the tile
+  // without recomputing picks. done_post_id is reserved for "posted at it"
+  // (SPEC phase 2). pool_id has no foreign key: try_next_pool is built by probe
+  // scripts, not by this file.
+  `CREATE TABLE IF NOT EXISTS try_next_reactions (
+    user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    pool_id BIGINT NOT NULL,
+    reaction TEXT NOT NULL CHECK (reaction IN ('want', 'pass')),
+    card JSONB,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+    removed_at TIMESTAMPTZ,
+    done_post_id TEXT,
+    PRIMARY KEY (user_id, pool_id)
+  )`,
+  `CREATE TABLE IF NOT EXISTS saved_restaurants (
+    user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    restaurant_id TEXT NOT NULL REFERENCES restaurants(id) ON DELETE CASCADE,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+    PRIMARY KEY (user_id, restaurant_id)
+  )`,
 ];
 
 for (const statement of statements) {

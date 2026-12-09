@@ -72,6 +72,10 @@ export type TryNextFeedback = {
   okay?: string[];
   disliked?: string[];
   seen?: string[];
+  /** "Looks good" taps (try_next_reactions): interest, weaker than having eaten it. */
+  wanted?: string[];
+  /** "Not for me" taps: never comes back, and counts against its flavors. */
+  passed?: string[];
   reasons?: Record<string, string[]>;
   niche?: boolean;
   avoid?: string[];
@@ -114,6 +118,8 @@ const key = (dish: string, spot: string) => norm(dish) + "@" + norm(spot);
 const mean = (v: number[]) => v.reduce((s, x) => s + x, 0) / v.length;
 
 const LR = 0.04;
+/** Try next reaction weights, on the scale of liked 1 / okay 0.5 / disliked -1. */
+const WANT_W = 0.4, PASS_W = -0.6;
 const NTOPC = 3000;
 const VEC = 1, REP = 3, HISTL = 1, FMT = 1, KNOWNW = 0.75;
 
@@ -180,7 +186,7 @@ export function prepTryNext(
   const byKey = new Map<string, PoolRow>();
   for (const c of [...lookup].sort((a, b) => a.id - b.id)) byKey.set(c.dkey + "@" + c.rkey, c);
   const gone = new Set<string>();
-  const lists: [string[] | undefined, number][] = [[FB.liked, 1], [FB.okay, 0.5], [FB.disliked, -1], [FB.seen, 0]];
+  const lists: [string[] | undefined, number][] = [[FB.liked, 1], [FB.okay, 0.5], [FB.disliked, -1], [FB.seen, 0], [FB.wanted, WANT_W], [FB.passed, PASS_W]];
   for (const [list, sign] of lists) for (const e of list || []) {
     const [dish, spot] = e.split(" @ "), k = key(dish, spot || ""); gone.add(k);
     const c = byKey.get(k); if (!c) continue;
@@ -229,7 +235,7 @@ export function rankTryNext(input: TryNextInput): FlavorWheel["next"] {
 
   // Format preference, learned from feedback.
   const fmtW = new Map<string, number[]>();
-  for (const [list, w] of [[FB.liked, 1], [FB.okay, 0.5], [FB.disliked, -1]] as [string[] | undefined, number][]) for (const e of list || []) {
+  for (const [list, w] of [[FB.liked, 1], [FB.okay, 0.5], [FB.disliked, -1], [FB.wanted, WANT_W], [FB.passed, PASS_W]] as [string[] | undefined, number][]) for (const e of list || []) {
     const [dish, spot] = e.split(" @ "), x = P.byKey.get(key(dish, spot || "")); if (!x) continue;
     (fmtW.get(x.fmt) || fmtW.set(x.fmt, []).get(x.fmt)!).push(w);
   }
@@ -248,7 +254,7 @@ export function rankTryNext(input: TryNextInput): FlavorWheel["next"] {
     for (const r of top) if (r.d.known) r.fit -= KNOWNW * fm;
     for (const r of top) if (P.avoidWords.some((w) => new RegExp("(^|[^a-z])" + w + "([^a-z]|$)", "i").test(r.d.dish + " " + (r.d.description || "")))) r.fit -= fm;
     /* Variety: every dish already shown and every pick placed above pulls down dishes with a similar makeup. */
-    const shownU = ([[FB.liked, HISTL], [FB.okay, 1], [FB.disliked, 1], [FB.seen, 1]] as [string[] | undefined, number][])
+    const shownU = ([[FB.liked, HISTL], [FB.okay, 1], [FB.disliked, 1], [FB.seen, 1], [FB.wanted, 1], [FB.passed, 1]] as [string[] | undefined, number][])
       .flatMap(([l, w]) => (l || []).map((e) => { const [dish, spot] = e.split(" @ "); return P.byKey.get(key(dish, spot || "")); }).filter((x): x is PoolRow => !!x).map((x) => [unit(x.z), w] as [number[], number]));
     for (const r of top) { r.u = unit(r.z); r.sim = Math.max(0, ...shownU.map(([v, w]) => w * dot(r.u as number[], v))); }
     const out: Cand[] = [], pool = top.slice();

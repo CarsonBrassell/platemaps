@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Must-try list - mockup v3</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Spline+Sans+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#F7F4EC;--ink:#232019;--orange:#c9591f;--orange-text:#a8481a;--grey:#665c4e;--tint:#ede8dc;--z400:#a79e8d;--z500:#7e7261;--z600:#665c4e;--z700:#4e463b;--z900:#232019;--t1:#eee5d2;--t2:#e6dcc6;--t3:#efe8da;--gold:#f0d28a}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#e4dece;font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);padding:28px;-webkit-font-smoothing:antialiased}
+h1,h2,h3,p{font-weight:inherit}
+.row{display:flex;gap:28px;align-items:flex-start;width:max-content}
+.col{width:375px}
+.cap{margin-bottom:10px;min-height:44px}
+.cap b{display:block;font-family:"Spline Sans Mono",monospace;font-size:11px;letter-spacing:.18em;text-transform:uppercase;font-weight:500;color:var(--ink)}
+.cap span{display:block;margin-top:4px;font-size:12.5px;color:var(--grey);line-height:1.35}
+.phone{position:relative;width:375px;height:780px;background:var(--bg);border-radius:38px;overflow:hidden}
+.phone.dark{background:#14110e}
+.status{display:flex;justify-content:space-between;padding:14px 26px 0;font-family:"Spline Sans Mono",monospace;font-size:12px;font-weight:600}
+.dark .status{color:#f7f4ec}
+.mono{font-family:"Spline Sans Mono",monospace;font-variant-numeric:tabular-nums}
+.disp{font-family:"Fraunces",serif;font-weight:600}
+.label{font-family:"Spline Sans Mono",monospace;font-size:11px;line-height:1.2;font-weight:500;text-transform:uppercase;letter-spacing:.18em}
+.card{background:#fff;border-radius:16px}
+svg.i{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+/* nav */
+.nav{position:absolute;left:0;right:0;bottom:14px;display:flex;justify-content:center;z-index:20}
+.nav div{display:flex;align-items:center;gap:4px;background:#232019;border-radius:999px;padding:6px}
+.nav a{display:flex;align-items:center;gap:8px;min-height:44px;border-radius:999px;padding:0 12px;color:var(--z400)}
+.nav a.on{background:rgba(201,89,31,.15);color:var(--orange)}
+.nav a svg{width:22px;height:22px}
+.nav a .label{padding-right:4px}
+.nav .plus{width:44px;height:44px;padding:0;justify-content:center;background:var(--orange);color:#F7F4EC}
+.nav .plus svg{width:20px;height:20px}
+/* screen tabs */
+.tabs{display:flex;gap:20px;font-size:16px;align-items:center}
+.tabs span{position:relative;min-height:44px;display:inline-flex;align-items:center;color:var(--z500)}
+.tabs span.on{color:var(--z900);font-weight:600}
+.tabs span.on:after{content:"";position:absolute;left:0;bottom:6px;height:2px;width:20px;border-radius:99px;background:var(--orange)}
+.tabs em{font-style:normal;font-family:"Spline Sans Mono",monospace;font-size:11px;margin-left:5px;color:var(--z400)}
+.tabs span.on em{color:var(--orange-text)}
+/* toast */
+.toast{display:inline-flex;align-items:center;gap:6px;background:#232019;color:#fff;border-radius:999px;padding:5px 11px;font-family:"Spline Sans Mono",monospace;font-size:11px;font-weight:500;white-space:nowrap}
+.toast b{color:#f0b58c;font-weight:600;text-decoration:underline;text-underline-offset:2px}
+.pill{display:inline-flex;align-items:center;gap:7px;min-height:44px;border-radius:999px;padding:0 18px;font-size:14px;font-weight:500}
+@media (max-width:2100px){body{zoom:.74}}
+</style></head><body>
+<svg width="0" height="0" style="position:absolute"><defs>
+<symbol id="home" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9.5"/></symbol>
+<symbol id="compass" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5.2-5.2 2 2-5.2z"/></symbol>
+<symbol id="users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 21a6.5 6.5 0 0 1 13 0"/><path d="M16 5.2a3.5 3.5 0 0 1 0 6.6"/><path d="M18 14.4a6.5 6.5 0 0 1 3.5 5.8"/></symbol>
+<symbol id="user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M5 21a7 7 0 0 1 14 0"/></symbol>
+<symbol id="plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+<symbol id="chat" viewBox="0 0 24 24"><path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7A8.5 8.5 0 1 1 21 11.5z"/></symbol>
+<symbol id="share" viewBox="0 0 24 24"><path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7"/><path d="M16 6l-4-4-4 4"/><path d="M12 2v14"/></symbol>
+<symbol id="bm" viewBox="0 0 24 24"><path d="M6 3a2 2 0 0 0-2 2v16l8-4.5 8 4.5V5a2 2 0 0 0-2-2H6z" stroke-linejoin="round"/></symbol>
+<symbol id="arrow" viewBox="0 0 24 24"><path d="M12 3.4 21 12.4h-4.6V20.6H7.6V12.4H3z" stroke-width="1.75"/></symbol>
+<symbol id="x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+<symbol id="chev" viewBox="0 0 12 12"><path d="M4.5 2.5 8 6l-3.5 3.5" stroke-width="1.6"/></symbol>
+<symbol id="gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/></symbol>
+<symbol id="back" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
+<symbol id="search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></symbol>
+</defs></svg>
+
+<style>
+.phone{height:940px}
+.seg{display:inline-flex;background:var(--tint);border-radius:999px;padding:3px}
+.seg span{min-height:34px;display:inline-flex;align-items:center;padding:0 12px;border-radius:999px;font-size:13px;color:var(--grey);font-weight:500}
+.seg span.on{background:#fff;color:var(--z900);font-weight:600}
+.seg.ico span{padding:0 10px}.seg.ico svg{width:16px;height:16px}
+.rowc{display:grid;grid-template-columns:56px 1fr auto;gap:12px;align-items:center;padding:12px;background:#fff;border-radius:16px}
+.blk{position:relative;width:56px;height:56px;border-radius:12px}
+.av{position:absolute;left:-4px;bottom:-4px;width:24px;height:24px;border-radius:50%;box-shadow:0 0 0 2px #fff;display:flex;align-items:center;justify-content:center;font-family:"Spline Sans Mono";font-size:10px;font-weight:600;color:#fff}
+.nm{display:block;font-family:"Fraunces",serif;font-weight:600;font-size:16px;line-height:1.2;color:var(--z900)}
+.sub{display:block;font-size:12px;color:var(--z500);margin-top:2px}
+.chip{display:inline-flex;align-items:center;min-height:20px;padding:0 8px;border-radius:999px;background:var(--tint);color:var(--grey);font-family:"Spline Sans Mono";font-size:10.5px;font-weight:500;letter-spacing:.04em;text-transform:uppercase}
+.from{font-size:12px;color:var(--z600);margin-left:2px}.from b{font-weight:600;color:var(--orange-text)}
+.pin{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--orange-text)}
+.pin svg{width:22px;height:22px}
+.sc{font-family:"Spline Sans Mono";font-variant-numeric:tabular-nums;font-weight:700;color:var(--orange);font-size:18px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.gc{background:#fff;border-radius:16px;overflow:hidden}
+.gc .ph{position:relative;aspect-ratio:1/1}
+.gc .tx{padding:9px 12px 12px}
+.gc .nm{font-size:14.5px}
+.gc .sub{font-size:11.5px}
+.gc .rt{position:absolute;right:8px;top:8px;background:rgba(255,255,255,.88);border-radius:999px;padding:2px 8px;font-family:"Spline Sans Mono";font-size:11px;font-weight:700;color:var(--orange-text)}
+.gc .av{left:8px;bottom:8px;width:26px;height:26px;box-shadow:0 0 0 2px #fff}
+.gc .pin svg{width:34px;height:34px}
+</style>
+<div class="row">
+<div class="col"><div class="cap"><b>1 · Profile → Saved · list</b><span>One list, three kinds, newest saved first. The row layout says which kind it is.</span></div>
+<div class="phone">
+ <div class="status"><span>9:41</span><span>5G</span></div>
+ <div style="position:relative;display:flex;align-items:center;gap:12px;padding:12px 20px 0">
+  <div style="width:56px;height:56px;border-radius:50%;background:var(--tint);box-shadow:0 0 0 3px #fff;display:flex;align-items:center;justify-content:center;font-family:'Spline Sans Mono';font-size:18px;font-weight:500;color:var(--grey)">C</div>
+  <div><h1 class="disp" style="font-size:20px;color:var(--z900)">Calvin L.</h1><p class="mono" style="font-size:11px;color:var(--z500)">@calvin · <span style="color:var(--orange);font-weight:600">1,240</span> pts</p></div>
+  <svg class="i" style="position:absolute;right:22px;top:26px;width:20px;height:20px;color:var(--grey)" viewBox="0 0 24 24"><use href="#gear"/></svg>
+ </div>
+ <div style="padding:6px 20px 0"><div class="tabs" style="gap:22px"><span>Plates</span><span class="on">Saved<em>7</em></span></div></div>
+ <div style="display:flex;justify-content:space-between;align-items:center;padding:0 16px 10px">
+  <div class="seg"><span class="on">All</span><span>Plates</span><span>Dishes</span><span>Spots</span></div>
+  <div class="seg ico"><span class="on"><svg class="i" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg></span><span><svg class="i" viewBox="0 0 24 24"><rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/></svg></span></div>
+ </div>
+ <div style="padding:0 16px;display:grid;gap:8px">
+  <div class="rowc"><div class="blk" style="background:var(--t2)"><span class="av" style="background:#b9a48a">M</span></div><div><span class="nm">Khao soi</span><span class="sub">Sab E Lee · Maya R.</span></div><span class="sc">92%</span></div>
+  <div class="rowc"><div class="blk" style="background:var(--t1)"><span class="pin"><svg class="i" viewBox="0 0 24 24"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/></svg></span></div><div><span class="nm">Cesarina</span><span class="sub">Point Loma · Italian</span><span class="mono" style="display:block;font-size:11px;color:var(--z500);margin-top:2px">No plates rated yet</span></div><span class="mono" style="font-size:12px;color:var(--z500)">4.0 mi</span></div>
+  <div class="rowc" style="align-items:start"><div class="blk" style="background:var(--t3)"></div><div><span class="nm">Birria ramen</span><span class="sub">Tacos El Gordo</span><div style="margin-top:6px;display:flex;gap:5px;flex-wrap:wrap;align-items:center"><span class="chip">Rich</span><span class="chip">Savory</span></div><p class="from" style="margin:6px 0 0"><b>Rich</b> like your Pork tonkotsu.</p></div><svg class="i" style="width:14px;height:14px;color:var(--grey);margin-top:20px" viewBox="0 0 12 12"><use href="#chev"/></svg></div>
+  <div class="rowc"><div class="blk" style="background:var(--t1)"><span class="av" style="background:#8f7e6a">C</span></div><div><span class="nm">Uni toast</span><span class="sub">Ironside · Carson B.</span></div><span class="sc">88%</span></div>
+  <div class="rowc"><div class="blk" style="background:var(--t3)"><span class="pin"><svg class="i" viewBox="0 0 24 24"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/></svg></span></div><div><span class="nm">Las Cuatro Milpas</span><span class="sub">Barrio Logan · Mexican</span><span class="mono" style="display:block;font-size:11px;color:var(--orange-text);margin-top:2px">90% plate score</span></div><span class="mono" style="font-size:12px;color:var(--z500)">3.1 mi</span></div>
+  <div class="rowc" style="align-items:start"><div class="blk" style="background:var(--t2)"></div><div><span class="nm">Lamb barbacoa</span><span class="sub">Super Cocina</span><div style="margin-top:6px;display:flex;gap:5px"><span class="chip">Savory</span><span class="chip">Spicy</span></div><p class="from" style="margin:6px 0 0"><b>Savory</b> like your Carne asada.</p></div><svg class="i" style="width:14px;height:14px;color:var(--grey);margin-top:20px" viewBox="0 0 12 12"><use href="#chev"/></svg></div>
+  <div class="rowc"><div class="blk" style="background:var(--t3)"><span class="av" style="background:#b9a48a">M</span></div><div><span class="nm">Double cheeseburger</span><span class="sub">Hodad's · Maya R.</span></div><span class="sc">85%</span></div>
+ </div>
+ <div class="nav"><div><a><svg class="i" viewBox="0 0 24 24"><use href="#home"/></svg></a><a><svg class="i" viewBox="0 0 24 24"><use href="#compass"/></svg></a><a class="plus"><svg class="i" viewBox="0 0 24 24"><use href="#plus"/></svg></a><a><svg class="i" viewBox="0 0 24 24"><use href="#users"/></svg></a><a class="on"><svg class="i" viewBox="0 0 24 24"><use href="#user"/></svg><span class="label">Profile</span></a></div></div>
+</div></div>
+
+<div class="col"><div class="cap"><b>2 · Profile → Saved · grid</b><span>Same items, Instagram-saved style. Avatar = a friend's post, pin = a spot, chips = a Try next dish.</span></div>
+<div class="phone">
+ <div class="status"><span>9:41</span><span>5G</span></div>
+ <div style="position:relative;display:flex;align-items:center;gap:12px;padding:12px 20px 0">
+  <div style="width:56px;height:56px;border-radius:50%;background:var(--tint);box-shadow:0 0 0 3px #fff;display:flex;align-items:center;justify-content:center;font-family:'Spline Sans Mono';font-size:18px;font-weight:500;color:var(--grey)">C</div>
+  <div><h1 class="disp" style="font-size:20px;color:var(--z900)">Calvin L.</h1><p class="mono" style="font-size:11px;color:var(--z500)">@calvin · <span style="color:var(--orange);font-weight:600">1,240</span> pts</p></div>
+  <svg class="i" style="position:absolute;right:22px;top:26px;width:20px;height:20px;color:var(--grey)" viewBox="0 0 24 24"><use href="#gear"/></svg>
+ </div>
+ <div style="padding:6px 20px 0"><div class="tabs" style="gap:22px"><span>Plates</span><span class="on">Saved<em>7</em></span></div></div>
+ <div style="display:flex;justify-content:space-between;align-items:center;padding:0 16px 10px">
+  <div class="seg"><span class="on">All</span><span>Plates</span><span>Dishes</span><span>Spots</span></div>
+  <div class="seg ico"><span><svg class="i" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg></span><span class="on"><svg class="i" viewBox="0 0 24 24"><rect x="4" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5"/></svg></span></div>
+ </div>
+ <div class="g2" style="padding:0 16px">
+  <div class="gc"><div class="ph" style="background:var(--t2)"><span class="rt">92%</span><span class="av" style="background:#b9a48a">M</span></div><div class="tx"><span class="nm">Khao soi</span><span class="sub">Sab E Lee</span></div></div>
+  <div class="gc"><div class="ph" style="background:var(--t1)"><span class="pin"><svg class="i" viewBox="0 0 24 24"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/></svg></span></div><div class="tx"><span class="nm">Cesarina</span><span class="sub">Point Loma · <span class="mono">4.0 mi</span></span></div></div>
+  <div class="gc"><div class="ph" style="background:var(--t3)"></div><div class="tx"><span class="nm">Birria ramen</span><span class="sub">Tacos El Gordo</span><div style="margin-top:6px;display:flex;gap:4px"><span class="chip">Rich</span><span class="chip">Savory</span></div></div></div>
+  <div class="gc"><div class="ph" style="background:var(--t1)"><span class="rt">88%</span><span class="av" style="background:#8f7e6a">C</span></div><div class="tx"><span class="nm">Uni toast</span><span class="sub">Ironside</span></div></div>
+  <div class="gc"><div class="ph" style="background:var(--t3)"><span class="pin"><svg class="i" viewBox="0 0 24 24"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/></svg></span></div><div class="tx"><span class="nm">Las Cuatro Milpas</span><span class="sub">Barrio Logan · <span class="mono">3.1 mi</span></span></div></div>
+  <div class="gc"><div class="ph" style="background:var(--t2)"></div><div class="tx"><span class="nm">Lamb barbacoa</span><span class="sub">Super Cocina</span><div style="margin-top:6px;display:flex;gap:4px"><span class="chip">Savory</span><span class="chip">Spicy</span></div></div></div>
+  <div class="gc"><div class="ph" style="background:var(--t3)"><span class="rt">85%</span><span class="av" style="background:#b9a48a">M</span></div><div class="tx"><span class="nm">Double cheeseburger</span><span class="sub">Hodad's</span></div></div>
+ </div>
+ <div class="nav"><div><a><svg class="i" viewBox="0 0 24 24"><use href="#home"/></svg></a><a><svg class="i" viewBox="0 0 24 24"><use href="#compass"/></svg></a><a class="plus"><svg class="i" viewBox="0 0 24 24"><use href="#plus"/></svg></a><a><svg class="i" viewBox="0 0 24 24"><use href="#users"/></svg></a><a class="on"><svg class="i" viewBox="0 0 24 24"><use href="#user"/></svg><span class="label">Profile</span></a></div></div>
+</div></div>
+</div>
+</body></html>
