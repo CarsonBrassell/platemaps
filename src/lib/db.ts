@@ -3069,6 +3069,61 @@ export async function getFriends(userId: string): Promise<FriendSummary[]> {
   }));
 }
 
+export type FriendsWeekly = {
+  /** The viewer and each friend, with Plate Points earned inside each window. */
+  people: { id: string; name: string; avatarUrl?: string; thisWeek: number; lastWeek: number }[];
+};
+
+/**
+ * The viewer and their friends with the Plate Points each earned this
+ * calendar week and last (lib/weekWindow.ts), for the friends board's This
+ * week view and the leaderboard bubble.
+ *
+ * Summed from point_events, the ledger the site-wide board also reads, so a
+ * point counts the same way here: +5 a post, +1 an upvote, +2 a comment and
+ * every other award in lib/points.ts. Everyone is returned, zero or not. A
+ * friend with no events is a seat at the table, not a missing row. Hidden
+ * leaderboard accounts are not filtered: the friends board never filtered
+ * them (it reads users.points), and these are people the viewer chose.
+ *
+ * `lastStart` <= created_at < `thisStart` is last week; created_at >=
+ * `thisStart` is this one. Callers pass the instants, so the result never
+ * depends on the database's clock or time zone.
+ */
+export async function getFriendsWeekly(
+  userId: string,
+  window: { lastStart: Date; thisStart: Date }
+): Promise<FriendsWeekly> {
+  const lastStart = window.lastStart.toISOString();
+  const thisStart = window.thisStart.toISOString();
+  const rows = await sql`
+    WITH people AS (
+      SELECT u.id, u.name, u.avatar_url FROM users u WHERE u.id = ${userId}
+      UNION
+      SELECT u.id, u.name, u.avatar_url
+      FROM friendships f
+      JOIN users u ON u.id = CASE WHEN f.user_a = ${userId} THEN f.user_b ELSE f.user_a END
+      WHERE f.user_a = ${userId} OR f.user_b = ${userId}
+    )
+    SELECT p.id, p.name, p.avatar_url,
+      COALESCE(SUM(e.amount) FILTER (WHERE e.created_at >= ${thisStart}), 0)::int AS this_pts,
+      COALESCE(SUM(e.amount) FILTER (WHERE e.created_at >= ${lastStart} AND e.created_at < ${thisStart}), 0)::int AS last_pts
+    FROM people p
+    LEFT JOIN point_events e ON e.user_id = p.id AND e.created_at >= ${lastStart}
+    GROUP BY p.id, p.name, p.avatar_url
+    ORDER BY p.name ASC
+  `;
+  return {
+    people: rows.map((r) => ({
+      id: r.id as string,
+      name: r.name as string,
+      avatarUrl: (r.avatar_url as string | null) ?? undefined,
+      thisWeek: r.this_pts as number,
+      lastWeek: r.last_pts as number,
+    })),
+  };
+}
+
 /** Incoming (need this user's response) and outgoing (awaiting the other side). */
 export async function getPendingFriendRequests(
   userId: string

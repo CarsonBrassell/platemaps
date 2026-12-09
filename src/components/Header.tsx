@@ -8,6 +8,7 @@ import { useNavAlerts } from "@/lib/navAlerts";
 import { BrandMark, WordMark } from "@/components/BrandMark";
 import { RestaurantSearch } from "@/components/RestaurantSearch";
 import { MobileNav, COACH_KEYS } from "@/components/MobileNav";
+import { LeaderboardBubble } from "@/components/LeaderboardBubble";
 import { NavDot, NotificationCount } from "@/components/NavDot";
 import { PlusIcon } from "@/components/icons";
 
@@ -247,6 +248,8 @@ export function Header() {
     {/* Rendered here rather than in each page: Header is already on all of
         them, so this keeps the two halves of one menu in one file. */}
     {showChrome && <MobileNav alerts={alerts} />}
+    {/* Calvin only (lib/forMeGate.ts): the weekly-board bubble, hung off the Friends link or tab. */}
+    {showChrome && <LeaderboardBubble href="/friends" />}
     </>
   );
 }

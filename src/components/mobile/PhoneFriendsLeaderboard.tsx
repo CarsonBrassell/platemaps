@@ -20,6 +20,7 @@ import { RivalCallout } from "@/components/mobile/leaderboard/RivalCallout";
 import { deriveMovement, readSnapshot, writeSnapshot } from "@/components/mobile/leaderboard/memory";
 import { CountUp, layoutCenter, usePrefersReducedMotion } from "@/components/mobile/leaderboard/motion";
 import { Avatar, Sparks } from "@/components/mobile/leaderboard/parts";
+import { PeriodToggle, type Period } from "@/components/mobile/leaderboard/PeriodToggle";
 import type { BoardCtx, Entry, Seat } from "@/components/mobile/leaderboard/types";
 import "@/components/mobile/leaderboard/leaderboard.css";
 
@@ -178,6 +179,7 @@ export function PhoneFriendsLeaderboard({
   confirmingId,
   onCancelConfirm,
   busyId,
+  period,
 }: {
   friends: Entry[];
   you: Entry;
@@ -191,13 +193,27 @@ export function PhoneFriendsLeaderboard({
   confirmingId: string | null;
   onCancelConfirm: (id: string) => void;
   busyId: string | null;
+  /**
+   * The This week / All time switch, for the one account on lib/forMeGate.ts'
+   * leaderboard-nudge list. Absent for everyone else: no switch, all-time
+   * points, the board exactly as before. `scope` names which snapshot "since
+   * your last visit" compares against, so a weekly board never diffs against
+   * an all-time one (and a new week starts clean).
+   */
+  period?: { value: Period; onChange: (p: Period) => void; scope: string };
 }) {
   const seats = useMemo(() => rankSeats(friends, you), [friends, you]);
   const youSeat = seats.find((s) => s.isYou) ?? seats[0];
   const reduced = usePrefersReducedMotion();
 
-  /* Read once, at mount: "since your last visit" is fixed for this visit. */
-  const [memory] = useState(() => readSnapshot(you.id));
+  /* Read once per scope, on first sight: "since your last visit" is fixed for
+     this visit, so toggling away and back shows the same comparison. */
+  const snapKey = period ? `${you.id}:${period.scope}` : you.id;
+  const [memories] = useState(() => new Map<string, ReturnType<typeof readSnapshot>>());
+  const memory = useMemo(() => {
+    if (!memories.has(snapKey)) memories.set(snapKey, readSnapshot(snapKey));
+    return memories.get(snapKey) ?? null;
+  }, [memories, snapKey]);
   const movement = useMemo(() => deriveMovement(memory, seats, you.id), [memory, seats, you.id]);
 
   const [manage, setManage] = useState(false);
@@ -223,8 +239,8 @@ export function PhoneFriendsLeaderboard({
   );
 
   useEffect(() => {
-    if (friends.length > 0) writeSnapshot(you.id, seats);
-  }, [friends.length, you.id, seats]);
+    if (friends.length > 0) writeSnapshot(snapKey, seats);
+  }, [friends.length, snapKey, seats]);
 
   /* The climb. Every seat that moved since last visit starts at its old
      slot and springs into its new one — so the people you passed visibly
@@ -302,6 +318,8 @@ export function PhoneFriendsLeaderboard({
           {manage ? "Done" : "Manage"}
         </button>
       </div>
+
+      {period && <PeriodToggle value={period.value} onChange={period.onChange} />}
 
       <Podium top={top} ctx={ctx} />
 

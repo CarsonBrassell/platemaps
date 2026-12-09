@@ -1,13 +1,15 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useQueryParams } from "@/lib/queryString";
 import { BrandMark } from "@/components/BrandMark";
 import { PhoneFindFriends } from "@/components/mobile/PhoneFindFriends";
 import { PhoneFriendsLeaderboard } from "@/components/mobile/PhoneFriendsLeaderboard";
 import { PhoneRequestsSheet, type FriendRequest } from "@/components/mobile/PhoneRequestsSheet";
-import { useAuth } from "@/lib/auth";
+import { useAuth, useLeaderboardNudgeAccess } from "@/lib/auth";
+import { useFriendsWeekly } from "@/lib/friendsWeekly";
+import type { Period } from "@/components/mobile/leaderboard/PeriodToggle";
 import { askForPushInContext } from "@/lib/pushClient";
 
 /**
@@ -95,6 +97,24 @@ export function PhoneFriendsScreen() {
   /** Whose remove-confirm bubble is open — one at a time. */
   const [confirmingId, setConfirmingId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+
+  /* This week | All time, for the one account on lib/forMeGate.ts' leaderboard-
+     nudge list. Everyone else never fetches the weekly numbers, never sees the
+     switch and gets the all-time board exactly as before. If the weekly
+     numbers fail to load, the board falls back to all-time without a switch. */
+  const weeklyAccess = useLeaderboardNudgeAccess();
+  const weekly = useFriendsWeekly(weeklyAccess);
+  const [period, setPeriod] = useState<Period>("week");
+  const weeklyData = weekly.status === "ready" ? weekly.data : null;
+  const weeklyPending = weeklyAccess && (weekly.status === "idle" || weekly.status === "loading");
+  const board = useMemo(() => {
+    if (!weeklyData || period !== "week" || !friends || !account) return null;
+    const pts = new Map(weeklyData.thisWeek.map((p) => [p.id, p.points]));
+    return {
+      friends: friends.map((f) => ({ ...f, points: pts.get(f.id) ?? 0 })),
+      you: { id: account.id, name: account.name, avatarUrl: account.avatarUrl, points: pts.get(account.id) ?? 0 },
+    };
+  }, [weeklyData, period, friends, account]);
 
   useMarkFriendsSeen(account?.id);
 
@@ -285,9 +305,15 @@ export function PhoneFriendsScreen() {
               </div>
             ) : (
               account && (
+                weeklyPending ? null : (
                 <PhoneFriendsLeaderboard
-                  friends={friends}
-                  you={account}
+                  friends={board?.friends ?? friends}
+                  you={board?.you ?? account}
+                  period={
+                    weeklyData
+                      ? { value: period, onChange: setPeriod, scope: period === "week" ? `wk:${weeklyData.weekStart}` : "all" }
+                      : undefined
+                  }
                   profileHref={profileHref}
                   accountHref={to("/m/account")}
                   onAskRemove={askRemove}
@@ -296,6 +322,7 @@ export function PhoneFriendsScreen() {
                   onCancelConfirm={(id) => setConfirmingId((cur) => (cur === id ? null : cur))}
                   busyId={busyId}
                 />
+                )
               )
             ))}
 

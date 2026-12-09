@@ -90,3 +90,20 @@ export const PROFILE_V2_USER_IDS: ReadonlySet<string> = new Set([
 export function isProfileV2User(id?: string | null): boolean {
   return typeof id === "string" && id.length > 0;
 }
+
+/**
+ * Who gets the weekly friends board and the leaderboard bubble (lib/leaderboardNudge.ts,
+ * components/LeaderboardBubble.tsx): the This week / All time switch on the Friends
+ * board, the Friends-tab speech bubble, and the endpoint behind both
+ * (app/api/friends/weekly). Calvin only, the same one-account mechanism as the
+ * Discover buttons above; widening it is adding an id here.
+ */
+export const LEADERBOARD_NUDGE_USER_IDS: ReadonlySet<string> = new Set([
+  /* Calvin Lensink */
+  "940561ca-05c8-4010-b8a9-f397235378b9",
+]);
+
+/** Whether the account with this id gets the weekly board and bubble. Signed out is never. */
+export function isLeaderboardNudgeUser(id?: string | null): boolean {
+  return typeof id === "string" && LEADERBOARD_NUDGE_USER_IDS.has(id);
+}

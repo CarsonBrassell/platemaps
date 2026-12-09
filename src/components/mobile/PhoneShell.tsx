@@ -7,6 +7,7 @@ import { OPEN_BROWSING } from "@/lib/signInGate";
 import { PostFlash } from "@/components/mobile/PostFlash";
 import { FlavorFlash } from "@/components/FlavorFlash";
 import { PhonePointsFly } from "@/components/mobile/PhonePointsFly";
+import { LeaderboardBubble } from "@/components/LeaderboardBubble";
 import { PhoneRivalToast } from "@/components/mobile/PhoneRivalToast";
 import { PhoneSignUpSheet } from "@/components/mobile/PhoneSignUpSheet";
 import { PhoneSwipeBack } from "@/components/mobile/PhoneSwipeBack";
@@ -47,7 +48,8 @@ const onTab = (pathname: string, href: string) =>
  * breakpoint of its own (see phone.css).
  */
 export function PhoneShell({ children }: { children: React.ReactNode }) {
-  const variant = parseNavVariant(useQueryParams().get("nav") ?? undefined);
+  const navParam = useQueryParams().get("nav");
+  const variant = parseNavVariant(navParam ?? undefined);
   /* Signed out, the only screen is the sign-in form (src/proxy.ts), and every
      tab would bounce back to it — so the bar waits for an account. Twin of
      the same rule in the web Header. Open-browsing demo mode
@@ -69,6 +71,10 @@ export function PhoneShell({ children }: { children: React.ReactNode }) {
       <PhonePointsFly />
       {/* After the points land: who you just passed on the Friends' Table. */}
       <PhoneRivalToast />
+      {/* Calvin only (lib/forMeGate.ts): last week's result and the day's change, pointed at the Friends tab. */}
+      {(account || OPEN_BROWSING) && (
+        <LeaderboardBubble href={navParam ? `/m/friends?nav=${navParam}` : "/m/friends"} />
+      )}
     </div>
   );
 }
