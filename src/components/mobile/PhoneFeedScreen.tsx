@@ -155,8 +155,13 @@ export function PhoneFeedScreen() {
      The sort rides only the Discover tab. The map reads the same endpoint but
      is not a list you scroll, so re-ranking its bubbles under a control it
      doesn't show would change what's on screen for no visible reason. */
-  const endpoint =
-    tab === "friends" || (tab === "map" && mapSource === "friends")
+  /* With a search term set, the list comes from the server search route —
+     every post, ranked — scoped to the tab you are on (same as /feed). */
+  const searchTerm = restaurantFilter.trim();
+  const searching = searchTerm.length > 0 && tab !== "map";
+  const endpoint = searching
+    ? `/api/posts/search?scope=${tab === "friends" ? "friends" : "discover"}&q=${encodeURIComponent(searchTerm)}`
+    : tab === "friends" || (tab === "map" && mapSource === "friends")
       ? "/api/posts/friends"
       : tab === "discover"
         ? `/api/posts/discover?sort=${sort}`
@@ -187,7 +192,10 @@ export function PhoneFeedScreen() {
     // Only Discover with the Nearby filter on ever carries a position, and
     // only once one has been fixed — see NearbyFeedGate for what covers the
     // gap before that.
-    coords: tab === "discover" && nearbyOn && nearby.state === "ready" ? nearby.coords : null,
+    coords:
+      !searching && tab === "discover" && nearbyOn && nearby.state === "ready"
+        ? nearby.coords
+        : null,
   });
 
   /* The flame is a Discover-only signal. Friends is explicitly not an
@@ -236,15 +244,9 @@ export function PhoneFeedScreen() {
     if (!posts) return posts;
     // Server ordering already puts Havasu last; re-applied so an optimistic
     // insert or a merged page can never leave one above a San Diego post.
-    if (!restaurantFilter) return havasuLast(posts, isHavasu);
-    const q = restaurantFilter.trim().toLowerCase();
-    return havasuLast(
-      posts.filter(
-        (p) => p.restaurant?.toLowerCase().includes(q) || p.dishName?.toLowerCase().includes(q),
-      ),
-      isHavasu,
-    );
-  }, [posts, restaurantFilter]);
+    // Search results keep the ranked order otherwise (stable partition).
+    return havasuLast(posts, isHavasu);
+  }, [posts]);
 
   /* Cards FLIP to their new places when the sort changes — see useFlip. The
      old list stays up (inert) while the new order loads, in place of a skeleton. */
@@ -691,7 +693,7 @@ export function PhoneFeedScreen() {
               </button>
             }
           />
-        ) : posts !== null && posts.length === 0 ? (
+        ) : posts !== null && posts.length === 0 && !searching ? (
           tab === "friends" ? (
             <PhoneFeedState
               icon={<CompassIcon className="h-6 w-6" />}
@@ -736,7 +738,7 @@ export function PhoneFeedScreen() {
           <PhoneFeedState
             icon={<CompassIcon className="h-6 w-6" />}
             title="No posts match"
-            body={`No one has posted about "${restaurantFilter}" here yet.`}
+            body={`No plates match “${restaurantFilter}”.`}
             action={
               <button type="button" onClick={() => setRestaurantFilter("")} className={PRIMARY}>
                 Clear search

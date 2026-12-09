@@ -1851,6 +1851,98 @@ export async function getFriendsFeed(
   return feedPage(rows as FeedRow[], limit, at, false, viewerId, true);
 }
 
+/** Longest search a person can run, and the most words of it that count. */
+export const FEED_SEARCH_MAX_CHARS = 100;
+const FEED_SEARCH_MAX_WORDS = 6;
+/** Candidates the database hands back for ranking — newest first, so a hit cap
+    drops the oldest weak matches rather than a random slice. */
+const FEED_SEARCH_CANDIDATES = 200;
+
+export type FeedSearchScope = "discover" | "friends" | "saved";
+
+/**
+ * Search over the WHOLE feed, not the 60-day window `getDiscoverFeed` and
+ * `getFriendsFeed` read — posts never expire, and search is the one place an
+ * old post should still be reachable. Returns candidates (newest first, capped
+ * at FEED_SEARCH_CANDIDATES) that every word of `q` matches somewhere; the
+ * caller ranks them (lib/feedSearchRank.ts).
+ *
+ * Audience and privacy rules are copied from the feed each scope stands for:
+ * - discover: getDiscoverFeed's — everyone, minus blocked-either-way authors,
+ *   `meal_id IS NULL`, media stripped in SQL when `photos_public` is false,
+ *   and NEVER post_hearts (includeHearts false).
+ * - friends: getFriendsFeed's — mutual friends only, minus blocked authors.
+ * - saved: the viewer's own post_saves (getSavedFor's read), minus blocked
+ *   authors. Photo gating for authors who are no longer friends is
+ *   hydratePosts's, the same as every other caller of POST_SELECT.
+ *
+ * Every word is bound as a parameter, with `\`, `%` and `_` escaped so the
+ * person's text is always a literal substring. A comment by a blocked user
+ * does not make a post match.
+ */
+export async function searchFeedPosts(
+  viewerId: string | null,
+  q: string,
+  scope: FeedSearchScope,
+  limit = FEED_SEARCH_CANDIDATES,
+): Promise<Post[]> {
+  const words = q
+    .slice(0, FEED_SEARCH_MAX_CHARS)
+    .toLowerCase()
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, FEED_SEARCH_MAX_WORDS);
+  if (words.length === 0) return [];
+  if (scope !== "discover" && !viewerId) return [];
+
+  const blockedIds = viewerId ? await getBlockedEitherWayIds(viewerId) : [];
+  const params: unknown[] = [blockedIds, Math.min(limit, FEED_SEARCH_CANDIDATES)];
+  let audience = "";
+  if (scope !== "discover") {
+    params.push(viewerId);
+    audience =
+      scope === "friends"
+        ? `AND p.user_id IN (
+             SELECT CASE WHEN f.user_a = $3 THEN f.user_b ELSE f.user_a END
+             FROM friendships f WHERE f.user_a = $3 OR f.user_b = $3)`
+        : `AND p.id IN (SELECT post_id FROM post_saves WHERE user_id = $3)`;
+  }
+  const wordTests = words.map((w) => {
+    params.push(`%${w.replace(/[\\%_]/g, (c) => `\\${c}`)}%`);
+    const n = `$${params.length}`;
+    return `(p.text ILIKE ${n} OR p.dish_name ILIKE ${n} OR p.restaurant ILIKE ${n}
+         OR u.name ILIKE ${n} OR p.location_label ILIKE ${n}
+         OR r.name ILIKE ${n} OR r.cuisine ILIKE ${n}
+         OR r.cuisine_tags ILIKE ${n} OR r.neighborhood ILIKE ${n}
+         OR EXISTS (SELECT 1 FROM comments c
+                    WHERE c.post_id = p.id AND c.user_id != ALL($1) AND c.text ILIKE ${n}))`;
+  });
+  const media =
+    scope === "discover" ? "CASE WHEN p.photos_public THEN p.media ELSE '[]'::jsonb END" : "p.media";
+  const rows = await sql.query(
+    `SELECT p.id, p.user_id, p.text, p.restaurant, p.created_at,
+            p.restaurant_id, p.restaurant_lat, p.restaurant_lng,
+            p.dish_name, p.price, p.rating, p.rating_kind, p.location_label,
+            ${media} AS media,
+            p.vibe, p.photos_public, p.meal_id,
+            u.name AS author_name, u.avatar_url AS author_avatar_url,
+            u.points AS author_points
+     FROM posts p
+     JOIN users u ON u.id = p.user_id
+     LEFT JOIN restaurants r ON r.id = p.restaurant_id
+     WHERE p.user_id != ALL($1)
+       AND p.meal_id IS NULL
+       ${audience}
+       AND ${wordTests.join("\n       AND ")}
+     ORDER BY p.created_at DESC, p.id DESC
+     LIMIT $2`,
+    params,
+  );
+  /* Discover never reads hearts — see getDiscoverFeed; the other two scopes are
+     the viewer's own audiences, where heartedByMe is legitimate state. */
+  return hydratePosts(rows, viewerId, scope !== "discover");
+}
+
 /**
  * Recomputes a restaurant's main photo: the public post photo with the most
  * upvotes there, ties going to the earlier post (then the earlier photo in

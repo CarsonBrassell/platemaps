@@ -40,7 +40,6 @@ import { useNearby, NEARBY_RADIUS_MI, milesBetween } from "@/lib/nearby";
 import { formatMiles } from "@/lib/geo";
 import { havasuLast, isHavasu } from "@/lib/havasu";
 import { FeedSearchField } from "@/components/feed/FeedSearchField";
-import { searchFeed } from "@/lib/feedFilters";
 import { QUERY_PARAM } from "@/lib/discoverFilters";
 
 const RestaurantMap = dynamic(
@@ -147,8 +146,14 @@ function FeedPageInner() {
   /* The sort rides only the Discover tab. The map reads the same endpoint but
      is not a list you scroll, so re-ranking its bubbles under a control it
      doesn't show would change what's on screen for no visible reason. */
-  const endpoint =
-    navKey === "saved"
+  /* The search term, from the URL. With one set, the list comes from the
+     server search route (every post, ranked) scoped to the tab you are on. */
+  const query = searchParams.get(QUERY_PARAM)?.trim() ?? "";
+  const searching = query.length > 0 && (tab !== "map" || navKey === "saved");
+  const searchScope = navKey === "saved" ? "saved" : tab === "friends" ? "friends" : "discover";
+  const endpoint = searching
+    ? `/api/posts/search?scope=${searchScope}&q=${encodeURIComponent(query)}`
+    : navKey === "saved"
       ? "/api/posts?mine=1"
       : tab === "friends" || (tab === "map" && mapSource === "friends")
         ? "/api/posts/friends"
@@ -158,7 +163,6 @@ function FeedPageInner() {
 
   const {
     posts,
-    places,
     loadError,
     offline,
     banner,
@@ -182,7 +186,10 @@ function FeedPageInner() {
     // Only Discover with the Nearby filter on ever carries a position, and
     // only once one has been fixed — see NearbyFeedGate for what covers the
     // gap before that.
-    coords: tab === "discover" && nearbyOn && nearby.state === "ready" ? nearby.coords : null,
+    coords:
+      !searching && tab === "discover" && nearbyOn && nearby.state === "ready"
+        ? nearby.coords
+        : null,
   });
 
   /*
@@ -464,8 +471,6 @@ function FeedPageInner() {
    * what a term is matched against, which is deliberately more than Discover's
    * search covers.
    */
-  const query = searchParams.get(QUERY_PARAM)?.trim() ?? "";
-
   const search = useCallback(
     (next: string) => {
       const params = new URLSearchParams(window.location.search);
@@ -479,8 +484,8 @@ function FeedPageInner() {
   );
 
   const visiblePosts = useMemo(
-    () => havasuLast(searchFeed(scopedPosts, places, query), isHavasu),
-    [scopedPosts, places, query],
+    () => havasuLast(scopedPosts, isHavasu),
+    [scopedPosts],
   );
   /* Cards FLIP to their new places when the sort changes — see useFlip. The
      old list stays up (inert) while the new order loads, in place of a skeleton. */
@@ -611,7 +616,7 @@ function FeedPageInner() {
               </p>
               <div className="flex shrink-0 items-baseline gap-3">
                 <p role="status" className="mono-label tabular-nums text-zinc-500">
-                  {visiblePosts.length} of {scopedPosts.length}
+                  {visiblePosts.length} {visiblePosts.length === 1 ? "result" : "results"}
                 </p>
                 {/* Quiet underlined text, the rank this app gives the way out of
                     a choice — not something competing with the plates. */}
@@ -757,8 +762,7 @@ function FeedPageInner() {
                   No plates match &ldquo;{query}&rdquo;
                 </p>
                 <p className="mx-auto mt-1 max-w-xs text-sm text-zinc-500">
-                  Search covers captions, dishes, restaurants, cuisines and the comments
-                  on a plate. A shorter term will reach more of them.
+                  Try a shorter term, or just one word of it.
                 </p>
                 <button
                   type="button"
