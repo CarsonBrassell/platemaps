@@ -164,7 +164,7 @@ function PostComposer() {
   /* Every step forward is a history entry, so back — the button below, the
      phone's back gesture, the browser's arrow — walks back through the flow
      instead of dropping out of it. See useStepHistory. */
-  const go = useStepHistory(index, (next: number) => {
+  const { go } = useStepHistory(index,(next: number) => {
     setBack(next < index);
     setError(null);
     setIndex(next);
