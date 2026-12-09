@@ -39,6 +39,7 @@ export function UpvotersSheet({
   const pathname = usePathname();
   const onPhone = pathname?.startsWith("/m") ?? false;
   const [people, setPeople] = useState<Upvoter[] | null>(null);
+  const [anonymous, setAnonymous] = useState(0);
   const [failed, setFailed] = useState(false);
   const [mounted, setMounted] = useState(false);
 
@@ -50,8 +51,9 @@ export function UpvotersSheet({
     let live = true;
     fetch(`/api/posts/${postId}/upvoters`, { cache: "no-store" })
       .then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
-      .then((d: { upvoters: Upvoter[] }) => {
+      .then((d: { upvoters: Upvoter[]; anonymous?: number }) => {
         if (!live) return;
+        setAnonymous(d.anonymous ?? 0);
         // Stable sort: newest-first from the server survives inside each group.
         setPeople([...d.upvoters].sort((a, b) => Number(b.isFriend) - Number(a.isFriend)));
       })
@@ -70,7 +72,7 @@ export function UpvotersSheet({
         ? `/m/u/${id}`
         : `/u/${id}`;
 
-  const count = people?.length;
+  const count = people ? people.length + anonymous : undefined;
 
   if (!mounted) return null;
 
@@ -108,7 +110,7 @@ export function UpvotersSheet({
               ))}
               <span className="sr-only">Loading who upvoted this</span>
             </div>
-          ) : people.length === 0 ? (
+          ) : people.length === 0 && anonymous === 0 ? (
             <p className="px-5 py-8 text-center text-sm text-zinc-500">No upvotes yet.</p>
           ) : (
             <ul className="py-1">
@@ -148,6 +150,20 @@ export function UpvotersSheet({
                   </Link>
                 </li>
               ))}
+              {anonymous > 0 && (
+                <li className="flex min-h-14 items-center gap-3 px-5 py-2">
+                  <span
+                    aria-hidden="true"
+                    className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-zinc-200 font-mono text-[12px] font-medium text-zinc-500"
+                  >
+                    ?
+                  </span>
+                  <span className="min-w-0 flex-1 text-[15px] font-semibold text-zinc-900">
+                    {people.length > 0 ? "and " : ""}
+                    {anonymous} anonymous {anonymous === 1 ? "user" : "users"}
+                  </span>
+                </li>
+              )}
             </ul>
           )}
         </div>

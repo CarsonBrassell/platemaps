@@ -963,6 +963,8 @@ async function hydratePosts(
       FROM (
         SELECT post_id, 1 AS up, 0 AS down FROM post_upvotes WHERE post_id = ANY(${ids})
         UNION ALL
+        SELECT id, upvote_boost, 0 FROM posts WHERE id = ANY(${ids}) AND upvote_boost > 0
+        UNION ALL
         SELECT post_id, 0, 1 FROM post_downvotes WHERE post_id = ANY(${ids})
       ) v
       GROUP BY post_id
@@ -1635,7 +1637,7 @@ export async function getPersonalityMatchForProfile(
  * `probe/trending-2026-10-27/verify-impl.mjs` runs the real text against the
  * database; rerun both after retuning a constant.
  */
-const TRENDING_NET = `(COALESCE(uv.count, 0) - COALESCE(dv.count, 0)${
+const TRENDING_NET = `(COALESCE(uv.count, 0) + p.upvote_boost - COALESCE(dv.count, 0)${
   TRENDING_COMMENT_WEIGHT > 0 ? ` + ${TRENDING_COMMENT_WEIGHT} * COALESCE(cm.count, 0)` : ""
 })::float8`;
 const TRENDING_SCORE = `((CASE WHEN ${TRENDING_NET} >= 0
@@ -1983,7 +1985,7 @@ export async function refreshRestaurantCover(
              AND p.photos_public
              AND m.elem->>'type' = 'image'
              AND m.elem->>'url' ~ ${pattern}
-           ORDER BY (SELECT count(*) FROM post_upvotes u WHERE u.post_id = p.id) DESC,
+           ORDER BY ((SELECT count(*) FROM post_upvotes u WHERE u.post_id = p.id) + p.upvote_boost) DESC,
                     p.created_at ASC, p.id ASC, m.ord ASC
            LIMIT 1
         ) c
@@ -2615,7 +2617,7 @@ export async function castVote(
   }
 
   const [upRows, downRows] = await Promise.all([
-    sql`SELECT count(*)::int AS count FROM post_upvotes WHERE post_id = ${postId}`,
+    sql`SELECT (count(*) + (SELECT upvote_boost FROM posts WHERE id = ${postId}))::int AS count FROM post_upvotes WHERE post_id = ${postId}`,
     sql`SELECT count(*)::int AS count FROM post_downvotes WHERE post_id = ${postId}`,
   ]);
 
@@ -2827,7 +2829,7 @@ export type PostUpvoter = {
 export async function getPostUpvoters(
   postId: string,
   viewerId: string | null,
-): Promise<PostUpvoter[]> {
+): Promise<{ upvoters: PostUpvoter[]; anonymous: number }> {
   const viewer = viewerId ?? "";
   const rows = await sql`
     SELECT u.id, u.name, u.avatar_url, v.created_at,
@@ -2847,13 +2849,16 @@ export async function getPostUpvoters(
     ORDER BY v.created_at DESC
     LIMIT 500
   `;
-  return rows.map((r) => ({
+  const boostRows = await sql`SELECT upvote_boost FROM posts WHERE id = ${postId}`;
+  const anonymous = Math.max(0, Number(boostRows[0]?.upvote_boost ?? 0));
+  const upvoters = rows.map((r) => ({
     id: r.id as string,
     name: r.name as string,
     avatarUrl: (r.avatar_url as string | null) ?? undefined,
     createdAt: new Date(r.created_at as string).toISOString(),
     isFriend: r.is_friend as boolean,
   }));
+  return { upvoters, anonymous };
 }
 
 export async function toggleSave(postId: string, userId: string): Promise<boolean> {
@@ -4191,7 +4196,7 @@ export async function exportUserData(userId: string): Promise<Record<string, unk
     sql`SELECT p.id, p.text, p.restaurant, p.restaurant_id, p.dish_name, p.price,
                p.rating, p.rating_kind, p.location_label, p.tags, p.amenities, p.vibe,
                p.photos_public, p.created_at,
-               (SELECT count(*) FROM post_upvotes v WHERE v.post_id = p.id)::int AS upvotes,
+               ((SELECT count(*) FROM post_upvotes v WHERE v.post_id = p.id) + p.upvote_boost)::int AS upvotes,
                (SELECT count(*) FROM comments c WHERE c.post_id = p.id)::int AS comment_count
         FROM posts p WHERE p.user_id = ${userId} AND p.meal_id IS NULL ORDER BY p.created_at ASC`,
     sql`SELECT id, post_id, text, created_at FROM comments

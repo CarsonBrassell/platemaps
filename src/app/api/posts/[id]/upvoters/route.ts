@@ -19,7 +19,7 @@ export async function GET(
   if (!post) {
     return NextResponse.json({ error: "Post not found." }, { status: 404 });
   }
-  const upvoters = await getPostUpvoters(id, user?.id ?? null);
+  const { upvoters, anonymous } = await getPostUpvoters(id, user?.id ?? null);
   // Friend flags depend on who is asking, so never a shared cache.
-  return cachedJson(req, { upvoters }, { scope: "private" });
+  return cachedJson(req, { upvoters, anonymous }, { scope: "private" });
 }

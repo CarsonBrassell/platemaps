@@ -1317,6 +1317,8 @@ const statements = [
   `ALTER TABLE posts ADD COLUMN IF NOT EXISTS meal_id TEXT REFERENCES posts(id) ON DELETE CASCADE`,
   `ALTER TABLE posts ADD COLUMN IF NOT EXISTS course_index INTEGER NOT NULL DEFAULT 0`,
   `CREATE INDEX IF NOT EXISTS idx_posts_meal ON posts (meal_id) WHERE meal_id IS NOT NULL`,
+  // Hidden admin-set extra upvotes, shown publicly as "anonymous users".
+  `ALTER TABLE posts ADD COLUMN IF NOT EXISTS upvote_boost INTEGER NOT NULL DEFAULT 0`,
 
   // Walking distance (lib/walking.ts). Discover cards within 3 miles show a
   // routed distance — "0.7 mi" along the streets — instead of the straight line, from
