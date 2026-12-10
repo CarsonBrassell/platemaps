@@ -159,8 +159,11 @@ export function PhoneFeedScreen() {
      every post, ranked — scoped to the tab you are on (same as /feed). */
   const searchTerm = restaurantFilter.trim();
   const searching = searchTerm.length > 0 && tab !== "map";
+  /* Only Discover search carries the sort (the switch shows only there). */
+  const searchUrl = (next: FeedSort) =>
+    `/api/posts/search?scope=${tab === "friends" ? "friends" : "discover"}&q=${encodeURIComponent(searchTerm)}${tab === "friends" ? "" : `&sort=${next}`}`;
   const endpoint = searching
-    ? `/api/posts/search?scope=${tab === "friends" ? "friends" : "discover"}&q=${encodeURIComponent(searchTerm)}`
+    ? searchUrl(sort)
     : tab === "friends" || (tab === "map" && mapSource === "friends")
       ? "/api/posts/friends"
       : tab === "discover"
@@ -253,10 +256,11 @@ export function PhoneFeedScreen() {
   const { containerRef: flipRef, begin: beginSortFlip, held: flipHeld } = useFlip({ posts, shown: visiblePosts ?? [], endpoint });
   const handleSortChange = useCallback(
     (next: FeedSort) => {
-      beginSortFlip(`/api/posts/discover?sort=${next}`);
+      beginSortFlip(searching ? searchUrl(next) : `/api/posts/discover?sort=${next}`);
       setSort(next);
     },
-    [beginSortFlip],
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [beginSortFlip, searching, tab, searchTerm],
   );
   const listPosts = posts === null ? flipHeld : visiblePosts;
 

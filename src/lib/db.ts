@@ -16,6 +16,7 @@ import {
   type FeedSort,
 } from "@/lib/feedSort";
 import { FEED_WINDOW_DAYS } from "@/lib/feedWindow";
+import { buildSearchTerms, FUZZY_MIN_SIMILARITY } from "@/lib/searchAliases";
 import { RANKS, rankByKey } from "@/lib/ranks";
 import { dishRatingKey } from "@/lib/dishRatingKey";
 import {
@@ -1909,15 +1910,40 @@ export async function searchFeedPosts(
              FROM friendships f WHERE f.user_a = $3 OR f.user_b = $3)`
         : `AND p.id IN (SELECT post_id FROM post_saves WHERE user_id = $3)`;
   }
-  const wordTests = words.map((w) => {
-    params.push(`%${w.replace(/[\\%_]/g, (c) => `\\${c}`)}%`);
-    const n = `$${params.length}`;
-    return `(p.text ILIKE ${n} OR p.dish_name ILIKE ${n} OR p.restaurant ILIKE ${n}
+  /* Per term (a word, or a nickname phrase like "north park"): an OR of the
+     literal substrings (word + singular/plural), the nickname's neighborhoods,
+     and a trigram typo match on the SHORT fields only. lib/searchAliases.ts
+     builds the terms; feedSearchRank.ts scores the same three the same way. */
+  const likeAny = (list: string[]) => {
+    params.push(list.map((w) => `%${w.replace(/[\\%_]/g, (c) => `\\${c}`)}%`));
+    return `ANY($${params.length}::text[])`;
+  };
+  const wordTests = buildSearchTerms(words).map((t) => {
+    const parts: string[] = [];
+    const literal = [...t.exact, ...t.stems];
+    if (literal.length > 0) {
+      const n = likeAny(literal);
+      parts.push(`p.text ILIKE ${n} OR p.dish_name ILIKE ${n} OR p.restaurant ILIKE ${n}
          OR u.name ILIKE ${n} OR p.location_label ILIKE ${n}
          OR r.name ILIKE ${n} OR r.cuisine ILIKE ${n}
          OR r.cuisine_tags ILIKE ${n} OR r.neighborhood ILIKE ${n}
          OR EXISTS (SELECT 1 FROM comments c
-                    WHERE c.post_id = p.id AND c.user_id != ALL($1) AND c.text ILIKE ${n}))`;
+                    WHERE c.post_id = p.id AND c.user_id != ALL($1) AND c.text ILIKE ${n})`);
+    }
+    if (t.aliases.length > 0) {
+      const n = likeAny(t.aliases);
+      parts.push(`r.neighborhood ILIKE ${n} OR p.location_label ILIKE ${n}`);
+    }
+    if (t.fuzzy) {
+      params.push(t.fuzzy);
+      const w = `$${params.length}::text`;
+      parts.push(
+        ["p.dish_name", "p.restaurant", "r.name", "r.neighborhood", "r.cuisine", "r.cuisine_tags"]
+          .map((col) => `word_similarity(${w}, ${col}) >= ${FUZZY_MIN_SIMILARITY}`)
+          .join(" OR "),
+      );
+    }
+    return `(${parts.join(" OR ")})`;
   });
   const media =
     scope === "discover" ? "CASE WHEN p.photos_public THEN p.media ELSE '[]'::jsonb END" : "p.media";

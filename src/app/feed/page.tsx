@@ -151,8 +151,12 @@ function FeedPageInner() {
   const query = searchParams.get(QUERY_PARAM)?.trim() ?? "";
   const searching = query.length > 0 && (tab !== "map" || navKey === "saved");
   const searchScope = navKey === "saved" ? "saved" : tab === "friends" ? "friends" : "discover";
+  /* The sort switch only shows on Discover, so only that scope's search
+     carries it; friends and saved search in the default (new) order. */
+  const searchUrl = (next: FeedSort) =>
+    `/api/posts/search?scope=${searchScope}&q=${encodeURIComponent(query)}${searchScope === "discover" ? `&sort=${next}` : ""}`;
   const endpoint = searching
-    ? `/api/posts/search?scope=${searchScope}&q=${encodeURIComponent(query)}`
+    ? searchUrl(sort)
     : navKey === "saved"
       ? "/api/posts?mine=1"
       : tab === "friends" || (tab === "map" && mapSource === "friends")
@@ -492,10 +496,11 @@ function FeedPageInner() {
   const { containerRef: flipRef, begin: beginSortFlip, held: flipHeld } = useFlip({ posts, shown: visiblePosts, endpoint });
   const handleSortChange = useCallback(
     (next: FeedSort) => {
-      beginSortFlip(`/api/posts/discover?sort=${next}`);
+      beginSortFlip(searching ? searchUrl(next) : `/api/posts/discover?sort=${next}`);
       setSort(next);
     },
-    [beginSortFlip],
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [beginSortFlip, searching, searchScope, query],
   );
   const listPosts = posts === null && flipHeld ? flipHeld : visiblePosts;
   /** A term is on and it is hiding plates — what the "2 of 30" line reports. */
