@@ -108,6 +108,28 @@ export function PhoneFeedSearch({
     setTerm(value);
   }, [value]);
 
+  /* Searches as you type on the card tabs, the way the web feed's
+     FeedSearchField already does: 250ms after the last key, so a word is one
+     request rather than one per letter. Emptying the box clears at once —
+     deleting the term and still looking at the old results, with a Clear chip
+     as the only way out, was the complaint this answers. usePostFeed drops a
+     response whose endpoint has moved on, so a slow early letter cannot land
+     over a later one. The navigating variant (no onSearch) still waits for
+     Enter: it changes screens, and that should not happen mid-word. */
+  useEffect(() => {
+    if (!onSearch) return;
+    const q = term.trim();
+    if (q === seen.current) return;
+    const timer = setTimeout(
+      () => {
+        seen.current = q;
+        onSearch(q);
+      },
+      q ? 250 : 0,
+    );
+    return () => clearTimeout(timer);
+  }, [term, onSearch]);
+
   function submit(event: React.FormEvent) {
     event.preventDefault();
     const q = term.trim();
@@ -171,11 +193,19 @@ export function PhoneFeedSearch({
         </button>
       </div>
 
+      {/* Padding, not margin, on all sides of the field: the pinned bar
+          measures this tier with offsetHeight, which a margin is not part of,
+          so a bottom margin left the pill flush on the bar's edge with the
+          cards scrolling right up against it. The focus mark is a border
+          inside the pill rather than an offset outline — the outline drew
+          4px outside it, wider than the cards below and nearly touching the
+          top of the first one. */}
       {open && (
+        <div className="px-4 pb-2 pt-2">
         <form
           role="search"
           onSubmit={submit}
-          className="mx-4 mt-2 flex items-center gap-2 rounded-full bg-white py-1 pl-4 pr-2 focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-pm-orange"
+          className="flex items-center gap-2 rounded-full border-2 border-transparent bg-white py-0.5 pl-4 pr-2 focus-within:border-pm-orange"
         >
           <SearchGlyph className="shrink-0 text-pm-grey-text" />
           <input
@@ -196,6 +226,7 @@ export function PhoneFeedSearch({
             className="min-h-11 w-full min-w-0 bg-transparent text-[16px] text-zinc-900 placeholder:text-pm-grey-text focus:outline-none"
           />
         </form>
+        </div>
       )}
     </>
   );
