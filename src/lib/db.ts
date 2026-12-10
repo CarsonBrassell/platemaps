@@ -1888,6 +1888,12 @@ export async function searchFeedPosts(
   q: string,
   scope: FeedSearchScope,
   limit = FEED_SEARCH_CANDIDATES,
+  /**
+   * The viewer's position, for the Nearby filter - same meaning and same
+   * radius predicate as `getDiscoverFeed`'s `here`. Discover scope only (the
+   * plain feed offers Nearby nowhere else); ignored for friends and saved.
+   */
+  here: Coords | null = null,
 ): Promise<Post[]> {
   const words = q
     .slice(0, FEED_SEARCH_MAX_CHARS)
@@ -1945,6 +1951,20 @@ export async function searchFeedPosts(
     }
     return `(${parts.join(" OR ")})`;
   });
+  let nearbyFilter = "";
+  if (here && scope === "discover") {
+    params.push(here.lat, here.lng);
+    const latIdx = params.length - 1;
+    const lngIdx = params.length;
+    // Verbatim getDiscoverFeed's predicate: no coordinates, no match.
+    nearbyFilter = `
+       AND p.restaurant_lat IS NOT NULL AND p.restaurant_lng IS NOT NULL
+       AND (2 * 3958.8 * ASIN(LEAST(1, SQRT(
+             POWER(SIN(RADIANS(p.restaurant_lat - $${latIdx}::float8) / 2), 2)
+             + COS(RADIANS($${latIdx}::float8)) * COS(RADIANS(p.restaurant_lat))
+               * POWER(SIN(RADIANS(p.restaurant_lng - $${lngIdx}::float8) / 2), 2)
+           )))) <= ${NEARBY_RADIUS_MI}`;
+  }
   const media =
     scope === "discover" ? "CASE WHEN p.photos_public THEN p.media ELSE '[]'::jsonb END" : "p.media";
   const rows = await sql.query(
@@ -1960,7 +1980,7 @@ export async function searchFeedPosts(
      LEFT JOIN restaurants r ON r.id = p.restaurant_id
      WHERE p.user_id != ALL($1)
        AND p.meal_id IS NULL
-       ${audience}
+       ${audience}${nearbyFilter}
        AND ${wordTests.join("\n       AND ")}
      ORDER BY p.created_at DESC, p.id DESC
      LIMIT $2`,

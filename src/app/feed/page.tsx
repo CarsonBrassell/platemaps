@@ -191,7 +191,10 @@ function FeedPageInner() {
     // only once one has been fixed — see NearbyFeedGate for what covers the
     // gap before that.
     coords:
-      !searching && tab === "discover" && nearbyOn && nearby.state === "ready"
+      (!searching || searchScope === "discover") &&
+      tab === "discover" &&
+      nearbyOn &&
+      nearby.state === "ready"
         ? nearby.coords
         : null,
   });
@@ -620,9 +623,12 @@ function FeedPageInner() {
                 <span className="font-medium text-zinc-900">&ldquo;{query}&rdquo;</span>
               </p>
               <div className="flex shrink-0 items-baseline gap-3">
-                <p role="status" className="mono-label tabular-nums text-zinc-500">
-                  {visiblePosts.length} {visiblePosts.length === 1 ? "result" : "results"}
-                </p>
+                {/* No count while the Nearby gate is up: nothing was searched yet. */}
+                {!showNearbyGate && (
+                  <p role="status" className="mono-label tabular-nums text-zinc-500">
+                    {visiblePosts.length} {visiblePosts.length === 1 ? "result" : "results"}
+                  </p>
+                )}
                 {/* Quiet underlined text, the rank this app gives the way out of
                     a choice — not something competing with the plates. */}
                 <button
@@ -765,6 +771,9 @@ function FeedPageInner() {
               <div className="rounded-2xl bg-white px-6 py-12 text-center">
                 <p className="font-display text-base font-semibold text-zinc-900">
                   No plates match &ldquo;{query}&rdquo;
+                  {tab === "discover" && nearbyOn && searchScope === "discover"
+                    ? ` within ${NEARBY_RADIUS_MI} mi`
+                    : ""}
                 </p>
                 <p className="mx-auto mt-1 max-w-xs text-sm text-zinc-500">
                   Try a shorter term, or just one word of it.

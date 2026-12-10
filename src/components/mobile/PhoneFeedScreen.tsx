@@ -196,7 +196,7 @@ export function PhoneFeedScreen() {
     // only once one has been fixed — see NearbyFeedGate for what covers the
     // gap before that.
     coords:
-      !searching && tab === "discover" && nearbyOn && nearby.state === "ready"
+      tab === "discover" && nearbyOn && nearby.state === "ready"
         ? nearby.coords
         : null,
   });
@@ -742,7 +742,7 @@ export function PhoneFeedScreen() {
           <PhoneFeedState
             icon={<CompassIcon className="h-6 w-6" />}
             title="No posts match"
-            body={`No plates match “${restaurantFilter}”.`}
+            body={`No plates match “${restaurantFilter}”${tab === "discover" && nearbyOn ? ` within ${NEARBY_RADIUS_MI} mi` : ""}.`}
             action={
               <button type="button" onClick={() => setRestaurantFilter("")} className={PRIMARY}>
                 Clear search
