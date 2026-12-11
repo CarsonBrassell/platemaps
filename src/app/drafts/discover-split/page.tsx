@@ -28,19 +28,15 @@ type Post = { restaurantId?: string };
 const DEFAULT_CENTER = { lat: 32.7157, lng: -117.1611 };
 const SRC = "ds-restaurants";
 /** The swipe deck's cards. Each is a craving that stands for several canonical cuisines. */
-const GROUPS: { key: string; label: string; cuisines: string[] }[] = [
-  { key: "mexican", label: "Tacos & Mexican", cuisines: ["Mexican", "Latin American"] },
-  { key: "pizza", label: "Pizza", cuisines: ["Pizza"] },
-  { key: "italian", label: "Pasta & Italian", cuisines: ["Italian"] },
-  { key: "burgers", label: "Burgers & American", cuisines: ["American", "Burgers", "Barbecue", "Sandwiches"] },
-  { key: "japanese", label: "Sushi & Japanese", cuisines: ["Japanese"] },
-  { key: "chinese", label: "Chinese", cuisines: ["Chinese"] },
-  { key: "thai", label: "Thai, Viet & Korean", cuisines: ["Thai", "Vietnamese", "Korean", "Asian"] },
-  { key: "indian", label: "Indian", cuisines: ["Indian"] },
-  { key: "seafood", label: "Seafood", cuisines: ["Seafood"] },
-  { key: "med", label: "Mediterranean", cuisines: ["Mediterranean", "Greek", "Vegetarian"] },
-  { key: "brunch", label: "Brunch", cuisines: ["Breakfast & Brunch"] },
-  { key: "sweet", label: "Coffee & Dessert", cuisines: ["Coffee & Tea", "Bakery & Desserts"] },
+const GROUPS: { key: string; label: string; line: string; cuisines: string[] }[] = [
+  { key: "mexican", label: "Mexican", line: "Tacos, burritos, mariscos", cuisines: ["Mexican", "Latin American"] },
+  { key: "italian", label: "Italian", line: "Pasta, pizza, red sauce", cuisines: ["Italian", "Pizza"] },
+  { key: "asian", label: "Asian", line: "Ramen, sushi, pho, curry", cuisines: ["Asian", "Chinese", "Japanese", "Thai", "Korean", "Vietnamese", "Indian"] },
+  { key: "american", label: "American", line: "Burgers, BBQ, sandwiches", cuisines: ["American", "Burgers", "Barbecue", "Sandwiches"] },
+  { key: "brunch", label: "Brunch", line: "Eggs, pancakes, mimosas", cuisines: ["Breakfast & Brunch"] },
+  { key: "seafood", label: "Seafood", line: "Fish, shrimp, oysters", cuisines: ["Seafood"] },
+  { key: "sweets", label: "Sweets & bakery", line: "Pastry, coffee, dessert", cuisines: ["Bakery & Desserts", "Coffee & Tea"] },
+  { key: "med", label: "Mediterranean", line: "Mezze, kebabs, falafel", cuisines: ["Mediterranean", "Greek", "Vegetarian"] },
 ];
 const PRICE_LABELS = ["$", "$$", "$$$", "$$$$"];
 
@@ -95,13 +91,13 @@ function Title({ children, sub }: { children: React.ReactNode; sub?: string }) {
   );
 }
 
-type DeckCard = { key: string; label: string; art?: Row; n: number };
+type DeckCard = { key: string; label: string; line: string; n: number };
 
-/** The swipe deck: drag a card or use the buttons. Left removes it from the map, right keeps it, the check finishes. */
-function Deck({ deck, index, onSwipe, onDone }: { deck: DeckCard[]; index: number; onSwipe: (key: string, keep: boolean) => void; onDone: () => void }) {
+/** Text-only swipe deck. Drag left or tap X to skip, drag right or tap the check to choose. */
+function Deck({ deck, index, onSwipe }: { deck: DeckCard[]; index: number; onSwipe: (key: string, keep: boolean) => void }) {
   const [dx, setDx] = useState(0);
-  const start = useRef<number | null>(null);
   const [dragging, setDragging] = useState(false);
+  const start = useRef<number | null>(null);
   const card = deck[index];
   const fly = (keep: boolean) => {
     if (!card) return;
@@ -111,13 +107,12 @@ function Deck({ deck, index, onSwipe, onDone }: { deck: DeckCard[]; index: numbe
   return (
     <div className="mt-1 flex min-h-0 flex-1 flex-col">
       <div className="relative min-h-0 flex-1">
-        {/* the card underneath, so the stack reads as a deck */}
         {deck[index + 1] && <div className="absolute inset-x-2 inset-y-1 rounded-2xl bg-pm-orange-tint" />}
         {card ? (
           <div
             key={card.key}
             role="group"
-            aria-label={`${card.label}. Swipe right to keep, left to skip.`}
+            aria-label={`${card.label}. Swipe right to choose, left to skip.`}
             onPointerDown={(e) => {
               start.current = e.clientX;
               setDragging(true);
@@ -130,8 +125,8 @@ function Deck({ deck, index, onSwipe, onDone }: { deck: DeckCard[]; index: numbe
               const moved = dx;
               start.current = null;
               setDragging(false);
-              if (moved > 60) fly(true);
-              else if (moved < -60) fly(false);
+              if (moved > 50) fly(true);
+              else if (moved < -50) fly(false);
               else setDx(0);
             }}
             onPointerCancel={() => {
@@ -140,35 +135,69 @@ function Deck({ deck, index, onSwipe, onDone }: { deck: DeckCard[]; index: numbe
               setDx(0);
             }}
             style={{ transform: `translateX(${dx}px) rotate(${dx / 18}deg)`, touchAction: "pan-y", transition: dragging ? "none" : "transform 0.2s" }}
-            className="absolute inset-0 select-none overflow-hidden rounded-2xl bg-pm-orange-tint"
+            className="absolute inset-0 flex select-none flex-col justify-between rounded-2xl bg-white p-3"
           >
-            {card.art && photoOf(card.art) && (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img src={photoOf(card.art)} alt="" draggable={false} className="absolute inset-0 h-full w-full object-cover" />
-            )}
-            <span className="absolute inset-x-1.5 bottom-1.5 rounded-xl bg-white px-2 py-1.5">
-              <span className="block font-display text-sm font-semibold leading-tight text-zinc-900 sm:text-xl">{card.label}</span>
-              <span className="mono-label text-[9px] text-zinc-500 sm:text-xs">{card.n} nearby</span>
+            <span className="mono-label text-[9px] text-zinc-500 sm:text-xs">{card.n} places</span>
+            <span>
+              <span className="block font-display text-2xl font-semibold leading-tight text-zinc-900 sm:text-4xl">{card.label}</span>
+              <span className="mt-1 block text-xs text-pm-grey-text sm:text-sm">{card.line}</span>
             </span>
-            {dx > 30 && <span className="mono-label absolute left-2 top-2 rounded-full bg-pm-orange px-2 py-0.5 text-[10px] text-white">Keep</span>}
-            {dx < -30 && <span className="mono-label absolute right-2 top-2 rounded-full bg-zinc-900 px-2 py-0.5 text-[10px] text-white">Skip</span>}
+            {dx > 25 && <span className="mono-label absolute right-2 top-2 rounded-full bg-pm-orange px-2 py-0.5 text-[10px] text-white">Choose</span>}
+            {dx < -25 && <span className="mono-label absolute left-2 top-2 rounded-full bg-zinc-900 px-2 py-0.5 text-[10px] text-white">Skip</span>}
           </div>
         ) : (
-          <p className="absolute inset-0 flex items-center justify-center px-2 text-center text-xs text-pm-grey-text">That is every craving. Tap the check.</p>
+          <p className="absolute inset-0 flex items-center justify-center px-2 text-center text-xs text-pm-grey-text">Nothing left to skip. Tap Start over.</p>
         )}
       </div>
-      <div className="mt-1 flex items-center justify-between gap-1">
-        <button type="button" aria-label="Skip" disabled={!card} onClick={() => fly(false)} className="flex h-11 w-11 items-center justify-center rounded-full bg-zinc-900 text-white disabled:opacity-30 focus-visible:outline-2 focus-visible:outline-pm-orange">
-          <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></svg>
+      <div className="mt-1.5 flex items-center justify-between gap-2">
+        <button type="button" aria-label="Skip" disabled={!card} onClick={() => fly(false)} className="flex h-12 w-12 items-center justify-center rounded-full bg-zinc-900 text-white disabled:opacity-30 focus-visible:outline-2 focus-visible:outline-pm-orange">
+          <svg width="18" height="18" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></svg>
         </button>
-        <button type="button" aria-label="Done, go to price and distance" onClick={onDone} className="flex h-11 w-11 items-center justify-center rounded-full bg-pm-orange text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pm-orange">
-          <svg width="18" height="18" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3.2 3.2L13 4.5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>
-        </button>
-        <button type="button" aria-label="Keep" disabled={!card} onClick={() => fly(true)} className="flex h-11 w-11 items-center justify-center rounded-full bg-pm-orange-tint text-pm-orange-text disabled:opacity-30 focus-visible:outline-2 focus-visible:outline-pm-orange">
-          <svg width="18" height="18" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 13.5S2 9.7 2 5.8A3 3 0 018 4.4a3 3 0 016 1.4c0 3.9-6 7.7-6 7.7z" fill="currentColor" /></svg>
+        <button type="button" aria-label="Choose" disabled={!card} onClick={() => fly(true)} className="flex h-12 w-12 items-center justify-center rounded-full bg-pm-orange text-white disabled:opacity-30 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pm-orange">
+          <svg width="20" height="20" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3.2 3.2L13 4.5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>
         </button>
       </div>
     </div>
+  );
+}
+
+/** The spots left on the map. Whichever row is at the top is the focused one; the map shows it as a green dot. */
+function SpotList({ items, focusId, onFocus }: { items: { r: Row; mi: number }[]; focusId: string | null; onFocus: (id: string) => void }) {
+  const ref = useRef<HTMLUListElement>(null);
+  const ROW = 56;
+  return (
+    <ul
+      ref={ref}
+      onScroll={(e) => {
+        const i = Math.min(items.length - 1, Math.max(0, Math.round(e.currentTarget.scrollTop / ROW)));
+        const id = items[i]?.r.id;
+        if (id && id !== focusId) onFocus(id);
+      }}
+      className="mt-1 flex min-h-0 flex-1 snap-y snap-mandatory flex-col overflow-y-auto overscroll-contain"
+    >
+      {items.length === 0 && <li className="text-xs text-pm-grey-text">Nothing left. Try a wider price range or distance.</li>}
+      {items.map(({ r, mi }) => {
+        const on = r.id === focusId;
+        return (
+          <li key={r.id} className="shrink-0 snap-start" style={{ height: ROW }}>
+            <button
+              type="button"
+              onClick={(e) => {
+                onFocus(r.id);
+                e.currentTarget.scrollIntoView({ block: "start", behavior: "smooth" });
+              }}
+              className={`flex h-[52px] w-full flex-col justify-center rounded-lg px-2 text-left transition-colors focus-visible:outline-2 focus-visible:outline-pm-orange ${on ? "bg-[#d9ffd0]" : "bg-white"}`}
+            >
+              <span className="truncate font-display text-xs font-semibold leading-tight text-zinc-900 sm:text-base">{r.name}</span>
+              <span className="mono-label truncate text-[9px] text-zinc-500 sm:text-xs">
+                {r.cuisine} · {mi.toFixed(1)} mi · {label(r)}{r.priceBand ? ` · ${r.priceBand}` : ""}
+              </span>
+            </button>
+          </li>
+        );
+      })}
+      <li className="shrink-0" style={{ height: 160 }} aria-hidden="true" />
+    </ul>
   );
 }
 
@@ -177,7 +206,7 @@ function DualRange({ min, max, lo, hi, onChange }: { min: number; max: number; l
   const pct = (v: number) => ((v - min) / (max - min)) * 100;
   return (
     <div className="dual relative h-11">
-      <style>{`.dual input{position:absolute;inset:0;width:100%;height:100%;margin:0;background:transparent;pointer-events:none;-webkit-appearance:none;appearance:none}.dual input::-webkit-slider-thumb{pointer-events:auto;-webkit-appearance:none;width:22px;height:22px;border-radius:9999px;background:var(--pm-orange);border:2px solid #fff}.dual input::-moz-range-thumb{pointer-events:auto;width:18px;height:18px;border-radius:9999px;background:var(--pm-orange);border:2px solid #fff}.dual input::-webkit-slider-runnable-track{background:transparent}`}</style>
+      <style>{`input.big{-webkit-appearance:none;appearance:none;background:transparent;height:44px}input.big::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:#e4e4e7}input.big::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:30px;margin-top:-13px;border-radius:9999px;background:var(--pm-orange);border:2px solid #fff}input.big::-moz-range-thumb{width:26px;height:26px;border-radius:9999px;background:var(--pm-orange);border:2px solid #fff}.dual input{position:absolute;inset:0;width:100%;height:100%;margin:0;background:transparent;pointer-events:none;-webkit-appearance:none;appearance:none}.dual input::-webkit-slider-thumb{pointer-events:auto;-webkit-appearance:none;width:30px;height:30px;border-radius:9999px;background:var(--pm-orange);border:2px solid #fff}.dual input::-moz-range-thumb{pointer-events:auto;width:26px;height:26px;border-radius:9999px;background:var(--pm-orange);border:2px solid #fff}.dual input::-webkit-slider-runnable-track{background:transparent}`}</style>
       <div className="absolute inset-x-2 top-1/2 h-1 -translate-y-1/2 rounded-full bg-zinc-200" />
       <div className="absolute top-1/2 h-1 -translate-y-1/2 rounded-full bg-pm-orange" style={{ left: `calc(${pct(lo)}% * 0.9 + 5%)`, right: `calc(${100 - pct(hi)}% * 0.9 + 5%)` }} />
       <input type="range" min={min} max={max} step={1} value={lo} aria-label="Lowest price" onChange={(e) => onChange(Math.min(Number(e.target.value), hi), hi)} />
@@ -192,10 +221,12 @@ export default function DiscoverSplitDraft() {
   const [minePosts, setMinePosts] = useState<Post[]>([]);
   const [shown, setShown] = useState(12);
   // The funnel: swipe cravings -> price range + distance -> recommendations.
-  const [step, setStep] = useState<"deck" | "range" | "results">("deck");
+  const [step, setStep] = useState<"deck" | "range" | "list">("deck");
   const [deckIndex, setDeckIndex] = useState(0);
   const [liked, setLiked] = useState<string[]>([]);
   const [passed, setPassed] = useState<string[]>([]);
+  const [fade, setFade] = useState<Record<string, number>>({});
+  const [focusId, setFocusId] = useState<string | null>(null);
   const [priceMin, setPriceMin] = useState(1);
   const [priceMax, setPriceMax] = useState(4);
   const loc = useMyLocation();
@@ -239,8 +270,8 @@ export default function DiscoverSplitDraft() {
     mapRef.current = map;
     map.on("load", () => {
       map.addSource(SRC, { type: "geojson", data: { type: "FeatureCollection", features: [] } });
-      map.addLayer({ id: "ds-glow", type: "circle", source: SRC, paint: { "circle-radius": 9, "circle-color": "#c9591f", "circle-opacity": 0.28, "circle-blur": 0.8 } });
-      map.addLayer({ id: "ds-dot", type: "circle", source: SRC, paint: { "circle-radius": ["case", ["get", "liked"], 6.5, 4.5], "circle-color": ["case", ["get", "liked"], "#ffb27a", "#e8742f"], "circle-stroke-color": "#191c22", "circle-stroke-width": 1 } });
+      map.addLayer({ id: "ds-glow", type: "circle", source: SRC, paint: { "circle-radius": 9, "circle-color": "#c9591f", "circle-opacity": ["*", 0.28, ["get", "a"]], "circle-blur": 0.8 } });
+      map.addLayer({ id: "ds-dot", type: "circle", source: SRC, paint: { "circle-radius": ["case", ["get", "liked"], 6.5, 4.5], "circle-color": ["case", ["get", "liked"], "#ffb27a", "#e8742f"], "circle-stroke-color": "#191c22", "circle-stroke-width": 1, "circle-opacity": ["get", "a"], "circle-stroke-opacity": ["get", "a"] } });
       map.addLayer({
         id: "ds-name",
         type: "symbol",
@@ -254,8 +285,12 @@ export default function DiscoverSplitDraft() {
           "text-max-width": 9,
           "symbol-sort-key": ["-", 0, ["get", "q"]],
         },
-        paint: { "text-color": "#f3e0d3", "text-halo-color": "#191c22", "text-halo-width": 1.6 },
+        paint: { "text-color": "#f3e0d3", "text-halo-color": "#191c22", "text-halo-width": 1.6, "text-opacity": ["get", "a"], "text-halo-color-transition": { duration: 0 } },
       });
+      // The one restaurant under the list's thumb: a neon green dot on top of its orange one.
+      map.addSource("ds-focus", { type: "geojson", data: { type: "FeatureCollection", features: [] } });
+      map.addLayer({ id: "ds-focus-glow", type: "circle", source: "ds-focus", paint: { "circle-radius": 18, "circle-color": "#39ff14", "circle-opacity": 0.35, "circle-blur": 0.9 } });
+      map.addLayer({ id: "ds-focus-dot", type: "circle", source: "ds-focus", paint: { "circle-radius": 8, "circle-color": "#39ff14", "circle-stroke-color": "#eaffe0", "circle-stroke-width": 2 } });
       setMapReady(true);
     });
     return () => {
@@ -277,13 +312,14 @@ export default function DiscoverSplitDraft() {
       near.filter(({ r }) => {
         const g = r.cuisine ? groupOf.get(r.cuisine) : undefined;
         if (g && passed.includes(g)) return false;
+        if (step !== "deck" && (!g || !liked.includes(g))) return false;
         if (step !== "deck" && r.priceBand) {
           const p = PRICE_LABELS.indexOf(r.priceBand) + 1;
           if (p < priceMin || p > priceMax) return false;
         }
         return true;
       }),
-    [near, passed, step, priceMin, priceMax, groupOf],
+    [near, passed, liked, step, priceMin, priceMax, groupOf],
   );
 
   useEffect(() => {
@@ -295,12 +331,24 @@ export default function DiscoverSplitDraft() {
         const g = r.cuisine ? groupOf.get(r.cuisine) : undefined;
         return {
           type: "Feature" as const,
-          properties: { name: r.name, q: quality(r), liked: !!g && liked.includes(g) },
+          properties: { name: r.name, q: quality(r), liked: !!g && liked.includes(g), a: g ? (fade[g] ?? 1) : 1 },
           geometry: { type: "Point" as const, coordinates: [r.lng, r.lat] },
         };
       }),
     });
-  }, [mapRows, liked, groupOf, mapReady]);
+  }, [mapRows, liked, groupOf, mapReady, fade]);
+
+  /* Green neon dot follows the list. */
+  const focused = useMemo(() => near.find(({ r }) => r.id === focusId)?.r ?? null, [near, focusId]);
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || !mapReady) return;
+    (map.getSource("ds-focus") as GeoJSONSource).setData({
+      type: "FeatureCollection",
+      features: focused && step === "list" ? [{ type: "Feature" as const, properties: {}, geometry: { type: "Point" as const, coordinates: [focused.lng, focused.lat] } }] : [],
+    });
+    if (focused && step === "list") map.easeTo({ center: [focused.lng, focused.lat], duration: 350 });
+  }, [focused, step, mapReady]);
 
   useEffect(() => {
     const map = mapRef.current;
@@ -316,39 +364,42 @@ export default function DiscoverSplitDraft() {
   /* Top strip */
   const recommended = near.slice(0, 8);
 
-  /* Deck order: the cravings with the most places nearby first. */
+  /* Deck order: the cuisines with the most places nearby first. */
   const deck = useMemo(() => {
     const count = new Map<string, number>();
-    const art = new Map<string, Row>();
     for (const { r } of near) {
       const g = r.cuisine ? groupOf.get(r.cuisine) : undefined;
-      if (!g) continue;
-      count.set(g, (count.get(g) ?? 0) + 1);
-      if (!art.has(g) && photoOf(r)) art.set(g, r);
+      if (g) count.set(g, (count.get(g) ?? 0) + 1);
     }
     return GROUPS.filter((g) => count.has(g.key))
       .sort((a, b) => (count.get(b.key) ?? 0) - (count.get(a.key) ?? 0))
-      .map((g) => ({ ...g, art: art.get(g.key), n: count.get(g.key) ?? 0 }));
+      .map((g) => ({ ...g, n: count.get(g.key) ?? 0 }));
   }, [near, groupOf]);
 
-  const recs = useMemo(() => {
-    const inLiked = mapRows.filter(({ r }) => {
-      const g = r.cuisine ? groupOf.get(r.cuisine) : undefined;
-      return !!g && liked.includes(g);
-    });
-    const base = inLiked.length ? inLiked : mapRows;
-    const out = base.slice(0, 10);
-    // Always at least five: pad with the best of what is left on the map.
-    for (const x of mapRows) {
-      if (out.length >= 5) break;
-      if (!out.includes(x)) out.push(x);
-    }
-    return out;
-  }, [mapRows, liked, groupOf]);
+  const list = mapRows.slice(0, 60);
 
   const swipe = (key: string, keep: boolean) => {
-    if (keep) setLiked((l) => (l.includes(key) ? l : [...l, key]));
-    else setPassed((p) => (p.includes(key) ? p : [...p, key]));
+    if (keep) {
+      setLiked([key]);
+      setPassed(GROUPS.map((g) => g.key).filter((k) => k !== key));
+      setFade({});
+      setStep("range");
+      return;
+    }
+    // Fade the skipped cuisine off the map, then drop it.
+    let a = 1;
+    const t = setInterval(() => {
+      a -= 0.17;
+      if (a <= 0) {
+        clearInterval(t);
+        setPassed((p) => (p.includes(key) ? p : [...p, key]));
+        setFade((f) => {
+          const { [key]: _gone, ...rest } = f;
+          void _gone;
+          return rest;
+        });
+      } else setFade((f) => ({ ...f, [key]: a }));
+    }, 50);
     setDeckIndex((i) => i + 1);
   };
   const restart = () => {
@@ -356,6 +407,8 @@ export default function DiscoverSplitDraft() {
     setDeckIndex(0);
     setLiked([]);
     setPassed([]);
+    setFade({});
+    setFocusId(null);
     setPriceMin(1);
     setPriceMax(4);
   };
@@ -395,7 +448,7 @@ export default function DiscoverSplitDraft() {
         {/* 2. Quiz + map, two squares */}
         <div className="mt-8 rounded-3xl bg-white p-1.5 sm:p-3">
           <p className="mono-label px-1.5 pb-1.5 text-[9px] text-zinc-500 sm:px-2 sm:pb-2 sm:text-xs">
-            Swipe on the left, watch the map on the right
+            Swipe cuisines on the left, watch the map change
           </p>
           <div className="relative grid grid-cols-2 gap-1.5 sm:gap-3">
           {/* the seam: shows the two halves are wired together */}
@@ -405,44 +458,39 @@ export default function DiscoverSplitDraft() {
           <div className="relative min-h-0 rounded-2xl bg-[#F7F4EC]">
             <div className="absolute inset-0 flex flex-col p-2 sm:p-4">
               <p className="mono-label text-[9px] text-pm-orange-text sm:text-xs">
-                {step === "deck" ? "What are you craving?" : step === "range" ? "Price and distance" : "Your picks"}
+                {step === "deck" ? "What are you craving?" : step === "range" ? "Dial it in" : "Left on the map"}
               </p>
-              {step === "deck" && (
-                <Deck
-                  deck={deck}
-                  index={deckIndex}
-                  onSwipe={swipe}
-                  onDone={() => setStep("range")}
-                />
-              )}
+              {step === "deck" && <Deck deck={deck} index={deckIndex} onSwipe={swipe} />}
               {step === "range" && (
                 <div className="mt-1 flex min-h-0 flex-1 flex-col justify-between overflow-y-auto">
                   <div>
                     <p className="font-mono text-[11px] text-zinc-900 sm:text-sm">
-                      {PRICE_LABELS[priceMin - 1]} to {PRICE_LABELS[priceMax - 1]}
+                      Price {PRICE_LABELS[priceMin - 1]} to {PRICE_LABELS[priceMax - 1]}
                     </p>
                     <DualRange min={1} max={4} lo={priceMin} hi={priceMax} onChange={(a, b) => { setPriceMin(a); setPriceMax(b); }} />
                   </div>
                   <div>
-                    <p className="font-mono text-[11px] text-zinc-900 sm:text-sm">Within {miles} mi</p>
-                    <input type="range" min={0.5} max={15} step={0.5} value={miles} onChange={(e) => setMiles(Number(e.target.value))} aria-label="Distance in miles" className="min-h-11 w-full accent-[var(--pm-orange)]" />
+                    <p className="font-mono text-[11px] text-zinc-900 sm:text-sm">Distance {miles} mi</p>
+                    <input type="range" min={0.5} max={15} step={0.5} value={miles} onChange={(e) => setMiles(Number(e.target.value))} aria-label="Distance in miles" className="big w-full" />
                   </div>
-                  <button type="button" onClick={() => setStep("results")} className="mono-label min-h-11 rounded-full bg-pm-orange text-[10px] text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pm-orange sm:text-xs">
-                    Show picks
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setStep("list");
+                      setFocusId(list[0]?.r.id ?? null);
+                    }}
+                    className="mono-label min-h-11 rounded-full bg-pm-orange text-[11px] text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pm-orange sm:text-xs"
+                  >
+                    Done · {mapRows.length} left
                   </button>
                 </div>
               )}
-              {step === "results" && (
-                <ul className="mt-1 flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto">
-                  {recs.map(({ r, mi }) => (
-                    <li key={r.id}>
-                      <Link href={`/restaurant/${r.id}`} className="flex min-h-11 flex-col justify-center rounded-lg bg-[#F7F4EC] px-2 py-1 focus-visible:outline-2 focus-visible:outline-pm-orange sm:flex-row sm:items-center sm:justify-between sm:gap-3 sm:rounded-xl sm:px-3">
-                        <span className="truncate font-display text-[11px] font-semibold leading-tight text-zinc-900 sm:text-base">{r.name}</span>
-                        <span className="mono-label shrink-0 text-[9px] text-pm-orange-text sm:text-xs">{label(r)} · {mi.toFixed(1)} mi{r.priceBand ? ` · ${r.priceBand}` : ""}</span>
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
+              {step === "list" && (
+                <SpotList
+                  items={list}
+                  focusId={focusId}
+                  onFocus={setFocusId}
+                />
               )}
               {step !== "deck" && (
                 <button type="button" onClick={restart} className="mono-label mt-1 min-h-11 self-start text-[10px] text-pm-orange-text underline sm:text-xs">
