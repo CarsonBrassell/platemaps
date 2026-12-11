@@ -124,15 +124,27 @@ const FLAVORS: Record<string, { label: string; cuisines: string[]; line: string 
 };
 
 const photoOf = (r: Row) => r.photo ?? DRAFT_PHOTOS[r.id];
-const quality = (r: Row) =>
-  (photoOf(r) ? 1000 : 0) +
-  (r.plateScore?.percent != null
-    ? 100 + r.plateScore.percent
-    : r.rating != null
-      ? ((r.rating * (r.reviewCount ?? 0) + 4.0 * 30) / ((r.reviewCount ?? 0) + 30)) * 20
-      : 0);
-const label = (r: Row) =>
-  r.plateScore?.percent != null ? `${r.plateScore.percent}%` : r.rating != null ? `${r.rating.toFixed(1)}/5` : "";
+/** PlateMaps data only. Yelp/Google stars are never shown and never used to rank. */
+const quality = (r: Row) => (photoOf(r) ? 1000 : 0) + (r.plateScore?.percent != null ? 100 + r.plateScore.percent : 0);
+const plateLabel = (r: Row) => (r.plateScore?.percent != null ? `${r.plateScore.percent}%` : null);
+
+/** Seeded PRNG so one press of Done gives one stable order. */
+function mulberry32(a: number) {
+  return () => {
+    a |= 0; a = (a + 0x6d2b79f5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+/** Weighted random order of the best POOL matches (better rank = more likely early), then the rest as ranked. */
+const POOL = 30;
+function varied<T>(rows: T[], seed: number): T[] {
+  const rnd = mulberry32(seed);
+  const pool = rows.slice(0, POOL).map((x, i) => ({ x, k: Math.pow(rnd(), 1 / (1 / (1 + i * 0.08))) }));
+  pool.sort((a, b) => b.k - a.k);
+  return [...pool.map((p) => p.x), ...rows.slice(POOL)];
+}
 
 /** A photo card. `chip` is the white caption strip; `tall` sizes it. */
 function Photo({ r, mi, note, className = "" }: { r: Row; mi?: number; note?: string; className?: string }) {
@@ -150,8 +162,7 @@ function Photo({ r, mi, note, className = "" }: { r: Row; mi?: number; note?: st
         <span className="flex justify-between gap-2">
           <span className="truncate text-xs text-zinc-500">{note ?? [r.cuisine, r.neighborhood].filter(Boolean).join(" · ")}</span>
           <span className="mono-label shrink-0 text-pm-orange-text">
-            {label(r)}
-            {mi != null ? ` · ${mi.toFixed(1)} mi` : ""}
+            {[plateLabel(r), mi != null ? `${mi.toFixed(1)} mi` : null].filter(Boolean).join(" · ")}
           </span>
         </span>
       </span>
@@ -198,7 +209,7 @@ function SpotList({ items, focusId, onFocus }: { items: { r: Row; mi: number }[]
             >
               <span className="truncate font-display text-xs font-semibold leading-tight text-zinc-900 sm:text-base">{r.name}</span>
               <span className="mono-label truncate text-[9px] text-zinc-500 sm:text-xs">
-                {r.cuisine} · {mi.toFixed(1)} mi · {label(r)}{r.priceBand ? ` · ${r.priceBand}` : ""}
+                {r.cuisine} · {mi.toFixed(1)} mi · {plateLabel(r) ?? "Not rated yet"}{r.priceBand ? ` · ${r.priceBand}` : ""}
               </span>
             </button>
           </li>
@@ -261,7 +272,7 @@ export default function DiscoverSplitDraft() {
         .filter((r) => photoOf(r) || r.plateScore?.percent != null || (r.reviewCount ?? 0) > 20)
         .map((r) => ({ r, mi: milesBetween(center, r) }))
         .filter((x) => x.mi <= miles)
-        .sort((a, b) => quality(b.r) - quality(a.r)),
+        .sort((a, b) => quality(b.r) - b.mi * 4 - (quality(a.r) - a.mi * 4)),
     [all, center, miles],
   );
   const byId = useMemo(() => new Map(all.map((r) => [r.id, r])), [all]);
@@ -450,7 +461,8 @@ export default function DiscoverSplitDraft() {
       .map((g) => ({ ...g, n: count.get(g.key) ?? 0 }));
   }, [afterMeal, groupOf]);
 
-  const list = mapRows.slice(0, 60);
+  const [seed, setSeed] = useState(1);
+  const list = useMemo(() => varied(mapRows, seed).slice(0, 60), [mapRows, seed]);
 
   const toggle = (key: string) =>
     setLiked((l) => (l.includes(key) ? l.filter((k) => k !== key) : [...l, key]));
@@ -592,7 +604,7 @@ export default function DiscoverSplitDraft() {
                 </div>
                 <div className="mt-3 flex gap-2">
                   <button type="button" onClick={() => setStep("range")} className="mono-label min-h-12 w-24 rounded-full bg-white text-xs text-zinc-900 focus-visible:outline-2 focus-visible:outline-pm-orange">Back</button>
-                  <button type="button" onClick={() => { setFocusId(list[0]?.r.id ?? null); setStep("list"); }} className="mono-label min-h-12 flex-1 rounded-full bg-pm-orange text-xs text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pm-orange">Done</button>
+                  <button type="button" onClick={() => { { const ns = Math.floor(Math.random() * 2 ** 31); setSeed(ns); setFocusId(varied(mapRows, ns)[0]?.r.id ?? null); } setStep("list"); }} className="mono-label min-h-12 flex-1 rounded-full bg-pm-orange text-xs text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pm-orange">Done</button>
                 </div>
               </>
             )}
