@@ -1,85 +1,61 @@
 "use client";
 
 import { useState } from "react";
-import { DRAFT_PHOTOS } from "../discover-split/photos";
 
-/** DRAFT, sample copy: every deal and code here is made up for the layout. Shared by /drafts/discover-deals and /drafts/discover-split. Dev only. */
+/**
+ * Live discounts. Real entries go in DEALS as { name, offer }. It starts empty on purpose:
+ * nothing here is invented. Shared by /drafts/discover-split and /drafts/discover-deals.
+ */
+export type Deal = { name: string; offer: string };
+export const DEFAULT_OFFER = "Code PlateMaps at the register";
+export const DEALS: Deal[] = [];
 
-export type Deal = { id: string; name: string; cuisine: string; off: string; short: string; code: string; terms: string; mi: number; x: number; y: number };
-
-export const DEALS: Deal[] = [
-  { id: "8080", name: "Pizza On Pearl North Park", cuisine: "Pizza", off: "20% off", short: "20%", code: "PEARL20", terms: "Dine-in or pickup. Once per table. Ends Dec 31.", mi: 2.9, x: 62, y: 38 },
-  { id: "2607", name: "The Taco Stand", cuisine: "Mexican", off: "Free chips and guac", short: "FREE", code: "TACOGUAC", terms: "With any two tacos. Show this at the counter.", mi: 2.5, x: 48, y: 30 },
-  { id: "7703", name: "Relic Bakery & Kitchen", cuisine: "Bakery", off: "$3 off a pastry box", short: "$3", code: "RELIC3", terms: "Orders over $15. Weekdays before noon.", mi: 0.6, x: 30, y: 62 },
-  { id: "154", name: "Enoteca Adriano", cuisine: "Italian", off: "Free dessert with 2 entrees", short: "FREE", code: "ADRIANO", terms: "Dinner only. One dessert per table.", mi: 4.1, x: 20, y: 24 },
-  { id: "197", name: "La Puerta", cuisine: "Mexican", off: "15% off after 9pm", short: "15%", code: "LATE15", terms: "Late night menu. Dine-in only.", mi: 0.3, x: 70, y: 66 },
-  { id: "251", name: "Kensington Cafe", cuisine: "Brunch", off: "Buy one coffee, get one", short: "BOGO", code: "BOGOCOFFEE", terms: "Any size. Before 11am.", mi: 3.3, x: 40, y: 78 },
-];
-
-const photo = (d: Deal) => DRAFT_PHOTOS[d.id];
-
-export function Img({ d, className = "" }: { d: Deal; className?: string }) {
+export function Search({ value, onChange, placeholder = "Search restaurants, dishes, deals" }: { value?: string; onChange?: (v: string) => void; placeholder?: string }) {
   return (
-    <div className={`relative overflow-hidden bg-pm-orange-tint ${className}`}>
-      {photo(d) && (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img src={photo(d)} alt="" className="absolute inset-0 h-full w-full object-cover" loading="lazy" />
+    <label className="flex min-h-11 items-center gap-2 rounded-full bg-white px-4 text-sm text-zinc-500">
+      <span aria-hidden>⌕</span>
+      <input
+        type="search"
+        value={value ?? ""}
+        onChange={(e) => onChange?.(e.target.value)}
+        readOnly={!onChange}
+        placeholder={placeholder}
+        aria-label={placeholder}
+        className="min-w-0 flex-1 bg-transparent text-zinc-900 outline-none placeholder:text-zinc-500"
+      />
+    </label>
+  );
+}
+
+/** The page the button opens: a plain list of active discounts. */
+export function CodesPage({ onBack, overlay = false }: { onBack: () => void; overlay?: boolean }) {
+  const [q, setQ] = useState("");
+  const shown = DEALS.filter((d) => d.name.toLowerCase().includes(q.trim().toLowerCase()));
+  return (
+    <div className={`${overlay ? "fixed" : "absolute"} inset-0 z-[60] overflow-y-auto bg-[#F7F4EC] px-3 pb-6 pt-4`}>
+      <button type="button" onClick={onBack} className="mono-label min-h-11 text-xs text-pm-orange-text">← Discover</button>
+      <h3 className="font-display text-2xl font-semibold text-zinc-900">PlateMaps discounts</h3>
+      <div className="mt-3"><Search value={q} onChange={setQ} placeholder="Search discounts" /></div>
+      {shown.length === 0 ? (
+        <p className="mt-10 text-center text-sm text-pm-grey-text">
+          {DEALS.length === 0 ? "No active discounts yet. Check back soon." : "No discounts match that search."}
+        </p>
+      ) : (
+        <ul className="mt-3 flex flex-col gap-2">
+          {shown.map((d) => (
+            <li key={d.name} className="flex items-start gap-3 rounded-2xl bg-white px-4 py-3">
+              <span aria-hidden className="mt-2 h-2.5 w-2.5 shrink-0 rounded-full bg-[#2fb344]" />
+              <span className="min-w-0">
+                <span className="block font-display text-base font-semibold text-zinc-900">{d.name}</span>
+                <span className="mono-label block text-[11px] text-pm-grey-text">{d.offer || DEFAULT_OFFER}</span>
+              </span>
+            </li>
+          ))}
+        </ul>
       )}
     </div>
   );
 }
-
-export function Search() {
-  return (
-    <div className="flex min-h-11 items-center gap-2 rounded-full bg-white px-4 text-sm text-zinc-500">
-      <span aria-hidden>⌕</span> Search restaurants, dishes, deals
-    </div>
-  );
-}
-
-/** The page the button opens: live codes, each copyable. */
-export function CodesPage({ onBack, overlay = false }: { onBack: () => void; overlay?: boolean }) {
-  const [copied, setCopied] = useState<string | null>(null);
-  return (
-    <div className={`${overlay ? "fixed" : "absolute"} inset-0 z-[60] overflow-y-auto bg-[#F7F4EC] px-3 pb-6 pt-4`}>
-      <button type="button" onClick={onBack} className="mono-label min-h-11 text-xs text-pm-orange-text">← Discover</button>
-      <h3 className="font-display text-2xl font-semibold text-zinc-900">Live deals</h3>
-      <p className="mb-3 text-sm text-pm-grey-text">{DEALS.length} codes you can use right now. Sample copy.</p>
-      <Search />
-      <div className="mt-3 flex gap-2">
-        {["All", "Near me", "Ends soon"].map((c, i) => (
-          <span key={c} className={`mono-label rounded-full px-3 py-2 text-[11px] ${i === 0 ? "bg-pm-orange text-white" : "bg-white text-zinc-900"}`}>{c}</span>
-        ))}
-      </div>
-      <div className="mt-3 flex flex-col gap-2">
-        {DEALS.map((d) => (
-          <div key={d.id} className="overflow-hidden rounded-2xl bg-white">
-            <div className="flex gap-3 p-2">
-              <Img d={d} className="h-16 w-16 shrink-0 rounded-xl" />
-              <div className="min-w-0 flex-1">
-                <p className="truncate font-display text-sm font-semibold text-zinc-900">{d.name}</p>
-                <p className="font-display text-base font-semibold text-pm-orange-text">{d.off}</p>
-                <p className="mono-label text-[10px] text-zinc-500">{d.cuisine} · {d.mi} mi</p>
-              </div>
-            </div>
-            <div className="flex items-center justify-between gap-2 bg-pm-orange-tint px-3 py-2">
-              <span className="font-mono text-base tracking-widest text-zinc-900">{copied === d.id ? d.code : "••••••••"}</span>
-              <button
-                type="button"
-                onClick={() => { setCopied(d.id); navigator.clipboard?.writeText(d.code).catch(() => {}); }}
-                className="mono-label min-h-11 rounded-full bg-pm-orange px-4 text-[11px] text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pm-orange"
-              >
-                {copied === d.id ? "Copied" : "Reveal code"}
-              </button>
-            </div>
-            <p className="px-3 pb-2 pt-1 text-[11px] text-pm-grey-text">{d.terms}</p>
-          </div>
-        ))}
-      </div>
-    </div>
-  );
-}
-
 
 /** The skinny pulsing entry button. Opens the page of live codes. */
 export function DealsButton({ onClick }: { onClick: () => void }) {

@@ -56,7 +56,7 @@ export default function DiscoverDealsDraft() {
         <p className="mono-label text-pm-orange-text">Draft · sample deals only</p>
         <h1 className="mt-1 font-display text-3xl font-semibold text-zinc-900">Deals button: option 1 (chosen)</h1>
         <p className="mt-1 max-w-xl text-sm text-pm-grey-text">
-          Search bar on top, the pulsing Deals button under it. Tap the button to open the page of live codes. Offers and codes are made up for the layout.
+          Search bar on top, the pulsing Deals button under it. Tap the button to open the page of live codes.
         </p>
         <div className="mt-8 flex flex-col gap-14">
           <Frame n={1} title="Skinny pulsing button under search" why="Slim, gently pulsing, right under search: PlateMaps discounts active now."
