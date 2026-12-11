@@ -138,12 +138,18 @@ export default function DiscoverDealsDraft() {
           Every option has the search bar at the top and one bold Deals button. Tap the button in any frame and it opens the page of live codes. Offers and codes are made up for the layout.
         </p>
         <div className="mt-8 flex flex-col gap-14">
-          <Frame n={1} title="Full-width button under search" why="Impossible to miss. The first thing under the search bar, before the map."
+          <Frame n={1} title="Skinny pulsing button under search" why="Slim, gently pulsing, right under search: PlateMaps discounts active now."
             render={(open) => ({ top: (
-              <BigButton onClick={open} className="mt-2 flex min-h-14 w-full items-center justify-between rounded-full bg-pm-orange px-5 text-white">
-                <span className="font-display text-lg font-semibold">Live deals near you</span>
-                <span className="mono-label rounded-full bg-white px-3 py-1 text-xs text-pm-orange-text">{DEALS.length} codes →</span>
-              </BigButton>
+              <>
+                <style>{`@keyframes dealpulse{0%,100%{transform:scale(1);box-shadow:0 0 0 0 rgba(212,98,31,.4)}50%{transform:scale(1.02);box-shadow:0 0 0 6px rgba(212,98,31,0)}}@keyframes dealdot{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.45;transform:scale(1.5)}}.dealpulse{animation:dealpulse 2s ease-in-out infinite}.dealdot{animation:dealdot 2s ease-in-out infinite}@media (prefers-reduced-motion:reduce){.dealpulse,.dealdot{animation:none}}`}</style>
+                <BigButton onClick={open} className="dealpulse mt-2 flex h-11 w-full items-center justify-between rounded-full bg-pm-orange px-4 text-white">
+                  <span className="flex items-center gap-2 whitespace-nowrap">
+                    <span aria-hidden className="dealdot h-2 w-2 rounded-full bg-[#39ff14]" />
+                    <span className="text-sm font-semibold">PlateMaps discounts active now</span>
+                  </span>
+                  <span aria-hidden className="text-base leading-none">→</span>
+                </BigButton>
+              </>
             ) })} />
           <Frame n={2} title="Big banner above the map" why="A taller card with the best deal teased, so people see what they get before tapping."
             render={(open) => ({ top: (
