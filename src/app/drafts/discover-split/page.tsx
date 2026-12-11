@@ -11,6 +11,7 @@ import { useMyLocation } from "@/lib/myLocation";
 import type { RestaurantView } from "@/data/restaurantTypes";
 import type { PlateScore } from "@/lib/plateScore";
 import { DRAFT_PHOTOS } from "./photos";
+import { CodesPage, DealsButton, Search } from "../discover-deals/DealsBar";
 
 /**
  * DRAFT: split Discover. "What we recommend" strip across the top, then a
@@ -229,6 +230,7 @@ export default function DiscoverSplitDraft() {
   const [shown, setShown] = useState(12);
   // The funnel: pick a few cuisines -> price range + distance -> the places left.
   const [step, setStep] = useState<Step>("meal");
+  const [dealsOpen, setDealsOpen] = useState(false);
   const [meals, setMeals] = useState<string[]>([]);
   const [dishPick, setDishPick] = useState<string[]>([]);
   const [dishMap, setDishMap] = useState<Record<string, string[]>>({});
@@ -486,6 +488,10 @@ export default function DiscoverSplitDraft() {
     <div className="mx-auto w-full max-w-6xl pb-20">
       <Header />
       <div className="px-4 pt-2 sm:px-6">
+        {/* Search, then the pulsing deals button (opens the live codes page) */}
+        <Search />
+        <div className="mt-2 mb-4"><DealsButton onClick={() => setDealsOpen(true)} /></div>
+        {dealsOpen && <CodesPage overlay onBack={() => setDealsOpen(false)} />}
         {/* 1. What we recommend, across the whole screen */}
         <Title sub="Top rated near you right now">What we recommend</Title>
         <div className="-mx-4 flex gap-3 overflow-x-auto px-4 pb-2 sm:mx-0 sm:px-0">
