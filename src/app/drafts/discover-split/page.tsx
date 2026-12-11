@@ -38,8 +38,8 @@ const GROUPS: { key: string; label: string; line: string; cuisines: string[] }[]
   { key: "sweets", label: "Coffee & sweets", line: "Pastry, coffee, dessert", cuisines: ["Bakery & Desserts", "Coffee & Tea"] },
   { key: "med", label: "Mediterranean", line: "Mezze, kebabs, falafel", cuisines: ["Mediterranean", "Greek", "Vegetarian"] },
 ];
-const MAP_DOTS = 25; // orange dots with labels at or under this many places; above it, tiny pale dots
-const PALE_CAP = 150;
+const MAP_DOTS = 25; // labels (and every place) at or under this many places; above it, a sample of unlabelled dots
+const DOT_CAP = 300; // most dots drawn at once; a stable sample so filters remove dots rather than reshuffle
 const MAX_LABELS = 12;
 
 type Step = "meal" | "cuisine" | "range" | "dish" | "list";
@@ -290,10 +290,8 @@ export default function DiscoverSplitDraft() {
     mapRef.current = map;
     map.on("load", () => {
       map.addSource(SRC, { type: "geojson", data: { type: "FeatureCollection", features: [] } });
-      // Crowded: tiny pale dots, no glow, no labels.
-      map.addLayer({ id: "ds-pale", type: "circle", source: SRC, filter: ["==", ["get", "pale"], true], paint: { "circle-radius": 2, "circle-color": "#f3e0d3", "circle-opacity": 0.4 } });
-      map.addLayer({ id: "ds-glow", type: "circle", source: SRC, filter: ["==", ["get", "pale"], false], paint: { "circle-radius": 9, "circle-color": "#c9591f", "circle-opacity": ["*", 0.28, ["get", "a"]], "circle-blur": 0.8 } });
-      map.addLayer({ id: "ds-dot", type: "circle", source: SRC, filter: ["==", ["get", "pale"], false], paint: { "circle-radius": ["case", ["get", "liked"], 6.5, 4.5], "circle-color": ["case", ["get", "liked"], "#ffb27a", "#e8742f"], "circle-stroke-color": "#191c22", "circle-stroke-width": 1, "circle-opacity": ["get", "a"], "circle-stroke-opacity": ["get", "a"] } });
+      map.addLayer({ id: "ds-glow", type: "circle", source: SRC, paint: { "circle-radius": 11, "circle-color": "#c9591f", "circle-opacity": ["*", 0.28, ["get", "a"]], "circle-blur": 0.8 } });
+      map.addLayer({ id: "ds-dot", type: "circle", source: SRC, paint: { "circle-radius": ["case", ["get", "liked"], 6.5, 5.5], "circle-color": ["case", ["get", "liked"], "#ffb27a", "#e8742f"], "circle-stroke-color": "#191c22", "circle-stroke-width": 1, "circle-opacity": ["get", "a"], "circle-stroke-opacity": ["get", "a"] } });
       map.addLayer({
         id: "ds-name",
         type: "symbol",
@@ -390,37 +388,55 @@ export default function DiscoverSplitDraft() {
 
   const focusedRow = useMemo(() => near.find(({ r }) => r.id === focusId)?.r ?? null, [near, focusId]);
 
-  /* At 25 or fewer, real orange dots with up to 12 labels. Above that, a sample of tiny pale dots.
-     In the list, the focused place and its nearest neighbours are always drawn as real dots. */
+  /* Every place in range starts as an orange dot (a stable sample of up to DOT_CAP). Each filter only
+     removes dots from that same sample, so the map thins out instead of reshuffling. At 25 or fewer
+     the real labelled dots take over. Removed dots fade out rather than pop. */
+  const sample = useMemo(() => {
+    const h = (id: string) => {
+      let x = 0;
+      for (let i = 0; i < id.length; i++) x = (x * 31 + id.charCodeAt(i)) >>> 0;
+      return x;
+    };
+    return new Set([...near].sort((a, b) => h(a.r.id) - h(b.r.id)).slice(0, DOT_CAP).map(({ r }) => r.id));
+  }, [near]);
   const features = useMemo(() => {
     const out: GeoJSON.Feature[] = [];
-    const add = (r: Row, pale: boolean, lab: boolean) =>
+    const few = mapRows.length <= MAP_DOTS;
+    mapRows.forEach(({ r }, i) => {
+      if (!few && !sample.has(r.id)) return;
       out.push({
         type: "Feature",
-        properties: { name: r.name, q: quality(r), pale, lab, liked: false, a: 1 },
+        id: out.length,
+        properties: { rid: r.id, name: r.name, q: quality(r), lab: few && i < MAX_LABELS, liked: false, a: 1 },
         geometry: { type: "Point", coordinates: [r.lng, r.lat] },
       });
-    if (mapRows.length <= MAP_DOTS) {
-      mapRows.forEach(({ r }, i) => add(r, false, i < MAX_LABELS));
-      return out;
-    }
-    const near8 =
-      step === "list" && focusedRow
-        ? [...mapRows].sort((a, b) => milesBetween(focusedRow, a.r) - milesBetween(focusedRow, b.r)).slice(0, 8)
-        : [];
-    const real = new Set(near8.map(({ r }) => r.id));
-    const stride = Math.max(1, Math.ceil(mapRows.length / PALE_CAP));
-    mapRows.forEach(({ r }, i) => {
-      if (!real.has(r.id) && i % stride === 0) add(r, true, false);
     });
-    near8.forEach(({ r }, i) => add(r, false, i < MAX_LABELS));
     return out;
-  }, [mapRows, step, focusedRow]);
+  }, [mapRows, sample]);
 
+  const shownRef = useRef<Map<string, GeoJSON.Feature>>(new Map());
+  const rafRef = useRef(0);
   useEffect(() => {
     const map = mapRef.current;
     if (!map || !mapReady) return;
-    (map.getSource(SRC) as GeoJSONSource).setData({ type: "FeatureCollection", features });
+    const src = map.getSource(SRC) as GeoJSONSource;
+    const next = new Map(features.map((f) => [(f.properties as { rid: string }).rid, f]));
+    const gone = [...shownRef.current.entries()].filter(([id]) => !next.has(id)).map(([, f]) => f);
+    shownRef.current = next;
+    cancelAnimationFrame(rafRef.current);
+    if (gone.length === 0 || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      src.setData({ type: "FeatureCollection", features });
+      return;
+    }
+    const t0 = performance.now();
+    const tick = (now: number) => {
+      const k = Math.min(1, (now - t0) / 250);
+      const fading = gone.map((f) => ({ ...f, properties: { ...f.properties, lab: false, a: 1 - k } }));
+      src.setData({ type: "FeatureCollection", features: k < 1 ? [...features, ...fading] : features });
+      if (k < 1) rafRef.current = requestAnimationFrame(tick);
+    };
+    rafRef.current = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(rafRef.current);
   }, [features, mapReady]);
 
   /* Green neon dot follows the list. */
