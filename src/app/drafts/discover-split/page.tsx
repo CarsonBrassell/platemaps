@@ -7,7 +7,6 @@ import "maplibre-gl/dist/maplibre-gl.css";
 import { Header } from "@/components/Header";
 import { NEO_NOIR_STYLE } from "@/lib/mapStyle";
 import { milesBetween } from "@/lib/geo";
-import { openStateFor } from "@/lib/openState";
 import { useMyLocation } from "@/lib/myLocation";
 import type { RestaurantView } from "@/data/restaurantTypes";
 import type { PlateScore } from "@/lib/plateScore";
@@ -42,8 +41,8 @@ const MAP_DOTS = 25; // orange dots with labels at or under this many places; ab
 const PALE_CAP = 150;
 const MAX_LABELS = 12;
 
-type Step = "meal" | "cuisine" | "range" | "dish" | "final" | "list";
-const STEPS: Step[] = ["meal", "cuisine", "range", "dish", "final", "list"];
+type Step = "meal" | "cuisine" | "range" | "dish" | "list";
+const STEPS: Step[] = ["meal", "cuisine", "range", "dish", "list"];
 const reached = (step: Step, at: Step) => STEPS.indexOf(step) >= STEPS.indexOf(at);
 
 /**
@@ -81,29 +80,22 @@ function mealMatch(r: Row, keys: string[]): boolean {
   });
 }
 
-/** Dish words for step 4. Counts are places (not dishes) that serve at least one. */
-const DISH_WORDS = [
-  "taco", "burrito", "quesadilla", "nachos", "pizza", "pasta", "lasagna", "ramen", "pho", "sushi", "burger",
-  "sandwich", "salad", "wings", "fries", "steak", "curry", "noodle", "dumpling", "fried rice", "soup", "fish",
-  "shrimp", "pancake", "waffle", "omelet", "benedict", "toast", "bowl", "croissant", "latte", "coffee", "cake",
-  "ice cream", "cookie", "chicken", "pork", "beef", "tofu", "falafel", "hummus", "gyro", "kebab", "poke", "oyster", "crab",
-];
+/**
+ * Dish words for step 4, per cuisine group, so the chips follow what was picked in step 2.
+ * Counts are places (not dishes) that serve at least one.
+ */
+const DISH_WORDS: Record<string, string[]> = {
+  mexican: ["taco", "burrito", "quesadilla", "nachos", "enchilada", "tamale", "carnitas", "ceviche", "torta", "birria"],
+  italian: ["pizza", "pasta", "lasagna", "risotto", "gnocchi", "calzone", "ravioli", "tiramisu", "parmigiana"],
+  asian: ["ramen", "pho", "sushi", "curry", "noodle", "dumpling", "fried rice", "bao", "udon", "teriyaki", "pad thai", "bibimbap"],
+  american: ["burger", "wings", "fries", "steak", "sandwich", "ribs", "brisket", "hot dog", "pancake", "omelet"],
+  seafood: ["fish", "shrimp", "oyster", "crab", "lobster", "poke", "clam", "salmon", "tuna"],
+  sweets: ["cake", "cookie", "croissant", "latte", "ice cream", "donut", "muffin", "coffee"],
+  med: ["falafel", "hummus", "gyro", "kebab", "shawarma", "salad", "pita"],
+};
+const UNCOUNTABLE = new Set(["pasta", "sushi", "pho", "ramen", "nachos", "fish", "ceviche", "risotto", "poke", "coffee", "fried rice", "ice cream", "pad thai", "curry", "steak", "birria", "carnitas", "tiramisu", "brisket"]);
+const dishLabel = (w: string) => { const c = w[0].toUpperCase() + w.slice(1); return UNCOUNTABLE.has(w) || w.endsWith("s") ? c : c + "s"; };
 const dishHas = (names: string[], word: string) => names.some((n) => n.includes(word));
-
-/** The last toggles, from data we really have. SWAP POINT: add patio / dine-in when it is stored. */
-const FINALS = [
-  { key: "open", label: "Open right now", line: "Open or closing soon" },
-  { key: "top", label: "Highly rated only", line: "4.5 stars+ or a PlateMaps score" },
-] as const;
-function finalMatch(r: Row, keys: string[]): boolean {
-  return keys.every((k) => {
-    if (k === "open") {
-      const st = openStateFor(r.hours, new Date()).kind;
-      return st === "open" || st === "soon";
-    }
-    return (r.rating ?? 0) >= 4.5 || (r.plateScore?.percent ?? 0) >= 85;
-  });
-}
 
 /** Price slider stops, in dollars one person spends. Our data only knows four bands, so a place passes when its band overlaps the chosen range. */
 const PRICE_STOPS = [
@@ -196,9 +188,10 @@ function SpotList({ items, focusId, onFocus }: { items: { r: Row; mi: number }[]
           <li key={r.id} className="shrink-0 snap-start" style={{ height: ROW }}>
             <button
               type="button"
-              onClick={(e) => {
+              onPointerDown={(e) => e.preventDefault()}
+              onClick={() => {
+                // Select only. Never scroll: not the page, not this list.
                 onFocus(r.id);
-                e.currentTarget.scrollIntoView({ block: "start", behavior: "smooth" });
               }}
               className={`flex h-[52px] w-full flex-col justify-center rounded-lg px-2 text-left transition-colors focus-visible:outline-2 focus-visible:outline-pm-orange ${on ? "bg-[#d9ffd0]" : "bg-white"}`}
             >
@@ -238,7 +231,6 @@ export default function DiscoverSplitDraft() {
   const [step, setStep] = useState<Step>("meal");
   const [meals, setMeals] = useState<string[]>([]);
   const [dishPick, setDishPick] = useState<string[]>([]);
-  const [finals, setFinals] = useState<string[]>([]);
   const [dishMap, setDishMap] = useState<Record<string, string[]>>({});
   const [liked, setLiked] = useState<string[]>([]);
   const [focusId, setFocusId] = useState<string | null>(null);
@@ -338,7 +330,7 @@ export default function DiscoverSplitDraft() {
     () => (reached(step, "range") ? afterCuisine.filter(({ r }) => priceMatch(r, priceMin, priceMax)) : afterCuisine),
     [afterCuisine, step, priceMin, priceMax],
   );
-  const afterDish = useMemo(
+  const mapRows = useMemo(
     () =>
       reached(step, "dish") && dishPick.length > 0
         ? afterPrice.filter(({ r }) => {
@@ -347,10 +339,6 @@ export default function DiscoverSplitDraft() {
           })
         : afterPrice,
     [afterPrice, step, dishPick, dishMap],
-  );
-  const mapRows = useMemo(
-    () => (reached(step, "list") || step === "final" ? afterDish.filter(({ r }) => finalMatch(r, finals)) : afterDish),
-    [afterDish, step, finals],
   );
 
   /* Dish chips: fetch the menu items of the places that are still in, count words. */
@@ -376,16 +364,19 @@ export default function DiscoverSplitDraft() {
   }, [step, afterPrice, dishMap]);
 
   const dishChips = useMemo(() => {
+    const groups = liked.length > 0 ? liked : Object.keys(DISH_WORDS);
+    const vocab = [...new Set(groups.flatMap((g) => DISH_WORDS[g] ?? []))];
     const counts = new Map<string, number>();
     for (const { r } of afterPrice) {
       const names = dishMap[r.id];
       if (!names) continue;
-      for (const w of DISH_WORDS) if (dishHas(names, w)) counts.set(w, (counts.get(w) ?? 0) + 1);
+      for (const w of vocab) if (dishHas(names, w)) counts.set(w, (counts.get(w) ?? 0) + 1);
     }
-    return [...counts.entries()].sort((a, b) => b[1] - a[1]).slice(0, 14);
-  }, [afterPrice, dishMap]);
+    return [...counts.entries()].filter(([, n]) => n >= 3).sort((a, b) => b[1] - a[1]).slice(0, 8);
+  }, [afterPrice, dishMap, liked]);
 
   const focusedRow = useMemo(() => near.find(({ r }) => r.id === focusId)?.r ?? null, [near, focusId]);
+
   /* At 25 or fewer, real orange dots with up to 12 labels. Above that, a sample of tiny pale dots.
      In the list, the focused place and its nearest neighbours are always drawn as real dots. */
   const features = useMemo(() => {
@@ -469,7 +460,6 @@ export default function DiscoverSplitDraft() {
     setPriceMin(1);
     setPriceMax(5);
     setDishPick([]);
-    setFinals([]);
   };
 
   /* Flavor: the top flavor in the person's own posts, else Spicy */
@@ -516,7 +506,7 @@ export default function DiscoverSplitDraft() {
           <div className="mt-2 rounded-2xl bg-[#F7F4EC] p-3 sm:p-4">
             <div className="flex items-baseline justify-between gap-2">
               <p className="mono-label text-[11px] text-pm-orange-text">
-                {step === "meal" ? "1 of 5 · Meal" : step === "cuisine" ? "2 of 5 · Cuisine" : step === "range" ? "3 of 5 · Price and distance" : step === "dish" ? "4 of 5 · What sounds good" : step === "final" ? "5 of 5 · Final cuts" : "Left on the map"}
+                {step === "meal" ? "1 of 4 · Meal" : step === "cuisine" ? "2 of 4 · Cuisine" : step === "range" ? "3 of 4 · Price and distance" : step === "dish" ? "4 of 4 · What sounds good" : "Left on the map"}
               </p>
               <p className="font-mono text-xs text-zinc-900">{mapRows.length} places left</p>
             </div>
@@ -582,41 +572,20 @@ export default function DiscoverSplitDraft() {
 
             {step === "dish" && (
               <>
-                <p className="mt-1 text-sm text-pm-grey-text">What sounds good? Pick any.</p>
-                <div className="mt-2 flex flex-wrap gap-2">
+                <p className="mt-1 text-xs text-pm-grey-text">What sounds good? Pick any.</p>
+                <div className="mt-2 flex flex-wrap gap-1.5">
                   {dishChips.length === 0 && <p className="text-sm text-pm-grey-text">Loading menus...</p>}
                   {dishChips.map(([w, n]) => {
                     const on = dishPick.includes(w);
                     return (
-                      <button key={w} type="button" aria-pressed={on} onClick={() => setDishPick((x) => (x.includes(w) ? x.filter((k) => k !== w) : [...x, w]))} className={`min-h-11 rounded-full px-4 text-sm transition-colors focus-visible:outline-2 focus-visible:outline-pm-orange ${on ? "bg-pm-orange text-white" : "bg-white text-zinc-900"}`}>
-                        {w[0].toUpperCase() + w.slice(1)} <span className={`font-mono text-[11px] ${on ? "text-white/85" : "text-zinc-500"}`}>{n}</span>
+                      <button key={w} type="button" aria-pressed={on} onClick={() => setDishPick((x) => (x.includes(w) ? x.filter((k) => k !== w) : [...x, w]))} className={`min-h-9 rounded-full px-3 text-xs transition-colors focus-visible:outline-2 focus-visible:outline-pm-orange ${on ? "bg-pm-orange text-white" : "bg-white text-zinc-900"}`}>
+                        {dishLabel(w)} <span className={`font-mono text-[10px] ${on ? "text-white/85" : "text-zinc-500"}`}>{n}</span>
                       </button>
                     );
                   })}
                 </div>
                 <div className="mt-3 flex gap-2">
                   <button type="button" onClick={() => setStep("range")} className="mono-label min-h-12 w-24 rounded-full bg-white text-xs text-zinc-900 focus-visible:outline-2 focus-visible:outline-pm-orange">Back</button>
-                  <button type="button" onClick={() => { setStep("final"); }} className="mono-label min-h-12 flex-1 rounded-full bg-pm-orange text-xs text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pm-orange">Next</button>
-                </div>
-              </>
-            )}
-
-            {step === "final" && (
-              <>
-                <p className="mt-1 text-sm text-pm-grey-text">Last cuts. Pick any that matter.</p>
-                <div className="mt-2 grid grid-cols-2 gap-2">
-                  {FINALS.map((n) => {
-                    const on = finals.includes(n.key);
-                    return (
-                      <button key={n.key} type="button" aria-pressed={on} onClick={() => setFinals((x) => (x.includes(n.key) ? x.filter((k) => k !== n.key) : [...x, n.key]))} className={`flex min-h-16 flex-col items-start justify-center rounded-xl px-3 py-1.5 text-left transition-colors focus-visible:outline-2 focus-visible:outline-pm-orange ${on ? "bg-pm-orange text-white" : "bg-white text-zinc-900"}`}>
-                        <span className="text-sm font-medium leading-tight">{n.label}</span>
-                        <span className={`text-[10px] leading-tight ${on ? "text-white/85" : "text-zinc-500"}`}>{n.line}</span>
-                      </button>
-                    );
-                  })}
-                </div>
-                <div className="mt-3 flex gap-2">
-                  <button type="button" onClick={() => setStep("dish")} className="mono-label min-h-12 w-24 rounded-full bg-white text-xs text-zinc-900 focus-visible:outline-2 focus-visible:outline-pm-orange">Back</button>
                   <button type="button" onClick={() => { setFocusId(list[0]?.r.id ?? null); setStep("list"); }} className="mono-label min-h-12 flex-1 rounded-full bg-pm-orange text-xs text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pm-orange">Done</button>
                 </div>
               </>
