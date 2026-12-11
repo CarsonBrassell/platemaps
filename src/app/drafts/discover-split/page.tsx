@@ -393,8 +393,16 @@ export default function DiscoverSplitDraft() {
         </div>
 
         {/* 2. Quiz + map, two squares */}
-        <div className="mt-8 grid grid-cols-2 gap-2 sm:gap-4">
-          <div className="relative min-h-0 rounded-2xl bg-white">
+        <div className="mt-8 rounded-3xl bg-white p-1.5 sm:p-3">
+          <p className="mono-label px-1.5 pb-1.5 text-[9px] text-zinc-500 sm:px-2 sm:pb-2 sm:text-xs">
+            Swipe on the left, watch the map on the right
+          </p>
+          <div className="relative grid grid-cols-2 gap-1.5 sm:gap-3">
+          {/* the seam: shows the two halves are wired together */}
+          <span aria-hidden="true" className="pointer-events-none absolute left-1/2 top-1/2 z-10 flex h-7 w-7 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-pm-orange text-white sm:h-9 sm:w-9">
+            <svg width="16" height="16" viewBox="0 0 16 16"><path d="M2 5.5h11M10.5 3l2.5 2.5-2.5 2.5M14 10.5H3M5.5 8L3 10.5 5.5 13" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" /></svg>
+          </span>
+          <div className="relative min-h-0 rounded-2xl bg-[#F7F4EC]">
             <div className="absolute inset-0 flex flex-col p-2 sm:p-4">
               <p className="mono-label text-[9px] text-pm-orange-text sm:text-xs">
                 {step === "deck" ? "What are you craving?" : step === "range" ? "Price and distance" : "Your picks"}
@@ -444,14 +452,20 @@ export default function DiscoverSplitDraft() {
             </div>
           </div>
           <div className="flex flex-col gap-2 sm:gap-3">
-            <div ref={mapEl} className="aspect-square w-full overflow-hidden rounded-2xl bg-[#191c22]" aria-label="Map of restaurants near you" />
-            <div className="rounded-2xl bg-white px-2.5 py-1 sm:px-4 sm:py-2">
+            <div className="relative">
+              <div ref={mapEl} className="aspect-square w-full overflow-hidden rounded-2xl bg-[#191c22]" aria-label="Map of restaurants near you" />
+              <span className="mono-label pointer-events-none absolute left-1.5 top-1.5 rounded-full bg-[#191c22]/85 px-2 py-0.5 text-[9px] text-[#f3e0d3] sm:text-xs">
+                {mapRows.length} on map{near.length - mapRows.length > 0 ? ` · ${near.length - mapRows.length} removed` : ""}
+              </span>
+            </div>
+            <div className="rounded-2xl bg-[#F7F4EC] px-2.5 py-1 sm:px-4 sm:py-2">
               <div className="flex items-baseline justify-between gap-1">
                 <label htmlFor="radius" className="mono-label text-[9px] text-zinc-500 sm:text-xs">Reach</label>
                 <span className="font-mono text-[10px] text-zinc-900 sm:text-sm">{miles} mi</span>
               </div>
               <input id="radius" type="range" min={0.5} max={15} step={0.5} value={miles} onChange={(e) => setMiles(Number(e.target.value))} className="min-h-11 w-full accent-[var(--pm-orange)]" />
             </div>
+          </div>
           </div>
         </div>
 
