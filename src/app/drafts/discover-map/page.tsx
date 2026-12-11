@@ -35,7 +35,14 @@ const DEFAULT_CENTER = { lat: 32.7157, lng: -117.1611 };
 const SRC = "dm-restaurants";
 const PRICES = ["$", "$$", "$$$", "$$$$"] as const;
 
-const quality = (r: Row) => r.plateScore?.percent ?? (r.rating != null ? r.rating * 20 : 0);
+// Plate score wins; otherwise the blended stars, shrunk toward 4.0 so a 5.0 off
+// three reviews cannot outrank a 4.6 off two thousand.
+const quality = (r: Row) =>
+  r.plateScore?.percent != null
+    ? 100 + r.plateScore.percent
+    : r.rating != null
+      ? ((r.rating * (r.reviewCount ?? 0) + 4.0 * 30) / ((r.reviewCount ?? 0) + 30)) * 20
+      : 0;
 const label = (r: Row) =>
   r.plateScore?.percent != null
     ? `${r.plateScore.percent}%`
