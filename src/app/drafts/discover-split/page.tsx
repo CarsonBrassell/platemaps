@@ -23,7 +23,7 @@ import { DRAFT_PHOTOS } from "./photos";
 setWorkerUrl("/maplibre-gl-worker.mjs");
 
 type Row = RestaurantView & { plateScore?: PlateScore };
-type FriendPost = { restaurantId?: string; dishName?: string; authorName: string };
+type Post = { restaurantId?: string };
 
 const DEFAULT_CENTER = { lat: 32.7157, lng: -117.1611 };
 const SRC = "ds-restaurants";
@@ -40,15 +40,6 @@ const FLAVORS: Record<string, { label: string; cuisines: string[]; line: string 
   herbs: { label: "Herbs & fresh", cuisines: ["Mediterranean", "Italian", "Vietnamese", "Greek", "Vegetarian"], line: "Basil, mint and bright greens" },
   sweet: { label: "Sweet", cuisines: ["Bakery & Desserts", "Coffee & Tea", "Breakfast & Brunch"], line: "Pastry, syrup and something cold" },
 };
-
-const MOCK_FRIENDS = [
-  ["Maya", "had the best thing on the menu here"],
-  ["Jordan", "went twice this week"],
-  ["Dev", "rated a plate 92%"],
-  ["Sofia", "brought the whole group"],
-  ["Theo", "says get it spicy"],
-  ["Nina", "posted a plate yesterday"],
-];
 
 const photoOf = (r: Row) => r.photo ?? DRAFT_PHOTOS[r.id];
 const quality = (r: Row) =>
@@ -98,8 +89,7 @@ function Title({ children, sub }: { children: React.ReactNode; sub?: string }) {
 export default function DiscoverSplitDraft() {
   const [all, setAll] = useState<Row[]>([]);
   const [miles, setMiles] = useState(3);
-  const [friendPosts, setFriendPosts] = useState<FriendPost[]>([]);
-  const [minePosts, setMinePosts] = useState<FriendPost[]>([]);
+  const [minePosts, setMinePosts] = useState<Post[]>([]);
   const [shown, setShown] = useState(12);
   const [qCuisine, setQCuisine] = useState<string | null>(null);
   const [qPrice, setQPrice] = useState<string | null>(null);
@@ -117,7 +107,6 @@ export default function DiscoverSplitDraft() {
 
   useEffect(() => {
     fetch("/api/restaurants").then((r) => r.json()).then((d) => setAll(d.restaurants ?? [])).catch(() => {});
-    fetch("/api/posts/friends?limit=40").then((r) => r.json()).then((d) => setFriendPosts(d.posts ?? [])).catch(() => {});
     fetch("/api/posts?mine=1").then((r) => r.json()).then((d) => setMinePosts(d.posts ?? [])).catch(() => {});
   }, []);
 
@@ -130,7 +119,6 @@ export default function DiscoverSplitDraft() {
         .sort((a, b) => quality(b.r) - quality(a.r)),
     [all, center, miles],
   );
-  const miOf = (r: Row) => milesBetween(center, r);
   const byId = useMemo(() => new Map(all.map((r) => [r.id, r])), [all]);
 
   /* Map */
@@ -220,21 +208,6 @@ export default function DiscoverSplitDraft() {
     return { key, pct: total ? Math.round((best[1] / total) * 100) : 64, ...FLAVORS[key] };
   }, [minePosts, byId]);
   const flavorPicks = near.filter(({ r }) => r.cuisine && flavor.cuisines.includes(r.cuisine)).slice(0, 4);
-
-  /* Friends: real when there are any, sample otherwise */
-  const friends = useMemo(() => {
-    const real = new Map<string, { r: Row; who: string; dish?: string }>();
-    for (const p of friendPosts) {
-      const r = p.restaurantId ? byId.get(p.restaurantId) : undefined;
-      if (r && !real.has(r.id)) real.set(r.id, { r, who: p.authorName.split(" ")[0], dish: p.dishName });
-    }
-    if (real.size >= 3) return { sample: false, items: [...real.values()].slice(0, 6).map((x) => ({ ...x, line: x.dish ? `${x.who} had the ${x.dish}` : `${x.who} posted a plate` })) };
-    const pool = near.slice(4, 40).filter(({ r }) => photoOf(r)).slice(0, 6);
-    return {
-      sample: true,
-      items: pool.map(({ r }, i) => ({ r, who: MOCK_FRIENDS[i][0], dish: undefined, line: `${MOCK_FRIENDS[i][0]} ${MOCK_FRIENDS[i][1]}` })),
-    };
-  }, [friendPosts, byId, near]);
 
   /* The rest, in a zig-zag */
   const used = new Set([...recommended, ...flavorPicks].map((x) => ("r" in x ? x.r.id : "")));
@@ -342,16 +315,6 @@ export default function DiscoverSplitDraft() {
           <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
             {flavorPicks.map(({ r, mi }) => (
               <Photo key={r.id} r={r} mi={mi} className="h-56" />
-            ))}
-          </div>
-        </div>
-
-        {/* 4. Friends */}
-        <div className="mt-10">
-          <Title sub={friends.sample ? "Sample friends, so you can see the layout" : "Places friends have posted a plate from"}>Where your friends have been eating</Title>
-          <div className="grid grid-cols-2 gap-3 md:grid-cols-3">
-            {friends.items.map(({ r, line }) => (
-              <Photo key={r.id} r={r} mi={miOf(r)} note={line} className="h-56" />
             ))}
           </div>
         </div>
