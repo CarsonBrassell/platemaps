@@ -80,13 +80,67 @@ function Card({ r, note, mi }: { r: Row; note?: string; mi?: number }) {
   );
 }
 
-function Section({ title, sub, children }: { title: string; sub?: string; children: React.ReactNode }) {
+/** Bento tile: photo fills the tile, a white chip carries the name. */
+function Tile({ r, note, mi, big }: { r: Row; note?: string; mi?: number; big?: boolean }) {
+  return (
+    <Link
+      href={`/restaurant/${r.id}`}
+      className={`relative block min-h-36 overflow-hidden rounded-2xl bg-pm-orange-tint focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pm-orange ${
+        big ? "col-span-2 row-span-2 min-h-72" : ""
+      }`}
+    >
+      {r.photo && (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={r.photo} alt="" className="absolute inset-0 h-full w-full object-cover" loading="lazy" />
+      )}
+      <span className="absolute inset-x-2 bottom-2 flex flex-col rounded-xl bg-white p-2.5">
+        <span className={`truncate font-display font-semibold text-zinc-900 ${big ? "text-lg" : "text-sm"}`}>{r.name}</span>
+        <span className="mono-label flex justify-between text-pm-orange-text">
+          <span>{label(r)}</span>
+          <span className="text-zinc-500">{mi != null ? `${mi.toFixed(1)} mi` : ""}</span>
+        </span>
+        {note && <span className="truncate text-xs text-zinc-500">{note}</span>}
+      </span>
+    </Link>
+  );
+}
+
+function Bento({ title, sub, tiles }: { title: string; sub?: string; tiles: { r: Row; mi?: number; note?: string }[] }) {
   return (
     <section className="mt-8">
       <h2 className="font-display text-2xl font-semibold text-zinc-900">{title}</h2>
       {sub && <p className="mt-0.5 text-sm text-pm-grey-text">{sub}</p>}
-      <div className="-mx-4 mt-3 flex gap-3 overflow-x-auto px-4 pb-2 sm:mx-0 sm:px-0">{children}</div>
+      {tiles.length === 0 && <p className="mt-3 text-sm text-pm-grey-text">Nothing here yet.</p>}
+      <div className="mt-3 grid auto-rows-[9rem] grid-cols-2 gap-3 md:grid-cols-4">
+        {tiles.slice(0, 7).map((t, i) => (
+          <Tile key={t.r.id} {...t} big={i === 0} />
+        ))}
+      </div>
     </section>
+  );
+}
+
+/** Stories-style row: round photo with an orange ring, name beneath. */
+function Stories({ items }: { items: { r: Row; who?: string }[] }) {
+  return (
+    <div className="-mx-4 mt-4 flex gap-4 overflow-x-auto px-4 pb-1 sm:mx-0 sm:px-0">
+      {items.map(({ r, who }) => (
+        <Link key={r.id} href={`/restaurant/${r.id}`} className="flex w-[72px] shrink-0 flex-col items-center gap-1 focus-visible:outline-2 focus-visible:outline-pm-orange">
+          <span className="rounded-full bg-pm-orange p-[2.5px]">
+            <span className="block rounded-full bg-[#F7F4EC] p-[2px]">
+              {r.photo ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={r.photo} alt="" className="h-14 w-14 rounded-full object-cover" />
+              ) : (
+                <span className="block h-14 w-14 rounded-full bg-pm-orange-tint" />
+              )}
+            </span>
+          </span>
+          <span className="w-full truncate text-center text-[11px] text-zinc-900">{r.name}</span>
+          {who && <span className="mono-label -mt-1 w-full truncate text-center text-[9px] text-pm-grey-text">{who}</span>}
+        </Link>
+      ))}
+    </div>
   );
 }
 
@@ -235,6 +289,7 @@ export default function DiscoverMapDraft() {
 
   const recommended = near.slice(0, 10);
 
+
   const friendCards = useMemo(() => {
     const seen = new Map<string, { r: Row; who: Set<string>; dish?: string }>();
     for (const p of friendPosts) {
@@ -246,6 +301,11 @@ export default function DiscoverMapDraft() {
     }
     return [...seen.values()];
   }, [friendPosts, byId]);
+
+  const stories = useMemo(() => {
+    const fromFriends = friendCards.slice(0, 12).map((c) => ({ r: c.r, who: [...c.who][0] }));
+    return fromFriends.length ? fromFriends : near.slice(0, 12).map(({ r }) => ({ r }));
+  }, [friendCards, near]);
 
   const taste = useMemo(() => {
     const counts = new Map<string, number>();
@@ -316,33 +376,29 @@ export default function DiscoverMapDraft() {
           )}
         </div>
 
-        <Section title="Recommended" sub="Best rated within your radius">
-          {recommended.map(({ r, mi }) => (
-            <Card key={r.id} r={r} mi={mi} />
-          ))}
-        </Section>
+        <Stories items={stories} />
 
-        <Section title="Your friends have tried" sub="Places friends have posted a plate from">
-          {friendCards.length === 0 && (
-            <p className="text-sm text-pm-grey-text">Nothing from friends yet. Sign in and add some.</p>
-          )}
-          {friendCards.map(({ r, who }) => (
-            <Card key={r.id} r={r} mi={miOf(r)} note={[...who].slice(0, 2).join(", ")} />
-          ))}
-        </Section>
+        <Bento
+          title="Recommended"
+          sub="Best rated within your radius"
+          tiles={recommended.map(({ r, mi }) => ({ r, mi }))}
+        />
 
-        <Section
+        <Bento
+          title="Your friends have tried"
+          sub="Places friends have posted a plate from"
+          tiles={friendCards.map(({ r, who }) => ({ r, mi: miOf(r), note: [...who].slice(0, 2).join(", ") }))}
+        />
+
+        <Bento
           title="For your taste"
           sub={taste.top.length ? `Because you post about ${taste.top.join(", ")}` : "Post a few plates to tune this"}
-        >
-          {taste.picks.map(({ r, mi }) => (
-            <Card key={r.id} r={r} mi={mi} />
-          ))}
-        </Section>
+          tiles={taste.picks.map(({ r, mi }) => ({ r, mi }))}
+        />
 
-        <section className="mt-8 rounded-2xl bg-white p-5">
-          <h2 className="font-display text-2xl font-semibold text-zinc-900">What are you in the mood for?</h2>
-          <div className="mt-3 flex flex-wrap gap-2">
+        <section className="mt-8 rounded-2xl bg-white p-4">
+          <h2 className="font-display text-lg font-semibold text-zinc-900">What are you in the mood for?</h2>
+          <div className="mt-2 flex flex-wrap gap-1.5">
             {topCuisines.map((c) => (
               <button
                 key={c}
@@ -351,7 +407,7 @@ export default function DiscoverMapDraft() {
                   setCuisine(c);
                   setPrice(null);
                 }}
-                className={`min-h-11 rounded-full px-5 text-sm focus-visible:outline-2 focus-visible:outline-pm-orange ${
+                className={`min-h-11 rounded-full px-3.5 text-xs focus-visible:outline-2 focus-visible:outline-pm-orange ${
                   cuisine === c ? "bg-pm-orange text-white" : "bg-pm-orange-tint text-zinc-900"
                 }`}
               >
@@ -361,14 +417,14 @@ export default function DiscoverMapDraft() {
           </div>
           {cuisine && (
             <>
-              <p className="mono-label mt-5 text-zinc-500">How much do you want to spend?</p>
-              <div className="mt-2 flex flex-wrap gap-2">
+              <p className="mono-label mt-3 text-zinc-500">How much do you want to spend?</p>
+              <div className="mt-1.5 flex flex-wrap gap-1.5">
                 {[...PRICES, "any"].map((p) => (
                   <button
                     key={p}
                     type="button"
                     onClick={() => setPrice(p)}
-                    className={`min-h-11 rounded-full px-5 font-mono text-sm focus-visible:outline-2 focus-visible:outline-pm-orange ${
+                    className={`min-h-11 rounded-full px-3.5 font-mono text-xs focus-visible:outline-2 focus-visible:outline-pm-orange ${
                       price === p ? "bg-pm-orange text-white" : "bg-pm-orange-tint text-zinc-900"
                     }`}
                   >
@@ -379,8 +435,8 @@ export default function DiscoverMapDraft() {
             </>
           )}
           {cuisine && price && (
-            <div className="mt-5">
-              <h3 className="font-display text-xl font-semibold text-zinc-900">Recommended</h3>
+            <div className="mt-3">
+              <h3 className="font-display text-base font-semibold text-zinc-900">Recommended</h3>
               <div className="-mx-1 mt-3 flex gap-3 overflow-x-auto px-1 pb-2">
                 {mood.length === 0 && (
                   <p className="text-sm text-pm-grey-text">Nothing matches. Try another price or widen the radius.</p>
