@@ -221,7 +221,37 @@ function dailyEvent(s: Standings, snap: NonNullable<Memory["snap"]>): Nudge | nu
       rank,
     };
   }
-  return null;
+
+  /* 6. Anything else that moved: whoever gained the most since the last open. */
+  const gains = now
+    .map((p) => ({ p, d: p.points - (snap.points[p.id] ?? p.points) }))
+    .filter((g) => g.d > 0)
+    .sort((a, b) => b.d - a.d || (a.p.id === s.youId ? -1 : b.p.id === s.youId ? 1 : 0));
+  const top = gains[0];
+  const subject = top?.p ?? leader;
+  const isYou = subject.id === s.youId;
+  const line1 = top
+    ? `${isYou ? "You" : first(subject.name)} gained ${plural(top.d)}`
+    : "The board changed";
+  let line2: string;
+  if (rank === 1) {
+    const second = now[1];
+    const lead = you.points - second.points;
+    line2 = lead > 0 ? `You're #1 · ${plural(lead)} ahead of ${first(second.name)}` : `Tied with ${first(second.name)} for #1 · {cd} left`;
+  } else {
+    const ahead1 = now[youIdx - 1];
+    line2 = `You're #${rank} · ${plural(ahead1.points - you.points + 1)} to pass ${first(ahead1.name)}`;
+  }
+  return {
+    id: `d:moved:${subject.id}`,
+    kind: "daily",
+    tone: isYou ? "win" : "neutral",
+    faces: [subject],
+    crown: false,
+    line1,
+    line2,
+    rank,
+  };
 }
 
 /**
@@ -252,9 +282,15 @@ export function decide(s: Standings, memory: Memory | null): { nudge: Nudge | nu
     next.mondayFor = s.weekStart;
     if (nudge) next.dailyDay = today;
   }
-  if (!nudge && !prev.muted && prev.dailyDay !== today && prev.snap?.week === s.weekStart) {
-    nudge = dailyEvent(s, prev.snap);
-    if (nudge) next.dailyDay = today;
+  if (!nudge && !prev.muted && prev.snap?.week === s.weekStart) {
+    if (prev.dailyDay === today) {
+      /* Today's bubble was already shown: keep the baseline where it was, so a
+         change made after it is still news at tomorrow's first open. */
+      next.snap = prev.snap;
+    } else {
+      nudge = dailyEvent(s, prev.snap);
+      if (nudge) next.dailyDay = today;
+    }
   }
   return { nudge, memory: next };
 }

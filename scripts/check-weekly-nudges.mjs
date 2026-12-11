@@ -133,12 +133,29 @@ t("last place with under a day left", () => {
   assert.equal(nudge.line1, "Last place at midnight");
   assert.equal(nudge.line2, "Carson is 6 points ahead · {cd}");
 });
-t("last place with two days left says nothing", () => {
+t("any other change still gets a bubble: who gained most", () => {
   const { nudge } = decide(
     base([P("m", "Maya", 20), P("c", "Carson", 9), P("you", "Calvin", 3)]),
     snap(["m", "c", "you"], { m: 18, c: 9, you: 3 }),
   );
-  assert.equal(nudge, null);
+  assert.equal(nudge.kind, "daily");
+  assert.equal(nudge.line1, "Maya gained 2 points");
+  assert.equal(nudge.line2, "You're #3 · 7 points to pass Carson");
+});
+t("your own gain while #1", () => {
+  const { nudge } = decide(base([P("you", "Calvin", 30), P("m", "Maya", 12)]), snap(["you", "m"], { you: 22, m: 12 }));
+  assert.equal(nudge.line1, "You gained 8 points");
+  assert.equal(nudge.line2, "You're #1 · 18 points ahead of Maya");
+  assert.equal(nudge.tone, "win");
+});
+t("a change after today's bubble is still news tomorrow", () => {
+  const today = laDayKey(new Date(NOW));
+  const prev = { ...snap(["m", "you"], { m: 12, you: 6 }), dailyDay: today };
+  const later = decide(base([P("m", "Maya", 17), P("you", "Calvin", 6)]), prev);
+  assert.equal(later.nudge, null);
+  assert.deepEqual(later.memory.snap, prev.snap, "baseline held");
+  const tomorrow = decide({ ...base([P("m", "Maya", 17), P("you", "Calvin", 6)]), now: NOW + 86400000 }, later.memory);
+  assert.equal(tomorrow.nudge.line1, "Maya gained 5 points");
 });
 t("unchanged since the snapshot: nothing", () => {
   const { nudge } = decide(base([P("m", "Maya", 12), P("you", "Calvin", 6)]), snap(["m", "you"], { m: 12, you: 6 }));
@@ -175,7 +192,8 @@ t("every dev scenario produces its bubble", () => {
 const gate = readFileSync(new URL("../src/lib/forMeGate.ts", import.meta.url), "utf8");
 const CALVIN = "940561ca-05c8-4010-b8a9-f397235378b9";
 t("the gate is Calvin and no one else", () => {
-  const block = gate.slice(gate.indexOf("LEADERBOARD_NUDGE_USER_IDS"));
+  const from = gate.indexOf("LEADERBOARD_NUDGE_USER_IDS");
+  const block = gate.slice(from, gate.indexOf("]);", from));
   const ids = block.match(/"[0-9a-f-]{36}"/g) ?? [];
   assert.deepEqual(ids, [`"${CALVIN}"`]);
 });

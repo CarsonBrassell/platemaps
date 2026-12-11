@@ -741,7 +741,17 @@ export function PhoneFeedPostCard(props: PhoneFeedPostCardProps) {
                   >
                     {post.rating}%
                   </span>
-                  <span className="mono-label mt-0.5 text-pm-orange-text">Rating</span>
+                  {/* The price shares the RATING line rather than taking a
+                      third row: stacked, this column ran ~18px taller than the
+                      subject line beside it and left a gap above the actions. */}
+                  <span className="mt-0.5 flex items-baseline gap-1.5">
+                    <span className="mono-label text-pm-orange-text">Rating</span>
+                    {post.price && (
+                      <span className="font-mono text-[11px] tabular-nums text-zinc-500">
+                        {post.price}
+                      </span>
+                    )}
+                  </span>
                 </>
               )}
               {/* Pre-retirement restaurant reviews still render as the stars
@@ -755,7 +765,7 @@ export function PhoneFeedPostCard(props: PhoneFeedPostCardProps) {
                   </span>
                 </span>
               )}
-              {post.price && !isMeal && (
+              {post.price && !isMeal && !(post.rating !== undefined && post.ratingKind === "dish") && (
                 <span className="mt-0.5 font-mono text-[11px] tabular-nums text-zinc-500">
                   {post.price}
                 </span>
@@ -792,7 +802,7 @@ export function PhoneFeedPostCard(props: PhoneFeedPostCardProps) {
       {/* The verdict on the left, everything you can do about it on the right.
           PostActions owns that split; the options menu is added on the end of
           it rather than kept on a line of its own. */}
-      <div className="flex items-center gap-1 px-4 pb-0.5 pt-1">
+      <div className="flex items-center gap-1 px-4 pb-0.5 pt-0">
         <div className="min-w-0 flex-1">
           {props.surface === "discover" ? (
             <PostActions
