@@ -27,7 +27,13 @@ type FriendPost = { restaurantId?: string; dishName?: string; authorName: string
 
 const DEFAULT_CENTER = { lat: 32.7157, lng: -117.1611 };
 const SRC = "ds-restaurants";
-const PRICES = ["$", "$$", "$$$", "$$$$", "Any"] as const;
+const QUIZ_CUISINES: Record<string, string[]> = {
+  American: ["American", "Burgers", "Barbecue", "Sandwiches", "Breakfast & Brunch"],
+  Mexican: ["Mexican", "Latin American"],
+  Asian: ["Asian", "Chinese", "Japanese", "Thai", "Korean", "Vietnamese", "Indian"],
+  Italian: ["Italian", "Pizza"],
+};
+const PRICES = ["$", "$$", "$$$+"] as const;
 
 const FLAVORS: Record<string, { label: string; cuisines: string[]; line: string }> = {
   spicy: { label: "Spicy", cuisines: ["Mexican", "Thai", "Indian", "Korean", "Latin American", "Chinese"], line: "Heat, chili and char" },
@@ -189,13 +195,15 @@ export default function DiscoverSplitDraft() {
   const recommended = near.slice(0, 8);
 
   /* Quiz */
-  const topCuisines = useMemo(() => {
-    const c = new Map<string, number>();
-    for (const { r } of near) if (r.cuisine) c.set(r.cuisine, (c.get(r.cuisine) ?? 0) + 1);
-    return [...c.entries()].sort((a, b) => b[1] - a[1]).slice(0, 4).map(([k]) => k);
-  }, [near]);
   const quizHits = useMemo(
-    () => near.filter(({ r }) => r.cuisine === qCuisine && (qPrice === "Any" || r.priceBand === qPrice)).slice(0, 4),
+    () => {
+      const inCuisine = near.filter(({ r }) => !!qCuisine && !!r.cuisine && QUIZ_CUISINES[qCuisine].includes(r.cuisine));
+      const priced = inCuisine.filter(({ r }) =>
+        qPrice === "$$$+" ? r.priceBand === "$$$" || r.priceBand === "$$$$" : r.priceBand === qPrice,
+      );
+      // Many places have no price band yet; show the cuisine's best rather than nothing.
+      return (priced.length ? priced : inCuisine).slice(0, 5);
+    },
     [near, qCuisine, qPrice],
   );
 
@@ -247,18 +255,19 @@ export default function DiscoverSplitDraft() {
         </div>
 
         {/* 2. Quiz + map, two squares */}
-        <div className="mt-8 grid gap-4 md:grid-cols-2">
-          <div className="flex aspect-square flex-col overflow-y-auto rounded-2xl bg-white p-5">
-            <p className="mono-label text-pm-orange-text">Quick quiz</p>
-            <h2 className="mt-1 font-display text-2xl font-semibold text-zinc-900">What are you in the mood for?</h2>
+        <div className="mt-8 grid grid-cols-2 gap-2 sm:gap-4">
+          <div className="relative min-h-0 rounded-2xl bg-white">
+          <div className="absolute inset-0 flex flex-col overflow-y-auto p-2.5 sm:p-5">
+            <p className="mono-label text-[9px] text-pm-orange-text sm:text-xs">Quick quiz</p>
+            <h2 className="mt-0.5 font-display text-sm font-semibold leading-tight text-zinc-900 sm:mt-1 sm:text-2xl">What are you in the mood for?</h2>
             {!qCuisine && (
-              <div className="mt-5 grid flex-1 grid-cols-2 gap-3">
-                {topCuisines.map((c) => (
+              <div className="mt-2 grid flex-1 grid-cols-2 gap-1.5 sm:mt-5 sm:gap-3">
+                {Object.keys(QUIZ_CUISINES).map((c) => (
                   <button
                     key={c}
                     type="button"
                     onClick={() => setQCuisine(c)}
-                    className="min-h-11 rounded-2xl bg-pm-orange-tint px-3 font-display text-lg font-semibold text-zinc-900 transition-colors hover:bg-pm-orange hover:text-white focus-visible:outline-2 focus-visible:outline-pm-orange"
+                    className="min-h-11 rounded-xl bg-pm-orange-tint px-1 font-display text-xs font-semibold leading-tight sm:rounded-2xl sm:px-3 sm:text-lg text-zinc-900 transition-colors hover:bg-pm-orange hover:text-white focus-visible:outline-2 focus-visible:outline-pm-orange"
                   >
                     {c}
                   </button>
@@ -267,14 +276,14 @@ export default function DiscoverSplitDraft() {
             )}
             {qCuisine && !qPrice && (
               <>
-                <p className="mt-4 text-sm text-pm-grey-text">{qCuisine}. How much do you want to spend?</p>
-                <div className="mt-4 grid flex-1 grid-cols-2 gap-3">
+                <p className="mt-2 text-[11px] leading-tight text-pm-grey-text sm:mt-4 sm:text-sm">{qCuisine}. How much do you want to spend?</p>
+                <div className="mt-2 grid flex-1 grid-cols-1 gap-1.5 sm:mt-4 sm:gap-3">
                   {PRICES.map((p) => (
                     <button
                       key={p}
                       type="button"
                       onClick={() => setQPrice(p)}
-                      className="min-h-11 rounded-2xl bg-pm-orange-tint font-mono text-lg text-zinc-900 transition-colors hover:bg-pm-orange hover:text-white focus-visible:outline-2 focus-visible:outline-pm-orange"
+                      className="min-h-11 rounded-xl bg-pm-orange-tint font-mono text-sm sm:rounded-2xl sm:text-lg text-zinc-900 transition-colors hover:bg-pm-orange hover:text-white focus-visible:outline-2 focus-visible:outline-pm-orange"
                     >
                       {p}
                     </button>
@@ -284,16 +293,16 @@ export default function DiscoverSplitDraft() {
             )}
             {qCuisine && qPrice && (
               <>
-                <p className="mono-label mt-4 text-zinc-500">
+                <p className="mono-label mt-2 text-[9px] text-zinc-500 sm:mt-4 sm:text-xs">
                   Recommended · {qCuisine} · {qPrice}
                 </p>
-                <ul className="mt-2 flex flex-1 flex-col gap-2">
+                <ul className="mt-1.5 flex flex-1 flex-col gap-1 sm:gap-2">
                   {quizHits.length === 0 && <li className="text-sm text-pm-grey-text">Nothing matches. Try another price or widen the map.</li>}
                   {quizHits.map(({ r, mi }) => (
                     <li key={r.id}>
-                      <Link href={`/restaurant/${r.id}`} className="flex min-h-11 items-center justify-between gap-3 rounded-xl bg-[#F7F4EC] px-3 py-2 focus-visible:outline-2 focus-visible:outline-pm-orange">
-                        <span className="truncate font-display font-semibold text-zinc-900">{r.name}</span>
-                        <span className="mono-label shrink-0 text-pm-orange-text">{label(r)} · {mi.toFixed(1)} mi</span>
+                      <Link href={`/restaurant/${r.id}`} className="flex min-h-11 flex-col justify-center rounded-lg bg-[#F7F4EC] px-2 py-1 focus-visible:outline-2 focus-visible:outline-pm-orange sm:flex-row sm:items-center sm:justify-between sm:gap-3 sm:rounded-xl sm:px-3 sm:py-2">
+                        <span className="truncate font-display text-[11px] font-semibold leading-tight text-zinc-900 sm:text-base">{r.name}</span>
+                        <span className="mono-label shrink-0 text-[9px] text-pm-orange-text sm:text-xs">{label(r)} · {mi.toFixed(1)} mi</span>
                       </Link>
                     </li>
                   ))}
@@ -307,19 +316,20 @@ export default function DiscoverSplitDraft() {
                   setQCuisine(null);
                   setQPrice(null);
                 }}
-                className="mono-label mt-3 min-h-11 self-start text-pm-orange-text underline"
+                className="mono-label mt-1 min-h-11 self-start text-[10px] text-pm-orange-text underline sm:text-xs"
               >
                 Start over
               </button>
             )}
+            </div>
           </div>
 
-          <div className="flex flex-col gap-3">
+          <div className="flex flex-col gap-2 sm:gap-3">
             <div ref={mapEl} className="aspect-square w-full overflow-hidden rounded-2xl bg-[#191c22]" aria-label="Map of restaurants near you" />
-            <div className="rounded-2xl bg-white px-4 py-2">
-              <div className="flex items-baseline justify-between">
-                <label htmlFor="radius" className="mono-label text-zinc-500">Reach</label>
-                <span className="font-mono text-sm text-zinc-900">{miles} mi · {near.length} places</span>
+            <div className="rounded-2xl bg-white px-2.5 py-1 sm:px-4 sm:py-2">
+              <div className="flex items-baseline justify-between gap-1">
+                <label htmlFor="radius" className="mono-label text-[9px] text-zinc-500 sm:text-xs">Reach</label>
+                <span className="font-mono text-[10px] text-zinc-900 sm:text-sm">{miles} mi</span>
               </div>
               <input id="radius" type="range" min={0.5} max={15} step={0.5} value={miles} onChange={(e) => setMiles(Number(e.target.value))} className="min-h-11 w-full accent-[var(--pm-orange)]" />
             </div>
