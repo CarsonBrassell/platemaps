@@ -38,6 +38,8 @@ const GROUPS: { key: string; label: string; line: string; cuisines: string[] }[]
   { key: "sweets", label: "Sweets & bakery", line: "Pastry, coffee, dessert", cuisines: ["Bakery & Desserts", "Coffee & Tea"] },
   { key: "med", label: "Mediterranean", line: "Mezze, kebabs, falafel", cuisines: ["Mediterranean", "Greek", "Vegetarian"] },
 ];
+const MAP_DOTS = 25; // individual dots only at or under this many places; above it the map shows heat
+const MAX_LABELS = 12;
 const PRICE_LABELS = ["$", "$$", "$$$", "$$$$"];
 
 const FLAVORS: Record<string, { label: string; cuisines: string[]; line: string }> = {
@@ -217,7 +219,7 @@ function DualRange({ min, max, lo, hi, onChange }: { min: number; max: number; l
 
 export default function DiscoverSplitDraft() {
   const [all, setAll] = useState<Row[]>([]);
-  const [miles, setMiles] = useState(3);
+  const [miles, setMiles] = useState(2);
   const [minePosts, setMinePosts] = useState<Post[]>([]);
   const [shown, setShown] = useState(12);
   // The funnel: swipe cravings -> price range + distance -> recommendations.
@@ -270,12 +272,27 @@ export default function DiscoverSplitDraft() {
     mapRef.current = map;
     map.on("load", () => {
       map.addSource(SRC, { type: "geojson", data: { type: "FeatureCollection", features: [] } });
+      // Density: soft orange blobs, brighter where more restaurants sit together.
+      map.addSource("ds-heat", { type: "geojson", data: { type: "FeatureCollection", features: [] } });
+      map.addLayer({
+        id: "ds-heat",
+        type: "heatmap",
+        source: "ds-heat",
+        paint: {
+          "heatmap-weight": ["get", "a"],
+          "heatmap-intensity": ["interpolate", ["linear"], ["zoom"], 9, 0.6, 14, 1.4],
+          "heatmap-radius": ["interpolate", ["linear"], ["zoom"], 9, 10, 12, 22, 15, 44],
+          "heatmap-opacity": 0.9,
+          "heatmap-color": ["interpolate", ["linear"], ["heatmap-density"], 0, "rgba(201,89,31,0)", 0.2, "rgba(201,89,31,0.35)", 0.5, "rgba(232,116,47,0.7)", 0.8, "rgba(255,178,122,0.9)", 1, "rgba(255,236,214,1)"],
+        },
+      });
       map.addLayer({ id: "ds-glow", type: "circle", source: SRC, paint: { "circle-radius": 9, "circle-color": "#c9591f", "circle-opacity": ["*", 0.28, ["get", "a"]], "circle-blur": 0.8 } });
       map.addLayer({ id: "ds-dot", type: "circle", source: SRC, paint: { "circle-radius": ["case", ["get", "liked"], 6.5, 4.5], "circle-color": ["case", ["get", "liked"], "#ffb27a", "#e8742f"], "circle-stroke-color": "#191c22", "circle-stroke-width": 1, "circle-opacity": ["get", "a"], "circle-stroke-opacity": ["get", "a"] } });
       map.addLayer({
         id: "ds-name",
         type: "symbol",
         source: SRC,
+        filter: ["==", ["get", "lab"], true],
         layout: {
           "text-field": ["get", "name"],
           "text-font": ["Spline Sans Mono Regular"],
@@ -322,24 +339,57 @@ export default function DiscoverSplitDraft() {
     [near, passed, liked, step, priceMin, priceMax, groupOf],
   );
 
+  const focusedRow = useMemo(() => near.find(({ r }) => r.id === focusId)?.r ?? null, [near, focusId]);
+  /* Dots only when few enough to read; otherwise the heat layer carries the count. With a list
+     focus over the cap, draw the focused place and its nearest neighbours so there is context. */
+  const mapDots = useMemo(() => {
+    if (mapRows.length <= MAP_DOTS) return mapRows;
+    if (step === "list" && focusedRow) {
+      return [...mapRows]
+        .sort((a, b) => milesBetween(focusedRow, a.r) - milesBetween(focusedRow, b.r))
+        .slice(0, 8);
+    }
+    return [];
+  }, [mapRows, step, focusedRow]);
+
   useEffect(() => {
     const map = mapRef.current;
     if (!map || !mapReady) return;
     (map.getSource(SRC) as GeoJSONSource).setData({
       type: "FeatureCollection",
-      features: mapRows.map(({ r }) => {
+      features: mapDots.map(({ r }, i) => {
         const g = r.cuisine ? groupOf.get(r.cuisine) : undefined;
         return {
           type: "Feature" as const,
-          properties: { name: r.name, q: quality(r), liked: !!g && liked.includes(g), a: g ? (fade[g] ?? 1) : 1 },
+          properties: { name: r.name, q: quality(r), lab: i < MAX_LABELS, liked: !!g && liked.includes(g), a: g ? (fade[g] ?? 1) : 1 },
           geometry: { type: "Point" as const, coordinates: [r.lng, r.lat] },
         };
       }),
     });
-  }, [mapRows, liked, groupOf, mapReady, fade]);
+    (map.getSource("ds-heat") as GeoJSONSource).setData({
+      type: "FeatureCollection",
+      features: near
+        .filter(({ r }) => {
+          const g = r.cuisine ? groupOf.get(r.cuisine) : undefined;
+          if (g && passed.includes(g)) return false;
+          if (step !== "deck" && (!g || !liked.includes(g))) return false;
+          return true;
+        })
+        .map(({ r }) => {
+          const g = r.cuisine ? groupOf.get(r.cuisine) : undefined;
+          return {
+            type: "Feature" as const,
+            properties: { a: g ? (fade[g] ?? 1) : 1 },
+            geometry: { type: "Point" as const, coordinates: [r.lng, r.lat] },
+          };
+        }),
+    });
+    // Heat is the main read when crowded and fades to a faint wash once real dots appear.
+    map.setPaintProperty("ds-heat", "heatmap-opacity", mapRows.length > MAP_DOTS ? 0.9 : 0.25);
+  }, [mapDots, mapRows.length, near, passed, liked, step, groupOf, mapReady, fade]);
 
   /* Green neon dot follows the list. */
-  const focused = useMemo(() => near.find(({ r }) => r.id === focusId)?.r ?? null, [near, focusId]);
+  const focused = focusedRow;
   useEffect(() => {
     const map = mapRef.current;
     if (!map || !mapReady) return;
@@ -481,7 +531,7 @@ export default function DiscoverSplitDraft() {
                     }}
                     className="mono-label min-h-11 rounded-full bg-pm-orange text-[11px] text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pm-orange sm:text-xs"
                   >
-                    Done · {mapRows.length} left
+                    Done · {mapRows.length} places
                   </button>
                 </div>
               )}
@@ -503,7 +553,7 @@ export default function DiscoverSplitDraft() {
             <div className="relative">
               <div ref={mapEl} className="aspect-square w-full overflow-hidden rounded-2xl bg-[#191c22]" aria-label="Map of restaurants near you" />
               <span className="mono-label pointer-events-none absolute left-1.5 top-1.5 rounded-full bg-[#191c22]/85 px-2 py-0.5 text-[9px] text-[#f3e0d3] sm:text-xs">
-                {mapRows.length} on map{near.length - mapRows.length > 0 ? ` · ${near.length - mapRows.length} removed` : ""}
+                {mapRows.length} places
               </span>
             </div>
             <div className="rounded-2xl bg-[#F7F4EC] px-2.5 py-1 sm:px-4 sm:py-2">
