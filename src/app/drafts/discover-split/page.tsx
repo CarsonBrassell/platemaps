@@ -321,10 +321,11 @@ export default function DiscoverSplitDraft() {
       const byZoom = (a: number, b: number, c: number, d: number) =>
         ["interpolate", ["linear"], ["zoom"], 9, a, 13, b, 15, c, 18, d] as unknown as number;
       const I = 1;
+      const K = 1.4; // the Map tab is a full screen; this one is a thumbnail, so its embers are drawn a little larger
       const lit = ["get", "liked"] as unknown as boolean;
-      map.addLayer({ id: "ds-glow", type: "circle", source: SRC, paint: { "circle-color": "#e8875a", "circle-blur": byZoom(2, 1.5, 1.15, 1), "circle-radius": byZoom(5 + 5 * I, 8 + 7 * I, 11 + 9 * I, 16 + 12 * I), "circle-opacity": ["*", 0.4 + 0.3 * I, ["get", "a"]] } });
-      map.addLayer({ id: "ds-inner", type: "circle", source: SRC, paint: { "circle-color": "#f0a06a", "circle-blur": byZoom(1.5, 1, 0.7, 0.6), "circle-radius": byZoom(2.5 + 2.5 * I, 4 + 3 * I, 5 + 4.5 * I, 7 + 5 * I), "circle-opacity": ["*", 0.8, ["get", "a"]] } });
-      map.addLayer({ id: "ds-dot", type: "circle", source: SRC, paint: { "circle-color": ["case", lit, "#ffb07a", "#d98a5f"], "circle-blur": byZoom(1.35, 0.65, 0.3, 0.18), "circle-radius": byZoom(1.8 + 1.6 * I, 2.4 + 2.4 * I, 3 + 3.4 * I, 4 + 4.5 * I), "circle-opacity": ["*", 0.95, ["get", "a"]] } });
+      map.addLayer({ id: "ds-glow", type: "circle", source: SRC, paint: { "circle-color": "#e8875a", "circle-blur": byZoom(2, 1.5, 1.15, 1), "circle-radius": byZoom(K * (5 + 5 * I), K * (8 + 7 * I), K * (11 + 9 * I), K * (16 + 12 * I)), "circle-opacity": ["*", 0.4 + 0.3 * I, ["get", "a"]] } });
+      map.addLayer({ id: "ds-inner", type: "circle", source: SRC, paint: { "circle-color": "#f0a06a", "circle-blur": byZoom(1.5, 1, 0.7, 0.6), "circle-radius": byZoom(K * (2.5 + 2.5 * I), K * (4 + 3 * I), K * (5 + 4.5 * I), K * (7 + 5 * I)), "circle-opacity": ["*", 0.8, ["get", "a"]] } });
+      map.addLayer({ id: "ds-dot", type: "circle", source: SRC, paint: { "circle-color": ["case", lit, "#ffb07a", "#d98a5f"], "circle-blur": byZoom(1.35, 0.65, 0.3, 0.18), "circle-radius": byZoom(K * (1.8 + 1.6 * I), K * (2.4 + 2.4 * I), K * (3 + 3.4 * I), K * (4 + 4.5 * I)), "circle-opacity": ["*", 0.95, ["get", "a"]] } });
       map.addLayer({
         id: "ds-name",
         type: "symbol",
@@ -576,7 +577,7 @@ export default function DiscoverSplitDraft() {
                   <button type="button" onClick={() => setExpanded(false)} className="mono-label absolute right-4 top-[max(1rem,env(safe-area-inset-top))] min-h-11 rounded-full bg-[#191c22]/90 px-5 text-[11px] text-[#f3e0d3] focus-visible:outline-2 focus-visible:outline-pm-orange">
                     Close map
                   </button>
-                  <span className="mono-label pointer-events-none absolute bottom-[max(1rem,env(safe-area-inset-bottom))] left-4 rounded-full bg-[#191c22]/85 px-3 py-1 text-[11px] text-[#f3e0d3]">{mapRows.length} places</span>
+                  <span className="mono-label pointer-events-none absolute bottom-[calc(max(1rem,env(safe-area-inset-bottom))+3rem)] left-4 rounded-full bg-[#191c22]/85 px-3 py-1 text-[11px] text-[#f3e0d3]">{mapRows.length} places</span>
                 </>
               )}
             </div>
@@ -584,7 +585,7 @@ export default function DiscoverSplitDraft() {
               <>
                 <button type="button" onClick={() => setExpanded(true)} aria-label="Expand map" className="absolute inset-0 rounded-2xl focus-visible:outline-2 focus-visible:outline-pm-orange" style={{ touchAction: "pan-y" }} />
                 <span className="mono-label pointer-events-none absolute left-2 top-2 rounded-full bg-[#191c22]/85 px-3 py-1 text-[11px] text-[#f3e0d3]">{mapRows.length} places</span>
-                <span className="mono-label pointer-events-none absolute bottom-2 left-2 rounded-full bg-[#191c22]/85 px-3 py-1 text-[11px] text-[#f3e0d3]">Tap to expand</span>
+                <span className="mono-label pointer-events-none absolute right-2 top-2 rounded-full bg-[#191c22]/85 px-3 py-1 text-[11px] text-[#f3e0d3]">Tap to expand</span>
               </>
             )}
           </div>
