@@ -16,7 +16,7 @@ import type { FlavorWheel } from "@/lib/flavorWheelSnapshots";
  */
 
 /** Bump when the formula (here or in the pool table) changes; it is part of the cache signature. */
-export const TRY_NEXT_VERSION = "tn6";
+export const TRY_NEXT_VERSION = "tn7";
 
 export const AX = "spicy,sweet,sour,salty,bitter,smoky,rich,crispy,meat,redmeat,poultry,seafood,rawfish,offal,sweetheat,dessert,citrus,funky,allium,cheese,lowslow,braised,brothy,warmspice,herbs,carbs,drinks,brunch,creamy,charred,fresh,fried,buttery,nutty,pickled,premium,fruity,greens,noodles,bread,cured".split(",");
 export const LABEL: Record<string, string> = { spicy: "Spicy", sweet: "Sweet", sour: "Sour", salty: "Salty", bitter: "Bitter", smoky: "Smoky", rich: "Rich", crispy: "Crispy", meat: "Meat", redmeat: "Red meat", poultry: "Poultry", seafood: "Seafood", rawfish: "Raw fish", offal: "Offal", sweetheat: "Sweet heat", dessert: "Dessert", citrus: "Citrus", funky: "Fermented", allium: "Garlic, onion", cheese: "Cheese", lowslow: "Low and slow", braised: "Braised", brothy: "Brothy", warmspice: "Warm spice", herbs: "Herbs", carbs: "Carbs", drinks: "Drinks", brunch: "Brunch", creamy: "Creamy", charred: "Charred", fresh: "Fresh, light", fried: "Fried", buttery: "Buttery", nutty: "Nutty", pickled: "Pickled, tangy", premium: "Premium", fruity: "Fruity", greens: "Greens", noodles: "Pasta, noodles", bread: "Bread, dough", cured: "Cured" };
@@ -27,6 +27,12 @@ const DSI = AX.indexOf("dessert");
 const SALT = AX.indexOf("salty");
 const DK = new Set(["drinks", "sweet", "bitter", "citrus", "fruity"]);
 export const isDr = (s: number[]) => s[DI] >= 7;
+/**
+ * How much a drink counts toward Sweet, Bitter, Citrus and Fruity on the wheel. At full weight a few
+ * matchas, a beer and a boba put Bitter second for someone with no bitter food at all (Calvin,
+ * 2026-12-11: "drinks should count for way less").
+ */
+const DRINK_W = 0.25;
 
 /**
  * No flavor counts past this on the dish scale. A rare flavor has a tiny spread across the pool, so a
@@ -136,7 +142,9 @@ export function wheelOf(plates: TryNextPlate[], wc: WheelConsts): { rows: WheelR
   const clip = (z: number) => Math.max(-2.5, Math.min(2.5, z)), c3 = (z: number) => Math.max(-3, Math.min(3, z));
   const z1 = (s: number[], a: number) => clip((cv(s[a], a) - wc.mu[a]) / wc.sd[a]);
   const z2 = (s: number[], a: number) => c3((z1(s, a) - wc.m1[a]) / wc.s1[a]);
-  const ZF = (s: number[], a: number) => (isDr(s) && !DK.has(AX[a]) ? 0 : z2(s, a) - wc.m2[a]);
+  /* A drink counts DRINK_W on the flavors it shares with food, and in full only on Drinks itself. */
+  const dw = (s: number[], a: number) => (!isDr(s) || a === DI ? 1 : DK.has(AX[a]) ? DRINK_W : 0);
+  const ZF = (s: number[], a: number) => dw(s, a) * (z2(s, a) - wc.m2[a]);
   const rows: WheelRow[] = plates.map((m) => {
     const R = m.adj !== undefined && m.adj !== null ? m.adj : m.rating;
     const w = R == null ? 0.8 : R >= 94 ? Math.min(1.5, 1.3 + ((R - 94) / 2) * 0.2) : R >= 80 ? 1 + ((R - 80) / 14) * 0.3 : R >= 70 ? 0.7 + ((R - 70) / 10) * 0.3 : R >= 60 ? 0.4 + ((R - 60) / 10) * 0.3 : Math.max(-1, -(60 - R) / 20);
@@ -146,7 +154,7 @@ export function wheelOf(plates: TryNextPlate[], wc: WheelConsts): { rows: WheelR
   const res: [string, number, number][] = AX.filter((x) => x !== "salty").map((id) => {
     const k = AX.indexOf(id);
     const nu = rows.reduce((s, x) => s + x.e * ZF(x.s, k), 0) / den;
-    const e2 = rows.filter((x) => DK.has(id) || !isDr(x.s)).reduce((s, x) => s + x.e * x.e, 0);
+    const e2 = rows.reduce((s, x) => s + Math.pow(x.e * dw(x.s, k), 2), 0);
     return [LABEL[id], +nu.toFixed(2), +((nu * den) / Math.sqrt(e2 * wc.v2[k])).toFixed(2)];
   });
   return { rows, res };
