@@ -53,7 +53,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Filling up",
     rating: 4.3,
     reviewCount: 2302,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/ou-SLE6-X5JwF85vK9fGyg/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/ballast-point-brewing-san-diego-4",
   },
   {
@@ -71,7 +70,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "No wait",
     rating: 4.1,
     reviewCount: 1966,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/lAP5b_493VWmZkrpDw6tPg/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/landinis-pizzeria-san-diego-2",
   },
   {
@@ -89,7 +87,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "No wait",
     rating: 4.2,
     reviewCount: 1600,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/fe5pu_jtnwF6d7NhQojgKg/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/the-waterfront-bar-and-grill-san-diego",
   },
   {
@@ -107,7 +104,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "No wait",
     rating: 4,
     reviewCount: 4078,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/yhT6V2ib1ijBK_rYGHWiOw/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/coasterra-san-diego",
   },
   {
@@ -125,7 +121,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "No wait",
     rating: 4.4,
     reviewCount: 3801,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/66ULeJVvi7KJtMjccqwejw/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/buona-forchetta-san-diego-9",
   },
   {
@@ -143,7 +138,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "No wait",
     rating: 4.2,
     reviewCount: 3420,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/pQRtjIg9fB8pmdAUmZog9g/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/true-food-kitchen-san-diego-8",
   },
   {
@@ -161,7 +155,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Filling up",
     rating: 4.4,
     reviewCount: 4821,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/AzzoUI0KQTmuFzZUj4dJwA/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/sushi-ota-san-diego",
   },
   {
@@ -179,7 +172,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Filling up",
     rating: 4.2,
     reviewCount: 3009,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/cjgaqY-LJ9WYqBlDXaFGog/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/pacific-beach-fish-shop-san-diego",
   },
   {
@@ -197,7 +189,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "No wait",
     rating: 4.4,
     reviewCount: 2774,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/6VXw6QIi-SVn4p4kEubr7A/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/costa-brava-san-diego",
   },
   {
@@ -215,7 +206,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "No wait",
     rating: 4,
     reviewCount: 3261,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/rEqOgzsbMDmxVaHjVDpYgQ/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/corvette-diner-san-diego",
   },
   {
@@ -233,7 +223,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "No wait",
     rating: 4,
     reviewCount: 3155,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/GmywGxI-ZiIqeFPTT5bC4g/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/tom-hams-lighthouse-san-diego",
   },
   {
@@ -251,7 +240,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Busy right now",
     rating: 4.2,
     reviewCount: 2969,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/Y0O0ZUUieK2ZOfZN7KLkxg/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/mitchs-seafood-san-diego-2",
   },
   {
@@ -269,7 +257,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "No wait",
     rating: 4,
     reviewCount: 3548,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/cpYbEYfS2lfiMcmY_bpuHA/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/breakfast-republic-san-diego",
   },
   {
@@ -288,7 +275,6 @@ export const restaurants: Restaurant[] = [
     rating: 4.5,
     reviewCount: 3485,
     trending: true,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/FaxSyF34xQBKdm-Dp5cB8A/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/bahn-thai-san-diego",
   },
   {
@@ -307,7 +293,6 @@ export const restaurants: Restaurant[] = [
     rating: 4.5,
     reviewCount: 2447,
     trending: true,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/hcCqY_jy40usX4Q1OxGxvg/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/plumeria-san-diego-2",
   },
   {
@@ -325,7 +310,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "No wait",
     rating: 4.3,
     reviewCount: 7053,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/GOmrMWpmhI_zE54PJ_OMJg/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/tacos-el-gordo-chula-vista-6",
   },
   {
@@ -343,7 +327,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "No wait",
     rating: 4,
     reviewCount: 1226,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/xYCHkWXbeKoyF6Pcmi0m8g/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/farmers-table-chula-vista-chula-vista",
   },
   {
@@ -361,7 +344,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Busy right now",
     rating: 4.4,
     reviewCount: 1120,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/3FLpFWRndE7UoXpr3vhiLQ/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/italianissimo-trattoria-chula-vista",
   },
   {
@@ -379,7 +361,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Seated quickly",
     rating: 3.9,
     reviewCount: 4069,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/djrakTvyUS_hkRemviHSAQ/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/farmers-table-la-mesa-2",
   },
   {
@@ -397,7 +378,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Seated quickly",
     rating: 4.3,
     reviewCount: 3474,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/mg9ZrnIXCzOetdHzhsUQ8w/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/cali-bbq-spring-valley",
   },
   {
@@ -415,7 +395,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Filling up",
     rating: 4.2,
     reviewCount: 3037,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/5KWkWM6wJBF2hT0EN9JFRw/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/banbu-sushi-bar-and-grill-la-mesa",
   },
   {
@@ -433,7 +412,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Seated quickly",
     rating: 4.4,
     reviewCount: 8958,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/LckucQVysB2stQW09EWTmQ/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/snooze-an-a-m-eatery-san-diego-12",
   },
   {
@@ -451,7 +429,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "No wait",
     rating: 4.1,
     reviewCount: 8923,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/DUxnbAIqsyGt1efRSWXs1g/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/hash-house-a-go-go-san-diego",
   },
   {
@@ -469,7 +446,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Busy right now",
     rating: 4.4,
     reviewCount: 4944,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/zMJOBf8EshdpKT3cBGiBFA/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/bronx-pizza-san-diego",
   },
   {
@@ -487,7 +463,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "No wait",
     rating: 4.2,
     reviewCount: 5307,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/qJrTQAAHMGd3cTnyWSE0Yw/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/the-cottage-la-jolla-la-jolla",
   },
   {
@@ -505,7 +480,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Busy right now",
     rating: 4.1,
     reviewCount: 4030,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/6EAS55xRwHUf3O777LRgEw/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/dukes-la-jolla-la-jolla",
   },
   {
@@ -523,7 +497,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "No wait",
     rating: 4.2,
     reviewCount: 3986,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/46QbiE4K1va0xdA3JfUASA/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/puesto-la-jolla-la-jolla-5",
   },
   {
@@ -541,7 +514,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "No wait",
     rating: 4.1,
     reviewCount: 2996,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/TauzLDOx74ped6UBimD_KQ/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/jakes-del-mar-2",
   },
   {
@@ -559,7 +531,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "No wait",
     rating: 4.2,
     reviewCount: 2517,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/EYtRbZv-LsztN8YPMk7-eA/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/urban-plates-san-diego",
   },
   {
@@ -577,7 +548,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Filling up",
     rating: 4.2,
     reviewCount: 1520,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/b15m0myivJju3nstRMid9g/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/board-and-brew-del-mar-del-mar",
   },
   {
@@ -595,7 +565,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "No wait",
     rating: 4,
     reviewCount: 3607,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/subrUDnD_7ldYHqKECUIPw/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/gen-korean-bbq-house-san-diego-4",
   },
   {
@@ -613,7 +582,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Seated quickly",
     rating: 4.4,
     reviewCount: 2727,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/hxHaha-lQIjYx9iJANe1yg/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/little-sakana-all-you-can-eat-sushi-san-diego-3",
   },
   {
@@ -631,7 +599,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Seated quickly",
     rating: 4.2,
     reviewCount: 2530,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/s6lfJ-c834T5DUMrJAD8Mw/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/abbeys-real-texas-bbq-san-diego-4",
   },
   {
@@ -650,7 +617,6 @@ export const restaurants: Restaurant[] = [
     rating: 4.5,
     reviewCount: 927,
     trending: true,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/yF878J19FPbkJIvDdeojlA/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/janets-montana-cafe-alpine",
   },
   {
@@ -668,7 +634,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Filling up",
     rating: 4.2,
     reviewCount: 487,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/Mv3Dy7z-Cs5S0SGuILQ5RQ/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/panda-machi-alpine",
   },
   {
@@ -686,7 +651,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "No wait",
     rating: 4.1,
     reviewCount: 392,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/absxTuo2qPvzo0EWSurBLQ/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/mediterraneo-alpine",
   },
   {
@@ -704,7 +668,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "No wait",
     rating: 4.1,
     reviewCount: 3159,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/MzpJ2ym8Mw3kOrLdn79J_w/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/hodads-san-diego-8",
   },
   {
@@ -722,7 +685,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Filling up",
     rating: 4.1,
     reviewCount: 1666,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/yIKhoEftmA37GykTMWpm8Q/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/tacos-el-gordo-san-diego-7",
   },
   {
@@ -740,7 +702,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "No wait",
     rating: 4.2,
     reviewCount: 1462,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/iqj5ffSqDKB8Ay2RkK2Vpw/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/izakaya-masa-san-diego",
   },
   {
@@ -758,7 +719,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Busy right now",
     rating: 4.2,
     reviewCount: 2905,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/5gpy6hXlxSvvck0OeohXFQ/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/queenstown-public-house-san-diego",
   },
   {
@@ -776,7 +736,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Busy right now",
     rating: 3.5,
     reviewCount: 1982,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/b-2bPwdcOjv9zLTOseUSrA/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/el-indio-mexican-restaurant-san-diego-3",
   },
   {
@@ -794,7 +753,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "No wait",
     rating: 4.2,
     reviewCount: 1499,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/gj0b9CwEh0Klt2N7vtuZDQ/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/isola-pizza-bar-san-diego",
   },
   {
@@ -812,7 +770,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "No wait",
     rating: 3.7,
     reviewCount: 1105,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/D7DB12WTq-_y8SmTSvPvqw/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/bandar-restaurant-san-diego-5",
   },
   {
@@ -830,7 +787,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Filling up",
     rating: 4.2,
     reviewCount: 1080,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/-cKZU2aVOKCZPvdlKZr53Q/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/prince-street-pizza-san-diego",
   },
   {
@@ -848,7 +804,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Busy right now",
     rating: 4.3,
     reviewCount: 1028,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/bnhfti4d4ifaBxwY-MsOgw/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/garage-buona-forchetta-coronado-2",
   },
   {
@@ -866,7 +821,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Seated quickly",
     rating: 4,
     reviewCount: 1019,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/Thw8AUNCdH09jLXuuBKlUQ/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/coco-maya-san-diego",
   },
   {
@@ -884,7 +838,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Filling up",
     rating: 3.7,
     reviewCount: 989,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/vOUzfPDFEc4pkB8CphF-nQ/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/city-cruises-san-diego",
   },
   {
@@ -902,7 +855,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Busy right now",
     rating: 4.1,
     reviewCount: 974,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/7jX9KecPYqXJ50U65jwTog/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/turf-supper-club-san-diego",
   },
   {
@@ -920,7 +872,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Seated quickly",
     rating: 3.9,
     reviewCount: 832,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/azSAytfl1-K-P7qtJbr6iA/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/the-nolen-san-diego-3",
   },
   {
@@ -938,7 +889,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Busy right now",
     rating: 4.2,
     reviewCount: 793,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/FzSESrWrZCbN7fMUHOIdhQ/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/la-fachada-san-diego",
   },
   {
@@ -956,7 +906,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Filling up",
     rating: 4.1,
     reviewCount: 693,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/eBJWJZ6yM1vHmJBakxTISg/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/influx-san-diego",
   },
   {
@@ -974,7 +923,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Seated quickly",
     rating: 3.7,
     reviewCount: 687,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/YsT91BqeX4NEjqkbhEwJpA/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/alberts-restaurant-san-diego",
   },
   {
@@ -992,7 +940,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "No wait",
     rating: 4.3,
     reviewCount: 631,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/qX477jiePMO3KWo60JOW6A/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/counterpoint-san-diego",
   },
   {
@@ -1010,7 +957,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Busy right now",
     rating: 4.4,
     reviewCount: 619,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/SSX3_ftzVjbKlyHI6Dtkhw/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/the-regal-beagle-san-diego-2",
   },
   {
@@ -1028,7 +974,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "No wait",
     rating: 4,
     reviewCount: 559,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/WpSItwMxkbrXrUivu5HsoQ/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/crown-bistro-coronado",
   },
   {
@@ -1046,7 +991,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Filling up",
     rating: 3.8,
     reviewCount: 553,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/lyp5CCYeqLhYaqsFYvFz7g/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/top-of-the-hyatt-san-diego",
   },
   {
@@ -1064,7 +1008,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Seated quickly",
     rating: 4.1,
     reviewCount: 526,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/gi6ZlWyEkmfEYv29tLRWAQ/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/nunus-tavern-san-diego",
   },
   {
@@ -1082,7 +1025,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Busy right now",
     rating: 4.4,
     reviewCount: 519,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/FLIZ_JO5PfgiFg8JiH4BDw/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/sovereign-modern-thai-cuisine-san-diego",
   },
   {
@@ -1100,7 +1042,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Busy right now",
     rating: 3.7,
     reviewCount: 516,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/7OGLzUbvCJmr9VKDlLoGFQ/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/valentines-mexican-food-san-diego-6",
   },
   {
@@ -1118,7 +1059,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "No wait",
     rating: 3.8,
     reviewCount: 606,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/YWWXawRrTx1dgPZMMiJsrQ/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/las-brasas-taco-shop-san-diego-2",
   },
   {
@@ -1136,7 +1076,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "No wait",
     rating: 4.2,
     reviewCount: 575,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/0hWkf6zYrv06FfWLY1ygBA/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/wine-vault-and-bistro-san-diego",
   },
   {
@@ -1154,7 +1093,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Busy right now",
     rating: 3.8,
     reviewCount: 1402,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/1fvqVzWrS2JePJs3-U2q9g/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/west-coast-tavern-san-diego",
   },
   {
@@ -1172,7 +1110,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "No wait",
     rating: 3.9,
     reviewCount: 927,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/NgbHkH50kr-FOPgjzV06fw/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/cosmopolitan-hotel-and-restaurant-san-diego",
   },
   {
@@ -1190,7 +1127,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Filling up",
     rating: 4.2,
     reviewCount: 659,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/q8Xb14-FX3rGGBVl3JqEVA/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/the-friendly-tavern-san-diego",
   },
   {
@@ -1208,7 +1144,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "No wait",
     rating: 4.1,
     reviewCount: 658,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/NT_1sBw-zQVJ5kZ5rF1qkA/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/tahona-san-diego",
   },
   {
@@ -1226,7 +1161,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Filling up",
     rating: 4.2,
     reviewCount: 581,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/GSwGU7hPy-Sn04S9MFR6aw/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/hillcrest-brewing-company-san-diego",
   },
   {
@@ -1245,7 +1179,6 @@ export const restaurants: Restaurant[] = [
     rating: 4.6,
     reviewCount: 579,
     trending: true,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/9bQlU9p8lxt8LgkPv0GLMA/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/el-tianguis-san-diego",
   },
   {
@@ -1263,7 +1196,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "No wait",
     rating: 4.1,
     reviewCount: 542,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/hI2PugptzRbF8s6ImUA7Jg/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/the-huddle-san-diego",
   },
   {
@@ -1281,7 +1213,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "No wait",
     rating: 3.8,
     reviewCount: 524,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/YGK0lCl3po2YH2k8zjBdMg/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/phils-bbq-san-diego-10",
   },
   {
@@ -1299,7 +1230,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "No wait",
     rating: 3.5,
     reviewCount: 512,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/777mwvJ4a902z9PIMzLYgQ/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/brickyard-coffee-and-tea-san-diego",
   },
   {
@@ -1317,7 +1247,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "No wait",
     rating: 3.8,
     reviewCount: 1639,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/Bg98MoA-VRImuqyOtTz7jA/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/nobu-san-diego-san-diego-3",
   },
   {
@@ -1335,7 +1264,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Filling up",
     rating: 4.2,
     reviewCount: 799,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/cFpW2cMyxBt3DZFXfDTY1w/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/provisional-kitchen-san-diego",
   },
   {
@@ -1354,7 +1282,6 @@ export const restaurants: Restaurant[] = [
     rating: 4.6,
     reviewCount: 677,
     trending: true,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/c82dCf4e-Ebn8r4HmlUxJQ/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/poki-one-n-half-san-diego-5",
   },
   {
@@ -1372,7 +1299,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "No wait",
     rating: 4.4,
     reviewCount: 502,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/Wg1qfJyPML3VyCxLe29EMQ/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/daddys-hot-dogs-san-diego",
   },
   {
@@ -1391,7 +1317,6 @@ export const restaurants: Restaurant[] = [
     rating: 4.6,
     reviewCount: 489,
     trending: true,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/dF-rTJpmki0m1cu6Eog5tw/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/tapas-and-beers-san-diego",
   },
   {
@@ -1409,7 +1334,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Filling up",
     rating: 3.7,
     reviewCount: 3538,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/IXhLnAqpqHfyCVTrNucJOg/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/the-fish-market-san-diego-san-diego-2",
   },
   {
@@ -1427,7 +1351,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "No wait",
     rating: 4.1,
     reviewCount: 2483,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/Oti_rPzIiBQBXgUTYrmZQA/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/bluewater-grill-coronado",
   },
   {
@@ -1445,7 +1368,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Busy right now",
     rating: 4.2,
     reviewCount: 2467,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/mDtaqm2E43CTiwXqG1BSyA/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/kettner-exchange-san-diego",
   },
   {
@@ -1463,7 +1385,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "No wait",
     rating: 3.8,
     reviewCount: 1839,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/E96DV7bJOS7atzPfDbquWg/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/seneca-san-diego-3",
   },
   {
@@ -1481,7 +1402,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Filling up",
     rating: 4.1,
     reviewCount: 1719,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/STCXbBOSuLTU5_8uQDC2SA/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/gaslamp-breakfast-company-san-diego-2",
   },
   {
@@ -1499,7 +1419,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Seated quickly",
     rating: 3.9,
     reviewCount: 1330,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/KCS_Kw-zgYLyFoI-0H4nPw/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/punch-bowl-social-san-diego-2",
   },
   {
@@ -1517,7 +1436,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Busy right now",
     rating: 4.2,
     reviewCount: 1156,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/m_ctutHgEBUVW4zmcyoabA/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/the-field-irish-pub-san-diego",
   },
   {
@@ -1535,7 +1453,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Busy right now",
     rating: 4.3,
     reviewCount: 1022,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/KTrzlZ01tJwKdw8dcIMdDQ/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/luckys-lunch-counter-san-diego",
   },
   {
@@ -1553,7 +1470,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Filling up",
     rating: 4.4,
     reviewCount: 1018,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/tSLXasGG2wDBzo6IShR4yg/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/the-balboa-san-diego",
   },
   {
@@ -1571,7 +1487,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Busy right now",
     rating: 4.3,
     reviewCount: 1012,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/2GYEh2ywUVUOck2ZTSHB4w/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/callie-san-diego-3",
   },
   {
@@ -1589,7 +1504,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "No wait",
     rating: 3.6,
     reviewCount: 1001,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/ClFHrgeN8ZJPN_TVBHZaTg/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/village-pizzeria-coronado-7",
   },
   {
@@ -1607,7 +1521,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "No wait",
     rating: 3.8,
     reviewCount: 984,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/IM_iDPftTi3J4gyNWY1wqg/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/carnitas-snack-shack-embarcadero-san-diego-5",
   },
   {
@@ -1625,7 +1538,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "No wait",
     rating: 3.8,
     reviewCount: 8975,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/ZgyOG8gLQ_5TJsA3-dObXg/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/lucha-libre-san-diego-5",
   },
   {
@@ -1643,7 +1555,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "No wait",
     rating: 4.2,
     reviewCount: 4514,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/NkIM8FixDg0ysbHbyzVZWw/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/blue-water-san-diego-2",
   },
   {
@@ -1661,7 +1572,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Filling up",
     rating: 3.5,
     reviewCount: 4232,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/dvkzgABJIPf5RHtx4FR0eA/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/old-town-mexican-cafe-san-diego",
   },
   {
@@ -1679,7 +1589,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Seated quickly",
     rating: 3.9,
     reviewCount: 3669,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/DJcK7WcJvLhhGeT--i9zgg/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/the-prado-san-diego-2",
   },
   {
@@ -1697,7 +1606,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Filling up",
     rating: 3.9,
     reviewCount: 3119,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/XMnqTGzjRhmiBKYKxE8orw/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/underbelly-san-diego",
   },
   {
@@ -1715,7 +1623,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Filling up",
     rating: 3.7,
     reviewCount: 3074,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/45JwKwamFLyArMQNYm5zIw/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/casa-de-reyes-san-diego",
   },
   {
@@ -1733,7 +1640,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "No wait",
     rating: 4.1,
     reviewCount: 3006,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/lPlKBT94m1bF3-O3kw7L-w/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/buon-appetito-san-diego",
   },
   {
@@ -1751,7 +1657,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Filling up",
     rating: 4,
     reviewCount: 2631,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/BODYDmFSgO3TaQFT8tXXog/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/old-town-tequila-factory-san-diego-3",
   },
   {
@@ -1769,7 +1674,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "No wait",
     rating: 3.8,
     reviewCount: 2399,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/4TwgCRaY6cKYRXseMtS4SA/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/rockin-baja-lobster-coastal-cantina-san-diego-3",
   },
   {
@@ -1787,7 +1691,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Seated quickly",
     rating: 4.1,
     reviewCount: 2253,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/RmZcFbreJzihbEJsBwUrKg/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/the-waffle-spot-san-diego-3",
   },
   {
@@ -1805,7 +1708,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "No wait",
     rating: 4.2,
     reviewCount: 2243,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/UJXxK6kleiqjhSmniSsWTw/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/parkhouse-eatery-san-diego",
   },
   {
@@ -1823,7 +1725,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Busy right now",
     rating: 3.9,
     reviewCount: 2216,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/MnGlG7Uj6NOFTbqzZhj_0Q/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/brigantine-portside-pier-san-diego",
   },
   {
@@ -1842,7 +1743,6 @@ export const restaurants: Restaurant[] = [
     rating: 4.7,
     reviewCount: 2052,
     trending: true,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/NoOzjb-e_6u9nubdgTDbfQ/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/siamo-napoli-san-diego-2",
   },
   {
@@ -1861,7 +1761,6 @@ export const restaurants: Restaurant[] = [
     rating: 4.5,
     reviewCount: 1941,
     trending: true,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/8pgEtHhE8RDpVpjx2L6NTg/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/petes-seafood-and-sandwich-san-diego",
   },
   {
@@ -1879,7 +1778,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Filling up",
     rating: 4.1,
     reviewCount: 1865,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/uBUWBDUdH5cGbmU6Za4F4A/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/madison-san-diego-8",
   },
   {
@@ -1897,7 +1795,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "No wait",
     rating: 4.3,
     reviewCount: 1826,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/Hhu_N4FyuZ1RUYgFBHWWFQ/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/caff%C3%A8-calabria-san-diego-5",
   },
   {
@@ -1915,7 +1812,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "No wait",
     rating: 3.9,
     reviewCount: 1720,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/ffGYJ1fbvSvwV2JLt5j1qw/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/kings-fish-house-mission-valley-san-diego",
   },
   {
@@ -1933,7 +1829,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "No wait",
     rating: 4.3,
     reviewCount: 1867,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/O4Ii1yLX9RTp4HN5Tua6og/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/vin-de-syrah-san-diego",
   },
   {
@@ -1951,7 +1846,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Busy right now",
     rating: 3.7,
     reviewCount: 1705,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/1W3RfBvWw82ym7HylJOhmQ/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/colimas-mexican-grill-san-diego",
   },
   {
@@ -1969,7 +1863,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Filling up",
     rating: 4.3,
     reviewCount: 1639,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/5zieh0AfevIwjj6gDIn6gw/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/trust-san-diego",
   },
   {
@@ -1987,7 +1880,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Filling up",
     rating: 4.1,
     reviewCount: 1633,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/kBOE1JDq94-0OY65OCzg3A/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/leftys-chicago-pizzeria-san-diego-3",
   },
   {
@@ -2005,7 +1897,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Filling up",
     rating: 4.3,
     reviewCount: 1625,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/vQ8fLaAfjtZnyOytUwrbrQ/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/pho-hoa-san-diego",
   },
   {
@@ -2023,7 +1914,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "No wait",
     rating: 4.1,
     reviewCount: 1515,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/z1sdM-AhLETU7uzG5A-O1g/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/blind-lady-ale-house-san-diego",
   },
   {
@@ -2042,7 +1932,6 @@ export const restaurants: Restaurant[] = [
     rating: 4.5,
     reviewCount: 1479,
     trending: true,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/WU7M1DWszGrESmP_8N9xrg/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/la-vecindad-neighborhood-tacos-san-diego-2",
   },
   {
@@ -2060,7 +1949,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "No wait",
     rating: 4,
     reviewCount: 1348,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/OIu0zzEi3wAKMNKEqNRpMw/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/pizzeria-luigi-san-diego-2",
   },
   {
@@ -2078,7 +1966,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "No wait",
     rating: 4.3,
     reviewCount: 1203,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/ua2cBLEj4IzQEB1yJhR9bw/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/grand-ole-bbq-y-asado-san-diego-4",
   },
   {
@@ -2096,7 +1983,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Seated quickly",
     rating: 3.8,
     reviewCount: 774,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/XBvTc-_pvCfeeLofmCDlwg/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/american-junkie-san-diego",
   },
   {
@@ -2114,7 +2000,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "No wait",
     rating: 4.3,
     reviewCount: 701,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/ItQ2Ik-vSjkKxgeV7l-D8w/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/kingfisher-san-diego",
   },
   {
@@ -2132,7 +2017,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Busy right now",
     rating: 4,
     reviewCount: 694,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/WSPGIPZimJAsOGP0owVNqw/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/thai-time-north-park-san-diego",
   },
   {
@@ -2151,7 +2035,6 @@ export const restaurants: Restaurant[] = [
     rating: 4.5,
     reviewCount: 443,
     trending: true,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/55D_zgVA_0pqFQ4rTe-75A/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/villain-s-brewing-san-diego",
   },
   {
@@ -2169,7 +2052,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "No wait",
     rating: 4.6,
     reviewCount: 389,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/pjAF6NeCIFTBfARRDvMh2A/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/la-bonne-table-san-diego",
   },
   {
@@ -2187,7 +2069,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Busy right now",
     rating: 3.9,
     reviewCount: 977,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/CIBviyW-g1eAZ0FDLdMxDw/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/lestats-on-park-san-diego",
   },
   {
@@ -2205,7 +2086,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Seated quickly",
     rating: 4.2,
     reviewCount: 5139,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/w2X-TdmmGsRLcu5W-FlzOg/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/great-maple-san-diego-5",
   },
   {
@@ -2223,7 +2103,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "No wait",
     rating: 4.4,
     reviewCount: 4928,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/VCazwsEKxqMmlRQvbqwgBg/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/cucina-urbana-san-diego-4",
   },
   {
@@ -2241,7 +2120,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "No wait",
     rating: 4.4,
     reviewCount: 3615,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/OhZXVgOO-hfWKNegZUh4wA/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/azuki-sushi-san-diego-2",
   },
   {
@@ -2259,7 +2137,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Filling up",
     rating: 4,
     reviewCount: 3127,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/lGhebOP5IvdBlhcVBF_utw/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/lazy-dog-restaurant-and-bar-san-diego-2",
   },
   {
@@ -2277,7 +2154,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "No wait",
     rating: 4,
     reviewCount: 3029,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/oKKE_N3l03_N4TAGmJLk8Q/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/mister-as-san-diego",
   },
   {
@@ -2295,7 +2171,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Seated quickly",
     rating: 3.8,
     reviewCount: 2871,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/sqkY-9Shs27pIUIZXWuHUQ/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/el-zarape-restaurant-san-diego-4",
   },
   {
@@ -2313,7 +2188,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Filling up",
     rating: 4.1,
     reviewCount: 2394,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/bg3Nx_f34R0B9ptdPjr-zw/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/the-mission-north-park-san-diego",
   },
   {
@@ -2331,7 +2205,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Filling up",
     rating: 4.3,
     reviewCount: 2376,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/vxFOSjKPotaiehXrbOIOeg/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/encontro-north-park-san-diego",
   },
   {
@@ -2349,7 +2222,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "No wait",
     rating: 4.2,
     reviewCount: 2352,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/s0Z9Zic1xLzty6BXXAGsgg/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/city-tacos-san-diego",
   },
   {
@@ -2367,7 +2239,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Filling up",
     rating: 4.2,
     reviewCount: 2230,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/GK8uyV4tuzwMAnCH-fZ3Gw/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/oscars-mexican-seafood-san-diego-6",
   },
   {
@@ -2385,7 +2256,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "No wait",
     rating: 3.9,
     reviewCount: 2168,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/UecMh705sVVWB6hvKP8ogA/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/underbelly-san-diego-12",
   },
   {
@@ -2403,7 +2273,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Filling up",
     rating: 4.4,
     reviewCount: 2137,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/f3lB66Xc8NmaR1m-KOZEvw/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/the-kebab-shop-san-diego-5",
   },
   {
@@ -2421,7 +2290,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Busy right now",
     rating: 4.1,
     reviewCount: 1927,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/m6QqFvbD_3LU5E3JXeKgdA/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/the-smoking-goat-san-diego",
   },
   {
@@ -2439,7 +2307,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "No wait",
     rating: 4.3,
     reviewCount: 1899,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/m6Ku0JLuwr8Kb8zAwJ39Uw/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/baja-bettys-san-diego",
   },
   {
@@ -2457,7 +2324,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Seated quickly",
     rating: 4,
     reviewCount: 1889,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/haxtmeNLI44BQ1S7KVNdFQ/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/evolution-fast-food-san-diego",
   },
   {
@@ -2475,7 +2341,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Seated quickly",
     rating: 3.5,
     reviewCount: 1845,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/1a1OnrnWMli9eXUM9elU0A/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/356-korean-bbq-and-bar-san-diego-5",
   },
   {
@@ -2493,7 +2358,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Filling up",
     rating: 4.1,
     reviewCount: 5832,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/0ZUNuG8OG1uCgQ3IJmnJAw/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/the-crack-shack-san-diego-2",
   },
   {
@@ -2511,7 +2375,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Busy right now",
     rating: 4.2,
     reviewCount: 3777,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/qwIoe4qiu7QTw4TySyBihA/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/barbusa-san-diego",
   },
   {
@@ -2529,7 +2392,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "No wait",
     rating: 4.1,
     reviewCount: 3630,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/LqkBKiHMrUn-yk3SPMzDFA/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/juniper-and-ivy-san-diego-2",
   },
   {
@@ -2547,7 +2409,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Filling up",
     rating: 4.3,
     reviewCount: 3506,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/aKohISa6XK6mmNAddDLO4Q/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/civico-1845-san-diego-2",
   },
   {
@@ -2565,7 +2426,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Seated quickly",
     rating: 4.1,
     reviewCount: 3457,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/a1aj6ZwuhfzcKcfVKKUgXg/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/born-and-raised-san-diego-2",
   },
   {
@@ -2583,7 +2443,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Seated quickly",
     rating: 4.1,
     reviewCount: 2675,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/gJ0ZEeiAIDnPToK2HrKQtg/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/starlite-san-diego",
   },
   {
@@ -2601,7 +2460,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Busy right now",
     rating: 3.7,
     reviewCount: 3099,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/mJoIuwai6R7TH62_lpjs9g/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/world-famous-san-diego",
   },
   {
@@ -2619,7 +2477,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Filling up",
     rating: 4.4,
     reviewCount: 2481,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/T-SMmnwSVi8Gv_07QHI1ag/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/the-mission-san-diego-6",
   },
   {
@@ -2637,7 +2494,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Busy right now",
     rating: 4.4,
     reviewCount: 2334,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/hZmv69X5xiG3cfpL5ex-3A/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/konos-cafe-san-diego-6",
   },
   {
@@ -2655,7 +2511,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Busy right now",
     rating: 4.2,
     reviewCount: 2132,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/DAY-jQ7MrppSDJVMVbkxsw/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/rockys-crown-pub-san-diego",
   },
   {
@@ -2673,7 +2528,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Busy right now",
     rating: 4.1,
     reviewCount: 2097,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/tcfKP-5ZG1dKQHhD47Yulw/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/fig-tree-cafe-pacific-beach",
   },
   {
@@ -2691,7 +2545,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "No wait",
     rating: 4.2,
     reviewCount: 1971,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/vYGzukfvB-uxSfD-P12MXA/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/oscars-mexican-seafood-san-diego-5",
   },
   {
@@ -2709,7 +2562,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "No wait",
     rating: 3.8,
     reviewCount: 1867,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/zfBOXBC8_JfWv0bgZLp2lw/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/pacific-beach-alehouse-san-diego",
   },
   {
@@ -2727,7 +2579,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Seated quickly",
     rating: 3.9,
     reviewCount: 1815,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/Mb-7Jn2mpouonltqLBXEow/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/jrdn-restaurant-san-diego",
   },
   {
@@ -2745,7 +2596,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "No wait",
     rating: 3.6,
     reviewCount: 1750,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/zLR1JKVLAoMwx_YifN63Bw/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/broken-yolk-cafe-san-diego-14",
   },
   {
@@ -2763,7 +2613,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "No wait",
     rating: 3.5,
     reviewCount: 1662,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/yG0IpCGy59iLZW0BmzqDGA/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/draft-san-diego-4",
   },
   {
@@ -2781,7 +2630,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Busy right now",
     rating: 3.5,
     reviewCount: 1628,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/YQsmQskQ15Y288lAefzM5w/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/firehouse-san-diego-2",
   },
   {
@@ -2799,7 +2647,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Filling up",
     rating: 3.9,
     reviewCount: 1563,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/YlRjp31BMfbBgsakKy1QKw/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/pueblo-san-diego",
   },
   {
@@ -2818,7 +2665,6 @@ export const restaurants: Restaurant[] = [
     rating: 4.5,
     reviewCount: 1500,
     trending: true,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/dZp-71Q-9YH5PCASgQoGaQ/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/enoteca-adriano-san-diego",
   },
   {
@@ -2836,7 +2682,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Seated quickly",
     rating: 4.4,
     reviewCount: 1472,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/lnS1Fe7l3TqdQM6QTiFW9A/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/la-playa-taco-shop-san-diego",
   },
   {
@@ -2854,7 +2699,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Seated quickly",
     rating: 4,
     reviewCount: 1457,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/GDVJw3zsuoxJRMbDIpKZQQ/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/bay-park-fish-company-san-diego-3",
   },
   {
@@ -2872,7 +2716,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Seated quickly",
     rating: 3.5,
     reviewCount: 1385,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/9tttzE7emCD4Xtw-BeHVSg/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/pacific-beach-shore-club-san-diego",
   },
   {
@@ -2890,7 +2733,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Seated quickly",
     rating: 3.8,
     reviewCount: 1380,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/6UU0s1fOi5Wog18ZypC4-g/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/the-duck-dive-san-diego",
   },
   {
@@ -2908,7 +2750,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Seated quickly",
     rating: 3.9,
     reviewCount: 1372,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/Li0sXUDArsWtgLlCuWRn6g/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/dirty-birds-san-diego",
   },
   {
@@ -2926,7 +2767,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "No wait",
     rating: 4.2,
     reviewCount: 1368,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/L5koAuf0Y2_8tIwGQTwKkw/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/the-fishery-san-diego",
   },
   {
@@ -2944,7 +2784,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "No wait",
     rating: 4.3,
     reviewCount: 1347,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/YBfiSY0-wWCrCFqr-nNSHg/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/leilanis-cafe-san-diego",
   },
   {
@@ -2962,7 +2801,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Filling up",
     rating: 4.2,
     reviewCount: 1323,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/Km-6uWl_tysq6RP1u4kA7g/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/bare-back-grill-san-diego",
   },
   {
@@ -2980,7 +2818,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "No wait",
     rating: 4.4,
     reviewCount: 1307,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/vtHU53DsiAO0-40-7i4Alg/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/miss-bs-coconut-club-san-diego",
   },
   {
@@ -2998,7 +2835,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "No wait",
     rating: 4.3,
     reviewCount: 17060,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/IijLAPbkYwMrvcMgNo_8vw/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/phils-bbq-san-diego-2",
   },
   {
@@ -3016,7 +2852,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Busy right now",
     rating: 4.1,
     reviewCount: 4513,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/ZCk-n7az4muAmaoYtfqQiQ/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/ob-noodle-house-san-diego",
   },
   {
@@ -3034,7 +2869,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "No wait",
     rating: 3.8,
     reviewCount: 3273,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/ALW7TDPVVHdTQqZQZDpS5w/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/south-beach-bar-and-grille-san-diego",
   },
   {
@@ -3052,7 +2886,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Filling up",
     rating: 4,
     reviewCount: 2784,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/L-TRV8kyXz_HxSBtsgR8nQ/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/cannonball-san-diego-3",
   },
   {
@@ -3070,7 +2903,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Filling up",
     rating: 3.6,
     reviewCount: 1946,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/9CYBVDcNu6uk3a6s3AOHSQ/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/the-lot-liberty-station-san-diego-3",
   },
   {
@@ -3088,7 +2920,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Filling up",
     rating: 3.9,
     reviewCount: 1763,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/WZAM_cUNIEuS0s9Iy_6UKw/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/wonderland-ocean-pub-san-diego",
   },
   {
@@ -3106,7 +2937,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "No wait",
     rating: 4.1,
     reviewCount: 1697,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/toM4ZzsJZSg8TRdXzEc5LA/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/pizza-port-brewing-san-diego",
   },
   {
@@ -3125,7 +2955,6 @@ export const restaurants: Restaurant[] = [
     rating: 4.8,
     reviewCount: 1664,
     trending: true,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/ZZQFQaSRfNdvRl0gPfjiTw/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/classics-malt-shop-san-diego-3",
   },
   {
@@ -3144,7 +2973,6 @@ export const restaurants: Restaurant[] = [
     rating: 4.5,
     reviewCount: 1541,
     trending: true,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/5Zgl9o7tM5bS20zPXnR8yg/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/mikes-taco-club-san-diego",
   },
   {
@@ -3162,7 +2990,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Filling up",
     rating: 3.7,
     reviewCount: 3150,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/lJ-VdgiTpXcDcbl1JnVRgg/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/stone-brewing-world-bistro-and-gardens-liberty-station-san-diego-2",
   },
   {
@@ -3180,7 +3007,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Busy right now",
     rating: 3.7,
     reviewCount: 3098,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/Wg5Jv6ue4ZkXr8CgClt1gg/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/bali-hai-restaurant-san-diego",
   },
   {
@@ -3198,7 +3024,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Filling up",
     rating: 3.7,
     reviewCount: 2968,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/97OgCjiz5cEW3vIww29vxA/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/point-loma-seafoods-san-diego",
   },
   {
@@ -3216,7 +3041,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "No wait",
     rating: 4.1,
     reviewCount: 2405,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/a1e6uiWHjJtuo9k_ndEx7A/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/fig-tree-cafe-san-diego-3",
   },
   {
@@ -3234,7 +3058,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "No wait",
     rating: 4.2,
     reviewCount: 2300,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/mCXF0jO4Lm6KSe31x_xv_A/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/ototo-sushi-san-diego-34",
   },
   {
@@ -3252,7 +3075,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "No wait",
     rating: 4.1,
     reviewCount: 2076,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/N4fF0aCuhyis0HA8Wn629w/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/jimmys-famous-american-tavern-san-diego",
   },
   {
@@ -3270,7 +3092,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Filling up",
     rating: 4.2,
     reviewCount: 1706,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/03Javow7cXnyoK8rx-fAPA/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/supannee-house-of-thai-by-suree-san-diego",
   },
   {
@@ -3288,7 +3109,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Busy right now",
     rating: 4,
     reviewCount: 1678,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/o9KeefngbLrB0GxfNiZVug/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/breakfast-republic-san-diego-2",
   },
   {
@@ -3306,7 +3126,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "No wait",
     rating: 4,
     reviewCount: 1598,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/RL-E-SVQxvgeGMxQB3PDcw/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/tender-greens-san-diego-14",
   },
   {
@@ -3324,7 +3143,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Filling up",
     rating: 4.1,
     reviewCount: 1426,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/sGKW5k6uuSXu-iro48w4kQ/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/ob-noodle-house-bar-1502-san-diego-2",
   },
   {
@@ -3342,7 +3160,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Seated quickly",
     rating: 3.8,
     reviewCount: 8935,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/2pIZZHAMuPavYN-SHoiKXQ/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/cafe-coyote-san-diego-2",
   },
   {
@@ -3360,7 +3177,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Filling up",
     rating: 3.7,
     reviewCount: 3352,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/4MIeZc_YJKCp5PMe2_GX2Q/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/casa-guadalajara-san-diego",
   },
   {
@@ -3378,7 +3194,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Filling up",
     rating: 4,
     reviewCount: 3062,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/X8LLhW5gO8yyQMU1vIyS_Q/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/harney-sushi-san-diego-3",
   },
   {
@@ -3396,7 +3211,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Seated quickly",
     rating: 3.6,
     reviewCount: 1793,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/cgpR61oBA-ImuuNVB1QCfw/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/barra-barra-san-diego-2",
   },
   {
@@ -3414,7 +3228,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Busy right now",
     rating: 4.2,
     reviewCount: 1705,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/Rkd5RulLP01R2-gbalITzg/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/farmers-bottega-restaurant-san-diego",
   },
   {
@@ -3432,7 +3245,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "No wait",
     rating: 4.1,
     reviewCount: 1312,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/GXo5dz4sCQgOBOM8olWRqA/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/officine-buona-forchetta-san-diego-4",
   },
   {
@@ -3450,7 +3262,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Filling up",
     rating: 4.3,
     reviewCount: 1300,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/GPxXZ7o2urj5kQ-uopnfow/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/raglan-public-house-san-diego",
   },
   {
@@ -3468,7 +3279,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Seated quickly",
     rating: 4.1,
     reviewCount: 1262,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/_FvbFiGwuSaSE8aLepDd3g/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/solare-ristorante-italiano-san-diego",
   },
   {
@@ -3486,7 +3296,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Busy right now",
     rating: 4.3,
     reviewCount: 5548,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/rE2Ti2kPJTW_xv2FkW-8Lg/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/c-level-san-diego-6",
   },
   {
@@ -3504,7 +3313,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "No wait",
     rating: 4.3,
     reviewCount: 2926,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/QfZ0prB9azuO9e3qfc5KUA/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/island-prime-san-diego-3",
   },
   {
@@ -3523,7 +3331,6 @@ export const restaurants: Restaurant[] = [
     rating: 4.5,
     reviewCount: 6034,
     trending: true,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/PqcrgWxuVc4dYgFspxyybA/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/werewolf-san-diego",
   },
   {
@@ -3541,7 +3348,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Busy right now",
     rating: 4.1,
     reviewCount: 5677,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/J92cI0zijfguPvo6mK3ATQ/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/puesto-at-the-headquarters-san-diego-9",
   },
   {
@@ -3559,7 +3365,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Busy right now",
     rating: 4.1,
     reviewCount: 5482,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/2jQWjwaRK95iAlwIp6ZaJQ/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/fogo-de-ch%C3%A3o-san-diego-3",
   },
   {
@@ -3578,7 +3383,6 @@ export const restaurants: Restaurant[] = [
     rating: 4.5,
     reviewCount: 5265,
     trending: true,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/3RVVEzoqO8-SwVAs9zgyfA/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/stk-steakhouse-san-diego-san-diego",
   },
   {
@@ -3596,7 +3400,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Seated quickly",
     rating: 4.2,
     reviewCount: 4814,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/L1AkQOi0CkU11FhYoOs5fw/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/la-puerta-san-diego",
   },
   {
@@ -3614,7 +3417,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Busy right now",
     rating: 4,
     reviewCount: 4756,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/S7QLO_AMDfS2RaJnvrudwg/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/cafe-sevilla-san-diego",
   },
   {
@@ -3632,7 +3434,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Filling up",
     rating: 4,
     reviewCount: 4518,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/oJ8G5AqCSYRSlWxfvj4Tag/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/richard-walkers-pancake-house-san-diego",
   },
   {
@@ -3650,7 +3451,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Busy right now",
     rating: 4.2,
     reviewCount: 3935,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/bWDekMKR7MlOMYonar43zA/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/greystone-prime-steakhouse-and-seafood-san-diego-3",
   },
   {
@@ -3668,7 +3468,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Busy right now",
     rating: 4.4,
     reviewCount: 3781,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/he9xk_8I6zw3f8Pwq9rjQA/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/water-grill-san-diego-san-diego-2",
   },
   {
@@ -3686,7 +3485,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "No wait",
     rating: 4.1,
     reviewCount: 3484,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/GnVIaueiEAX4wbKA6cEqVQ/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/barleymash-san-diego",
   },
   {
@@ -3704,7 +3502,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "No wait",
     rating: 4.4,
     reviewCount: 3434,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/135rYPFzYbwX3oI3_qQLnA/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/meze-greek-fusion-san-diego",
   },
   {
@@ -3722,7 +3519,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Seated quickly",
     rating: 4.3,
     reviewCount: 3000,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/JSChzk4VaIxo2nx3GBgepw/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/lou-and-mickeys-san-diego",
   },
   {
@@ -3740,7 +3536,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "No wait",
     rating: 4.3,
     reviewCount: 2957,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/L7h89D5wOtBBxlbodnDPow/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/las-cuatro-milpas-san-diego-2",
   },
   {
@@ -3758,7 +3553,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Busy right now",
     rating: 4,
     reviewCount: 2694,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/YLjNDfKn46Wqn6gyTNuL9A/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/rustic-root-san-diego",
   },
   {
@@ -3776,7 +3570,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Seated quickly",
     rating: 3.9,
     reviewCount: 2611,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/o1R9dwhl_XcqNyn4cV5L2w/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/miguels-cocina-coronado",
   },
   {
@@ -3794,7 +3587,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Filling up",
     rating: 4.1,
     reviewCount: 2558,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/XF8fslUwGwC2hrqyw2BhpA/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/breakfast-republic-san-diego-5",
   },
   {
@@ -3812,7 +3604,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Filling up",
     rating: 4.1,
     reviewCount: 2496,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/fpW6S0viMr6zFbn-fpzd4g/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/neighborhood-san-diego",
   },
   {
@@ -3830,7 +3621,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Busy right now",
     rating: 4.2,
     reviewCount: 2430,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/Hb9dZGSz6Ah0gePtPqwKsg/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/the-mission-east-village-san-diego",
   },
   {
@@ -3848,7 +3638,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Seated quickly",
     rating: 4.3,
     reviewCount: 2383,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/DJAt_50UFjturGr7RTc4WQ/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/cowboy-star-san-diego",
   },
   {
@@ -3867,7 +3656,6 @@ export const restaurants: Restaurant[] = [
     rating: 4.8,
     reviewCount: 2074,
     trending: true,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/8eDkzjQD0kV8Ylr0w9V57Q/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/ed-fernandez-restaurant-birrieria-san-diego",
   },
   {
@@ -3885,7 +3673,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "No wait",
     rating: 4.3,
     reviewCount: 661,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/dpv9diMsJR9G8-rd_6In6g/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/katys-cafe-imperial-beach",
   },
   {
@@ -3903,7 +3690,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Busy right now",
     rating: 3.7,
     reviewCount: 583,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/YLzkhs0222wsCmPpKfBJGg/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/ib-forum-sports-bar-and-grill-imperial-beach",
   },
   {
@@ -3921,7 +3707,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Filling up",
     rating: 3.9,
     reviewCount: 578,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/36TuHOXw3Z9PfVk0Q3YLCA/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/baja-oyster-and-sushi-bar-san-diego",
   },
   {
@@ -3940,7 +3725,6 @@ export const restaurants: Restaurant[] = [
     rating: 4.6,
     reviewCount: 550,
     trending: true,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/zYJXz-nAGcc6JAPEU8ftCQ/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/tasty-mandarin-chula-vista",
   },
   {
@@ -3958,7 +3742,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "No wait",
     rating: 3.7,
     reviewCount: 467,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/SuS-8FLWLoUTfmx-4D2xCA/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/mike-hess-brewing-imperial-beach-imperial-beach-2",
   },
   {
@@ -3976,7 +3759,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "No wait",
     rating: 3.8,
     reviewCount: 425,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/bj-176Pq7-5YD8YrdcYNnw/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/big-kahunas-imperial-beach",
   },
   {
@@ -3994,7 +3776,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Seated quickly",
     rating: 3.8,
     reviewCount: 424,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/ndErgyITeT118ZBkZOuFZw/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/aroma-thai-imperial-beach",
   },
   {
@@ -4012,7 +3793,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Busy right now",
     rating: 4.1,
     reviewCount: 411,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/HbGzcrk_FSk70inKY4WVIA/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/brigantine-imperial-beach",
   },
   {
@@ -4031,7 +3811,6 @@ export const restaurants: Restaurant[] = [
     rating: 4.6,
     reviewCount: 408,
     trending: true,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/XSpBzPfwSOhJ6XbbFXqqjw/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/siam-imperial-thai-kitchen-imperial-beach-3",
   },
   {
@@ -4049,7 +3828,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Busy right now",
     rating: 3.7,
     reviewCount: 388,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/-oXdQOoLKIfFtxkfdt4w-A/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/don-panchos-imperial-beach-2",
   },
   {
@@ -4067,7 +3845,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Busy right now",
     rating: 3.9,
     reviewCount: 386,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/EgBK25ZWezbVPzAbYxYDtw/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/pizzeria-luigi-imperial-beach-2",
   },
   {
@@ -4085,7 +3862,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Busy right now",
     rating: 3.8,
     reviewCount: 382,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/QIy2BYoDUqUTwx0XfRQYXg/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/meijo-sushi-and-japanese-cuisine-imperial-beach",
   },
   {
@@ -4103,7 +3879,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Seated quickly",
     rating: 3.5,
     reviewCount: 382,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/Ik7PD_Z17g-k52-hETQ7zQ/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/el-tapatio-restaurant-imperial-beach",
   },
   {
@@ -4121,7 +3896,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "No wait",
     rating: 3.6,
     reviewCount: 375,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/VjMTgb6zcBZIOXjvQF6lZw/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/armandos-mexican-food-san-diego-2",
   },
   {
@@ -4139,7 +3913,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Filling up",
     rating: 4.7,
     reviewCount: 372,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/Hh5OhJ1Ed7novIvhDQSlBw/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/trident-coffee-imperial-beach-2",
   },
   {
@@ -4157,7 +3930,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Busy right now",
     rating: 4.1,
     reviewCount: 361,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/nubvLEgK01v3z-WGT3CLnA/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/tamales-ancira-chula-vista",
   },
   {
@@ -4175,7 +3947,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Seated quickly",
     rating: 4.1,
     reviewCount: 286,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/ypFZuZAg48T_OL_IGyeUUg/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/hermanos-taco-shop-chula-vista",
   },
   {
@@ -4193,7 +3964,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "No wait",
     rating: 3.8,
     reviewCount: 284,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/NrStV3KacRtgAZfPCkNSnw/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/pok%C3%A9-123-imperial-beach-2",
   },
   {
@@ -4211,7 +3981,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "No wait",
     rating: 4.1,
     reviewCount: 280,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/s4VATD6liqXow9eWJjrztg/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/noodles-noodles-san-diego",
   },
   {
@@ -4229,7 +3998,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Filling up",
     rating: 4.4,
     reviewCount: 2321,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/PENqCOZQooeq2p112KvVDA/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/pomegranate-russian-georgian-restaurant-san-diego",
   },
   {
@@ -4248,7 +4016,6 @@ export const restaurants: Restaurant[] = [
     rating: 4.5,
     reviewCount: 2290,
     trending: true,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/_MgYSAeqSMniUi4v1bXAyw/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/piacere-mio-south-park-san-diego-7",
   },
   {
@@ -4266,7 +4033,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "No wait",
     rating: 4.4,
     reviewCount: 2196,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/qiYdTBvB4THVx-BouzO17A/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/muzita-abyssinian-bistro-san-diego",
   },
   {
@@ -4284,7 +4050,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Seated quickly",
     rating: 4.4,
     reviewCount: 1982,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/v2M6FeN07jdN5iiKuTVDtg/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/kindred-san-diego",
   },
   {
@@ -4302,7 +4067,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Seated quickly",
     rating: 3.5,
     reviewCount: 1820,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/TgWeqvyyBI07YhxS3PvHYA/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/broken-yolk-cafe-san-diego-10",
   },
   {
@@ -4321,7 +4085,6 @@ export const restaurants: Restaurant[] = [
     rating: 4.6,
     reviewCount: 1926,
     trending: true,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/fl6r8UfmE1JtFHpFC1Wg8g/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/alforon-san-diego-7",
   },
   {
@@ -4339,7 +4102,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Busy right now",
     rating: 4,
     reviewCount: 1747,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/uhtDrlPfPSp-Rn-vqG1eog/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/ranchos-cocina-san-diego-2",
   },
   {
@@ -4357,7 +4119,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "No wait",
     rating: 3.7,
     reviewCount: 1722,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/a6S-XTh93Zw-TMk5fnuwAQ/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/rudfords-restaurant-san-diego",
   },
   {
@@ -4375,7 +4136,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Filling up",
     rating: 3.7,
     reviewCount: 1714,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/Ijab_Z2rEtM-D8Je6zKmrg/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/san-diego-chicken-pie-shop-san-diego",
   },
   {
@@ -4393,7 +4153,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Seated quickly",
     rating: 4,
     reviewCount: 1705,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/2L_iuxxZz53oKzE37Jum8g/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/alexanders-on-30th-san-diego-2",
   },
   {
@@ -4412,7 +4171,6 @@ export const restaurants: Restaurant[] = [
     rating: 4.5,
     reviewCount: 1661,
     trending: true,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/tqSE4JtULyovWyiYWoi16A/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/shrimp-heads-san-diego-2",
   },
   {
@@ -4430,7 +4188,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "No wait",
     rating: 4.3,
     reviewCount: 1640,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/WLX4cMoE5-tVeusHkFqeww/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/madi-san-diego-3",
   },
   {
@@ -4448,7 +4205,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Filling up",
     rating: 4,
     reviewCount: 1638,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/YYBcEH4GtLjqiOZXwm41vg/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/ponces-mexican-restaurant-san-diego",
   },
   {
@@ -4466,7 +4222,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "No wait",
     rating: 4.1,
     reviewCount: 1572,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/jdnuixs9WblLfDxuGW-vUw/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/bleu-boh%C3%A8me-san-diego-6",
   },
   {
@@ -4484,7 +4239,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Busy right now",
     rating: 4.3,
     reviewCount: 1540,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/PPY_U2GFbRRhZ3E_buJlTg/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/dao-fu-san-diego-2",
   },
   {
@@ -4502,7 +4256,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "No wait",
     rating: 3.8,
     reviewCount: 1520,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/89blIBKUeSayq4Ax0YK4Ng/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/fortunate-son-san-diego-4",
   },
   {
@@ -4521,7 +4274,6 @@ export const restaurants: Restaurant[] = [
     rating: 4.5,
     reviewCount: 2493,
     trending: true,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/kFarbprm70xwYbnZV7-DLw/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/coops-west-texas-bbq-lemon-grove-2",
   },
   {
@@ -4539,7 +4291,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "No wait",
     rating: 4,
     reviewCount: 1938,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/8i9kwXcLN6yebBkwIdMS_A/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/tokyo-sushi-loha-san-diego",
   },
   {
@@ -4558,7 +4309,6 @@ export const restaurants: Restaurant[] = [
     rating: 4.9,
     reviewCount: 1428,
     trending: true,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/RV-qe35ZZDNR234Sj41UKw/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/thanh-tinh-chay-san-diego",
   },
   {
@@ -4576,7 +4326,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Busy right now",
     rating: 4.1,
     reviewCount: 1412,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/WtBCcOo8leGK-zQ40d5YUQ/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/kensington-cafe-san-diego",
   },
   {
@@ -4594,7 +4343,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Busy right now",
     rating: 4.2,
     reviewCount: 1387,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/EMcZ0sRzg_flmjDj6TNjGw/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/minh-ky-restaurant-san-diego",
   },
   {
@@ -4612,7 +4360,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Busy right now",
     rating: 4.4,
     reviewCount: 1284,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/6By5ONjjEsPDIWNtbaHyVQ/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/wei-wei-asian-express-san-diego-san-diego",
   },
   {
@@ -4630,7 +4377,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "No wait",
     rating: 4.3,
     reviewCount: 1242,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/3XdwRgWD90KMlZ_Wwf0hNw/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/cheba-hut-toasted-subs-san-diego-7",
   },
   {
@@ -4648,7 +4394,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Seated quickly",
     rating: 3.9,
     reviewCount: 1222,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/ek-qflU5uOBBfi4L3gbjHw/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/living-room-coffeehouse-san-diego-2",
   },
   {
@@ -4666,7 +4411,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Seated quickly",
     rating: 4.4,
     reviewCount: 1173,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/czY9GGODmex7GlwkpZAgyA/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/chuys-taco-shop-san-diego-2",
   },
   {
@@ -4684,7 +4428,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "No wait",
     rating: 3.9,
     reviewCount: 1100,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/8TRFcasTb1AUQbem4HQs2A/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/pho-ca-dao-restaurant-san-diego",
   },
   {
@@ -4703,7 +4446,6 @@ export const restaurants: Restaurant[] = [
     rating: 4.5,
     reviewCount: 1057,
     trending: true,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/-WFZWHmmbY-_eXWvMBaXvw/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/bowlegged-bbq-san-diego",
   },
   {
@@ -4721,7 +4463,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Seated quickly",
     rating: 4,
     reviewCount: 1033,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/vbbeCQo_N0prSIzeoGxzHw/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/the-riviera-supper-club-and-turquoise-room-la-mesa",
   },
   {
@@ -4739,7 +4480,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Busy right now",
     rating: 4.4,
     reviewCount: 1020,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/VtBPzmr7MXdaEY66A3wN0g/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/the-purple-mint-vegan-bistro-san-diego",
   },
   {
@@ -4757,7 +4497,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "No wait",
     rating: 3.9,
     reviewCount: 982,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/xTjbXCxzJk05rUBcL6ND8A/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/lidos-italian-foods-lemon-grove-2",
   },
   {
@@ -4775,7 +4514,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "No wait",
     rating: 4.3,
     reviewCount: 948,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/ein87653cC0CUK_u00k9qw/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/sang-dao-restaurant-san-diego-2",
   },
   {
@@ -4793,7 +4531,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "No wait",
     rating: 3.7,
     reviewCount: 887,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/9t2q-B3lbmc4DvVAfYCSYg/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/dirty-birds-san-diego-8",
   },
   {
@@ -4811,7 +4548,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Busy right now",
     rating: 4.3,
     reviewCount: 855,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/t9ZD3z4KuFXiRNV44XNg5A/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/so-saap-san-diego-2",
   },
   {
@@ -4829,7 +4565,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Busy right now",
     rating: 4.2,
     reviewCount: 844,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/EJpPc3Xu8xabNiCwB4ta-Q/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/sunshine-pancake-house-la-mesa",
   },
   {
@@ -4847,7 +4582,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "No wait",
     rating: 4.3,
     reviewCount: 798,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/CcBih_CPbPWeur13eluN4w/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/a-chau-san-diego",
   },
   {
@@ -4865,7 +4599,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "No wait",
     rating: 4,
     reviewCount: 787,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/qo9I7EkKcJOiDePPT3OC5Q/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/trujillos-taco-shop-san-diego",
   },
   {
@@ -4883,7 +4616,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Busy right now",
     rating: 4.4,
     reviewCount: 699,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/wA95ZqgHzROguBSlZeX9Uw/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/nates-garden-grill-san-diego",
   },
   {
@@ -4901,7 +4633,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Filling up",
     rating: 4.4,
     reviewCount: 1687,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/mjtPxHJyu-iXwPoitRb3iQ/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/himalayan-cuisine-la-mesa-2",
   },
   {
@@ -4919,7 +4650,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Filling up",
     rating: 4.2,
     reviewCount: 1677,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/paqLuVx_ONkilazrgLCvdA/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/el-torito-la-mesa-3",
   },
   {
@@ -4937,7 +4667,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Seated quickly",
     rating: 4.3,
     reviewCount: 1334,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/X2GL3I23glQ8puNj012yKg/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/giardino-neighborhood-cucina-lemon-grove",
   },
   {
@@ -4955,7 +4684,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Filling up",
     rating: 4.4,
     reviewCount: 1323,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/ZZIKOlrfshnqVP79Bda8gg/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/antica-trattoria-la-mesa",
   },
   {
@@ -4973,7 +4701,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Seated quickly",
     rating: 4.3,
     reviewCount: 1251,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/49BsI0fArsQuX4s4-UXTRQ/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/dels-hideout-san-diego-2",
   },
   {
@@ -4991,7 +4718,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "No wait",
     rating: 4,
     reviewCount: 1232,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/detTkuJx9yef3twDeQ67BA/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/swamis-caf%C3%A9-la-mesa-la-mesa-2",
   },
   {
@@ -5010,7 +4736,6 @@ export const restaurants: Restaurant[] = [
     rating: 4.7,
     reviewCount: 1111,
     trending: true,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/ExTPE_NmFqjaJKW7MP6p1w/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/shawarma-guys-la-mesa-2",
   },
   {
@@ -5028,7 +4753,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Filling up",
     rating: 4.1,
     reviewCount: 1052,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/SmAaZooX2_juxZd6DXV_rg/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/city-tacos-la-mesa-2",
   },
   {
@@ -5046,7 +4770,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Busy right now",
     rating: 4.1,
     reviewCount: 980,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/Dg-0cFRUXSLjg0dO2_2WXg/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/smokey-and-the-brisket-la-mesa",
   },
   {
@@ -5064,7 +4787,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Seated quickly",
     rating: 4.3,
     reviewCount: 909,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/g9FpPrQ3DrLr5KOCs5qqIw/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/chef-johns-fish-and-chips-lemon-grove",
   },
   {
@@ -5082,7 +4804,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "No wait",
     rating: 4.2,
     reviewCount: 1976,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/cj8qX99ZmumJoVbSIrPAhg/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/the-trails-eatery-san-diego",
   },
   {
@@ -5100,7 +4821,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Seated quickly",
     rating: 4.3,
     reviewCount: 1205,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/ytvDflNmNBX2PmbFzUQmhA/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/gaglione-brothers-san-diego-6",
   },
   {
@@ -5118,7 +4838,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Filling up",
     rating: 4,
     reviewCount: 1074,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/uU7QtXM_FnFN9wBphSDekw/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/filippis-pizza-grotto-mission-valley-san-diego",
   },
   {
@@ -5136,7 +4855,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "No wait",
     rating: 3.7,
     reviewCount: 1065,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/eTx2LdhCn9_vvZ_ZgJSZuw/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/burger-lounge-san-diego-5",
   },
   {
@@ -5154,7 +4872,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Filling up",
     rating: 3.9,
     reviewCount: 948,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/CbQfPnlswfW1M472c5Y4sA/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/crack-taco-shop-san-diego",
   },
   {
@@ -5172,7 +4889,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Seated quickly",
     rating: 3.5,
     reviewCount: 1180,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/l75Gel1zKqeILPn7-tINuw/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/tacos-el-g-national-city-7",
   },
   {
@@ -5190,7 +4906,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "No wait",
     rating: 4.2,
     reviewCount: 1118,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/1xpR_ON1IKcHWttZ9dVKGQ/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/izakaya-naruto-chula-vista",
   },
   {
@@ -5209,7 +4924,6 @@ export const restaurants: Restaurant[] = [
     rating: 4.7,
     reviewCount: 1059,
     trending: true,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/E4osB1w0WUJBhjpQ2m107Q/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/de-cabeza-el-unico-chula-vista-2",
   },
   {
@@ -5227,7 +4941,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Filling up",
     rating: 4.1,
     reviewCount: 1021,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/GpKWlkveLP-vTku3SuYYhQ/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/taqueria-revolucion-chula-vista",
   },
   {
@@ -5245,7 +4958,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Filling up",
     rating: 3.7,
     reviewCount: 932,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/0h52tBN43G4iN1cWHCe9vw/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/canada-steak-burger-chula-vista",
   },
   {
@@ -5263,7 +4975,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "No wait",
     rating: 3.6,
     reviewCount: 875,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/-iDi82f3MYTT-jUXa3MNvg/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/black-angus-steakhouse-chula-vista",
   },
   {
@@ -5281,7 +4992,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Filling up",
     rating: 4.1,
     reviewCount: 865,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/eQybU8vRdD_X97fqxSOD8g/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/agave-grill-and-caf%C3%A9-chula-vista",
   },
   {
@@ -5299,7 +5009,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Busy right now",
     rating: 4.1,
     reviewCount: 823,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/SRj1bZTgupLTxEKc6u9q_A/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/family-house-of-pancakes-chula-vista",
   },
   {
@@ -5317,7 +5026,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Filling up",
     rating: 3.6,
     reviewCount: 774,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/at5FCkE-RZ7v_6VoiUIVCA/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/hanamichi-national-city",
   },
   {
@@ -5335,7 +5043,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "No wait",
     rating: 3.7,
     reviewCount: 772,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/UeeXSpVLvHZjzJkM7oyokQ/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/talavera-azul-chula-vista",
   },
   {
@@ -5353,7 +5060,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Filling up",
     rating: 4.1,
     reviewCount: 759,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/GTjo_nEY8YmD71zzWu9b_Q/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/el-patio-chula-vista",
   },
   {
@@ -5371,7 +5077,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Filling up",
     rating: 3.9,
     reviewCount: 2060,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/UFlq6KrpeQ3dBEhzF1ExpQ/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/royal-mandarin-restaurant-national-city",
   },
   {
@@ -5389,7 +5094,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "No wait",
     rating: 4.2,
     reviewCount: 1560,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/Kagei8ouwm6XHaR3mc_7hQ/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/crab-fever-san-diego-national-city",
   },
   {
@@ -5407,7 +5111,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "No wait",
     rating: 4.1,
     reviewCount: 1427,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/L7LweHdNorr4X34EjV2JXQ/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/titas-kitchenette-national-city",
   },
   {
@@ -5425,7 +5128,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Filling up",
     rating: 4.2,
     reviewCount: 1396,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/6npNGEWaHEVj_tH1JLIhag/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/golden-chopsticks-national-city",
   },
   {
@@ -5444,7 +5146,6 @@ export const restaurants: Restaurant[] = [
     rating: 4.5,
     reviewCount: 1008,
     trending: true,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/Ku2FeeLcXBfkSUhlozRQxw/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/poke-etc-national-city-2",
   },
   {
@@ -5463,7 +5164,6 @@ export const restaurants: Restaurant[] = [
     rating: 4.6,
     reviewCount: 981,
     trending: true,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/3HSys3Y0bDRNmhKn2lj_kw/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/ch%C3%A0o-xo-national-city-2",
   },
   {
@@ -5481,7 +5181,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "No wait",
     rating: 4,
     reviewCount: 964,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/Yeg0pvYgh9QGSTcR1BBuaA/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/el-salvadore%C3%B1o-san-diego-5",
   },
   {
@@ -5500,7 +5199,6 @@ export const restaurants: Restaurant[] = [
     rating: 4.6,
     reviewCount: 931,
     trending: true,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/yBzyXMNyhMKSkt2MP51LuQ/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/pho-7-cow-national-city",
   },
   {
@@ -5518,7 +5216,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Busy right now",
     rating: 4.3,
     reviewCount: 747,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/1BFvKwMLkgFb3yphwy9GqA/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/sizzler-san-diego-7",
   },
   {
@@ -5536,7 +5233,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Seated quickly",
     rating: 3.9,
     reviewCount: 609,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/O9ZfCe-W634j30okg3_7Rw/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/tacos-el-franc-national-city-7",
   },
   {
@@ -5554,7 +5250,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Busy right now",
     rating: 3.7,
     reviewCount: 589,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/JtX-QUYV8Ic2EsFAwFnbnA/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/texas-roadhouse-national-city",
   },
   {
@@ -5572,7 +5267,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Busy right now",
     rating: 4,
     reviewCount: 560,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/qBT90iSOAhOPpEGszioc9Q/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/sushi-and-galbi-national-city",
   },
   {
@@ -5590,7 +5284,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "No wait",
     rating: 3.9,
     reviewCount: 556,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/xKuSlwFxJMz_fTxtkk7RtA/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/in-n-out-burger-national-city",
   },
   {
@@ -5608,7 +5301,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Filling up",
     rating: 3.9,
     reviewCount: 458,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/ZXXbNf9aNd0RjqXUFWyQSA/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/cocina-35-san-diego-11",
   },
   {
@@ -5626,7 +5318,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "No wait",
     rating: 4.3,
     reviewCount: 138,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/DipUytODwV-ssxpZROq5Xg/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/eriks-fresh-grill-san-diego",
   },
   {
@@ -5644,7 +5335,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Busy right now",
     rating: 3.6,
     reviewCount: 1259,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/LhQu6m7JX3gQ0-An3cCl1A/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/tacos-el-gordo-san-diego",
   },
   {
@@ -5662,7 +5352,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "No wait",
     rating: 4.2,
     reviewCount: 800,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/AIrIhsND91K9_NuDQ3IbgQ/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/golden-house-chinese-restaurant-san-diego-5",
   },
   {
@@ -5681,7 +5370,6 @@ export const restaurants: Restaurant[] = [
     rating: 4.5,
     reviewCount: 756,
     trending: true,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/ex_ToJEYpMofGqwe7V9dUg/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/restaurante-caesars-tijuana-2",
   },
   {
@@ -5700,7 +5388,6 @@ export const restaurants: Restaurant[] = [
     rating: 4.5,
     reviewCount: 698,
     trending: true,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/0cFtGwxDcYrhF0q8NvLp_Q/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/little-sakana-all-you-can-eat-sushi-san-diego-4",
   },
   {
@@ -5719,7 +5406,6 @@ export const restaurants: Restaurant[] = [
     rating: 4.5,
     reviewCount: 681,
     trending: true,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/hUtZNBk6S3ZWis-j1xnlOg/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/tacos-el-franc-tijuana",
   },
   {
@@ -5737,7 +5423,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "No wait",
     rating: 4.4,
     reviewCount: 498,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/lluBzWLHH1ueutIzMqM6GQ/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/lion-fish-tijuana",
   },
   {
@@ -5755,7 +5440,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Filling up",
     rating: 4.4,
     reviewCount: 426,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/kAA95CxFG4Ct6VzNZa6oQw/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/el-rincon-restaurant-san-diego-3",
   },
   {
@@ -5773,7 +5457,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "No wait",
     rating: 3.6,
     reviewCount: 379,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/8a4X0G4FJwXBbtkeHkKS1g/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/baja-fish-mart-san-diego",
   },
   {
@@ -5791,7 +5474,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "No wait",
     rating: 4.5,
     reviewCount: 265,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/wDRl591CHGmQ3-XyHjozQQ/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/mariscos-el-mazate%C3%B1o-tijuana-3",
   },
   {
@@ -5809,7 +5491,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Seated quickly",
     rating: 4.4,
     reviewCount: 252,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/gSIh1l3ekW-nkR0KXQ8AsA/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/taco-nazo-tijuana-3",
   },
   {
@@ -5827,7 +5508,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Seated quickly",
     rating: 3.9,
     reviewCount: 251,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/b9i8V3qNsBJd2OpSGWaBmA/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/ying-li-restaurant-san-ysidro",
   },
   {
@@ -5845,7 +5525,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Busy right now",
     rating: 3.5,
     reviewCount: 234,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/9PxnrESejfTKKWE1dnyV2w/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/sayulitas-mexican-food-san-diego-13",
   },
   {
@@ -5863,7 +5542,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Seated quickly",
     rating: 4.6,
     reviewCount: 224,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/MUcwN2Tbq9lJ54eUrq1SWw/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/la-justina-tijuana",
   },
   {
@@ -5881,7 +5559,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Seated quickly",
     rating: 4.5,
     reviewCount: 223,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/f7n9BKuekrC7Nxqcn_07IQ/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/la-corriente-cevicher%C3%ADa-nais-tijuana-3",
   },
   {
@@ -5899,7 +5576,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Busy right now",
     rating: 4.6,
     reviewCount: 203,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/TKbq-4nZ8tiLssradN24gQ/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/palm-thai-cafe-no-title",
   },
   {
@@ -5917,7 +5593,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Filling up",
     rating: 3.7,
     reviewCount: 191,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/ZNmB699P499MUrheuW1niA/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/tacos-el-guero-san-ysidro",
   },
   {
@@ -5935,7 +5610,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Seated quickly",
     rating: 3.5,
     reviewCount: 180,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/MW8_lgE_Ee0q4LtKb1FyYg/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/jilbertos-mexican-food-and-taco-shops-san-diego",
   },
   {
@@ -5953,7 +5627,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "No wait",
     rating: 4.3,
     reviewCount: 2106,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/9b5CdZO1Qwd45t2Z7l15Ag/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/tj-oyster-bar-bonita",
   },
   {
@@ -5971,7 +5644,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Busy right now",
     rating: 4.1,
     reviewCount: 1883,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/5Gw_6i7WJc8a1ZhA5z_hPw/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/manna-heaven-bbq-chula-vista-2",
   },
   {
@@ -5989,7 +5661,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Busy right now",
     rating: 3.8,
     reviewCount: 1107,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/ptzNOzMSjyxuLL0aR_aLxg/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/romesco-mexiterranean-bistro-bonita-3",
   },
   {
@@ -6007,7 +5678,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "No wait",
     rating: 4,
     reviewCount: 1076,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/mqIuQz48EhH3ItFH-Y81Kw/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/francos-flapjack-family-restaurant-bonita-2",
   },
   {
@@ -6025,7 +5695,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Filling up",
     rating: 4,
     reviewCount: 967,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/w3ZORWaWfAL52Qtrw4yVsg/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/tj-oyster-bar-chula-vista-4",
   },
   {
@@ -6043,7 +5712,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "No wait",
     rating: 4.1,
     reviewCount: 867,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/KBnf1D7NiLUBK9FGnsEj5w/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/thai-taste-2-bonita",
   },
   {
@@ -6061,7 +5729,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "No wait",
     rating: 4.4,
     reviewCount: 791,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/qKfyqBm3KN5Dj5YRIN_7aQ/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/jj-s-island-grindz-bonita-2",
   },
   {
@@ -6079,7 +5746,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "No wait",
     rating: 3.9,
     reviewCount: 702,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/08mqaatZV2Jdo1hq9WOTGQ/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/d-lish-chula-vista-4",
   },
   {
@@ -6097,7 +5763,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Seated quickly",
     rating: 4.1,
     reviewCount: 643,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/YB_lcd0gMQBemRuMlHkwog/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/el-pollo-grill-bonita-chula-vista",
   },
   {
@@ -6116,7 +5781,6 @@ export const restaurants: Restaurant[] = [
     rating: 4.8,
     reviewCount: 631,
     trending: true,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/JMiVVvn2FdPTzP5PhqgTDg/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/donnys-cafe-bonita-2",
   },
   {
@@ -6134,7 +5798,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "No wait",
     rating: 4.1,
     reviewCount: 505,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/HxZxpCkEac_loDGFxeVUhg/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/ming-s-revolving-sushi-and-bar-chula-vista",
   },
   {
@@ -6152,7 +5815,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Seated quickly",
     rating: 3.9,
     reviewCount: 2036,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/yjxJu0NiSz9K9YZ2GmDcTA/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/casa-de-pico-la-mesa",
   },
   {
@@ -6171,7 +5833,6 @@ export const restaurants: Restaurant[] = [
     rating: 4.5,
     reviewCount: 1919,
     trending: true,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/ZZK5Gs4cz7uxIuLKy8b9qA/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/the-hills-pub-la-mesa",
   },
   {
@@ -6189,7 +5850,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Filling up",
     rating: 4,
     reviewCount: 1222,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/e9AH55iqQ4bTLnh0TMBHxA/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/brigantine-la-mesa-3",
   },
   {
@@ -6207,7 +5867,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Busy right now",
     rating: 4.3,
     reviewCount: 1072,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/ocHmZ00MqVG7VwmDXVxXLQ/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/narumi-sushi-la-mesa-7",
   },
   {
@@ -6225,7 +5884,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Filling up",
     rating: 4.1,
     reviewCount: 1069,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/lUwjOA4QhNPPyO_xzUbQxg/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/la-mesa-bistro-la-mesa",
   },
   {
@@ -6244,7 +5902,6 @@ export const restaurants: Restaurant[] = [
     rating: 4.8,
     reviewCount: 1444,
     trending: true,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/rz0pHOJ2AQM8AXzJNea3UA/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/crafted-greens-el-cajon",
   },
   {
@@ -6262,7 +5919,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Seated quickly",
     rating: 3.8,
     reviewCount: 1376,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/3l64ykvktoN8VOMay34qgQ/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/black-bear-diner-el-cajon-6",
   },
   {
@@ -6280,7 +5936,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Busy right now",
     rating: 3.7,
     reviewCount: 1032,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/DZ9Ps2G6OLuxrTXzqSSKmg/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/texas-roadhouse-el-cajon-2",
   },
   {
@@ -6298,7 +5953,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "No wait",
     rating: 3.7,
     reviewCount: 979,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/9VImoaa6wr1FgAljGMLXZA/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/black-angus-steakhouse-el-cajon",
   },
   {
@@ -6316,7 +5970,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Filling up",
     rating: 3.9,
     reviewCount: 942,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/eYUSPZjgu54jGBBv_KjLbw/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/hacienda-casa-blanca-el-cajon-2",
   },
   {
@@ -6335,7 +5988,6 @@ export const restaurants: Restaurant[] = [
     rating: 4.5,
     reviewCount: 935,
     trending: true,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/f_IzMlE7JhCPt3M-l-wvzg/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/buckboards-barbecue-and-brew-el-cajon",
   },
   {
@@ -6353,7 +6005,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Filling up",
     rating: 4.2,
     reviewCount: 758,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/oc0HYvovis6ZK-P5F_8wFQ/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/thai-time-el-cajon",
   },
   {
@@ -6371,7 +6022,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Seated quickly",
     rating: 3.7,
     reviewCount: 733,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/_6upaxijOi0CZ6fJs2e-tg/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/beef-n-bun-el-cajon",
   },
   {
@@ -6389,7 +6039,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Filling up",
     rating: 4,
     reviewCount: 710,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/KAFI2ApZRja_riahfKsaHQ/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/finest-thai-el-cajon",
   },
   {
@@ -6407,7 +6056,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Busy right now",
     rating: 4.2,
     reviewCount: 673,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/La0VfIi0CHf--ZABgdraRQ/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/mal-al-sham-the-taste-of-damascus-el-cajon",
   },
   {
@@ -6425,7 +6073,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Seated quickly",
     rating: 3.5,
     reviewCount: 636,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/Sgalae6AgLlQvPRqChatWg/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/greek-chicken-el-cajon",
   },
   {
@@ -6443,7 +6090,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Filling up",
     rating: 3.9,
     reviewCount: 629,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/kfzTQFVMDYAB9kkDrDu0xQ/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/the-breakfast-house-el-cajon",
   },
   {
@@ -6461,7 +6107,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "No wait",
     rating: 3.6,
     reviewCount: 622,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/E28joImnCpwGDhLAeRv47A/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/greek-chicken-el-cajon-2",
   },
   {
@@ -6479,7 +6124,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Filling up",
     rating: 3.9,
     reviewCount: 606,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/NYIP5AY42NwVj-ob4XmJwQ/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/el-cajon-bistro-and-bakery-el-cajon-2",
   },
   {
@@ -6497,7 +6141,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Busy right now",
     rating: 4.1,
     reviewCount: 598,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/jj9ZPxUZCbLl7DbGNxNL4g/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/hana-sushi-el-cajon",
   },
   {
@@ -6515,7 +6158,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "No wait",
     rating: 4.2,
     reviewCount: 584,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/FObv74qvqeFrISr6DMyLPg/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/testo-pepesto-italian-restaurant-el-cajon-4",
   },
   {
@@ -6533,7 +6175,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "No wait",
     rating: 4.1,
     reviewCount: 558,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/2-DlpTdh9SH1K92LcvI-Sg/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/philly-steak-subs-el-cajon-2",
   },
   {
@@ -6551,7 +6192,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Filling up",
     rating: 4.1,
     reviewCount: 531,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/mQIsck5yR6xWlJLMgk8lzA/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/china-1968-el-cajon",
   },
   {
@@ -6569,7 +6209,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Filling up",
     rating: 4.3,
     reviewCount: 520,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/-pLi3E4QlzV6UHlwtYfzmQ/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/izzys-cafe-el-cajon",
   },
   {
@@ -6587,7 +6226,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "No wait",
     rating: 4,
     reviewCount: 2111,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/-2tD-rE_tMDYVojVFUtjgQ/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/phils-bbq-santee",
   },
   {
@@ -6605,7 +6243,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Busy right now",
     rating: 4.2,
     reviewCount: 1355,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/zK-dR0ZKd_VdR4KyOnFheQ/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/island-style-cafe-santee",
   },
   {
@@ -6624,7 +6261,6 @@ export const restaurants: Restaurant[] = [
     rating: 4.6,
     reviewCount: 1066,
     trending: true,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/37NsILqZpfliBF3Udg6xxg/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/broken-yolk-cafe-santee-3",
   },
   {
@@ -6642,7 +6278,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "No wait",
     rating: 3.5,
     reviewCount: 964,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/ZuvKBaU-_1yoxDX6xnC6IQ/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/pho-ca-dao-and-grill-santee",
   },
   {
@@ -6660,7 +6295,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "No wait",
     rating: 4,
     reviewCount: 902,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/illNZTOQp3URpnRh9u9ORQ/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/annys-fine-burger-santee",
   },
   {
@@ -6678,7 +6312,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Filling up",
     rating: 4,
     reviewCount: 788,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/GmOPfG0AoBNKZ0UMHkIEqA/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/domo-sushi-santee",
   },
   {
@@ -6696,7 +6329,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Busy right now",
     rating: 4.2,
     reviewCount: 767,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/jE9hesv-BnAp4ggVVdON7Q/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/lucky-chinese-food-santee",
   },
   {
@@ -6714,7 +6346,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "No wait",
     rating: 3.7,
     reviewCount: 737,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/NUSyqxbjiAIMZCLuU7s4WA/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/okawa-steak-house-and-sushi-santee-2",
   },
   {
@@ -6733,7 +6364,6 @@ export const restaurants: Restaurant[] = [
     rating: 4.7,
     reviewCount: 735,
     trending: true,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/6EweYL0ljIu5-C0NnjxVeg/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/pepper-farm-deli-santee",
   },
   {
@@ -6751,7 +6381,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "No wait",
     rating: 4.3,
     reviewCount: 715,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/KRsa1w-DooxrwYxwCxmvgA/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/janets-cafe-and-deli-santee",
   },
   {
@@ -6769,7 +6398,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "No wait",
     rating: 4.4,
     reviewCount: 702,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/xQ5K2g2E_Lx8G_m9Ge5jpQ/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/mr-birria-santee-2",
   },
   {
@@ -6787,7 +6415,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "No wait",
     rating: 3.6,
     reviewCount: 620,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/xSnd8yQD-m4kqynCOlvRXA/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/olive-garden-italian-restaurant-santee-3",
   },
   {
@@ -6806,7 +6433,6 @@ export const restaurants: Restaurant[] = [
     rating: 4.6,
     reviewCount: 874,
     trending: true,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/KKTNGjNsoE0LEvrSGwe-cA/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/limoncello-la-mesa",
   },
   {
@@ -6824,7 +6450,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Busy right now",
     rating: 4.2,
     reviewCount: 861,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/CTxbyoFNIe4RgaFH185xLQ/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/casa-gabriela-la-mesa",
   },
   {
@@ -6842,7 +6467,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "No wait",
     rating: 4.3,
     reviewCount: 788,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/Kl2zOBH2B00uksN_bhCAHA/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/surf-rider-pizza-la-mesa",
   },
   {
@@ -6860,7 +6484,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Seated quickly",
     rating: 4.2,
     reviewCount: 787,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/AtI0j0CuKfOd1fnw5vni6g/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/dukes-old-fashioned-onion-burgers-la-mesa",
   },
   {
@@ -6878,7 +6501,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Seated quickly",
     rating: 3.6,
     reviewCount: 662,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/goSBaW9dGXZm7rm8KPSmPw/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/johnny-bs-la-mesa",
   },
   {
@@ -6896,7 +6518,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Seated quickly",
     rating: 4,
     reviewCount: 655,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/H5Su_rohOfMp6RyYsU0y_Q/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/bamboo-fresh-thai-cuisine-la-mesa",
   },
   {
@@ -6915,7 +6536,6 @@ export const restaurants: Restaurant[] = [
     rating: 4.5,
     reviewCount: 626,
     trending: true,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/SfnOuRxO65MGIxsz8LeVNA/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/nonnos-ristorante-italiano-la-mesa",
   },
   {
@@ -6934,7 +6554,6 @@ export const restaurants: Restaurant[] = [
     rating: 4.5,
     reviewCount: 8257,
     trending: true,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/cgSKPAuwP5uvCa9m5dG7PA/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/steamy-piggy-san-diego-2",
   },
   {
@@ -6953,7 +6572,6 @@ export const restaurants: Restaurant[] = [
     rating: 4.7,
     reviewCount: 6006,
     trending: true,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/YDncZqvNqqmHxApT-Ol8yQ/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/formoosa-san-diego",
   },
   {
@@ -6971,7 +6589,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Busy right now",
     rating: 4.1,
     reviewCount: 5222,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/j-IMd6AGr9spYEwo2o96jQ/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/tajima-ramen-convoy-san-diego-3",
   },
   {
@@ -6989,7 +6606,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "No wait",
     rating: 3.8,
     reviewCount: 5181,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/esBnJgqKKRoez0CoXlwt1w/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/rakiraki-ramen-and-tsukemen-san-diego",
   },
   {
@@ -7007,7 +6623,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "No wait",
     rating: 4.3,
     reviewCount: 4830,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/DPD8uk7oVdquEtPQ_ehdSg/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/manna-heaven-bbq-san-diego-5",
   },
   {
@@ -7026,7 +6641,6 @@ export const restaurants: Restaurant[] = [
     rating: 4.7,
     reviewCount: 4708,
     trending: true,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/4_Jd73atmGsfmkkV4by2KQ/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/flama-llama-san-diego",
   },
   {
@@ -7044,7 +6658,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "No wait",
     rating: 3.9,
     reviewCount: 3481,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/Z0CMmXC_cbn7OmJGt-cq-g/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/dumpling-inn-san-diego-6",
   },
   {
@@ -7062,7 +6675,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Filling up",
     rating: 4.2,
     reviewCount: 3143,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/qUKqg2uL8h2roiK3dMEEdQ/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/koon-thai-kitchen-san-diego",
   },
   {
@@ -7080,7 +6692,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "No wait",
     rating: 4.4,
     reviewCount: 2990,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/NF4zFrcv09R8-rc23-dpMg/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/buds-louisiana-cafe-san-diego",
   },
   {
@@ -7098,7 +6709,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Filling up",
     rating: 3.9,
     reviewCount: 2947,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/A9zyJyKY882pZb-yUqHEfQ/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/kura-revolving-sushi-bar-san-diego-4",
   },
   {
@@ -7116,7 +6726,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "No wait",
     rating: 4.2,
     reviewCount: 2920,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/SxQSuazqG_99_jTsqbLp3Q/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/nishiki-ramen-kearny-mesa-san-diego",
   },
   {
@@ -7134,7 +6743,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "No wait",
     rating: 4.3,
     reviewCount: 2914,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/ITS-WQPF46j_eS_pd1uNQw/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/menya-ultra-san-diego-5",
   },
   {
@@ -7152,7 +6760,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "No wait",
     rating: 3.9,
     reviewCount: 2596,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/b8RjWnQsuUvQAjfVSlpAlg/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/phuong-trang-san-diego",
   },
   {
@@ -7170,7 +6777,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Busy right now",
     rating: 4.3,
     reviewCount: 2457,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/Dvgz7YeQV_ph2KEag0yzAw/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/cross-street-san-diego",
   },
   {
@@ -7188,7 +6794,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Busy right now",
     rating: 4,
     reviewCount: 2420,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/CL-J-5EfOw-khJ9qUNjI3Q/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/crab-hut-san-diego",
   },
   {
@@ -7206,7 +6811,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Filling up",
     rating: 3.6,
     reviewCount: 2410,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/ORALN071UrPCDg-6_gpZEQ/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/sushi-deli-3-san-diego-2",
   },
   {
@@ -7224,7 +6828,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Filling up",
     rating: 4.2,
     reviewCount: 2343,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/QY3r4WempehrexvBlW3ExA/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/shan-xi-magic-kitchen-san-diego-2",
   },
   {
@@ -7242,7 +6845,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "No wait",
     rating: 3.7,
     reviewCount: 2312,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/cfvycJKzpwPhJImiKrx1Ew/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/studio-diner-san-diego",
   },
   {
@@ -7260,7 +6862,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Filling up",
     rating: 3.8,
     reviewCount: 2312,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/NcZVFdzuvu87B09kQ0Ep0g/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/tajima-ramen-mercury-san-diego-5",
   },
   {
@@ -7278,7 +6879,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Filling up",
     rating: 3.8,
     reviewCount: 2246,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/1Ru83dIPBsE5vqlpnfMxzw/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/yakyudori-san-diego",
   },
   {
@@ -7296,7 +6896,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "No wait",
     rating: 3.9,
     reviewCount: 2311,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/QumFe0AQnSEBUJ5EojvOvw/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/homestyle-hawaiian-san-diego",
   },
   {
@@ -7315,7 +6914,6 @@ export const restaurants: Restaurant[] = [
     rating: 4.6,
     reviewCount: 1804,
     trending: true,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/tfdDaGs2TUU5MPz7UzrTgA/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/woomiok-san-diego-4",
   },
   {
@@ -7334,7 +6932,6 @@ export const restaurants: Restaurant[] = [
     rating: 4.5,
     reviewCount: 1618,
     trending: true,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/FORs8-1hSjpBB1bgRda9aQ/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/shabumi-san-diego-7",
   },
   {
@@ -7352,7 +6949,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Busy right now",
     rating: 4.1,
     reviewCount: 1607,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/rWjncp61vYKtdHIFkMlrAw/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/bulls-smokin-bbq-san-diego-2",
   },
   {
@@ -7370,7 +6966,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "No wait",
     rating: 4,
     reviewCount: 1598,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/6_yqXgXrOLPSrTe6LgLoPA/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/puesto-mission-valley-san-diego",
   },
   {
@@ -7388,7 +6983,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Busy right now",
     rating: 4.2,
     reviewCount: 1584,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/dh8BAwEaAeZVsmkkIqtSRw/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/jvs-mexican-food-san-diego",
   },
   {
@@ -7406,7 +7000,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Filling up",
     rating: 4.3,
     reviewCount: 1533,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/vWI3LRNO56rxytj9KtliFA/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/wa-dining-okan-san-diego-2",
   },
   {
@@ -7424,7 +7017,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "No wait",
     rating: 4.2,
     reviewCount: 6194,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/la38IxodWcHlW30tXgzd7A/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/ironside-fish-and-oyster-san-diego",
   },
   {
@@ -7442,7 +7034,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Filling up",
     rating: 4,
     reviewCount: 5059,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/VhBvj9chr_hQRflnxd7gRw/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/morning-glory-san-diego-3",
   },
   {
@@ -7460,7 +7051,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Filling up",
     rating: 3.9,
     reviewCount: 4055,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/xEQZvjp_VjsyZyNhUSNYow/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/filippis-pizza-grotto-little-italy-san-diego",
   },
   {
@@ -7478,7 +7068,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "No wait",
     rating: 4.4,
     reviewCount: 3516,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/EpOoGIXYzsVKpaXyXHQaKA/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/ristorante-illando-san-diego",
   },
   {
@@ -7496,7 +7085,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Seated quickly",
     rating: 3.9,
     reviewCount: 4741,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/UTRNj5MtbuC7SC0Owso-bw/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/level2-at-georges-at-the-cove-temp-la-jolla-2",
   },
   {
@@ -7514,7 +7102,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "No wait",
     rating: 4.4,
     reviewCount: 2430,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/HOuWELJ0aS0c0r04ScpPOw/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/eddie-vs-prime-seafood-la-jolla-4",
   },
   {
@@ -7532,7 +7119,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Seated quickly",
     rating: 4.3,
     reviewCount: 2421,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/hBDfDnq5VsR6MONonDhRDQ/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/shorehouse-kitchen-la-jolla",
   },
   {
@@ -7550,7 +7136,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Filling up",
     rating: 4.2,
     reviewCount: 2383,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/OdVlXPJ5efbh_k-tsZnNHQ/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/piatti-la-jolla-4",
   },
   {
@@ -7568,7 +7153,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Busy right now",
     rating: 3.9,
     reviewCount: 2313,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/2Z_1ObAC5E5jmTcvMPNxrQ/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/brockton-villa-restaurant-la-jolla",
   },
   {
@@ -7586,7 +7170,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Busy right now",
     rating: 3.9,
     reviewCount: 2152,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/_YSgefssjCUvRgXc0p3jvQ/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/the-marine-room-la-jolla-2",
   },
   {
@@ -7604,7 +7187,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "No wait",
     rating: 4.2,
     reviewCount: 2150,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/4pU-RcmB0EHWi_Q3VWKXIQ/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/codys-la-jolla-la-jolla",
   },
   {
@@ -7622,7 +7204,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Busy right now",
     rating: 4.1,
     reviewCount: 1787,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/lB-0C7uAccPPf70pcGqjCA/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/el-pescador-fish-market-and-restaurant-la-jolla",
   },
   {
@@ -7640,7 +7221,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "No wait",
     rating: 4.1,
     reviewCount: 1590,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/kuw_2hKQzq1x3EOYpJUmCQ/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/barbarella-restaurant-and-bar-playa-la-jolla-2",
   },
   {
@@ -7658,7 +7238,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Seated quickly",
     rating: 3.8,
     reviewCount: 1434,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/jDM-GvIxQqcnNAvswhPzgA/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/the-lot-la-jolla-la-jolla-3",
   },
   {
@@ -7676,7 +7255,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Filling up",
     rating: 3.6,
     reviewCount: 1432,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/kWcjuKZYIj6yWChvUwC7pg/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/carolines-seaside-cafe-by-giuseppe-la-jolla",
   },
   {
@@ -7695,7 +7273,6 @@ export const restaurants: Restaurant[] = [
     rating: 4.5,
     reviewCount: 1418,
     trending: true,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/SDUW-Msj9jJFbAuPiYzbYA/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/catania-san-diego-2",
   },
   {
@@ -7713,7 +7290,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "No wait",
     rating: 3.9,
     reviewCount: 1317,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/BXmxfk6kzaeDdniM58CpgQ/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/richard-walkers-pancake-house-la-jolla-4",
   },
   {
@@ -7731,7 +7307,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "No wait",
     rating: 4,
     reviewCount: 1251,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/b_FHWjTBgmCt-sab1IfwhQ/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/blue-ocean-harumama-la-jolla-6",
   },
   {
@@ -7749,7 +7324,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "No wait",
     rating: 4.3,
     reviewCount: 1248,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/LFU2nLiPAxYCtZ2PQzNH7w/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/harrys-coffee-shop-la-jolla",
   },
   {
@@ -7767,7 +7341,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Seated quickly",
     rating: 3.9,
     reviewCount: 1160,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/FhxmxkoGJ9n3fdGZKyE6Xw/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/burger-lounge-la-jolla-2",
   },
   {
@@ -7785,7 +7358,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Seated quickly",
     rating: 3.7,
     reviewCount: 1096,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/fdBTNfWs7TV0Rf5HRCadGw/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/the-spot-la-jolla-la-jolla",
   },
   {
@@ -7803,7 +7375,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Busy right now",
     rating: 4.4,
     reviewCount: 6888,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/gtA99l9Ck21U3rHGtucTbQ/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/din-tai-fung-san-diego-9",
   },
   {
@@ -7822,7 +7393,6 @@ export const restaurants: Restaurant[] = [
     rating: 4.6,
     reviewCount: 2234,
     trending: true,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/0PYCAtA2SqRJNXPGb36qkA/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/haidilao-hotpot-san-diego",
   },
   {
@@ -7840,7 +7410,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "No wait",
     rating: 4.4,
     reviewCount: 2220,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/myRITDFEGtedaMAqZoNX5w/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/urban-plates-la-jolla",
   },
   {
@@ -7858,7 +7427,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Busy right now",
     rating: 4,
     reviewCount: 2174,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/mcCbBCwiQxfTgE3Yczlt2g/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/regents-pizzeria-san-diego-2",
   },
   {
@@ -7876,7 +7444,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Busy right now",
     rating: 4.2,
     reviewCount: 2083,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/OS7Casuq4P9U7ChttzQeww/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/snooze-an-a-m-eatery-san-diego-9",
   },
   {
@@ -7894,7 +7461,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Busy right now",
     rating: 3.9,
     reviewCount: 2032,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/gu2IFf4qBGxhXLNq9F2taQ/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/eureka-san-diego-9",
   },
   {
@@ -7912,7 +7478,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Seated quickly",
     rating: 4,
     reviewCount: 1980,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/vpSdCLYv1VL45A9f5fdzVw/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/seasons-52-san-diego-4",
   },
   {
@@ -7930,7 +7495,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Seated quickly",
     rating: 3.6,
     reviewCount: 1700,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/X5jVtIKXQyVy1wTkhaatwQ/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/javiers-la-jolla-san-diego",
   },
   {
@@ -7948,7 +7512,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Busy right now",
     rating: 4.3,
     reviewCount: 1479,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/yDgkJZ-BiAxY_nj6zWyEnw/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/the-melt-la-jolla-2",
   },
   {
@@ -7967,7 +7530,6 @@ export const restaurants: Restaurant[] = [
     rating: 4.5,
     reviewCount: 1455,
     trending: true,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/Hl7_mEoez-YvK_sLThaqqg/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/hawaiian-fresh-seafood-san-diego-19",
   },
   {
@@ -7986,7 +7548,6 @@ export const restaurants: Restaurant[] = [
     rating: 4.7,
     reviewCount: 1419,
     trending: true,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/z6Ke7pTEakzwLG0CG45O1Q/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/chicago-fire-grill-san-diego-2",
   },
   {
@@ -8005,7 +7566,6 @@ export const restaurants: Restaurant[] = [
     rating: 4.6,
     reviewCount: 1291,
     trending: true,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/OBtbUiUdwL7-N_RXtIAHig/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/viet-nom-san-diego",
   },
   {
@@ -8023,7 +7583,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Seated quickly",
     rating: 3.6,
     reviewCount: 1159,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/mwLLioe4_dyDcagZWUscXw/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/tender-greens-san-diego-12",
   },
   {
@@ -8041,7 +7600,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Seated quickly",
     rating: 4.2,
     reviewCount: 1143,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/vhZL3jT4wncCza21_ntaEQ/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/gravity-heights-sorrento-valley-san-diego-2",
   },
   {
@@ -8059,7 +7617,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Filling up",
     rating: 4.3,
     reviewCount: 1114,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/NsTODt_Oy3AiUaxbI8_csQ/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/true-food-kitchen-san-diego-9",
   },
   {
@@ -8077,7 +7634,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Filling up",
     rating: 3.7,
     reviewCount: 1010,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/5BQROD0VmUIXNJQG9b3c-Q/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/nozomi-la-jolla",
   },
   {
@@ -8095,7 +7651,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Busy right now",
     rating: 3.5,
     reviewCount: 972,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/DFe5tZLEXdMJtepzscBg_A/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/shake-shack-westfield-utc-san-diego",
   },
   {
@@ -8113,7 +7668,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Busy right now",
     rating: 4.2,
     reviewCount: 968,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/gn14_aZfGqEjlK_tDdr0AA/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/mendocino-farms-la-jolla",
   },
   {
@@ -8131,7 +7685,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Filling up",
     rating: 4.4,
     reviewCount: 965,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/nRza02vRYHzDEfjmEM1MNg/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/lucrezia-la-jolla-san-diego",
   },
   {
@@ -8149,7 +7702,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Filling up",
     rating: 4.4,
     reviewCount: 923,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/3pMatp8j1zGQKr-lqXLvVA/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/michelines-pita-house-la-jolla-2",
   },
   {
@@ -8167,7 +7719,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Filling up",
     rating: 3.7,
     reviewCount: 899,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/QMOlUUjGka9Nf2WxaidX1Q/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/star-anise-thai-cuisine-san-diego",
   },
   {
@@ -8185,7 +7736,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "No wait",
     rating: 3.5,
     reviewCount: 896,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/EU7s-yfdPCARP41Ix9sDbQ/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/bjs-restaurant-and-brewhouse-la-jolla-4",
   },
   {
@@ -8203,7 +7753,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Seated quickly",
     rating: 3.8,
     reviewCount: 868,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/_BnDJDvA1GTEna4OTohvbw/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/lornas-italian-kitchen-san-diego",
   },
   {
@@ -8221,7 +7770,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Seated quickly",
     rating: 4.3,
     reviewCount: 2620,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/P3NRMm6-Tq-SEVQF9ZD8Ew/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/buga-korean-bbq-san-diego",
   },
   {
@@ -8239,7 +7787,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Seated quickly",
     rating: 4.2,
     reviewCount: 2455,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/FbVf4fFrUgIU4FVOCifcFg/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/mongolian-hot-pot-san-diego-3",
   },
   {
@@ -8257,7 +7804,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Seated quickly",
     rating: 4.3,
     reviewCount: 1987,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/cdvZbFL5ntAb4Xugfps49w/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/aladdin-cafe-san-diego-3",
   },
   {
@@ -8276,7 +7822,6 @@ export const restaurants: Restaurant[] = [
     rating: 4.5,
     reviewCount: 1970,
     trending: true,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/0kw2ZLFMZZtNGoSGT_E9sQ/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/cutwater-spirits-san-diego-2",
   },
   {
@@ -8294,7 +7839,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "No wait",
     rating: 4.1,
     reviewCount: 1751,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/2t-yD6i4KHCnkBxnhy34gA/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/sipz-clairemont-san-diego-2",
   },
   {
@@ -8312,7 +7856,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "No wait",
     rating: 4.2,
     reviewCount: 1030,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/lHPyb0riCq9y55CT6s7Rdg/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/sushi-fish-attack-san-diego",
   },
   {
@@ -8330,7 +7873,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Filling up",
     rating: 3.8,
     reviewCount: 2867,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/Rcs5jrqIo8aUctrz76ET_Q/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/lolitas-mexican-food-san-diego-5",
   },
   {
@@ -8348,7 +7890,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "No wait",
     rating: 4.1,
     reviewCount: 1901,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/jcLbo_iT3D5Wcvr78aT3tg/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/facing-east-noodle-and-bar-san-diego-2",
   },
   {
@@ -8366,7 +7907,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Filling up",
     rating: 3.6,
     reviewCount: 1994,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/txiZaSJ8CK2p_mCxyZpLbA/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/poseidon-on-the-beach-del-mar-2",
   },
   {
@@ -8384,7 +7924,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Filling up",
     rating: 3.8,
     reviewCount: 1867,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/virAmpVJszNBbQCOvTaAJw/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/brigantine-del-mar-4",
   },
   {
@@ -8402,7 +7941,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Seated quickly",
     rating: 4.2,
     reviewCount: 1325,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/FGHRAWwIIrnP4z1CRoEVRg/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/viewpoint-brewing-del-mar-15",
   },
   {
@@ -8420,7 +7958,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Filling up",
     rating: 3.9,
     reviewCount: 1296,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/nvkvyxp_OMflbZfqjBqzig/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/pacifica-del-mar-del-mar",
   },
   {
@@ -8438,7 +7975,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "No wait",
     rating: 3.8,
     reviewCount: 1266,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/ORf1gJeYzgBtylO4NWE14A/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/ruths-chris-steak-house-del-mar-4",
   },
   {
@@ -8457,7 +7993,6 @@ export const restaurants: Restaurant[] = [
     rating: 4.5,
     reviewCount: 1262,
     trending: true,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/B0WEJs-jmRjw4rwMXYUasQ/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/seasurf-fish-co-del-mar",
   },
   {
@@ -8475,7 +8010,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Filling up",
     rating: 3.5,
     reviewCount: 1182,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/80WHYGIHeWgdapvZ_Te0fw/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/fidels-little-mexico-solana-beach",
   },
   {
@@ -8494,7 +8028,6 @@ export const restaurants: Restaurant[] = [
     rating: 4.5,
     reviewCount: 1180,
     trending: true,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/gelAfV8AVPZTEwFI3lCpkA/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/market-restaurant-and-bar-del-mar-2",
   },
   {
@@ -8513,7 +8046,6 @@ export const restaurants: Restaurant[] = [
     rating: 4.5,
     reviewCount: 1174,
     trending: true,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/kcHEWzAx8XSSc6bSLg0XqA/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/marufuku-ramen-san-diego-4",
   },
   {
@@ -8531,7 +8063,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "No wait",
     rating: 4.3,
     reviewCount: 1138,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/bGijJUpkN8WJsYNN_gRNWA/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/broken-yolk-cafe-del-mar",
   },
   {
@@ -8549,7 +8080,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "No wait",
     rating: 4.3,
     reviewCount: 1131,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/vGqujgp_r6-MjOPUd3W8kg/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/beeside-balcony-del-mar",
   },
   {
@@ -8567,7 +8097,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Seated quickly",
     rating: 4.2,
     reviewCount: 1097,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/UAKOnkzJvdIjVTmsxjd_0g/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/bangkok-bay-solana-beach",
   },
   {
@@ -8585,7 +8114,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Busy right now",
     rating: 3.7,
     reviewCount: 1051,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/fBvAtbDuCNbcG_bq5G7jjw/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/il-fornaio-del-mar",
   },
   {
@@ -8603,7 +8131,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Seated quickly",
     rating: 3.8,
     reviewCount: 1032,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/2QvjO0InpDgVyosmjjVhjQ/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/north-italia-san-diego-12",
   },
   {
@@ -8621,7 +8148,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Busy right now",
     rating: 3.9,
     reviewCount: 966,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/eBWuP_VgfYCZ1aWlk6hcTA/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/monarch-ocean-pub-del-mar",
   },
   {
@@ -8639,7 +8165,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Seated quickly",
     rating: 4,
     reviewCount: 954,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/FK4z04yBhEB2KIk1Bypz0Q/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/tonys-jacal-solana-beach-2",
   },
   {
@@ -8657,7 +8182,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "No wait",
     rating: 3.7,
     reviewCount: 926,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/ONFVVXrN_dt9cgJb81CVbA/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/davanti-enoteca-del-mar-del-mar",
   },
   {
@@ -8675,7 +8199,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "No wait",
     rating: 4.3,
     reviewCount: 913,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/qtak9d2WRCfTBZuAtCrKYQ/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/el-pueblo-mexican-food-and-bar-del-mar-del-mar",
   },
   {
@@ -8693,7 +8216,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Seated quickly",
     rating: 4.3,
     reviewCount: 2484,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/zQkrWzuCH1-nCOwlx4mf_Q/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/claires-on-cedros-solana-beach",
   },
   {
@@ -8711,7 +8233,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "No wait",
     rating: 4.1,
     reviewCount: 2195,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/2DlSItUHXv1KBKxlKnDhBg/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/pacific-coast-grill-cardiff",
   },
   {
@@ -8729,7 +8250,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "No wait",
     rating: 3.7,
     reviewCount: 1795,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/5NGs3QBbigugG2W6jWELVQ/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/pizza-port-solana-beach-solana-beach",
   },
   {
@@ -8747,7 +8267,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Seated quickly",
     rating: 4.1,
     reviewCount: 1204,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/Zcv4tVuYCsUKTGSUcwVU5w/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/cicciottis-cardiff-by-the-sea",
   },
   {
@@ -8765,7 +8284,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "No wait",
     rating: 4.3,
     reviewCount: 1117,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/-uCdq0IXB6q78j7kLx5u8w/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/waverly-cardiff",
   },
   {
@@ -8783,7 +8301,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Filling up",
     rating: 3.9,
     reviewCount: 899,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/LAMqoNdUuW4kpRl1rP-Ymg/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/kis-restaurant-cardiff-by-the-sea",
   },
   {
@@ -8802,7 +8319,6 @@ export const restaurants: Restaurant[] = [
     rating: 4.5,
     reviewCount: 893,
     trending: true,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/U_rlIpY8BJSrYexE9_dw8A/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/bongiornos-solana-beach",
   },
   {
@@ -8820,7 +8336,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Filling up",
     rating: 3.9,
     reviewCount: 830,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/Q-ePCzLROm3Ha63SxutaTA/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/sbicca-del-mar-del-mar",
   },
   {
@@ -8838,7 +8353,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Seated quickly",
     rating: 4.1,
     reviewCount: 777,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/_Q5ozGIzzmQQsnipaxjmnA/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/naked-cafe-solana-beach",
   },
   {
@@ -8856,7 +8370,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "No wait",
     rating: 4.2,
     reviewCount: 746,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/WXqX9bhctuNv50otEFwOvg/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/flower-child-del-mar",
   },
   {
@@ -8874,7 +8387,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Seated quickly",
     rating: 4.2,
     reviewCount: 3058,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/gCLboJg4n6Ced_Z5pt7NeA/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/the-taco-stand-encinitas",
   },
   {
@@ -8892,7 +8404,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "No wait",
     rating: 4.1,
     reviewCount: 2359,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/3D83Waz_BiclHdYgLiTkhQ/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/le-papagayo-encinitas",
   },
   {
@@ -8910,7 +8421,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Seated quickly",
     rating: 4.1,
     reviewCount: 2161,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/H8CJSx-mYc4aZb3ybghjlw/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/the-crack-shack-encinitas-2",
   },
   {
@@ -8928,7 +8438,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Seated quickly",
     rating: 4.1,
     reviewCount: 2009,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/NT1dG7jhPcwa2yQ-kY6UOg/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/union-kitchen-and-tap-encinitas-4",
   },
   {
@@ -8946,7 +8455,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Busy right now",
     rating: 4.1,
     reviewCount: 1379,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/6o9jH7Hd6uV5Vh94eWebFw/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/encinitas-fish-shop-encinitas",
   },
   {
@@ -8964,7 +8472,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Seated quickly",
     rating: 3.9,
     reviewCount: 1332,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/TNwnpbIVLz4OCBfc60FT7w/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/breakfast-republic-encinitas",
   },
   {
@@ -8982,7 +8489,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Filling up",
     rating: 4.2,
     reviewCount: 1239,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/WfGEXOXWtQNbAbH_QhPj3Q/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/lobster-west-encinitas",
   },
   {
@@ -9000,7 +8506,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Filling up",
     rating: 3.8,
     reviewCount: 1211,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/20KOX_hIPO-uLRekjggzwA/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/pannikin-coffee-and-tea-encinitas",
   },
   {
@@ -9018,7 +8523,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Busy right now",
     rating: 3.9,
     reviewCount: 1192,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/Q7EzVZLlIWGIA0yCJWZjyA/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/the-bier-garden-encinitas-3",
   },
   {
@@ -9036,7 +8540,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Busy right now",
     rating: 4.1,
     reviewCount: 1022,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/2us7EQNrOo-eR1h8gcXdEA/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/lotus-cafe-and-juice-bar-encinitas",
   },
   {
@@ -9054,7 +8557,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Filling up",
     rating: 4,
     reviewCount: 1011,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/VYFxOirhj1BV1hBCq4rRQA/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/blue-ribbon-artisan-pizzeria-encinitas-2",
   },
   {
@@ -9072,7 +8574,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Filling up",
     rating: 4.2,
     reviewCount: 990,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/-KAflQr3VcLtjQpFC86NGQ/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/cava-encinitas",
   },
   {
@@ -9090,7 +8591,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "No wait",
     rating: 4.3,
     reviewCount: 963,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/uoYVikGmJ4IbTT6FExs3Nw/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/solterra-winery-and-kitchen-encinitas-3",
   },
   {
@@ -9108,7 +8608,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Seated quickly",
     rating: 4.3,
     reviewCount: 960,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/mDGY-J_Mts-gnXjgtYVfOA/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/el-pueblo-mexican-food-cardiff-cardiff",
   },
   {
@@ -9126,7 +8625,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Busy right now",
     rating: 4.3,
     reviewCount: 952,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/TmICqd6W-LFflHjDnO2s5A/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/buona-forchetta-encinitas-2",
   },
   {
@@ -9144,7 +8642,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Busy right now",
     rating: 4.1,
     reviewCount: 949,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/H8L4Wacr47supFVE2ehO0g/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/sushi-lounge-encinitas-encinitas",
   },
   {
@@ -9162,7 +8659,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Filling up",
     rating: 4.4,
     reviewCount: 936,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/fFOh0Ui25DwlargMUNzg8A/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/maurizio-trattoria-italiana-encinitas",
   },
   {
@@ -9180,7 +8676,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Busy right now",
     rating: 4.1,
     reviewCount: 901,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/gpKFCXu2DokEKlvEw60Uow/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/qero-restaurant-encinitas-4",
   },
   {
@@ -9199,7 +8694,6 @@ export const restaurants: Restaurant[] = [
     rating: 4.5,
     reviewCount: 3847,
     trending: true,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/RbkL8Mn_JGibhzR38MWtuA/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/beach-break-cafe-oceanside",
   },
   {
@@ -9217,7 +8711,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Busy right now",
     rating: 4.3,
     reviewCount: 3090,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/BAumB596YS7OjC9qvg9_8Q/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/campfire-carlsbad-2",
   },
   {
@@ -9235,7 +8728,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Seated quickly",
     rating: 4.4,
     reviewCount: 2701,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/bGZac8tE0eUPx4Dqo67AEQ/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/cafe-topes-carlsbad-2",
   },
   {
@@ -9253,7 +8745,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Busy right now",
     rating: 3.6,
     reviewCount: 2590,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/fJPRURH4i6hu_G4t68ocXQ/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/pizza-port-carlsbad-3",
   },
   {
@@ -9271,7 +8762,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "No wait",
     rating: 4.1,
     reviewCount: 2585,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/7U4cdmeqvbgoGC1Huu9Pvg/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/264-fresco-carlsbad-2",
   },
   {
@@ -9289,7 +8779,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "No wait",
     rating: 4.4,
     reviewCount: 2155,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/habA7RAdn7tPQ4unKqb0cQ/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/hooked-on-sushi-carlsbad-carlsbad-2",
   },
   {
@@ -9307,7 +8796,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Busy right now",
     rating: 4.1,
     reviewCount: 1958,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/h1sFavbv5q9_fXqEhnM_9Q/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/broken-yolk-cafe-oceanside-4",
   },
   {
@@ -9325,7 +8813,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Busy right now",
     rating: 4,
     reviewCount: 1853,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/Bg3lFm5UnHle2LNBjT5nIQ/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/texas-roadhouse-oceanside-2",
   },
   {
@@ -9343,7 +8830,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "No wait",
     rating: 4.2,
     reviewCount: 1839,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/GFs4xj6bSsMMJ72dhPz-fg/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/bluewater-grill-carlsbad-4",
   },
   {
@@ -9361,7 +8847,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "No wait",
     rating: 4.2,
     reviewCount: 1818,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/vWcx2bh5zVmOOz21VWDmkA/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/blue-ocean-robata-and-sushi-bar-carlsbad-3",
   },
   {
@@ -9379,7 +8864,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "No wait",
     rating: 3.8,
     reviewCount: 1685,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/yo1K6keuqGueOAktzYwktQ/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/se%C3%B1or-grubbys-carlsbad-2",
   },
   {
@@ -9397,7 +8881,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Filling up",
     rating: 4,
     reviewCount: 1636,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/vDLgdd1xu8KRtrSGxuzVaQ/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/harumama-ramen-sushi-carlsbad-carlsbad-4",
   },
   {
@@ -9416,7 +8899,6 @@ export const restaurants: Restaurant[] = [
     rating: 4.6,
     reviewCount: 1599,
     trending: true,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/3OUzLx2HEOntsxYpza31wg/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/dons-country-kitchen-oceanside-6",
   },
   {
@@ -9435,7 +8917,6 @@ export const restaurants: Restaurant[] = [
     rating: 4.7,
     reviewCount: 1541,
     trending: true,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/DDPoWd-o5_uqVkqEtnr_gw/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/gonzo-carlsbad-8",
   },
   {
@@ -9453,7 +8934,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "No wait",
     rating: 4.4,
     reviewCount: 1538,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/JMwvCTassOHIo4sgctFWKA/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/shorehouse-kitchen-carlsbad-4",
   },
   {
@@ -9471,7 +8951,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "No wait",
     rating: 3.9,
     reviewCount: 1502,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/WcHhkzXTvZ25GHw7UE1ddA/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/vigiluccis-seafood-and-steakhouse-carlsbad-2",
   },
   {
@@ -9489,7 +8968,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Seated quickly",
     rating: 4.3,
     reviewCount: 1358,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/jFf8kkhnkrYwK9yZe66Gyg/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/wrench-and-rodent-seabasstropub-oceanside",
   },
   {
@@ -9507,7 +8985,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Busy right now",
     rating: 4.4,
     reviewCount: 1230,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/_gAndoiBYHxJ66Fg2sbXBQ/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/gaja-korean-bbq-oceanside-3",
   },
   {
@@ -9526,7 +9003,6 @@ export const restaurants: Restaurant[] = [
     rating: 4.5,
     reviewCount: 1197,
     trending: true,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/aZqJcAHQUCYZJ9fN6IQsWg/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/board-and-brew-carlsbad-village-carlsbad",
   },
   {
@@ -9545,7 +9021,6 @@ export const restaurants: Restaurant[] = [
     rating: 4.6,
     reviewCount: 1178,
     trending: true,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/tKTmtSotvU7sMAnVF9zqxw/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/jeune-et-jolie-carlsbad",
   },
   {
@@ -9563,7 +9038,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "No wait",
     rating: 4,
     reviewCount: 1121,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/1Nq5OxiMi1ipB08JTrGZGA/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/teri-cafe-oceanside",
   },
   {
@@ -9581,7 +9055,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Seated quickly",
     rating: 4.1,
     reviewCount: 1081,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/kOIoffoBqZFlv-L3FxEulw/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/los-tacos-oceanside",
   },
   {
@@ -9599,7 +9072,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "No wait",
     rating: 4.3,
     reviewCount: 3170,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/VZJetX4tHNWC8SGLpTimVw/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/local-tap-house-and-kitchen-oceanside-2",
   },
   {
@@ -9617,7 +9089,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Seated quickly",
     rating: 4.4,
     reviewCount: 2603,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/YosDXXctNExsj-ECVdYiag/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/flying-pig-pub-and-kitchen-oceanside-2",
   },
   {
@@ -9635,7 +9106,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "No wait",
     rating: 3.9,
     reviewCount: 2559,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/4axvdhiEa2EULouf9SCdtw/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/333-pacific-oceanside",
   },
   {
@@ -9653,7 +9123,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Busy right now",
     rating: 3.8,
     reviewCount: 2155,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/RJ5SXV2yj24MycW2TFwAYQ/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/rockin-baja-lobster-oceanside-3",
   },
   {
@@ -9671,7 +9140,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Busy right now",
     rating: 4.4,
     reviewCount: 1746,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/gWaXjW3WMSJ8kLjib-dEBg/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/toasted-gastrobrunch-oceanside-5",
   },
   {
@@ -9689,7 +9157,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "No wait",
     rating: 4,
     reviewCount: 1743,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/bTVa4V64hp_Vdoeq60rLJA/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/harney-oceanside-oceanside",
   },
   {
@@ -9707,7 +9174,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Seated quickly",
     rating: 4.3,
     reviewCount: 1513,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/vN-lumQQ3fMH_k70dNdcqw/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/stratford-at-the-harbor-oceanside",
   },
   {
@@ -9725,7 +9191,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "No wait",
     rating: 4.4,
     reviewCount: 1384,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/-txMIhRSyrGBdXuJYxm8bg/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/mission-ave-bar-and-grill-oceanside-5",
   },
   {
@@ -9743,7 +9208,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Busy right now",
     rating: 3.5,
     reviewCount: 1176,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/Te7aZPEWaVrAMzIEobycVw/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/lighthouse-oyster-bar-and-grill-oceanside",
   },
   {
@@ -9761,7 +9225,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Seated quickly",
     rating: 3.9,
     reviewCount: 1139,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/IiXUcmJoAilEuHb11hEm3Q/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/harbor-fish-and-chips-oceanside",
   },
   {
@@ -9779,7 +9242,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "No wait",
     rating: 4.4,
     reviewCount: 1115,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/Z0jNghu7lz0FdU13yAC7xw/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/guahan-grill-oceanside",
   },
   {
@@ -9797,7 +9259,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "No wait",
     rating: 3.6,
     reviewCount: 1083,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/ur_0XbRMTtZvU-rodMwuTg/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/oceanside-broiler-oceanside",
   },
   {
@@ -9815,7 +9276,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Seated quickly",
     rating: 4.4,
     reviewCount: 999,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/b4pm6fyBLP5syJbM5l-tMw/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/tanner-s-prime-burgers-oceanside",
   },
   {
@@ -9834,7 +9294,6 @@ export const restaurants: Restaurant[] = [
     rating: 4.5,
     reviewCount: 983,
     trending: true,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/19g27D7AauEudMWo8kmJew/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/best-pizza-and-brew-oceanside-2",
   },
   {
@@ -9852,7 +9311,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Seated quickly",
     rating: 4.3,
     reviewCount: 963,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/4vnC_8y7wJ2zxecLvWRtog/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/blade-1936-oceanside",
   },
   {
@@ -9870,7 +9328,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "No wait",
     rating: 4.1,
     reviewCount: 919,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/P0YlFOoqcX6x75IkKyo3lw/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/angelos-burgers-oceanside-7",
   },
   {
@@ -9888,7 +9345,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "No wait",
     rating: 4.1,
     reviewCount: 902,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/IQuDjQerLFHdWkQG7WGYpA/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/the-privateer-coal-fire-pizza-oceanside",
   },
   {
@@ -9906,7 +9362,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Filling up",
     rating: 4.3,
     reviewCount: 840,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/N_rzr434abLsjBy1ZIMTkA/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/dija-mara-oceanside",
   },
   {
@@ -9924,7 +9379,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "No wait",
     rating: 3.5,
     reviewCount: 835,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/7dWXUfO7FUA7oAJoq5q9FQ/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/hunter-steakhouse-oceanside",
   },
   {
@@ -9942,7 +9396,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "No wait",
     rating: 3.6,
     reviewCount: 810,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/kFtKRNPLT7qd27FDitJq7g/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/johnny-ma%C3%B1anas-oceanside-2",
   },
   {
@@ -9960,7 +9413,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Busy right now",
     rating: 4,
     reviewCount: 889,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/RMSs-gsQJobYQXLIDGYnjg/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/the-3rd-corner-encinitas-2",
   },
   {
@@ -9978,7 +9430,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Seated quickly",
     rating: 3.8,
     reviewCount: 2332,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/QMxGXNSlcpLP_sm-CcueTA/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/pho-ca-dao-and-grill-san-diego-3",
   },
   {
@@ -9996,7 +9447,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Filling up",
     rating: 4.3,
     reviewCount: 2152,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/kcKPLH7na5d4vqYanzHuqQ/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/manna-heaven-bbq-san-diego-4",
   },
   {
@@ -10014,7 +9464,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Busy right now",
     rating: 3.8,
     reviewCount: 2086,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/nuCyeSLSSWEYY-HAJ0DXqw/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/siam-nara-san-diego",
   },
   {
@@ -10032,7 +9481,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Filling up",
     rating: 4.1,
     reviewCount: 1996,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/1O4IvNeJMkqj8PzcA-bDuw/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/punjabi-tandoor-san-diego",
   },
   {
@@ -10051,7 +9499,6 @@ export const restaurants: Restaurant[] = [
     rating: 4.5,
     reviewCount: 1878,
     trending: true,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/VFp-qdUBQ_GufD3_DdXbAw/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/shabu-works-san-diego-5",
   },
   {
@@ -10069,7 +9516,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "No wait",
     rating: 3.9,
     reviewCount: 1749,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/GzcHOhD6iqgqT6hqpRc4oQ/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/the-boiling-crab-san-diego-10",
   },
   {
@@ -10087,7 +9533,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Busy right now",
     rating: 4.2,
     reviewCount: 1708,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/abyefsPG2j0T0EYWYMiN1g/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/the-kebab-shop-san-diego-2",
   },
   {
@@ -10105,7 +9550,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Filling up",
     rating: 4.2,
     reviewCount: 1569,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/eHEEJAHkuJPUfIcFMbyncQ/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/menya-ultra-mira-mesa-san-diego",
   },
   {
@@ -10123,7 +9567,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Busy right now",
     rating: 4.3,
     reviewCount: 1537,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/bm7tyhYmSZMEcGd5Y_dJzg/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/loving-hut-vegan-cuisine-san-diego-2",
   },
   {
@@ -10141,7 +9584,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "No wait",
     rating: 3.8,
     reviewCount: 1510,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/9Rmph2E05tVYm3W0ZlnQTg/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/el-patron-traditional-mexican-grill-san-diego",
   },
   {
@@ -10159,7 +9601,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "No wait",
     rating: 3.8,
     reviewCount: 1493,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/-B3W5JmFhDX9bZ7rbm2Tyw/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/gyu-kaku-japanese-bbq-san-diego-2",
   },
   {
@@ -10177,7 +9618,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "No wait",
     rating: 4.2,
     reviewCount: 1243,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/xM7MEmvzXzD6t-l3XCMmiA/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/best-pizza-and-brew-san-diego-10",
   },
   {
@@ -10195,7 +9635,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "No wait",
     rating: 4.4,
     reviewCount: 1158,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/oKIL30YMEZtnKgODciqozQ/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/board-and-brew-scripps-ranch-san-diego",
   },
   {
@@ -10213,7 +9652,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Filling up",
     rating: 4.1,
     reviewCount: 1105,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/rE7f9Bcu1SOB3iJNwzvsVw/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/kappa-sushi-san-diego",
   },
   {
@@ -10231,7 +9669,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Busy right now",
     rating: 3.5,
     reviewCount: 936,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/jQ4sf6eVYrPoHIfwfurtxw/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/pho-ban-mai-san-diego",
   },
   {
@@ -10249,7 +9686,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Filling up",
     rating: 3.5,
     reviewCount: 918,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/6eh2n9e05rera8Y-1mwRpw/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/seaside-buffet-san-diego",
   },
   {
@@ -10268,7 +9704,6 @@ export const restaurants: Restaurant[] = [
     rating: 4.6,
     reviewCount: 905,
     trending: true,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/rKnX0sPWm8666tKGHcbuLQ/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/bibimboom-san-diego",
   },
   {
@@ -10286,7 +9721,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "No wait",
     rating: 4.4,
     reviewCount: 902,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/kfR2Txw1SYTShEBQES8Hmg/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/yannis-bar-and-grill-san-diego",
   },
   {
@@ -10305,7 +9739,6 @@ export const restaurants: Restaurant[] = [
     rating: 4.8,
     reviewCount: 868,
     trending: true,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/a_r3JBfJx1qvqH3wI-tZvA/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/mokkoji-shabu-shabu-san-diego-2",
   },
   {
@@ -10324,7 +9757,6 @@ export const restaurants: Restaurant[] = [
     rating: 4.6,
     reviewCount: 842,
     trending: true,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/zr5Rypn1uSt-_Pc_YTzZjw/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/jaunt-coffee-roasters-san-diego-2",
   },
   {
@@ -10342,7 +9774,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "No wait",
     rating: 4.4,
     reviewCount: 820,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/-ILh_8f_RLMuT3jAb34fEA/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/nishiki-ramen-mira-mesa-san-diego",
   },
   {
@@ -10360,7 +9791,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "No wait",
     rating: 4.1,
     reviewCount: 810,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/GGj-WrPyUyiNtN9SFWhaVg/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/tasty-pot-san-diego",
   },
   {
@@ -10378,7 +9808,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Seated quickly",
     rating: 4.2,
     reviewCount: 804,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/1tH5WqG5isTEpucKoHQcRg/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/cali-baguette-express-san-diego-3",
   },
   {
@@ -10396,7 +9825,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Busy right now",
     rating: 3.9,
     reviewCount: 770,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/2RY57MRt2CgM-Y9WJi4t_w/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/paradise-biryani-pointe-san-diego",
   },
   {
@@ -10414,7 +9842,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Filling up",
     rating: 4.1,
     reviewCount: 2433,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/k1M3OqbmQF9kpPar-Ji3Zg/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/broken-yolk-cafe-san-diego-15",
   },
   {
@@ -10432,7 +9859,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "No wait",
     rating: 4.1,
     reviewCount: 2210,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/S-eNr5bDTgGD1moNPKJJQA/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/phils-bbq-san-diego-14",
   },
   {
@@ -10450,7 +9876,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "No wait",
     rating: 3.7,
     reviewCount: 1605,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/n_R3dUUluzRzW2LK9CmPRw/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/pho-ca-dao-and-grill-san-diego-2",
   },
   {
@@ -10468,7 +9893,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "No wait",
     rating: 3.8,
     reviewCount: 1401,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/zajyXtZezUZRtuH_IgnIJg/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/rb-sushi-san-diego",
   },
   {
@@ -10486,7 +9910,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "No wait",
     rating: 4,
     reviewCount: 1372,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/8Ow9u3E8iXz_6jWRycAUbg/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/the-cork-and-craft-san-diego-5",
   },
   {
@@ -10504,7 +9927,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "No wait",
     rating: 4.4,
     reviewCount: 1232,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/kV6JML3veC1PE-7lTq9tvQ/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/yesenias-mexican-food-san-diego",
   },
   {
@@ -10522,7 +9944,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "No wait",
     rating: 4.1,
     reviewCount: 1176,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/1x1tbuz0Hfmk_woYCtjKng/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/fish-district-san-diego-5",
   },
   {
@@ -10540,7 +9961,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "No wait",
     rating: 4.1,
     reviewCount: 1108,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/6G1nZu-nrn6fQ-Nt6CtqIA/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/jalapenos-mexican-food-san-diego",
   },
   {
@@ -10558,7 +9978,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Busy right now",
     rating: 4.2,
     reviewCount: 891,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/wG2sxuxIB6ublJueWj7TyA/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/the-kebab-shop-san-diego-6",
   },
   {
@@ -10576,7 +9995,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "No wait",
     rating: 4,
     reviewCount: 874,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/XXqP8zEfZS42vKdDfb8y8g/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/carvers-steak-and-chops-san-diego-2",
   },
   {
@@ -10594,7 +10012,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "No wait",
     rating: 4.2,
     reviewCount: 837,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/XqYDw3yYjA5QxpBirUd_6Q/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/cafe-luna-san-diego",
   },
   {
@@ -10613,7 +10030,6 @@ export const restaurants: Restaurant[] = [
     rating: 4.5,
     reviewCount: 812,
     trending: true,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/9CIpH1OhAccjJDIIMNuiwQ/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/the-stand-american-classics-redefined-san-diego-2",
   },
   {
@@ -10631,7 +10047,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "No wait",
     rating: 4,
     reviewCount: 798,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/HUcI6B5o4qPV9S6nVIu-Gw/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/angelika-film-center-and-caf%C3%A9-carmel-mountain-san-diego-3",
   },
   {
@@ -10649,7 +10064,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Seated quickly",
     rating: 4.3,
     reviewCount: 788,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/Bieto-1wXfAVzHIczBWyCQ/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/luna-grill-poway-4",
   },
   {
@@ -10667,7 +10081,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Busy right now",
     rating: 4.1,
     reviewCount: 779,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/HYUFfSiKqhwfotPnl6G--g/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/charm-thai-kitchen-san-diego",
   },
   {
@@ -10685,7 +10098,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Seated quickly",
     rating: 4.4,
     reviewCount: 777,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/0S4gWHkW1qg6TJ8b8n3i-Q/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/kangnam-korean-bbq-san-diego",
   },
   {
@@ -10703,7 +10115,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "No wait",
     rating: 4.3,
     reviewCount: 760,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/p7H7L6uvuhRfy2Hpkif-sw/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/villa-capri-trattoria-and-wine-bar-poway-3",
   },
   {
@@ -10721,7 +10132,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "No wait",
     rating: 3.8,
     reviewCount: 739,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/XpN2x3uRNYMxetb_914ZBQ/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/boto-sushi-san-diego-4",
   },
   {
@@ -10739,7 +10149,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Busy right now",
     rating: 3.6,
     reviewCount: 674,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/0cmPtaqKftTT2YC54xT9gA/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/the-incredible-cafe-san-diego",
   },
   {
@@ -10758,7 +10167,6 @@ export const restaurants: Restaurant[] = [
     rating: 4.5,
     reviewCount: 623,
     trending: true,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/rYkoHyHylmN4m-JxPXW57w/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/duffs-doggz-san-diego",
   },
   {
@@ -10776,7 +10184,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Busy right now",
     rating: 4,
     reviewCount: 1166,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/GWRXHDZaOSMuG-hiv6rfeQ/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/sushi-lounge-poway-poway",
   },
   {
@@ -10794,7 +10201,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Seated quickly",
     rating: 4.4,
     reviewCount: 1040,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/jXC4Epd1SMF4Nm8JMqTHfQ/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/smokin-js-bbq-poway-2",
   },
   {
@@ -10812,7 +10218,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "No wait",
     rating: 3.6,
     reviewCount: 820,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/5uLX8HA7WVRLfecmr1ehig/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/kaminskis-sports-lounge-and-bbq-poway",
   },
   {
@@ -10830,7 +10235,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Busy right now",
     rating: 3.6,
     reviewCount: 768,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/GlNsO_FwWCoIQaOLivJ38A/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/hamburger-factory-family-restaurant-poway",
   },
   {
@@ -10848,7 +10252,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "No wait",
     rating: 4,
     reviewCount: 687,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/blZaEGd8_Jhar-W3qwa8ZA/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/taco-taco-poway-poway",
   },
   {
@@ -10866,7 +10269,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "No wait",
     rating: 3.7,
     reviewCount: 683,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/OyWfm-AkcBHb8VTVw5ocog/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/brigantine-poway-2",
   },
   {
@@ -10884,7 +10286,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Busy right now",
     rating: 4.4,
     reviewCount: 670,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/ug2ql-hGHL2wbxuxQThB6Q/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/tong-sake-house-poway",
   },
   {
@@ -10902,7 +10303,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "No wait",
     rating: 3.7,
     reviewCount: 621,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/tF2uO4SFWq5yAkDSbtI-Rg/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/takhrai-thai-poway-3",
   },
   {
@@ -10920,7 +10320,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "No wait",
     rating: 4.4,
     reviewCount: 604,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/uI_XvwQEe57QyQxKkrEXOA/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/ju-feng-yuan-dumpling-cafe-poway",
   },
   {
@@ -10938,7 +10337,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "No wait",
     rating: 4.1,
     reviewCount: 569,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/CZqg3UsESH8iYlZXVfplBw/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/bua-thai-poway",
   },
   {
@@ -10956,7 +10354,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Busy right now",
     rating: 4,
     reviewCount: 561,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/emQNeZomb_uFmYmq_YV-0A/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/el-ranchito-taco-shop-poway-2",
   },
   {
@@ -10974,7 +10371,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Seated quickly",
     rating: 3.9,
     reviewCount: 525,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/MquQyH2ZgmepU7__UR6zAg/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/369-ramen-and-chinese-food-poway-2",
   },
   {
@@ -10992,7 +10388,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "No wait",
     rating: 4.1,
     reviewCount: 511,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/hUFFZ9ZHVBUBxFBdkR8gaQ/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/north-park-produce-bakery-and-grill-poway",
   },
   {
@@ -11010,7 +10405,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Seated quickly",
     rating: 3.5,
     reviewCount: 484,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/ogNjpqzeOBcRYDCY0bnrDQ/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/mainstream-bar-and-grill-poway",
   },
   {
@@ -11028,7 +10422,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Seated quickly",
     rating: 3.9,
     reviewCount: 464,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/Df1r2PZHNcP0z5-PgE9LtQ/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/francos-flapjack-family-restaurant-poway-3",
   },
   {
@@ -11046,7 +10439,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Seated quickly",
     rating: 4.3,
     reviewCount: 454,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/qfzOESBni_8BIdwOU57KzQ/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/the-kings-craft-coffee-poway",
   },
   {
@@ -11064,7 +10456,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Busy right now",
     rating: 4.3,
     reviewCount: 816,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/jJWm-dkDwGie5hq7dM86NQ/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/addison-san-diego-5",
   },
   {
@@ -11082,7 +10473,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Busy right now",
     rating: 4.3,
     reviewCount: 706,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/r6tlFWVu6nx9K-VfDCoazQ/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/sushi-exchange-san-diego",
   },
   {
@@ -11100,7 +10490,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Filling up",
     rating: 4.4,
     reviewCount: 614,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/HRPxmHToW4gnUFxxqL0EuQ/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/rosinas-italian-restaurant-san-diego-4",
   },
   {
@@ -11118,7 +10507,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Seated quickly",
     rating: 3.8,
     reviewCount: 581,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/9s591ukFvvdNRXH9azaKxg/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/fresh-brothers-carmel-valley-san-diego-2",
   },
   {
@@ -11137,7 +10525,6 @@ export const restaurants: Restaurant[] = [
     rating: 4.5,
     reviewCount: 583,
     trending: true,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/TPXt2U99u9QuvF25EpuFhA/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/el-pueblo-mexican-food-and-bar-carmel-valley-san-diego",
   },
   {
@@ -11155,7 +10542,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Busy right now",
     rating: 4.1,
     reviewCount: 538,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/f_vlyCk0WSzODekz2q8nXw/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/fresco-pizzeria-san-diego-2",
   },
   {
@@ -11173,7 +10559,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "No wait",
     rating: 4.2,
     reviewCount: 524,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/PlbBLaIqs43EzS9orJu0_Q/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/pacific-social-san-diego-2",
   },
   {
@@ -11191,7 +10576,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Busy right now",
     rating: 4.2,
     reviewCount: 523,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/Ps58vqXoAJAPGda5nyWAaw/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/luna-grill-pacific-highlands-ranch-san-diego-2",
   },
   {
@@ -11210,7 +10594,6 @@ export const restaurants: Restaurant[] = [
     rating: 4.7,
     reviewCount: 522,
     trending: true,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/bXB6C345tRfEyMqJLQ_8og/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/pita-22-san-diego-2",
   },
   {
@@ -11228,7 +10611,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Busy right now",
     rating: 4,
     reviewCount: 507,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/daquqOwcx16SwaaHv1XUVQ/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/rice-chicken-san-diego-2",
   },
   {
@@ -11246,7 +10628,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Seated quickly",
     rating: 3.7,
     reviewCount: 443,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/VH0a_nxxofcIXgf5YsQ1Bw/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/amaya-san-diego",
   },
   {
@@ -11264,7 +10645,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Filling up",
     rating: 3.8,
     reviewCount: 427,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/e6tbJikYOCUyHByGmko8LQ/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/vittorios-san-diego",
   },
   {
@@ -11282,7 +10662,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Seated quickly",
     rating: 4.4,
     reviewCount: 401,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/ftdkZypnHfNOyTjOwT7jDQ/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/the-pony-room-rancho-santa-fe",
   },
   {
@@ -11300,7 +10679,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Filling up",
     rating: 4.1,
     reviewCount: 369,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/cbHX9LTqVXaEVf3cWudMpQ/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/amalfi-pizza-and-bar-san-diego-2",
   },
   {
@@ -11318,7 +10696,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Busy right now",
     rating: 3.7,
     reviewCount: 259,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/uJn2x2dXRSV-AHEzJMkxHw/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/leucadia-pizzeria-rancho-santa-fe-rancho-santa-fe",
   },
   {
@@ -11336,7 +10713,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "No wait",
     rating: 4.1,
     reviewCount: 234,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/07TU3__S_HCGEmJL6RrQRw/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/chef-zhu-san-diego",
   },
   {
@@ -11354,7 +10730,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Seated quickly",
     rating: 3.8,
     reviewCount: 219,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/wyToH9h_V1PcXIl_89cHIQ/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/bonchon-san-diego-3",
   },
   {
@@ -11372,7 +10747,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Filling up",
     rating: 3.7,
     reviewCount: 213,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/RM2P14Khb9xYZW9-cudXnA/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/joyees-dumpling-house-san-diego-4",
   },
   {
@@ -11390,7 +10764,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Seated quickly",
     rating: 4.4,
     reviewCount: 190,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/MWkfqn9YDyIvhjbwum_QLg/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/ayu-sushi-and-noodles-san-diego",
   },
   {
@@ -11408,7 +10781,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Seated quickly",
     rating: 3.8,
     reviewCount: 190,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/tSsQ8Kplc8s21QtShCXxbw/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/cocina-del-rancho-rancho-santa-fe",
   },
   {
@@ -11426,7 +10798,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Seated quickly",
     rating: 4.5,
     reviewCount: 105,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/ikI9MYAhhOgetBQOVey8nw/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/bamboo-pho-and-sushi-san-diego",
   },
   {
@@ -11444,7 +10815,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Busy right now",
     rating: 3.8,
     reviewCount: 1012,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/DbHBJ_FFXlHvkEyjlp4NNw/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/rigobertos-taco-shop-san-diego-2",
   },
   {
@@ -11462,7 +10832,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "No wait",
     rating: 4.3,
     reviewCount: 802,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/kz4lrZH85GCd1UckElETDw/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/the-amalfi-llama-san-diego-2",
   },
   {
@@ -11480,7 +10849,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Seated quickly",
     rating: 3.6,
     reviewCount: 764,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/A6jEJcnH2Dxt5W2vDb1QLw/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/natsumi-sushi-and-seafood-buffet-san-diego",
   },
   {
@@ -11498,7 +10866,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "No wait",
     rating: 4.4,
     reviewCount: 732,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/JxLSpaGCVGpK_hpTg8BDCQ/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/ramen-nagi-san-diego",
   },
   {
@@ -11516,7 +10883,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Busy right now",
     rating: 4.4,
     reviewCount: 328,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/b09Nsy71tXwfSpdLjUE4Jg/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/tapatios-mexican-grill-alpine",
   },
   {
@@ -11534,7 +10900,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Filling up",
     rating: 4.1,
     reviewCount: 327,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/34LOxXvdp_zv8HSTPocloA/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/alpine-tavern-and-grill-alpine",
   },
   {
@@ -11552,7 +10917,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "No wait",
     rating: 3.7,
     reviewCount: 290,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/3DSCUNVYeLnfhFyW_lSv-g/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/ahi-sushi-and-grill-alpine-3",
   },
   {
@@ -11570,7 +10934,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Filling up",
     rating: 3.5,
     reviewCount: 223,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/ONavhcG558boxKicrYr-hA/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/la-carreta-mexican-restaurant-alpine",
   },
   {
@@ -11588,7 +10951,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "No wait",
     rating: 4.5,
     reviewCount: 213,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/PSehx40cZC2G95bkwjZD6g/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/janos-pizza-alpine",
   },
   {
@@ -11606,7 +10968,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Busy right now",
     rating: 4.2,
     reviewCount: 147,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/E84cWZCNWTUlUqR8nLdF2Q/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/al-panchos-mexican-restaurant-alpine",
   },
   {
@@ -11624,7 +10985,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Seated quickly",
     rating: 3.6,
     reviewCount: 145,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/8acNJ1C8sR7N4B39MBa_4A/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/alpine-taco-shop-alpine",
   },
   {
@@ -11642,7 +11002,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Seated quickly",
     rating: 3.8,
     reviewCount: 134,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/_OOJburlDw6klvdFh-cYZQ/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/casino-inn-alpine-2",
   },
   {
@@ -11660,7 +11019,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "No wait",
     rating: 3.7,
     reviewCount: 101,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/dvgKzBDHADlySU1omkxiXw/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/mike-hess-brewing-alpine-alpine",
   },
   {
@@ -11678,7 +11036,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "No wait",
     rating: 4.3,
     reviewCount: 1015,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/qA7zUQ2QFPuMMNZZCsuCUQ/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/eastbound-bar-and-grill-lakeside",
   },
   {
@@ -11697,7 +11054,6 @@ export const restaurants: Restaurant[] = [
     rating: 4.6,
     reviewCount: 593,
     trending: true,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/AkNB9k9LviddNeV2cMMvTQ/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/ottavios-italian-restaurant-lakeside",
   },
   {
@@ -11715,7 +11071,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "No wait",
     rating: 4.3,
     reviewCount: 348,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/fVfXx79tOi7oOQtcignlWg/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/cafe-67-lakeside",
   },
   {
@@ -11733,7 +11088,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "No wait",
     rating: 4.6,
     reviewCount: 291,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/XlAt-sGvbDHwy-9kXnoDHg/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/giant-bambinos-pizza-lakeside-4",
   },
   {
@@ -11751,7 +11105,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Busy right now",
     rating: 3.9,
     reviewCount: 273,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/5dcbK-E8vysuu8jOdFikow/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/alberts-fresh-mexican-food-lakeside-3",
   },
   {
@@ -11769,7 +11122,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Busy right now",
     rating: 4,
     reviewCount: 239,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/x1w8VcitFaQWJQuRDkWW9Q/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/gaetanos-italian-restaurant-lakeside",
   },
   {
@@ -11787,7 +11139,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "No wait",
     rating: 3.9,
     reviewCount: 237,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/n0nS2ethV2sCCUQTe9Mo4w/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/la-palapa-mexican-restaurant-and-cocktails-lakeside",
   },
   {
@@ -11805,7 +11156,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Filling up",
     rating: 4.5,
     reviewCount: 224,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/LgrcLCVQIAIEOKgD96NZLg/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/cali-stack-burgers-and-grill-lakeside",
   },
   {
@@ -11823,7 +11173,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "No wait",
     rating: 3.5,
     reviewCount: 203,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/XY8follDXqczhCgvVSmuwA/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/boll-weevil-lakeside-3",
   },
   {
@@ -11841,7 +11190,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Filling up",
     rating: 4.4,
     reviewCount: 173,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/uDRd3B2Ty8xxouTBacGDRA/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/kunduz-kabob-and-pizza-lakeside",
   },
   {
@@ -11859,7 +11207,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Busy right now",
     rating: 4.7,
     reviewCount: 169,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/LT7GW79ISSsfZ2KIvACFXQ/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/lakeside-pho-and-grill-lakeside",
   },
   {
@@ -11877,7 +11224,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Busy right now",
     rating: 4.5,
     reviewCount: 168,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/T31hBzjqv44wL6THa82UhQ/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/new-york-giant-pizza-lakeside-2",
   },
   {
@@ -11895,7 +11241,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "No wait",
     rating: 4.8,
     reviewCount: 141,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/xMx0ei43p0kbxxFhDIfHFw/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/sizzle-shack-burger-el-cajon-2",
   },
   {
@@ -11913,7 +11258,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "No wait",
     rating: 4.5,
     reviewCount: 131,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/AZGkBGZI39md4irtkVWq1g/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/los-rancheritos-mexican-food-lakeside",
   },
   {
@@ -11931,7 +11275,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "No wait",
     rating: 4,
     reviewCount: 128,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/0V4s02EKOOUDrwCi0b27-A/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/ranch-house-restaurant-santee",
   },
   {
@@ -11949,7 +11292,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Filling up",
     rating: 4.1,
     reviewCount: 116,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/BFt3ML1RCR25pt_iUr1XvQ/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/la-posta-de-acapulco-el-cajon",
   },
   {
@@ -11968,7 +11310,6 @@ export const restaurants: Restaurant[] = [
     rating: 4.6,
     reviewCount: 970,
     trending: true,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/ELKWDQtGVkNJKCX60PpE8A/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/marinade-on-main-ramona-2",
   },
   {
@@ -11986,7 +11327,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Busy right now",
     rating: 3.5,
     reviewCount: 530,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/5GMxy5no2B2IyuB9Ne-hrw/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/ramona-cafe-ramona-2",
   },
   {
@@ -12004,7 +11344,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Busy right now",
     rating: 3.9,
     reviewCount: 471,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/B4T16Menk1J3n7g1RHwhQA/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/country-kitchen-ramona",
   },
   {
@@ -12022,7 +11361,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "No wait",
     rating: 4.1,
     reviewCount: 470,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/4MBlMI04NJgS4QhslZsMlQ/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/up-the-hill-grill-ramona",
   },
   {
@@ -12041,7 +11379,6 @@ export const restaurants: Restaurant[] = [
     rating: 4.5,
     reviewCount: 451,
     trending: true,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/c-0I8pxtNKEM-QxPrd6jaQ/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/pinto-thai-ramona-ramona",
   },
   {
@@ -12059,7 +11396,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Filling up",
     rating: 3.7,
     reviewCount: 372,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/2INDR-emMVaL-8Xa7nKw1w/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/petes-bbq-ramona",
   },
   {
@@ -12077,7 +11413,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Seated quickly",
     rating: 3.8,
     reviewCount: 305,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/_TRGdXV61n1gI_2KUMSeCg/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/mariscos-mar-de-cortez-ramona",
   },
   {
@@ -12095,7 +11430,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Busy right now",
     rating: 3.5,
     reviewCount: 261,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/t-_z6T86ZqlFxU5kyiIKmw/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/d-carlos-ramona",
   },
   {
@@ -12113,7 +11447,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Busy right now",
     rating: 4.1,
     reviewCount: 232,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/d-cC8QC9b9vkuRbYsiu-6g/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/la-cocina-ramona",
   },
   {
@@ -12131,7 +11464,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Filling up",
     rating: 3.6,
     reviewCount: 219,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/a63ViW_Jli1gd1zkpJ7gVQ/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/the-barn-ramona-2",
   },
   {
@@ -12149,7 +11481,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Seated quickly",
     rating: 4,
     reviewCount: 204,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/FHhsVI-_cFJ2FeMSD8nflQ/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/cheers-of-ramona-ramona",
   },
   {
@@ -12167,7 +11498,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Busy right now",
     rating: 4.4,
     reviewCount: 151,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/fbC0hz3h-U-8zZ6zVOAPvg/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/sofies-pita-ramona-3",
   },
   {
@@ -12185,7 +11515,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "No wait",
     rating: 4.3,
     reviewCount: 130,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/EEKK0JJNjM6yKb1NFnB21Q/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/casa-reveles-ramona-2",
   },
   {
@@ -12203,7 +11532,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Filling up",
     rating: 4.2,
     reviewCount: 127,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/dOQMx0nSUTc3bIcjGouP9w/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/ramona-noodle-house-ramona",
   },
   {
@@ -12221,7 +11549,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Busy right now",
     rating: 3.8,
     reviewCount: 124,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/bA2iYt_pudtH8x-f5AFLfQ/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/boll-weevil-ramona",
   },
   {
@@ -12239,7 +11566,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Seated quickly",
     rating: 3.9,
     reviewCount: 117,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/LTFrGoojm9eeNVZGrRlotA/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/vibes-sushi-bar-and-grill-ramona",
   },
   {
@@ -12257,7 +11583,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Seated quickly",
     rating: 3.8,
     reviewCount: 112,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/vYpivWEjWjpxZvGmu2Nc7w/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/el-michoacan-ramona",
   },
   {
@@ -12275,7 +11600,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Seated quickly",
     rating: 4.3,
     reviewCount: 1130,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/eJF1JpxHrl732U0Va2Jrqw/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/julian-beer-company-julian-2",
   },
   {
@@ -12293,7 +11617,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Busy right now",
     rating: 4,
     reviewCount: 1074,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/oExunb5XRYsFno4UkRS-4Q/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/romanos-restaurant-julian",
   },
   {
@@ -12311,7 +11634,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Seated quickly",
     rating: 3.5,
     reviewCount: 890,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/1J_jG0nwS7jhaLZHGbu_ww/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/miners-diner-julian",
   },
   {
@@ -12329,7 +11651,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Filling up",
     rating: 4.1,
     reviewCount: 504,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/__Ne6pomoSEMYFIy9ST3wg/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/soups-and-such-cafe-julian",
   },
   {
@@ -12347,7 +11668,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Seated quickly",
     rating: 4.4,
     reviewCount: 348,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/IbOW1ds-HDNVOA00GzHQbg/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/quecho-elevated-mexican-eatery-julian",
   },
   {
@@ -12365,7 +11685,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Seated quickly",
     rating: 4.6,
     reviewCount: 311,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/hCi1kl08eNYIheat4LVesw/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/loft-94-jamul",
   },
   {
@@ -12383,7 +11702,6 @@ export const restaurants: Restaurant[] = [
     statusLabel: "Filling up",
     rating: 4.2,
     reviewCount: 170,
-    photo: "https://s3-media0.fl.yelpcdn.com/bphoto/I6xABrwMXq7psfBP8OMq9w/o.jpg",
     yelpUrl: "https://www.yelp.com/biz/prime-cut-steakhouse-and-seafood-jamul",
   },
 
