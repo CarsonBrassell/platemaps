@@ -4,7 +4,7 @@ import { useState } from "react";
 
 /**
  * Live discounts. Real entries go in DEALS as { name, offer }. It starts empty on purpose:
- * nothing here is invented. Shared by /drafts/discover-split and /drafts/discover-deals.
+ * nothing here is invented. Opened from the pulsing button on the phone Discover screen.
  */
 export type Deal = { name: string; offer: string };
 export const DEFAULT_OFFER = "Code PlateMaps at the register";

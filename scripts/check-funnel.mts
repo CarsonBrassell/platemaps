@@ -1,12 +1,12 @@
 /**
  * Checks the Discover draft's funnel against the real restaurant list. For each answer combo it runs the same
- * pure functions the page uses (src/app/drafts/discover-split/funnel.ts) and then re-verifies every returned
+ * pure functions the page uses (src/lib/discoverFunnel.ts) and then re-verifies every returned
  * place from scratch with independent code. Run: npx tsx scripts/check-funnel.mts  (needs the dev server on :3000)
  */
-import { GROUPS, inRange, mealMatch, priceMatch, satisfies, sdDay, groupOf, openIntervals, type FunnelRow } from "../src/app/drafts/discover-split/funnel";
+import { GROUPS, inRange, mealMatch, satisfies, sdDay, groupOf, openIntervals, type FunnelRow } from "../src/lib/discoverFunnel";
 import { milesBetween } from "../src/lib/geo";
 
-const res = await fetch("http://localhost:3000/api/restaurants");
+const res = await fetch("http://localhost:3000/api/restaurants", { headers: { cookie: "platemap_session=local" } });
 const all = ((await res.json()) as { restaurants: (FunnelRow & { reviewCount?: number })[] }).restaurants;
 const center = { lat: 32.7415, lng: -117.1297 };
 const day = sdDay(new Date());

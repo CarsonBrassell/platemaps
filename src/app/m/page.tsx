@@ -1,21 +1,11 @@
-import { PhoneDiscoverScreen } from "@/components/mobile/PhoneDiscoverScreen";
-import { getDiscoverPage } from "@/lib/discover";
-import { PAGE_SIZE } from "@/lib/discoverFilters";
+import { PhoneDiscoverFunnel } from "@/components/mobile/PhoneDiscoverFunnel";
 
 /*
- * A static shell, the same way `/` is (see src/app/page.tsx and
- * probe/PERF-PLAN.md S3). The server renders the unfiltered first page once
- * a minute at most; the filters, the search and Show more are all still URLs
- * (`/m?cuisine=Thai&shown=48`) and PhoneDiscoverScreen answers them by
- * fetching the filtered page from /api/restaurants/discover. The URL reaches
- * it through the QuerySync leaf in m/layout.tsx (see lib/queryString.ts).
+ * Phone Discover. A static shell: everything the funnel shows is read in the
+ * browser (the restaurant list from /api/restaurants, the flavor row from
+ * /api/discover/flavor-picks), so there is nothing here to render per request.
+ * `/m?q=<term>` still arrives from the feed's search and seeds the search box.
  */
-export const revalidate = 60;
-
-export default async function PhoneDiscover() {
-  const page = await getDiscoverPage("", { shown: PAGE_SIZE, here: null });
-
-  return (
-    <PhoneDiscoverScreen initial={page} />
-  );
+export default function PhoneDiscover() {
+  return <PhoneDiscoverFunnel />;
 }

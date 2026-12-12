@@ -19,22 +19,19 @@ const FLAVOR_COLORS: Record<string, string> = {
   bitter: "#556B2F", rich: "#8D4B1F", buttery: "#8D4B1F", cheese: "#B26A00", creamy: "#8D6E63", funky: "#6A1B9A",
   seafood: "#00695C", rawfish: "#00796B", meat: "#8E2B1E", redmeat: "#8E2B1E", fried: "#B26A00", warmspice: "#BF5A00",
 };
-const SAMPLE_FLAVORS = ["spicy", "sweet", "herbs", "smoky", "citrus"];
-import { Header } from "@/components/Header";
+import { BrandMark, WordMark } from "@/components/BrandMark";
+import { useQueryParams } from "@/lib/queryString";
 import { milesBetween } from "@/lib/geo";
 import { useMyLocation } from "@/lib/myLocation";
 import type { RestaurantView } from "@/data/restaurantTypes";
 import type { PlateScore } from "@/lib/plateScore";
-import { DRAFT_PHOTOS } from "./photos";
-import { GROUPS, MEALS, PRICE_STOPS, dishHas, groupOf as cuisineGroup, hasHours, inRange, isFullPriceRange, mealMatch, priceMatch, sdDay } from "./funnel";
-import { CodesPage, DealsButton, Search } from "../discover-deals/DealsBar";
+import { GROUPS, MEALS, PRICE_STOPS, dishHas, groupOf as cuisineGroup, hasHours, inRange, isFullPriceRange, mealMatch, priceMatch, sdDay } from "@/lib/discoverFunnel";
+import { CodesPage, DealsButton } from "@/components/mobile/PhoneDeals";
 
 /**
- * DRAFT: split Discover. "What we recommend" strip across the top, then a
- * quiz square beside a map square (miles slider under the map), one flavor
- * category, where friends have been eating (sample friends when there are
- * none, so the layout is never an empty state), then every other restaurant in
- * a zig-zag. Nothing imports this; deleting the folder removes it. Dev only.
+ * The phone Discover screen: search, a pulsing discounts button, the recommended strip, the map with the
+ * four-question funnel under it (meal, cuisine, price and distance, dish), a flavor row from the reader's own
+ * flavor wheel, then every other restaurant, photo places first. Matching rules live in lib/discoverFunnel.ts.
  */
 
 /* The thumbnail IS the Map tab's own component, so its embers, aura and night style are the real ones by
@@ -112,7 +109,8 @@ const priceText = (lo: number, hi: number) => {
   const a = PRICE_STOPS[lo - 1], b = PRICE_STOPS[hi - 1];
   return b.to === Infinity ? `$${a.from} and up` : `$${a.from} to $${b.to}`;
 };
-const photoOf = (r: Row) => r.photo ?? DRAFT_PHOTOS[r.id];
+/** Only covers PlateMaps hosts. `restaurants.photo` is already filtered by displayablePhoto() in lib/db.ts. */
+const photoOf = (r: Row) => r.photo;
 /** PlateMaps data only. Yelp/Google stars are never shown and never used to rank. */
 const quality = (r: Row) => (photoOf(r) ? 1000 : 0) + (r.plateScore?.percent != null ? 100 + r.plateScore.percent : 0);
 const plateLabel = (r: Row) => (r.plateScore?.percent != null ? `${r.plateScore.percent}%` : null);
@@ -225,7 +223,7 @@ function DualRange({ min, max, lo, hi, onChange }: { min: number; max: number; l
   );
 }
 
-export default function DiscoverSplitDraft() {
+export function PhoneDiscoverFunnel() {
   const [all, setAll] = useState<Row[]>([]);
   const [miles, setMiles] = useState(2);
   const [shown, setShown] = useState(12);
@@ -246,6 +244,29 @@ export default function DiscoverSplitDraft() {
     () => (fixLat != null && fixLng != null ? { lat: fixLat, lng: fixLng } : DEFAULT_CENTER),
     [fixLat, fixLng],
   );
+
+  /* Search. The feed hands a term over as /m?q=, so that seeds the box; typing filters the loaded list locally. */
+  const qParam = useQueryParams().get("q") ?? "";
+  const [term, setTerm] = useState(qParam);
+  const [seenQ, setSeenQ] = useState(qParam);
+  if (seenQ !== qParam) {
+    setSeenQ(qParam);
+    setTerm(qParam);
+  }
+  const needle = term.trim().toLowerCase();
+  const searching = needle.length > 0;
+  const hits = useMemo(() => {
+    if (!needle) return [];
+    const words = needle.split(/\s+/);
+    return all
+      .filter((r) => {
+        const hay = `${r.name} ${r.cuisine ?? ""} ${r.neighborhood ?? ""}`.toLowerCase();
+        return words.every((w) => hay.includes(w));
+      })
+      .map((r) => ({ r, mi: milesBetween(center, r) }))
+      .sort((a, b) => (a.r.name.toLowerCase().startsWith(needle) ? 0 : 1) - (b.r.name.toLowerCase().startsWith(needle) ? 0 : 1) || a.mi - b.mi)
+      .slice(0, 30);
+  }, [all, needle, center]);
 
   const [expanded, setExpanded] = useState(false);
   const [feedPosts, setFeedPosts] = useState<unknown[] | null>(null);
@@ -398,7 +419,7 @@ export default function DiscoverSplitDraft() {
 
   /* Flavor profile: one row per prominent flavor from the person's own flavor wheel (same data as the profile
      screen), each with ONE restaurant carrying that flavor. The restaurant rotates daily: the route orders the
-     candidates by a hash of the local day, the caller and the flavor. No wheel (signed out) shows sample flavors. */
+     candidates by a hash of the local day, the caller and the flavor. No wheel (signed out, or under three flavors) hides the section. */
   const [wheelKeys, setWheelKeys] = useState<string[] | null>(null);
   const [flavorCands, setFlavorCands] = useState<{ flavor: string; label: string; ids: { id: string; miles: number }[]; fallback: string[] }[]>([]);
   useEffect(() => {
@@ -413,19 +434,19 @@ export default function DiscoverSplitDraft() {
           .map((w) => byLabel.get(w[0].toLowerCase()))
           .filter((k): k is string => !!k)
           .slice(0, 5);
-        if (live) setWheelKeys(keys.length >= 3 ? keys : SAMPLE_FLAVORS);
+        if (live) setWheelKeys(keys.length >= 3 ? keys : []);
       })
-      .catch(() => live && setWheelKeys(SAMPLE_FLAVORS));
+      .catch(() => live && setWheelKeys([]));
     return () => {
       live = false;
     };
   }, []);
   useEffect(() => {
-    if (!wheelKeys) return;
+    if (!wheelKeys || wheelKeys.length < 3) return;
     const d = new Date();
     const day = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-    fetch(`/api/drafts/flavor-picks?flavors=${wheelKeys.join(",")}&day=${day}&lat=${center.lat}&lng=${center.lng}&photo=${Object.keys(DRAFT_PHOTOS).join(",")}`)
-      .then((r) => r.json())
+    fetch(`/api/discover/flavor-picks?flavors=${wheelKeys.join(",")}&day=${day}&lat=${center.lat}&lng=${center.lng}`)
+      .then((r) => (r.ok ? r.json() : { picks: [] }))
       .then((j) => setFlavorCands(j.picks ?? []))
       .catch(() => {});
   }, [wheelKeys, center.lat, center.lng]);
@@ -465,13 +486,50 @@ export default function DiscoverSplitDraft() {
   for (let i = 0; i < Math.min(shown, rest.length); i += 2) rows.push(rest.slice(i, i + 2));
 
   return (
-    <div className="mx-auto w-full max-w-6xl pb-20">
-      <Header />
-      <div className="px-4 pt-2 sm:px-6">
+    <div className="min-h-dvh w-full pb-6">
+      <header className="px-4 pb-3 pt-4">
+        <span className="flex items-center gap-2.5 text-[22px]">
+          <BrandMark className="h-11 w-auto" />
+          <WordMark tone="dark" />
+        </span>
+      </header>
+      <div className="px-4">
         {/* Search, then the pulsing deals button (opens the live codes page) */}
-        <Search />
+        <label className="flex min-h-11 items-center gap-2 rounded-full bg-white px-4">
+          <span aria-hidden className="text-pm-grey-text">⌕</span>
+          <input
+            type="search"
+            value={term}
+            onChange={(e) => setTerm(e.target.value)}
+            enterKeyHint="search"
+            autoComplete="off"
+            placeholder="Search restaurants, cuisines…"
+            aria-label="Search restaurants, cuisines and neighborhoods"
+            className="min-w-0 flex-1 bg-transparent text-[16px] text-zinc-900 outline-none placeholder:text-pm-grey-text"
+          />
+          {term && (
+            <button type="button" onClick={() => setTerm("")} aria-label="Clear search" className="-mr-2 flex h-11 w-9 shrink-0 items-center justify-center text-pm-grey-text focus-visible:outline-2 focus-visible:outline-pm-orange">✕</button>
+          )}
+        </label>
         <div className="mt-2 mb-4"><DealsButton onClick={() => setDealsOpen(true)} /></div>
         {dealsOpen && <CodesPage overlay onBack={() => setDealsOpen(false)} />}
+        {searching ? (
+          <div>
+            <Title sub={all.length === 0 ? "Loading restaurants…" : `${hits.length}${hits.length === 30 ? "+" : ""} ${hits.length === 1 ? "place" : "places"}`}>Results</Title>
+            <ul className="flex flex-col gap-2">
+              {hits.map(({ r, mi }) => (
+                <li key={r.id}>
+                  <Link href={`/restaurant/${r.id}`} className="flex min-h-14 flex-col justify-center rounded-2xl bg-white px-4 py-2 focus-visible:outline-2 focus-visible:outline-pm-orange">
+                    <span className="truncate font-display text-base font-semibold text-zinc-900">{r.name}</span>
+                    <span className="mono-label truncate text-[11px] text-pm-grey-text">{[r.cuisine, r.neighborhood, `${mi.toFixed(1)} mi`].filter(Boolean).join(" · ")}</span>
+                  </Link>
+                </li>
+              ))}
+              {hits.length === 0 && all.length > 0 && <li className="py-6 text-center text-sm text-pm-grey-text">Nothing matches that. Try a cuisine or a neighborhood.</li>}
+            </ul>
+          </div>
+        ) : (
+        <>
         {/* 1. What we recommend, across the whole screen */}
         <Title sub="Top rated near you right now">What we recommend</Title>
         <div className="-mx-4 flex gap-3 overflow-x-auto px-4 pb-2 sm:mx-0 sm:px-0">
@@ -648,7 +706,7 @@ export default function DiscoverSplitDraft() {
           </div>
         )}
 
-        {/* 5. The rest, zig-zag */}
+        {/* 4. The rest, zig-zag */}
         <div className="mt-10">
           <Title sub="Everything else near you">All restaurants</Title>
           <div className="flex flex-col gap-3">
@@ -674,6 +732,8 @@ export default function DiscoverSplitDraft() {
             </button>
           )}
         </div>
+        </>
+        )}
       </div>
     </div>
   );
