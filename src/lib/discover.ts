@@ -73,6 +73,7 @@ import {
   getFoodPhotoRestaurantIds,
   getAllRestaurantPlateScores,
   getDishesByRestaurant,
+  getRestaurantOccasions,
   getRestaurants,
 } from "@/lib/db";
 import { after } from "next/server";
@@ -545,6 +546,8 @@ export async function resolvePostRefs<
   },
 >(
   posts: readonly T[],
+  /** Search only: also carry each restaurant's occasions, for the label scorer. */
+  withOccasions = false,
 ): Promise<{ posts: (T & { placeId?: string; dishId?: string })[]; places: PostPlaces }> {
   if (posts.length === 0) return { posts: [], places: {} };
 
@@ -577,6 +580,12 @@ export async function resolvePostRefs<
     }
   }
 
+  const occasionsById = withOccasions
+    ? await getRestaurantOccasions(
+        [...new Set(posts.map((p) => placeFor(p)?.id).filter((x): x is string => !!x))],
+      )
+    : {};
+
   const places: PostPlaces = {};
   const resolved = posts.map((post) => {
     const place = placeFor(post);
@@ -590,6 +599,8 @@ export async function resolvePostRefs<
       // filter vocabulary is deliberately blunt and the tags are where the
       // detail went. See data/cuisines.ts.
       cuisineTags: place.cuisineTags,
+      cuisineSecondary: place.cuisineSecondary,
+      ...(occasionsById[place.id] ? { occasions: occasionsById[place.id] } : {}),
       neighborhood: place.neighborhood,
     };
 

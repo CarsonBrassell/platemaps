@@ -1,4 +1,5 @@
 import { del } from "@vercel/blob";
+import { guessPlateCategory } from "@/lib/plateLabels";
 import { createHash, randomUUID } from "node:crypto";
 import type { MatchedDish, Restaurant, RestaurantView } from "@/data/restaurantTypes";
 import type { Dish } from "@/data/dishes";
@@ -16,7 +17,7 @@ import {
   type FeedSort,
 } from "@/lib/feedSort";
 import { FEED_WINDOW_DAYS } from "@/lib/feedWindow";
-import { buildSearchTerms, FUZZY_MIN_SIMILARITY } from "@/lib/searchAliases";
+import { buildSearchTerms, FUZZY_MIN_SIMILARITY, wholeWordSqlPattern } from "@/lib/searchAliases";
 import { RANKS, rankByKey } from "@/lib/ranks";
 import { dishRatingKey } from "@/lib/dishRatingKey";
 import {
@@ -769,6 +770,10 @@ export type Post = {
   restaurantLat?: number;
   restaurantLng?: number;
   dishName?: string;
+  /** What kind of plate it is (lib/plateLabels.ts), or absent when unlabeled. */
+  category?: string;
+  /** Traits of the plate (healthy, spicy ...), or absent when unlabeled. */
+  traits?: string[];
   price?: string;
   /**
    * A restaurant review's star count (1-5) or a dish review's percent
@@ -1078,6 +1083,8 @@ async function hydratePosts(
       restaurantLat: row.restaurant_lat === null ? undefined : Number(row.restaurant_lat),
       restaurantLng: row.restaurant_lng === null ? undefined : Number(row.restaurant_lng),
       dishName: row.dish_name ?? undefined,
+      category: row.category ?? undefined,
+      traits: row.traits ?? undefined,
       price: row.price ?? undefined,
       // NUMERIC comes back as a string over the HTTP driver.
       rating: row.rating === null || row.rating === undefined ? undefined : Number(row.rating),
@@ -1122,13 +1129,22 @@ async function hydratePosts(
 const POST_SELECT = `
   SELECT p.id, p.user_id, p.text, p.restaurant, p.created_at,
          p.restaurant_id, p.restaurant_lat, p.restaurant_lng,
-         p.dish_name, p.price, p.rating, p.rating_kind, p.location_label, p.media,
+         p.dish_name, p.category, p.traits, p.price, p.rating, p.rating_kind, p.location_label, p.media,
          p.vibe, p.photos_public, p.meal_id,
          u.name AS author_name, u.avatar_url AS author_avatar_url,
          u.points AS author_points
   FROM posts p
   JOIN users u ON u.id = p.user_id
 `;
+
+/** The labeled restaurants among `ids`: id -> occasions (unlabeled ones are left out). */
+export async function getRestaurantOccasions(ids: readonly string[]): Promise<Record<string, string[]>> {
+  if (ids.length === 0) return {};
+  const rows = await sql`
+    SELECT id, occasions FROM restaurants WHERE id = ANY(${[...ids]}) AND occasions IS NOT NULL
+  `;
+  return Object.fromEntries(rows.map((r) => [String(r.id), r.occasions as string[]]));
+}
 
 /** Most plates one restaurant thread will carry, newest kept. */
 const RESTAURANT_THREAD_LIMIT = 200;
@@ -1919,25 +1935,55 @@ export async function searchFeedPosts(
              FROM friendships f WHERE f.user_a = $3 OR f.user_b = $3)`
         : `AND p.id IN (SELECT post_id FROM post_saves WHERE user_id = $3)`;
   }
-  /* Per term (a word, or a nickname phrase like "north park"): an OR of the
-     literal substrings (word + singular/plural), the nickname's neighborhoods,
-     and a trigram typo match on the SHORT fields only. lib/searchAliases.ts
-     builds the terms; feedSearchRank.ts scores the same three the same way. */
+  /* Per term (a word, or a nickname / food phrase like "north park" or "fried
+     chicken"): an OR of
+     - substrings of the literal words (word, singular/plural, food synonyms) on
+       the SHORT fields: dish, restaurant names, author, label, cuisine
+       (primary, tags, secondary), neighborhood;
+     - the same words as WHOLE words on the LONG text (caption, comments), so
+       "deli" is not "delicious"; a synonym marked "=" is a whole word on the
+       short fields too;
+     - cuisine-only synonyms on the cuisine fields;
+     - the nickname's neighborhoods;
+     - a trigram typo match (strict_word_similarity) on the short name fields.
+     lib/searchAliases.ts builds the terms; feedSearchRank.ts scores the same
+     matches the same way. */
   const likeAny = (list: string[]) => {
     params.push(list.map((w) => `%${w.replace(/[\\%_]/g, (c) => `\\${c}`)}%`));
     return `ANY($${params.length}::text[])`;
   };
+  const wordAny = (list: string[]) => {
+    params.push(list.map(wholeWordSqlPattern));
+    return `ANY($${params.length}::text[])`;
+  };
+  const SECONDARY = "array_to_string(r.cuisine_secondary, ' ')";
   const wordTests = buildSearchTerms(words).map((t) => {
     const parts: string[] = [];
-    const literal = [...t.exact, ...t.stems];
+    const literal = [...t.exact, ...t.stems, ...t.synonyms];
     if (literal.length > 0) {
       const n = likeAny(literal);
-      parts.push(`p.text ILIKE ${n} OR p.dish_name ILIKE ${n} OR p.restaurant ILIKE ${n}
+      const w = wordAny(literal);
+      parts.push(`p.dish_name ILIKE ${n} OR p.restaurant ILIKE ${n}
          OR u.name ILIKE ${n} OR p.location_label ILIKE ${n}
          OR r.name ILIKE ${n} OR r.cuisine ILIKE ${n}
-         OR r.cuisine_tags ILIKE ${n} OR r.neighborhood ILIKE ${n}
+         OR r.cuisine_tags ILIKE ${n} OR ${SECONDARY} ILIKE ${n}
+         OR r.neighborhood ILIKE ${n}
+         OR p.text ~* ${w}
          OR EXISTS (SELECT 1 FROM comments c
-                    WHERE c.post_id = p.id AND c.user_id != ALL($1) AND c.text ILIKE ${n})`);
+                    WHERE c.post_id = p.id AND c.user_id != ALL($1) AND c.text ~* ${w})`);
+    }
+    if (t.wholeSynonyms.length > 0) {
+      const w = wordAny(t.wholeSynonyms);
+      parts.push(`p.dish_name ~* ${w} OR p.restaurant ~* ${w} OR u.name ~* ${w}
+         OR p.location_label ~* ${w} OR r.name ~* ${w} OR r.cuisine ~* ${w}
+         OR r.cuisine_tags ~* ${w} OR ${SECONDARY} ~* ${w} OR r.neighborhood ~* ${w}
+         OR p.text ~* ${w}
+         OR EXISTS (SELECT 1 FROM comments c
+                    WHERE c.post_id = p.id AND c.user_id != ALL($1) AND c.text ~* ${w})`);
+    }
+    if (t.cuisineSynonyms.length > 0) {
+      const n = likeAny(t.cuisineSynonyms);
+      parts.push(`r.cuisine ILIKE ${n} OR r.cuisine_tags ILIKE ${n} OR ${SECONDARY} ILIKE ${n}`);
     }
     if (t.aliases.length > 0) {
       const n = likeAny(t.aliases);
@@ -1947,12 +1993,34 @@ export async function searchFeedPosts(
       params.push(t.fuzzy);
       const w = `$${params.length}::text`;
       parts.push(
-        ["p.dish_name", "p.restaurant", "r.name", "r.neighborhood", "r.cuisine", "r.cuisine_tags"]
-          .map((col) => `word_similarity(${w}, ${col}) >= ${FUZZY_MIN_SIMILARITY}`)
+        ["p.dish_name", "p.restaurant", "r.name", "r.neighborhood", "r.cuisine", "r.cuisine_tags", SECONDARY]
+          .map((col) => `strict_word_similarity(${w}, ${col}) >= ${FUZZY_MIN_SIMILARITY}`)
           .join(" OR "),
       );
     }
-    return `(${parts.join(" OR ")})`;
+    const wordTest = `(${parts.join(" OR ")})`;
+    if (!t.labels) return wordTest;
+    /* A label term: a labeled hit matches outright; a row labeled for that
+       kind without a hit never matches on words (so "drinks" cannot return a
+       sandwich from "... Coffee"); an unlabeled row still word-matches. */
+    const { categories, traits, occasions } = t.labels;
+    const hits: string[] = [];
+    if (categories.length > 0) {
+      params.push(categories);
+      hits.push(`p.category = ANY($${params.length}::text[])`);
+    }
+    if (traits.length > 0) {
+      params.push(traits);
+      hits.push(`p.traits && $${params.length}::text[]`);
+    }
+    if (occasions.length > 0) {
+      params.push(occasions);
+      hits.push(`r.occasions && $${params.length}::text[]`);
+    }
+    /* A label hit or a word hit. The ranker (feedSearchRank.ts) sorts them into
+       its three pools: the plate is the thing, the caption says the word, or
+       anything looser. */
+    return `(${hits.join(" OR ")} OR ${wordTest})`;
   });
   let nearbyFilter = "";
   if (here && scope === "discover") {
@@ -1973,7 +2041,7 @@ export async function searchFeedPosts(
   const rows = await sql.query(
     `SELECT p.id, p.user_id, p.text, p.restaurant, p.created_at,
             p.restaurant_id, p.restaurant_lat, p.restaurant_lng,
-            p.dish_name, p.price, p.rating, p.rating_kind, p.location_label,
+            p.dish_name, p.category, p.traits, p.price, p.rating, p.rating_kind, p.location_label,
             ${media} AS media,
             p.vibe, p.photos_public, p.meal_id,
             u.name AS author_name, u.avatar_url AS author_avatar_url,
@@ -2168,6 +2236,8 @@ export async function profileRowsForDishTaste(): Promise<ProfileRow[]> {
 }
 
 export async function createPost(data: {
+  /** The restaurant's cuisine, only to help label the plate on publish. */
+  restaurantCuisine?: string | null;
   id: string;
   userId: string;
   authorName: string;
@@ -2217,13 +2287,13 @@ export async function createPost(data: {
   const rows = await sql`
     INSERT INTO posts (
       id, user_id, text, restaurant, restaurant_id, restaurant_lat, restaurant_lng,
-      dish_name, price, rating, rating_kind, location_label, media, vibe,
+      dish_name, category, price, rating, rating_kind, location_label, media, vibe,
       photos_public
     )
     VALUES (
       ${data.id}, ${data.userId}, ${data.text}, ${data.restaurant ?? null},
       ${data.restaurantId ?? null}, ${data.restaurantLat ?? null}, ${data.restaurantLng ?? null},
-      ${data.dishName ?? null}, ${data.price ?? null}, ${data.rating ?? null}, ${data.ratingKind ?? null},
+      ${data.dishName ?? null}, ${guessPlateCategory(data.dishName, data.restaurantCuisine)}, ${data.price ?? null}, ${data.rating ?? null}, ${data.ratingKind ?? null},
       ${data.locationLabel ?? null}, ${JSON.stringify(media)}::jsonb,
       ${data.vibe ?? null}, ${data.photosPublic}
     )
@@ -2246,13 +2316,13 @@ export async function createPost(data: {
     await sql`
       INSERT INTO posts (
         id, user_id, text, restaurant, restaurant_id, restaurant_lat, restaurant_lng,
-        dish_name, price, rating, rating_kind, location_label, media, vibe,
+        dish_name, category, price, rating, rating_kind, location_label, media, vibe,
         photos_public, meal_id, course_index
       )
       VALUES (
         ${c.id}, ${data.userId}, '', ${data.restaurant ?? null},
         ${data.restaurantId ?? null}, ${data.restaurantLat ?? null}, ${data.restaurantLng ?? null},
-        ${c.dishName ?? null}, ${c.price ?? null}, ${c.rating}, 'dish',
+        ${c.dishName ?? null}, ${guessPlateCategory(c.dishName, data.restaurantCuisine)}, ${c.price ?? null}, ${c.rating}, 'dish',
         ${data.locationLabel ?? null}, ${JSON.stringify(c.media)}::jsonb,
         NULL, ${data.photosPublic}, ${data.id}, ${c.courseIndex}
       )

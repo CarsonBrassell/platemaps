@@ -17,6 +17,10 @@ export type FeedPlace = {
   cuisine: string | null;
   /** The specific labels behind the canonical cuisine — see data/cuisines.ts. */
   cuisineTags?: string;
+  /** The other cuisines the restaurant is filed under (a pizza bar's "Bars"). */
+  cuisineSecondary?: string[];
+  /** Occasions the restaurant suits (lib/plateLabels.ts); absent when unlabeled. Search only. */
+  occasions?: string[];
   neighborhood: string;
 };
 

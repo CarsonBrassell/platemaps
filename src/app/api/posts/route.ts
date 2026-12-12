@@ -313,6 +313,7 @@ export async function POST(req: NextRequest) {
   const pointsEarned = paysPoints ? POINT_RULES.createPost : 0;
 
   const post = await createPost({
+    restaurantCuisine: place?.cuisine,
     id: randomUUID(),
     userId: user.id,
     authorName: user.name,

@@ -33,7 +33,7 @@ async function searchFeed(req: NextRequest, here: Coords | null) {
 
   const sort = parseFeedSort(req.nextUrl.searchParams.get("sort"));
   const found = await searchFeedPosts(user?.id ?? null, q, scope, undefined, here);
-  const { posts, places } = await resolvePostRefs(found);
+  const { posts, places } = await resolvePostRefs(found, true);
   const ranked = rankFeedSearch(posts, places, q, sort).slice(0, RESULT_LIMIT);
   return { posts: ranked, places, nextCursor: null };
 }

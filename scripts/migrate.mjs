@@ -1664,6 +1664,13 @@ const statements = [
     s REAL[] NOT NULL,
     updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
   )`,
+  // Feed search labels (2026-12-11). What a plate IS (one of PLATE_CATEGORIES in
+  // src/lib/plateLabels.ts: sandwich, coffee, boba ...), its traits (healthy,
+  // spicy ...) and the occasions a restaurant suits (date night, groups ...).
+  // NULL means not labeled yet: search then falls back to matching words.
+  `ALTER TABLE posts ADD COLUMN IF NOT EXISTS category TEXT`,
+  `ALTER TABLE posts ADD COLUMN IF NOT EXISTS traits TEXT[]`,
+  `ALTER TABLE restaurants ADD COLUMN IF NOT EXISTS occasions TEXT[]`,
 ];
 
 for (const statement of statements) {
