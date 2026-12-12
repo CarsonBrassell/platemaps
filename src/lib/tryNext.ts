@@ -16,15 +16,15 @@ import type { FlavorWheel } from "@/lib/flavorWheelSnapshots";
  */
 
 /** Bump when the formula (here or in the pool table) changes; it is part of the cache signature. */
-export const TRY_NEXT_VERSION = "tn8";
+export const TRY_NEXT_VERSION = "tn10";
 
-export const AX = "spicy,sweet,sour,salty,bitter,smoky,rich,crispy,meat,redmeat,poultry,seafood,rawfish,offal,sweetheat,dessert,citrus,funky,allium,cheese,lowslow,braised,brothy,warmspice,herbs,carbs,drinks,brunch,creamy,charred,fresh,fried,buttery,nutty,pickled,premium,fruity,greens,noodles,bread,cured".split(",");
-export const LABEL: Record<string, string> = { spicy: "Spicy", sweet: "Sweet", sour: "Sour", salty: "Salty", bitter: "Bitter", smoky: "Smoky", rich: "Rich", crispy: "Crispy", meat: "Meat", redmeat: "Red meat", poultry: "Poultry", seafood: "Seafood", rawfish: "Raw fish", offal: "Offal", sweetheat: "Sweet heat", dessert: "Dessert", citrus: "Citrus", funky: "Fermented", allium: "Garlic, onion", cheese: "Cheese", lowslow: "Low and slow", braised: "Braised", brothy: "Brothy", warmspice: "Warm spice", herbs: "Herbs", carbs: "Carbs", drinks: "Drinks", brunch: "Brunch", creamy: "Creamy", charred: "Charred", fresh: "Fresh, light", fried: "Fried", buttery: "Buttery", nutty: "Nutty", pickled: "Pickled, tangy", premium: "Premium", fruity: "Fruity", greens: "Greens", noodles: "Pasta, noodles", bread: "Bread, dough", cured: "Cured" };
+export const AX = "spicy,sweet,sour,pasta,bitter,smoky,rich,crispy,meat,redmeat,poultry,seafood,rawfish,offal,sweetheat,dessert,citrus,funky,allium,cheese,lowslow,braised,brothy,warmspice,herbs,carbs,drinks,brunch,creamy,charred,fresh,fried,buttery,nutty,pickled,premium,fruity,greens,noodles,bread,cured".split(",");
+export const LABEL: Record<string, string> = { spicy: "Spicy", sweet: "Sweet", sour: "Sour", pasta: "Pasta", bitter: "Bitter", smoky: "Smoky", rich: "Rich", crispy: "Crispy", meat: "Meat", redmeat: "Red meat", poultry: "Poultry", seafood: "Seafood", rawfish: "Raw fish", offal: "Offal", sweetheat: "Sweet heat", dessert: "Dessert", citrus: "Citrus", funky: "Fermented", allium: "Garlic, onion", cheese: "Cheese", lowslow: "Low and slow", braised: "Braised", brothy: "Brothy", warmspice: "Warm spice", herbs: "Herbs", carbs: "Carbs", drinks: "Drinks", brunch: "Brunch", creamy: "Creamy", charred: "Charred", fresh: "Fresh, light", fried: "Fried", buttery: "Buttery", nutty: "Nutty", pickled: "Pickled, tangy", premium: "Premium", fruity: "Fruity", greens: "Greens", noodles: "Noodles", bread: "Bread, dough", cured: "Cured" };
 
 const DI = AX.indexOf("drinks");
 const DSI = AX.indexOf("dessert");
-/** Salty was never scored in the whole-database run (constant fill), so with that pool it sits out. */
-const SALT = AX.indexOf("salty");
+/* Pasta sits in the slot Salty used to hold. Salty was never scored, so the slot was free, and the stored
+   vectors keep their length. Pasta and Noodles were one flavor until 2026-12-11 (lib/noodleSplit.ts). */
 const DK = new Set(["drinks", "sweet", "bitter", "citrus", "fruity"]);
 export const isDr = (s: number[]) => s[DI] >= 7;
 /**
@@ -151,7 +151,7 @@ export function wheelOf(plates: TryNextPlate[], wc: WheelConsts): { rows: WheelR
     return { ...m, e: w * (m.dish.trim() ? 1 : 0.5) };
   });
   const sumAbs = rows.reduce((s, x) => s + Math.abs(x.e), 0), K = (5 * sumAbs) / rows.length, den = sumAbs + K;
-  const res: [string, number, number][] = AX.filter((x) => x !== "salty").map((id) => {
+  const res: [string, number, number][] = AX.map((id) => {
     const k = AX.indexOf(id);
     const nu = rows.reduce((s, x) => s + x.e * ZF(x.s, k), 0) / den;
     const e2 = rows.reduce((s, x) => s + Math.pow(x.e * dw(x.s, k), 2), 0);
@@ -239,7 +239,7 @@ export function rankTryNext(input: TryNextInput): FlavorWheel["next"] {
     .filter((d) => !P.gone.has(d.dkey + "@" + d.rkey) && !(niche && d.bigchain) && !avoidR.some((a) => d.rkey.includes(a)) && !turnOff(d.s) && !P.been.has(d.rkey) && (isDr(d.s) || d.z[DI] < 1))
     .map((d) => {
       const z = d.z, zc = z.map(capz);
-      const hits = profKeys.filter((k) => k !== SALT && prof[k] > 0 && d.s[k] >= 5).sort((a, b) => prof[b] * zc[b] - prof[a] * zc[a]);
+      const hits = profKeys.filter((k) => prof[k] > 0 && d.s[k] >= 5).sort((a, b) => prof[b] * zc[b] - prof[a] * zc[a]);
       const raw = profKeys.reduce((t, k) => t + prof[k] * zc[k], 0);
       return { d, z, hits, raw, fit: raw };
     })

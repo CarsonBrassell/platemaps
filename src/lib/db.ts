@@ -6496,7 +6496,6 @@ function tnConfident(cands: readonly number[][]): number[] | null {
   if (n < TN_MIN_CANDIDATES) return null;
   const s = new Array<number>(41).fill(0);
   for (let a = 0; a < 41; a++) {
-    if (TN_AX[a] === "salty") continue; /* never scored: a constant fill, which would always "agree" */
     const col = cands.map((c) => c[a]).sort((x, y) => x - y);
     if (col.filter((v) => v > 0).length / n >= 0.8) s[a] = col[Math.floor(0.2 * n)];
   }

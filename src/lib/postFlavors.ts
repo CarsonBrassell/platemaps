@@ -20,7 +20,7 @@ const AXIS_NOTES: Record<string, string> = {
   spicy: "chili heat",
   sweet: "sugar, honey, sweet sauces",
   sour: "vinegar, lemon, tamarind sharpness",
-  salty: "salt-forward, soy, cured seasoning",
+  pasta: "Italian-style pasta, mac and cheese, lasagna, gnocchi",
   bitter: "char, coffee, bitter greens",
   smoky: "smoked or wood-fired flavor",
   rich: "fatty, heavy, indulgent",
@@ -55,7 +55,7 @@ const AXIS_NOTES: Record<string, string> = {
   premium: "luxury ingredients",
   fruity: "fruit",
   greens: "leafy greens and vegetables",
-  noodles: "pasta and noodles",
+  noodles: "Asian-style noodles: ramen, pho, pad thai, udon, lo mein (never pasta)",
   bread: "bread, dough, pastry",
   cured: "charcuterie, cured or dried meats",
 };

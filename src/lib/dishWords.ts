@@ -9,6 +9,7 @@
  *       "unknown" the name says nothing ("Pumpkin Graveyard", "Number 4") — nothing to show.
  *       "skip"    not a dish: an add-on, a sauce, water.
  */
+import { isPasta } from "@/lib/noodleSplit";
 import { AX } from "@/lib/tryNext";
 
 export type NameRead = { kind: "scored" | "partial" | "unknown" | "skip"; s: number[]; hits: string[] };
@@ -115,7 +116,14 @@ function read(text: string): { s: number[]; core: string[]; hard: string[]; wrap
   return { s, core, hard, wrap, mod };
 }
 
+/** The word rules give one pasta-or-noodles strength; this puts it under the right one of the two. */
 export function readDishName(name: string, section?: string | null, restaurant?: string | null): NameRead {
+  const r = readDishName0(name, section, restaurant), N = AX.indexOf("noodles"), P = AX.indexOf("pasta");
+  if (r.s[N] > 0 && isPasta(name, restaurant, null, section)) { r.s[P] = r.s[N]; r.s[N] = 0; }
+  return r;
+}
+
+function readDishName0(name: string, section?: string | null, restaurant?: string | null): NameRead {
   const n = fold(name);
   const sec = fold(section ?? "");
   const empty = () => new Array<number>(AX.length).fill(0);
