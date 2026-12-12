@@ -134,7 +134,7 @@ function varied<T>(rows: T[], seed: number): T[] {
 }
 
 /** A photo card. `chip` is the white caption strip; `tall` sizes it. */
-function Photo({ r, mi, note, className = "" }: { r: Row; mi?: number; note?: string; className?: string }) {
+function Photo({ r, mi, note, title, pct, className = "" }: { r: Row; mi?: number; note?: string; title?: string; pct?: string; className?: string }) {
   return (
     <Link
       href={`/restaurant/${r.id}`}
@@ -142,11 +142,11 @@ function Photo({ r, mi, note, className = "" }: { r: Row; mi?: number; note?: st
     >
       <CoverImage src={photoOf(r)} />
       <span className="absolute inset-x-2 bottom-2 flex flex-col rounded-xl bg-white px-3 py-2">
-        <span className="truncate font-display text-base font-semibold text-zinc-900">{r.name}</span>
+        <span className="truncate font-display text-base font-semibold text-zinc-900">{title ?? r.name}</span>
         <span className="flex justify-between gap-2">
           <span className="truncate text-xs text-zinc-500">{note ?? [r.cuisine, r.neighborhood].filter(Boolean).join(" · ")}</span>
           <span className="mono-label shrink-0 text-pm-orange-text">
-            {[plateLabel(r), mi != null ? `${mi.toFixed(1)} mi` : null].filter(Boolean).join(" · ")}
+            {[pct ?? plateLabel(r), mi != null ? `${mi.toFixed(1)} mi` : null].filter(Boolean).join(" · ")}
           </span>
         </span>
       </span>
@@ -383,7 +383,31 @@ export function PhoneDiscoverFunnel() {
   const focusStable = useMemo(() => focusPt, [focusKey]);
 
   /* Top strip */
-  const recommended = near.slice(0, 8);
+  /* "What we recommend" is the best-rated plates in the app (PlateMaps ratings, 2+ ratings each, from
+     /api/discover/top-plates), best first, ties by closeness. Each plate is one card; no plates, no strip. */
+  const [topPlates, setTopPlates] = useState<{ restaurantId: string; dishName: string; average: number; ratings: number }[]>([]);
+  useEffect(() => {
+    let live = true;
+    fetch("/api/discover/top-plates")
+      .then((r) => (r.ok ? r.json() : { plates: [] }))
+      .then((d: { plates?: typeof topPlates }) => live && setTopPlates(d.plates ?? []))
+      .catch(() => {});
+    return () => {
+      live = false;
+    };
+  }, []);
+  const recommended = useMemo(
+    () =>
+      topPlates
+        .map((p) => {
+          const r = byId.get(p.restaurantId);
+          return r ? { r, p, pct: Math.round(p.average), mi: milesBetween(center, r) } : null;
+        })
+        .filter((x): x is NonNullable<typeof x> => !!x)
+        .sort((a, b) => b.pct - a.pct || a.mi - b.mi || b.p.ratings - a.p.ratings)
+        .slice(0, 10),
+    [topPlates, byId, center],
+  );
 
   /* Deck order: the cuisines with the most places nearby first. */
   const deck = useMemo(() => {
@@ -526,15 +550,22 @@ export function PhoneDiscoverFunnel() {
         ) : (
         <>
         {/* 1. What we recommend, across the whole screen */}
-        <Title sub="Top rated near you right now">What we recommend</Title>
-        <div className="-mx-4 flex gap-3 overflow-x-auto px-4 pb-2 sm:mx-0 sm:px-0">
-          {recommended.map(({ r, mi }) => (
-            <Photo key={r.id} r={r} mi={mi} className="h-64 w-72 shrink-0 sm:w-80" />
-          ))}
-        </div>
+        {recommended.length > 0 && (
+          <>
+            <Title sub="The highest rated plates on PlateMaps">What we recommend</Title>
+            <div className="-mx-4 flex gap-3 overflow-x-auto px-4 pb-2 sm:mx-0 sm:px-0">
+              {recommended.map(({ r, p, pct, mi }) => (
+                <Photo key={`${r.id}:${p.dishName}`} r={r} mi={mi} title={p.dishName} note={r.name} pct={`${pct}%`} className="h-64 w-72 shrink-0 sm:w-80" />
+              ))}
+            </div>
+          </>
+        )}
 
         {/* 2. Map on top, the funnel below it */}
-        <div className="mt-8 rounded-3xl bg-white p-2 sm:p-3">
+        <div className="mt-8">
+          <Title sub="Answer 4 quick questions and we will find you a place to eat.">Find your cravings</Title>
+        </div>
+        <div className="rounded-3xl bg-white p-2 sm:p-3">
           <div className="relative h-72 overflow-hidden rounded-2xl bg-[#191c22] sm:h-96">
             {/* The real map as a picture: its own controls hidden, and the cover below takes every touch so a swipe is the page's. */}
             <div className="h-full [&>div]:h-full [&_.map-fun-tiles]:h-full [&_.map-fun-tiles]:rounded-none [&_.maplibregl-ctrl]:hidden" aria-hidden="true">

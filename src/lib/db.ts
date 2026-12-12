@@ -4565,6 +4565,46 @@ export async function getDishRatingsForRestaurant(
 }
 
 /**
+ * The best-rated plates in the app, for Discover's "What we recommend".
+ *
+ * Every plate is the same grouping `getDishRatingsForRestaurant` uses
+ * (`PLATE_GROUP`, rank-weighted `PLATE_AVERAGE`), taken across all restaurants
+ * instead of one, so a plate's number here is the number its own page shows.
+ * `minRatings` is the floor: a plate with one rating is one person's opinion,
+ * and a recommendation rail is the last place to print it as a verdict. Listed
+ * restaurants only, so a closed or held place never gets recommended.
+ *
+ * Ordered by the weighted average, then by how many ratings stand behind it.
+ */
+export async function getTopPlates(
+  minRatings: number,
+  limit: number,
+): Promise<{ restaurantId: string; dishName: string; average: number; ratings: number }[]> {
+  const rows = await sql`
+    SELECT posts.restaurant_id AS restaurant_id,
+           ${sql.unsafe(PLATE_AVERAGE)}::float AS average,
+           count(*)::int AS ratings,
+           (array_agg(trim(posts.dish_name) ORDER BY posts.created_at DESC))[1] AS name
+    FROM posts
+    LEFT JOIN users ON users.id = posts.user_id
+    WHERE posts.restaurant_id IN (SELECT id FROM restaurants WHERE listed AND hold_reason IS NULL)
+      AND posts.rating_kind = 'dish'
+      AND posts.rating IS NOT NULL
+      AND posts.dish_name IS NOT NULL
+    GROUP BY posts.restaurant_id, ${sql.unsafe(PLATE_GROUP)}
+    HAVING count(*) >= ${minRatings}
+    ORDER BY average DESC, ratings DESC
+    LIMIT ${limit}
+  `;
+  return rows.map((row) => ({
+    restaurantId: row.restaurant_id as string,
+    dishName: row.name as string,
+    average: row.average as number,
+    ratings: row.ratings as number,
+  }));
+}
+
+/**
  * Enough to read the room about one plate. A dish is a much narrower subject
  * than a restaurant, so this is a ceiling that is rarely reached rather than a
  * page size — the sheet has no "load more" because there is nothing to load.
