@@ -11,6 +11,14 @@ import { PhoneFeedMapPanel } from "@/components/mobile/PhoneFeedMapPanel";
 import { EMPTY_PLATE_SCORE } from "@/lib/plateScore";
 import { LABEL as AX_LABELS } from "@/lib/tryNext";
 
+/** Each flavor's own color for its label; dark enough to read on a white chip. */
+const FLAVOR_COLORS: Record<string, string> = {
+  spicy: "#C62828", sweetheat: "#D84315", sweet: "#C2185B", dessert: "#AD1457", fruity: "#C2185B",
+  herbs: "#2E7D32", greens: "#2E7D32", fresh: "#388E3C", smoky: "#5D4037", charred: "#4E342E", lowslow: "#6D4C41",
+  citrus: "#A66300", sour: "#5B8C00", pickled: "#5B8C00", salty: "#455A64", cured: "#455A64",
+  bitter: "#556B2F", rich: "#8D4B1F", buttery: "#8D4B1F", cheese: "#B26A00", creamy: "#8D6E63", funky: "#6A1B9A",
+  seafood: "#00695C", rawfish: "#00796B", meat: "#8E2B1E", redmeat: "#8E2B1E", fried: "#B26A00", warmspice: "#BF5A00",
+};
 const SAMPLE_FLAVORS = ["spicy", "sweet", "herbs", "smoky", "citrus"];
 import { Header } from "@/components/Header";
 import { milesBetween } from "@/lib/geo";
@@ -662,21 +670,26 @@ export default function DiscoverSplitDraft() {
         {flavorRows.length > 0 && (
           <div className="mt-10">
             <Title sub="One pick for each flavor you lean toward. Fresh every day.">Your flavor profile</Title>
-            <ul className="flex flex-col gap-2">
+            <ul className="-mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto overscroll-x-contain px-4 pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:mx-0 sm:px-0">
               {flavorRows.map(({ key, label, r, mi }) => (
-                <li key={key}>
-                  <Link href={`/restaurant/${r.id}`} className="flex min-h-[72px] items-center gap-3 rounded-2xl bg-white px-4 py-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pm-orange">
-                    {photoOf(r) && (
-                      <span className="relative h-14 w-14 shrink-0 overflow-hidden rounded-xl bg-pm-orange-tint">
-                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                <li key={key} className="w-40 shrink-0 snap-start scroll-ml-4">
+                  <Link href={`/restaurant/${r.id}`} className="block overflow-hidden rounded-2xl bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pm-orange">
+                    <span className="relative block h-40 bg-pm-orange-tint">
+                      {photoOf(r) ? (
+                        // eslint-disable-next-line @next/next/no-img-element
                         <img src={photoOf(r)} alt="" className="absolute inset-0 h-full w-full object-cover" loading="lazy" />
+                      ) : (
+                        <PostFirstPlate compact />
+                      )}
+                      <span className="mono-label absolute left-2 top-2 rounded-full bg-white/95 px-3 py-1 text-[11px] font-bold" style={{ color: FLAVOR_COLORS[key] ?? "#A8481A" }}>
+                        {label}
                       </span>
-                    )}
-                    <span className="min-w-0 flex-1">
-                      <span className="mono-label block text-[11px] text-pm-orange-text">{label}</span>
+                    </span>
+                    <span className="block px-3 py-2">
                       <span className="block truncate font-display text-base font-semibold text-zinc-900">{r.name}</span>
-                      <span className="mono-label block truncate text-[10px] text-zinc-500">
-                        {[r.cuisine, `${mi.toFixed(1)} mi`, plateLabel(r)].filter(Boolean).join(" · ")}
+                      <span className="block truncate text-xs text-zinc-500">{r.cuisine}</span>
+                      <span className="mono-label block truncate text-[10px] text-pm-orange-text">
+                        {[`${mi.toFixed(1)} mi`, plateLabel(r)].filter(Boolean).join(" · ")}
                       </span>
                     </span>
                   </Link>

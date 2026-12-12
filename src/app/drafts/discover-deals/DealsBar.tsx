@@ -32,8 +32,8 @@ export function CodesPage({ onBack, overlay = false }: { onBack: () => void; ove
   const [q, setQ] = useState("");
   const shown = DEALS.filter((d) => d.name.toLowerCase().includes(q.trim().toLowerCase()));
   return (
-    <div className={`${overlay ? "fixed" : "absolute"} inset-0 z-[60] overflow-y-auto bg-[#F7F4EC] px-3 pb-6 pt-4`}>
-      <button type="button" onClick={onBack} className="mono-label min-h-11 text-xs text-pm-orange-text">← Discover</button>
+    <div className={`${overlay ? "fixed" : "absolute"} inset-0 z-[60] overflow-y-auto bg-[#F7F4EC] px-3 pb-6 pt-[calc(4.25rem+env(safe-area-inset-top))]`}>
+      <button type="button" onClick={onBack} className="mono-label fixed left-3 top-[max(0.75rem,env(safe-area-inset-top))] z-[70] inline-flex min-h-12 items-center gap-2 rounded-full bg-zinc-900 px-5 text-[13px] font-semibold text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pm-orange">← Back to Discover</button>
       <h3 className="font-display text-2xl font-semibold text-zinc-900">PlateMaps discounts</h3>
       <div className="mt-3"><Search value={q} onChange={setQ} placeholder="Search discounts" /></div>
       {shown.length === 0 ? (
