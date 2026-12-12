@@ -1,6 +1,6 @@
 "use client";
 
-import { PostFirstPlate } from "@/components/RestaurantPhoto";
+import { CoverImage } from "@/components/CoverImage";
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import dynamic from "next/dynamic";
@@ -138,14 +138,9 @@ function Photo({ r, mi, note, className = "" }: { r: Row; mi?: number; note?: st
   return (
     <Link
       href={`/restaurant/${r.id}`}
-      className={`relative block overflow-hidden rounded-2xl bg-pm-orange-tint focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pm-orange ${className}`}
+      className={`relative block overflow-hidden rounded-2xl bg-[#e8e8ea] [-webkit-tap-highlight-color:transparent] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pm-orange ${className}`}
     >
-      {photoOf(r) ? (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img src={photoOf(r)} alt="" className="absolute inset-0 h-full w-full object-cover" loading="lazy" />
-      ) : (
-        <PostFirstPlate />
-      )}
+      <CoverImage src={photoOf(r)} />
       <span className="absolute inset-x-2 bottom-2 flex flex-col rounded-xl bg-white px-3 py-2">
         <span className="truncate font-display text-base font-semibold text-zinc-900">{r.name}</span>
         <span className="flex justify-between gap-2">
@@ -680,14 +675,9 @@ export function PhoneDiscoverFunnel() {
             <ul className="-mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto overscroll-x-contain px-4 pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:mx-0 sm:px-0">
               {flavorRows.map(({ key, label, r, mi }) => (
                 <li key={key} className="w-40 shrink-0 snap-start scroll-ml-4">
-                  <Link href={`/restaurant/${r.id}`} className="block overflow-hidden rounded-2xl bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pm-orange">
-                    <span className="relative block h-40 bg-pm-orange-tint">
-                      {photoOf(r) ? (
-                        // eslint-disable-next-line @next/next/no-img-element
-                        <img src={photoOf(r)} alt="" className="absolute inset-0 h-full w-full object-cover" loading="lazy" />
-                      ) : (
-                        <PostFirstPlate compact />
-                      )}
+                  <Link href={`/restaurant/${r.id}`} className="block overflow-hidden rounded-2xl bg-white [-webkit-tap-highlight-color:transparent] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pm-orange">
+                    <span className="relative block h-40 bg-[#e8e8ea]">
+                      <CoverImage src={photoOf(r)} compact />
                       <span className="mono-label absolute left-2 top-2 rounded-full bg-white/95 px-3 py-1 text-[11px] font-bold" style={{ color: FLAVOR_COLORS[key] ?? "#A8481A" }}>
                         {label}
                       </span>
