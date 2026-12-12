@@ -1,5 +1,6 @@
 "use client";
 
+import { PostFirstPlate } from "@/components/RestaurantPhoto";
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Map as MapLibreMap, setWorkerUrl, type GeoJSONSource } from "maplibre-gl";
@@ -28,6 +29,7 @@ type Post = { restaurantId?: string };
 
 const DEFAULT_CENTER = { lat: 32.7157, lng: -117.1611 };
 const SRC = "ds-restaurants";
+const LOCKED = ["dragPan", "scrollZoom", "touchZoomRotate", "doubleClickZoom", "boxZoom", "dragRotate", "keyboard", "touchPitch"];
 /** The swipe deck's cards. Each is a craving that stands for several canonical cuisines. */
 const GROUPS: { key: string; label: string; line: string; cuisines: string[] }[] = [
   { key: "mexican", label: "Mexican", line: "Tacos, burritos, mariscos", cuisines: ["Mexican", "Latin American"] },
@@ -153,9 +155,11 @@ function Photo({ r, mi, note, className = "" }: { r: Row; mi?: number; note?: st
       href={`/restaurant/${r.id}`}
       className={`relative block overflow-hidden rounded-2xl bg-pm-orange-tint focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pm-orange ${className}`}
     >
-      {photoOf(r) && (
+      {photoOf(r) ? (
         // eslint-disable-next-line @next/next/no-img-element
         <img src={photoOf(r)} alt="" className="absolute inset-0 h-full w-full object-cover" loading="lazy" />
+      ) : (
+        <PostFirstPlate />
       )}
       <span className="absolute inset-x-2 bottom-2 flex flex-col rounded-xl bg-white px-3 py-2">
         <span className="truncate font-display text-base font-semibold text-zinc-900">{r.name}</span>
@@ -260,6 +264,28 @@ export default function DiscoverSplitDraft() {
   const mapEl = useRef<HTMLDivElement>(null);
   const mapRef = useRef<MapLibreMap | null>(null);
   const [mapReady, setMapReady] = useState(false);
+  const [expanded, setExpanded] = useState(false);
+  // Expand / collapse: one map instance, its container goes fixed full-screen. Page scroll and filter state are untouched.
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || !mapReady) return;
+    LOCKED.forEach((h) => (map as unknown as Record<string, { enable: () => void; disable: () => void }>)[h][expanded ? "enable" : "disable"]());
+    map.touchZoomRotate.disableRotation();
+    map.dragRotate.disable();
+    map.resize();
+    if (expanded) {
+      const y = window.scrollY;
+      const prev = document.body.style.overflow;
+      document.body.style.overflow = "hidden";
+      const onKey = (e: KeyboardEvent) => e.key === "Escape" && setExpanded(false);
+      window.addEventListener("keydown", onKey);
+      return () => {
+        document.body.style.overflow = prev;
+        window.removeEventListener("keydown", onKey);
+        window.scrollTo(0, y);
+      };
+    }
+  }, [expanded, mapReady]);
 
   useEffect(() => {
     fetch("/api/restaurants").then((r) => r.json()).then((d) => setAll(d.restaurants ?? [])).catch(() => {});
@@ -290,8 +316,15 @@ export default function DiscoverSplitDraft() {
     mapRef.current = map;
     map.on("load", () => {
       map.addSource(SRC, { type: "geojson", data: { type: "FeatureCollection", features: [] } });
-      map.addLayer({ id: "ds-glow", type: "circle", source: SRC, paint: { "circle-radius": 11, "circle-color": "#c9591f", "circle-opacity": ["*", 0.28, ["get", "a"]], "circle-blur": 0.8 } });
-      map.addLayer({ id: "ds-dot", type: "circle", source: SRC, paint: { "circle-radius": ["case", ["get", "liked"], 6.5, 5.5], "circle-color": ["case", ["get", "liked"], "#ffb27a", "#e8742f"], "circle-stroke-color": "#191c22", "circle-stroke-width": 1, "circle-opacity": ["get", "a"], "circle-stroke-opacity": ["get", "a"] } });
+      // The Map tab's ember, same constants as RestaurantMap: soft #e8875a halo, #f0a06a inner light,
+      // crisp #d98a5f-to-#ffb07a core, no outline. Radii use its zoom stops at a middling intensity.
+      const byZoom = (a: number, b: number, c: number, d: number) =>
+        ["interpolate", ["linear"], ["zoom"], 9, a, 13, b, 15, c, 18, d] as unknown as number;
+      const I = 1;
+      const lit = ["get", "liked"] as unknown as boolean;
+      map.addLayer({ id: "ds-glow", type: "circle", source: SRC, paint: { "circle-color": "#e8875a", "circle-blur": byZoom(2, 1.5, 1.15, 1), "circle-radius": byZoom(5 + 5 * I, 8 + 7 * I, 11 + 9 * I, 16 + 12 * I), "circle-opacity": ["*", 0.4 + 0.3 * I, ["get", "a"]] } });
+      map.addLayer({ id: "ds-inner", type: "circle", source: SRC, paint: { "circle-color": "#f0a06a", "circle-blur": byZoom(1.5, 1, 0.7, 0.6), "circle-radius": byZoom(2.5 + 2.5 * I, 4 + 3 * I, 5 + 4.5 * I, 7 + 5 * I), "circle-opacity": ["*", 0.8, ["get", "a"]] } });
+      map.addLayer({ id: "ds-dot", type: "circle", source: SRC, paint: { "circle-color": ["case", lit, "#ffb07a", "#d98a5f"], "circle-blur": byZoom(1.35, 0.65, 0.3, 0.18), "circle-radius": byZoom(1.8 + 1.6 * I, 2.4 + 2.4 * I, 3 + 3.4 * I, 4 + 4.5 * I), "circle-opacity": ["*", 0.95, ["get", "a"]] } });
       map.addLayer({
         id: "ds-name",
         type: "symbol",
@@ -314,6 +347,8 @@ export default function DiscoverSplitDraft() {
       map.addLayer({ id: "ds-focus-dot", type: "circle", source: "ds-focus", paint: { "circle-radius": 8, "circle-color": "#39ff14", "circle-stroke-color": "#eaffe0", "circle-stroke-width": 2 } });
       setMapReady(true);
     });
+    // Inline the map is a picture: every gesture is the page's. The expanded view turns them on.
+    LOCKED.forEach((h) => (map as unknown as Record<string, { disable: () => void }>)[h].disable());
     return () => {
       map.remove();
       mapRef.current = null;
@@ -508,7 +543,9 @@ export default function DiscoverSplitDraft() {
 
   /* The rest, in a zig-zag */
   const used = new Set([...recommended, ...flavorPicks].map((x) => ("r" in x ? x.r.id : "")));
-  const rest = near.filter(({ r }) => !used.has(r.id));
+  const restAll = near.filter(({ r }) => !used.has(r.id));
+  // Places with a photo first; the existing closeness / PlateMaps-score order breaks ties inside each group.
+  const rest = [...restAll.filter(({ r }) => photoOf(r)), ...restAll.filter(({ r }) => !photoOf(r))];
   const rows: (typeof rest)[] = [];
   for (let i = 0; i < Math.min(shown, rest.length); i += 2) rows.push(rest.slice(i, i + 2));
 
@@ -530,11 +567,26 @@ export default function DiscoverSplitDraft() {
 
         {/* 2. Map on top, the funnel below it */}
         <div className="mt-8 rounded-3xl bg-white p-2 sm:p-3">
-          <div className="relative">
-            <div ref={mapEl} className="h-72 w-full overflow-hidden rounded-2xl bg-[#191c22] sm:h-96" aria-label="Map of restaurants near you" />
-            <span className="mono-label pointer-events-none absolute left-2 top-2 rounded-full bg-[#191c22]/85 px-3 py-1 text-[11px] text-[#f3e0d3]">
-              {mapRows.length} places
-            </span>
+          <div className="relative h-72 sm:h-96">
+            <style>{`.ds-inline .maplibregl-canvas-container,.ds-inline .maplibregl-canvas{touch-action:pan-y!important}`}</style>
+            <div className={expanded ? "fixed inset-0 z-[60] bg-[#191c22]" : "ds-inline absolute inset-0 overflow-hidden rounded-2xl bg-[#191c22]"}>
+              <div ref={mapEl} className="h-full w-full" aria-label="Map of restaurants near you" />
+              {expanded && (
+                <>
+                  <button type="button" onClick={() => setExpanded(false)} className="mono-label absolute right-4 top-[max(1rem,env(safe-area-inset-top))] min-h-11 rounded-full bg-[#191c22]/90 px-5 text-[11px] text-[#f3e0d3] focus-visible:outline-2 focus-visible:outline-pm-orange">
+                    Close map
+                  </button>
+                  <span className="mono-label pointer-events-none absolute bottom-[max(1rem,env(safe-area-inset-bottom))] left-4 rounded-full bg-[#191c22]/85 px-3 py-1 text-[11px] text-[#f3e0d3]">{mapRows.length} places</span>
+                </>
+              )}
+            </div>
+            {!expanded && (
+              <>
+                <button type="button" onClick={() => setExpanded(true)} aria-label="Expand map" className="absolute inset-0 rounded-2xl focus-visible:outline-2 focus-visible:outline-pm-orange" style={{ touchAction: "pan-y" }} />
+                <span className="mono-label pointer-events-none absolute left-2 top-2 rounded-full bg-[#191c22]/85 px-3 py-1 text-[11px] text-[#f3e0d3]">{mapRows.length} places</span>
+                <span className="mono-label pointer-events-none absolute bottom-2 left-2 rounded-full bg-[#191c22]/85 px-3 py-1 text-[11px] text-[#f3e0d3]">Tap to expand</span>
+              </>
+            )}
           </div>
 
           <div className="mt-2 rounded-2xl bg-[#F7F4EC] p-3 sm:p-4">
