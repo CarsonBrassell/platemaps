@@ -1351,10 +1351,17 @@ export function RestaurantMap({
   onDownvote,
   onHeart,
   searchField: SearchField = MapSearch,
+  openingView,
 }: {
   restaurants: MapRestaurant[];
   commentsByRestaurant: Record<string, MapComment[]>;
   mode: "discover" | "friends";
+  /**
+   * Optional opening camera for hosts that already know where the reader is looking (the Discover draft:
+   * the funnel's centre and radius). Used only when this device has no remembered fix of its own, and
+   * claims the camera so the automatic county dive stands down. Omitted everywhere in the app today.
+   */
+  openingView?: { lat: number; lng: number; zoom: number };
   /** Omitted when nobody is signed in, which is what hides the vote chips. */
   onUpvote?: (postId: string) => void;
   /** The pair's other half — always passed together with onUpvote. */
@@ -1557,7 +1564,9 @@ export function RestaurantMap({
             center: [openingFix.lng, openingFix.lat] as [number, number],
             zoom: MY_LOCATION_OPEN_ZOOM,
           }
-        : { bounds: SD_COUNTY_BOUNDS }),
+        : openingView
+          ? { center: [openingView.lng, openingView.lat] as [number, number], zoom: openingView.zoom }
+          : { bounds: SD_COUNTY_BOUNDS }),
       maxBounds: SD_COUNTY_BOUNDS,
       minZoom: 9,
       maxZoom: 19,
@@ -1589,7 +1598,7 @@ export function RestaurantMap({
        so the dive to the corpus bounds below must not fire and take it away
        again. Claimed here rather than when the live fix lands, because the
        dive races the feed and would otherwise win. */
-    if (openingFix) claimOpeningCamera(map);
+    if (openingFix || openingView) claimOpeningCamera(map);
 
     // Every user route to pitch/bearing is closed off, so the tilt is ours
     // alone to set — there's no 3D camera for anyone to wrangle.
@@ -1636,6 +1645,8 @@ export function RestaurantMap({
       bubbleElements.clear();
       drawnBubbleSetRef.current = null;
     };
+    // openingView is read once, at construction, like the remembered fix: later changes must not rebuild the map.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   /* How dense a restaurant district each spot sits in. Depends only on where

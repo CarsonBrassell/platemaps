@@ -26,6 +26,7 @@ import { useMyLocation } from "@/lib/myLocation";
 import type { RestaurantView } from "@/data/restaurantTypes";
 import type { PlateScore } from "@/lib/plateScore";
 import { DRAFT_PHOTOS } from "./photos";
+import { GROUPS, MEALS, PRICE_STOPS, dishHas, groupOf as cuisineGroup, hasHours, inRange, isFullPriceRange, mealMatch, priceMatch, sdDay } from "./funnel";
 import { CodesPage, DealsButton, Search } from "../discover-deals/DealsBar";
 
 /**
@@ -45,9 +46,15 @@ const RestaurantMap = dynamic(() => import("@/components/RestaurantMap").then((m
 
 /** The green dot for the row under the list's thumb. RestaurantMap hands its mapRef to its searchField, so this
     rides in that slot, draws nothing of its own and just puts the dot on the real map. */
-const FocusCtx = createContext<{ lat: number; lng: number } | null>(null);
+const FocusCtx = createContext<{ focus: { lat: number; lng: number } | null; frame: { lat: number; lng: number; zoom: number } }>({ focus: null, frame: { lat: 32.7415, lng: -117.1297, zoom: 12 } });
 function FocusDot({ mapRef }: { mapRef: RefObject<MapLibreMap | null> }) {
-  const f = useContext(FocusCtx);
+  const { focus: f, frame } = useContext(FocusCtx);
+  // Keep the thumbnail framed on the reader and the distance radius (unless a row is focused).
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || f) return;
+    map.easeTo({ center: [frame.lng, frame.lat], zoom: frame.zoom, duration: 400 });
+  }, [frame.lat, frame.lng, frame.zoom, f, mapRef]);
   useEffect(() => {
     let off = false;
     const put = () => {
@@ -77,56 +84,13 @@ function FocusDot({ mapRef }: { mapRef: RefObject<MapLibreMap | null> }) {
 
 type Row = RestaurantView & { plateScore?: PlateScore };
 
-const DEFAULT_CENTER = { lat: 32.7157, lng: -117.1611 };
-/** The swipe deck's cards. Each is a craving that stands for several canonical cuisines. */
-const GROUPS: { key: string; label: string; line: string; cuisines: string[] }[] = [
-  { key: "mexican", label: "Mexican", line: "Tacos, burritos, mariscos", cuisines: ["Mexican", "Latin American"] },
-  { key: "italian", label: "Italian", line: "Pasta, pizza, red sauce", cuisines: ["Italian", "Pizza"] },
-  { key: "asian", label: "Asian", line: "Ramen, sushi, pho, curry", cuisines: ["Asian", "Chinese", "Japanese", "Thai", "Korean", "Vietnamese", "Indian"] },
-  { key: "american", label: "American", line: "Burgers, BBQ, sandwiches", cuisines: ["American", "Burgers", "Barbecue", "Sandwiches"] },
-  { key: "seafood", label: "Seafood", line: "Fish, shrimp, oysters", cuisines: ["Seafood"] },
-  { key: "sweets", label: "Coffee & sweets", line: "Pastry, coffee, dessert", cuisines: ["Bakery & Desserts", "Coffee & Tea"] },
-  { key: "med", label: "Mediterranean", line: "Mezze, kebabs, falafel", cuisines: ["Mediterranean", "Greek", "Vegetarian"] },
-];
-
+/** Where the funnel stands until the browser gives a position: North Park. */
+const DEFAULT_CENTER = { lat: 32.7415, lng: -117.1297 };
+/** Zoom that fits a circle of `mi` miles inside the thumbnail (about 140px of radius). */
+const zoomForMiles = (mi: number, lat: number) => Math.max(9, Math.min(16, Math.log2((156543 * Math.cos((lat * Math.PI) / 180) * 140) / (mi * 1609.34))));
 type Step = "meal" | "cuisine" | "range" | "dish" | "list";
 const STEPS: Step[] = ["meal", "cuisine", "range", "dish", "list"];
 const reached = (step: Step, at: Step) => STEPS.indexOf(step) >= STEPS.indexOf(at);
-
-/**
- * Meal of the day. SWAP POINT: one function. Uses real opening hours when a place has them (does
- * any service window overlap the meal) and falls back to cuisine when it has none.
- */
-const MEALS = [
-  { key: "breakfast", label: "Breakfast", line: "6 to 11am", from: 6 * 60, to: 11 * 60 },
-  { key: "lunch", label: "Lunch", line: "11am to 3pm", from: 11 * 60, to: 15 * 60 },
-  { key: "dinner", label: "Dinner", line: "5 to 10pm", from: 17 * 60, to: 22 * 60 },
-  { key: "late", label: "Late night", line: "After 10pm", from: 22 * 60, to: 28 * 60 },
-  { key: "sweet", label: "Coffee & dessert", line: "Any time", from: -1, to: -1 },
-] as const;
-const MORNING = ["Breakfast & Brunch", "Coffee & Tea", "Bakery & Desserts"];
-const SWEET = ["Coffee & Tea", "Bakery & Desserts"];
-const mins = (t: string) => Number(t.slice(0, 2)) * 60 + Number(t.slice(2));
-function mealMatch(r: Row, keys: string[]): boolean {
-  const c = r.cuisine ?? "";
-  return keys.some((k) => {
-    const m = MEALS.find((x) => x.key === k);
-    if (!m) return false;
-    if (k === "sweet") return SWEET.includes(c);
-    if (r.hours?.length) {
-      return r.hours.some((slot) => {
-        const start = mins(slot.start);
-        let end = mins(slot.end);
-        if (slot.overnight || end <= start) end += 24 * 60;
-        return start < m.to && end > m.from;
-      });
-    }
-    if (k === "breakfast") return MORNING.includes(c);
-    if (k === "lunch") return c !== "Bars" && !SWEET.includes(c);
-    if (k === "dinner") return !MORNING.includes(c);
-    return c === "Bars";
-  });
-}
 
 /**
  * Dish words for step 4, per cuisine group, so the chips follow what was picked in step 2.
@@ -143,28 +107,11 @@ const DISH_WORDS: Record<string, string[]> = {
 };
 const UNCOUNTABLE = new Set(["pasta", "sushi", "pho", "ramen", "nachos", "fish", "ceviche", "risotto", "poke", "coffee", "fried rice", "ice cream", "pad thai", "curry", "steak", "birria", "carnitas", "tiramisu", "brisket"]);
 const dishLabel = (w: string) => { const c = w[0].toUpperCase() + w.slice(1); return UNCOUNTABLE.has(w) || w.endsWith("s") ? c : c + "s"; };
-const dishHas = (names: string[], word: string) => names.some((n) => n.includes(word));
 
-/** Price slider stops, in dollars one person spends. Our data only knows four bands, so a place passes when its band overlaps the chosen range. */
-const PRICE_STOPS = [
-  { label: "$0 to 10", from: 0, to: 10 },
-  { label: "$10 to 20", from: 10, to: 20 },
-  { label: "$20 to 30", from: 20, to: 30 },
-  { label: "$30 to 50", from: 30, to: 50 },
-  { label: "$50+", from: 50, to: Infinity },
-];
-const BAND_RANGE: Record<string, [number, number]> = { $: [0, 15], $$: [15, 30], $$$: [30, 60], $$$$: [60, Infinity] };
 const priceText = (lo: number, hi: number) => {
   const a = PRICE_STOPS[lo - 1], b = PRICE_STOPS[hi - 1];
   return b.to === Infinity ? `$${a.from} and up` : `$${a.from} to $${b.to}`;
 };
-function priceMatch(r: Row, lo: number, hi: number): boolean {
-  if (!r.priceBand) return true; // unknown price: keep
-  const [bl, bh] = BAND_RANGE[r.priceBand];
-  return bl < PRICE_STOPS[hi - 1].to && bh > PRICE_STOPS[lo - 1].from;
-}
-
-
 const photoOf = (r: Row) => r.photo ?? DRAFT_PHOTOS[r.id];
 /** PlateMaps data only. Yelp/Google stars are never shown and never used to rank. */
 const quality = (r: Row) => (photoOf(r) ? 1000 : 0) + (r.plateScore?.percent != null ? 100 + r.plateScore.percent : 0);
@@ -330,65 +277,66 @@ export default function DiscoverSplitDraft() {
     fetch("/api/restaurants").then((r) => r.json()).then((d) => setAll(d.restaurants ?? [])).catch(() => {});
   }, []);
 
+  /* One row per brand (nearest branch), within `miles` by great-circle distance, then the quality gate. */
   const near = useMemo(
     () =>
-      all
-        .filter((r) => photoOf(r) || r.plateScore?.percent != null || (r.reviewCount ?? 0) > 20)
-        .map((r) => ({ r, mi: milesBetween(center, r) }))
-        .filter((x) => x.mi <= miles)
+      inRange(all, center, miles)
+        .filter(({ r }) => photoOf(r) || r.plateScore?.percent != null || (r.reviewCount ?? 0) > 20)
         .sort((a, b) => quality(b.r) - b.mi * 4 - (quality(a.r) - a.mi * 4)),
     [all, center, miles],
   );
   const byId = useMemo(() => new Map(all.map((r) => [r.id, r])), [all]);
 
-  const groupOf = useMemo(() => {
-    const m = new Map<string, string>();
-    for (const g of GROUPS) for (const c of g.cuisines) m.set(c, g.key);
-    return m;
-  }, []);
-
-  /* The funnel as stages, so each question can count what the earlier ones left. */
-  const afterMeal = useMemo(() => near.filter(({ r }) => meals.length === 0 || mealMatch(r, meals)), [near, meals]);
+  /* The funnel as stages, so each question can count what the earlier ones left. Today in San Diego decides the meal. */
+  const day = useMemo(() => sdDay(new Date()), []);
+  const timed = meals.some((m) => m !== "sweet");
+  const noHours = useMemo(() => (timed ? near.filter(({ r }) => !hasHours(r)).length : 0), [near, timed]);
+  const afterMeal = useMemo(() => near.filter(({ r }) => mealMatch(r, meals, day)), [near, meals, day]);
   const afterCuisine = useMemo(
-    () =>
-      afterMeal.filter(({ r }) => {
-        const g = r.cuisine ? groupOf.get(r.cuisine) : undefined;
-        return liked.length === 0 || (!!g && liked.includes(g));
-      }),
-    [afterMeal, liked, groupOf],
+    () => afterMeal.filter(({ r }) => liked.length === 0 || (!!cuisineGroup(r) && liked.includes(cuisineGroup(r) as string))),
+    [afterMeal, liked],
   );
+  const noPrice = useMemo(() => (reached(step, "range") && !isFullPriceRange(priceMin, priceMax) ? afterCuisine.filter(({ r }) => !r.priceBand).length : 0), [afterCuisine, step, priceMin, priceMax]);
   const afterPrice = useMemo(
     () => (reached(step, "range") ? afterCuisine.filter(({ r }) => priceMatch(r, priceMin, priceMax)) : afterCuisine),
     [afterCuisine, step, priceMin, priceMax],
   );
-  const mapRows = useMemo(
-    () =>
+  /* What is left, ordered by PlateMaps data (rated plates first, higher percent first), then closeness. */
+  const mapRows = useMemo(() => {
+    const rows =
       reached(step, "dish") && dishPick.length > 0
         ? afterPrice.filter(({ r }) => {
             const names = dishMap[r.id];
             return !!names && dishPick.some((w) => dishHas(names, w));
           })
-        : afterPrice,
-    [afterPrice, step, dishPick, dishMap],
-  );
+        : afterPrice;
+    const pct = (r: Row) => r.plateScore?.percent ?? -1;
+    return [...rows].sort((a, b) => pct(b.r) - pct(a.r) || a.mi - b.mi);
+  }, [afterPrice, step, dishPick, dishMap]);
 
-  /* Dish chips: fetch the menu items of the places that are still in, count words. */
+  /* Dish chips: fetch the menu items of EVERY place still in (in batches under the route's cap of 500), so a
+     dish answer is matched against real menu data for the whole set, never just its first few hundred. */
   useEffect(() => {
     if (step !== "dish") return;
-    const ids = afterPrice.slice(0, 400).map(({ r }) => r.id).filter((id) => !(id in dishMap));
-    if (ids.length === 0) return;
+    const todo = afterPrice.map(({ r }) => r.id).filter((id) => !(id in dishMap));
+    if (todo.length === 0) return;
     let live = true;
-    fetch(`/api/restaurants/dishes?ids=${ids.join(",")}`)
-      .then((r) => r.json())
-      .then((d: { dishes?: Record<string, { name: string }[]> }) => {
-        if (!live) return;
-        setDishMap((m) => {
-          const next = { ...m };
-          for (const id of ids) next[id] = (d.dishes?.[id] ?? []).map((x) => x.name.toLowerCase());
-          return next;
-        });
-      })
-      .catch(() => {});
+    (async () => {
+      for (let i = 0; i < todo.length && live; i += 400) {
+        const ids = todo.slice(i, i + 400);
+        try {
+          const d = (await (await fetch(`/api/restaurants/dishes?ids=${ids.join(",")}`)).json()) as { dishes?: Record<string, { name: string }[]> };
+          if (!live) return;
+          setDishMap((m) => {
+            const next = { ...m };
+            for (const id of ids) next[id] = (d.dishes?.[id] ?? []).map((x) => x.name.toLowerCase());
+            return next;
+          });
+        } catch {
+          return;
+        }
+      }
+    })();
     return () => {
       live = false;
     };
@@ -408,6 +356,7 @@ export default function DiscoverSplitDraft() {
 
   const focusedRow = useMemo(() => near.find(({ r }) => r.id === focusId)?.r ?? null, [near, focusId]);
 
+  const frame = useMemo(() => ({ lat: center.lat, lng: center.lng, zoom: zoomForMiles(miles, center.lat) }), [center.lat, center.lng, miles]);
   const thumbRestaurants = useMemo<MapRestaurant[]>(
     () => mapRows.map(({ r }) => ({ id: r.id, name: r.name, lat: r.lat, lng: r.lng, rating: r.rating, hours: r.hours, plateScore: r.plateScore ?? EMPTY_PLATE_SCORE })),
     [mapRows],
@@ -424,13 +373,13 @@ export default function DiscoverSplitDraft() {
   const deck = useMemo(() => {
     const count = new Map<string, number>();
     for (const { r } of afterMeal) {
-      const g = r.cuisine ? groupOf.get(r.cuisine) : undefined;
+      const g = cuisineGroup(r);
       if (g) count.set(g, (count.get(g) ?? 0) + 1);
     }
     return GROUPS.filter((g) => count.has(g.key))
       .sort((a, b) => (count.get(b.key) ?? 0) - (count.get(a.key) ?? 0))
       .map((g) => ({ ...g, n: count.get(g.key) ?? 0 }));
-  }, [afterMeal, groupOf]);
+  }, [afterMeal]);
 
   const [seed, setSeed] = useState(1);
   const list = useMemo(() => varied(mapRows, seed).slice(0, 60), [mapRows, seed]);
@@ -536,8 +485,8 @@ export default function DiscoverSplitDraft() {
           <div className="relative h-72 overflow-hidden rounded-2xl bg-[#191c22] sm:h-96">
             {/* The real map as a picture: its own controls hidden, and the cover below takes every touch so a swipe is the page's. */}
             <div className="h-full [&>div]:h-full [&_.map-fun-tiles]:h-full [&_.map-fun-tiles]:rounded-none [&_.maplibregl-ctrl]:hidden" aria-hidden="true">
-              <FocusCtx.Provider value={focusStable}>
-                <RestaurantMap restaurants={thumbRestaurants} commentsByRestaurant={{}} mode="discover" searchField={FocusDot} />
+              <FocusCtx.Provider value={{ focus: focusStable, frame }}>
+                <RestaurantMap restaurants={thumbRestaurants} commentsByRestaurant={{}} mode="discover" searchField={FocusDot} openingView={frame} />
               </FocusCtx.Provider>
             </div>
             <button type="button" onClick={() => setExpanded(true)} aria-label="Open the map" className="absolute inset-0 focus-visible:outline-2 focus-visible:outline-pm-orange" style={{ touchAction: "pan-y" }} />
@@ -554,6 +503,7 @@ export default function DiscoverSplitDraft() {
                 onVote={() => {}}
                 onHeart={() => {}}
                 onOpenPost={() => setExpanded(false)}
+                openingView={{ lat: center.lat, lng: center.lng, zoom: 12 }}
               />
               <button type="button" onClick={() => setExpanded(false)} className="mono-label absolute right-4 top-[max(1rem,env(safe-area-inset-top))] z-20 min-h-11 rounded-full bg-black/75 px-5 text-[12px] font-semibold text-white focus-visible:outline-2 focus-visible:outline-pm-orange">
                 Close map
@@ -572,6 +522,7 @@ export default function DiscoverSplitDraft() {
             {step === "meal" && (
               <>
                 <p className="mt-1 text-sm text-pm-grey-text">When are you eating? Pick any.</p>
+                {noHours > 0 && <p className="mt-1 text-xs text-pm-grey-text">{noHours} places with no listed hours are left out of timed meals.</p>}
                 <div className="mt-2 grid grid-cols-2 gap-2">
                   {MEALS.map((m) => {
                     const on = meals.includes(m.key);
@@ -585,7 +536,7 @@ export default function DiscoverSplitDraft() {
                 </div>
                 <div className="mt-3 flex gap-2">
                   
-                  <button type="button" onClick={() => { setStep("cuisine"); }} className="mono-label min-h-12 flex-1 rounded-full bg-pm-orange text-xs text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pm-orange">Next</button>
+                  <button type="button" onClick={() => { loc.request(); setStep("cuisine"); }} className="mono-label min-h-12 flex-1 rounded-full bg-pm-orange text-xs text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pm-orange">Next</button>
                 </div>
               </>
             )}
@@ -615,6 +566,7 @@ export default function DiscoverSplitDraft() {
             {step === "range" && (
               <>
                 <p className="mt-2 font-mono text-sm text-zinc-900">Price {priceText(priceMin, priceMax)}</p>
+                {noPrice > 0 && <p className="text-xs text-pm-grey-text">{noPrice} places list no price, so they are left out while the range is narrowed.</p>}
                 <DualRange min={1} max={5} lo={priceMin} hi={priceMax} onChange={(a, b) => { setPriceMin(a); setPriceMax(b); }} />
                 <div className="flex justify-between font-mono text-[10px] text-zinc-500">
                   {PRICE_STOPS.map((p) => (<span key={p.label}>{p.from}{p.to === Infinity ? "+" : ""}</span>))}

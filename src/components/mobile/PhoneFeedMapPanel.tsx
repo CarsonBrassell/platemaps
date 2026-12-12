@@ -154,7 +154,10 @@ export function PhoneFeedMapPanel({
   onVote,
   onHeart,
   onOpenPost,
+  openingView,
 }: {
+  /** Where to open when this device has no remembered fix; see RestaurantMap. Omitted on /m/feed. */
+  openingView?: { lat: number; lng: number; zoom: number };
   /** The feed backing the bubbles — null while it is still loading. */
   posts: Post[] | null;
   source: "discover" | "friends";
@@ -440,6 +443,7 @@ export function PhoneFeedMapPanel({
                  reader didn't ask about. Same `useMapSearch` the web field
                  wears — see PhoneMapSearch. */
               searchField={PhoneMapSearch}
+              openingView={openingView}
             />
           </AppRouterContext.Provider>
           </MapErrorBoundary>
