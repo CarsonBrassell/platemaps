@@ -16,18 +16,17 @@ import type { FlavorWheel } from "@/lib/flavorWheelSnapshots";
  */
 
 /** Bump when the formula (here or in the pool table) changes; it is part of the cache signature. */
-export const TRY_NEXT_VERSION = "tn4";
+export const TRY_NEXT_VERSION = "tn6";
 
 export const AX = "spicy,sweet,sour,salty,bitter,smoky,rich,crispy,meat,redmeat,poultry,seafood,rawfish,offal,sweetheat,dessert,citrus,funky,allium,cheese,lowslow,braised,brothy,warmspice,herbs,carbs,drinks,brunch,creamy,charred,fresh,fried,buttery,nutty,pickled,premium,fruity,greens,noodles,bread,cured".split(",");
 export const LABEL: Record<string, string> = { spicy: "Spicy", sweet: "Sweet", sour: "Sour", salty: "Salty", bitter: "Bitter", smoky: "Smoky", rich: "Rich", crispy: "Crispy", meat: "Meat", redmeat: "Red meat", poultry: "Poultry", seafood: "Seafood", rawfish: "Raw fish", offal: "Offal", sweetheat: "Sweet heat", dessert: "Dessert", citrus: "Citrus", funky: "Fermented", allium: "Garlic, onion", cheese: "Cheese", lowslow: "Low and slow", braised: "Braised", brothy: "Brothy", warmspice: "Warm spice", herbs: "Herbs", carbs: "Carbs", drinks: "Drinks", brunch: "Brunch", creamy: "Creamy", charred: "Charred", fresh: "Fresh, light", fried: "Fried", buttery: "Buttery", nutty: "Nutty", pickled: "Pickled, tangy", premium: "Premium", fruity: "Fruity", greens: "Greens", noodles: "Pasta, noodles", bread: "Bread, dough", cured: "Cured" };
 
 const DI = AX.indexOf("drinks");
-const MI = AX.indexOf("meat");
 const DSI = AX.indexOf("dessert");
 /** Salty was never scored in the whole-database run (constant fill), so with that pool it sits out. */
 const SALT = AX.indexOf("salty");
 const DK = new Set(["drinks", "sweet", "bitter", "citrus", "fruity"]);
-const isDr = (s: number[]) => s[DI] >= 7;
+export const isDr = (s: number[]) => s[DI] >= 7;
 
 /**
  * No flavor counts past this on the dish scale. A rare flavor has a tiny spread across the pool, so a
@@ -41,10 +40,16 @@ const capz = (x: number) => Math.max(-ZCAP, Math.min(ZCAP, x));
  * 3 meatless main. This replaced the on/off drink and meat gates, which hid whole kinds.
  */
 const KIND_DEFAULT = [0, 0, 0.61, 0.39], KIND_PRIOR = 3;
-const kindOf = (s: number[]) => (isDr(s) ? 0 : s[DSI] >= 5 ? 1 : s[MI] >= 5 ? 2 : 3);
+/* A main is a meat main when it has any animal in it at all, not when Meat alone is high (Calvin,
+   2026-12-07: "if it has meat it should score for meat"). The scorer gave Meat 2-4 to 293 dishes with
+   Poultry 6-9 (turkey chorizo, shawarma hash), and 3,163 meatless-lane dishes had an animal score of 1-4
+   (sausage gravy, bacon wedge, chicken strips, fish flakes). Seafood and Cured (bacon, prosciutto) count, so
+   someone who eats no meat is never shown shrimp or bacon as "meatless". */
+const ANIMAL = ["meat", "redmeat", "poultry", "seafood", "rawfish", "offal", "cured"].map((x) => AX.indexOf(x));
+const kindOf = (s: number[]) => (isDr(s) ? 0 : s[DSI] >= 5 ? 1 : ANIMAL.some((a) => s[a] > 0) ? 2 : 3);
 /** The same kinds in SQL; -1 is a part-drink dish (drink z of 1 or more, not a drink), which is never shown. */
 export const kindSql = (t = "t") =>
-  `CASE WHEN ${t}.s[${DI + 1}] >= 7 THEN 0 WHEN ${t}.z${DI} >= 1 THEN -1 WHEN ${t}.s[${DSI + 1}] >= 5 THEN 1 WHEN ${t}.s[${MI + 1}] >= 5 THEN 2 ELSE 3 END`;
+  `CASE WHEN ${t}.s[${DI + 1}] >= 7 THEN 0 WHEN ${t}.z${DI} >= 1 THEN -1 WHEN ${t}.s[${DSI + 1}] >= 5 THEN 1 WHEN GREATEST(${ANIMAL.map((a) => `${t}.s[${a + 1}]`).join(", ")}) > 0 THEN 2 ELSE 3 END`;
 /** How many of `n` cards each kind gets: the weight of the plates the person rated well, pulled toward a default split. */
 export function slotsFor(rows: readonly (TryNextPlate & { e: number })[], n: number, needMeat: boolean): number[] {
   const liked = [0, 0, 0, 0], count = [0, 0, 0, 0];
@@ -194,7 +199,7 @@ export function prepTryNext(
   }
   const mains = rows.filter((r) => !isDr(r.s) && !(r.s[DSI] >= 5));
   const fbMeat = (FB.disliked || []).map((e) => byKey.get(key(e.split(" @ ")[0], e.split(" @ ")[1] ?? ""))).filter((x): x is PoolRow => !!x);
-  const meatYes = mains.filter((r) => r.s[MI] >= 5).length + fbMeat.filter((c) => !c.meat).length;
+  const meatYes = mains.filter((r) => ANIMAL.some((a) => r.s[a] > 0)).length + fbMeat.filter((c) => !c.meat).length;
   const meatShare = meatYes / Math.max(1, mains.length + fbMeat.length);
   const meatMode = meatShare >= 0.8 ? "yes" : meatShare <= 0.2 ? "no" : "any";
   const why = Object.values(FB.reasons || {}).flat();

@@ -38,14 +38,6 @@ type Flavor = [string, number];
 const triedKey = (d: { spot: string; dish: string }) => `${norm(d.spot)}|${norm(d.dish)}`;
 
 const norm = (x?: string) => (x ?? "").trim().toLowerCase();
-function flavorFor(FLAVORS: FlavorWheel["flavors"], p: ShelfPost) {
-  const keys = Object.keys(FLAVORS);
-  const k =
-    keys.find((k) => norm(k) === `${norm(p.restaurant)}|${norm(p.dishName)}`) ??
-    (p.dishName ? keys.find((k) => norm(k.split("|")[1]) === norm(p.dishName)) : undefined) ??
-    keys.find((k) => norm(k) === `${norm(p.restaurant)}|`);
-  return k ? FLAVORS[k] : null;
-}
 
 
 
@@ -92,31 +84,6 @@ const Note = () => (
 );
 
 
-function PostFlavor({ post, data, you: YOU }: { post: ShelfPost; data: FlavorWheel; you: Set<string> }) {
-  const f = flavorFor(data.flavors, post);
-  if (!f) return null;
-  const fed = f.fl.filter(([n, v]) => YOU.has(n) && v >= 3);
-  return (
-    <div className="rounded-2xl bg-[#F7F4EC] px-4 pb-4 pt-3.5">
-      <Label>What&apos;s on the plate</Label>
-      <p className="mt-1.5 text-sm leading-snug text-zinc-700">{f.read}</p>
-      <div className="mt-4">
-        <Label>Flavor by flavor</Label>
-        <Bars fl={f.fl} you={YOU} />
-      </div>
-      {fed.length > 0 && (
-        <div className="mt-4">
-          <Label>Fed your wheel</Label>
-          <div className="mt-2 flex flex-wrap gap-1.5">
-            {fed.map(([n]) => (
-              <span key={n} className="rounded-full bg-pm-orange-tint px-3 py-1 text-[12.5px] font-semibold text-pm-orange-text">{n}</span>
-            ))}
-          </div>
-        </div>
-      )}
-    </div>
-  );
-}
 
 
 export function PhoneFlavorProfile({ settingsHref, footer }: { settingsHref: string; footer?: React.ReactNode }) {
@@ -312,7 +279,6 @@ export function PhoneFlavorProfile({ settingsHref, footer }: { settingsHref: str
             }))
           }
           onPostVoted={(postId, patch) => patchPost(postId, (p) => ({ ...p, ...patch }))}
-          sheetExtra={data ? (p) => <PostFlavor post={p} data={data} you={you} /> : undefined}
         />
       </div>
 

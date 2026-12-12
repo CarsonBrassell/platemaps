@@ -1656,6 +1656,14 @@ const statements = [
     created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
     PRIMARY KEY (user_id, restaurant_id)
   )`,
+  // The author's own description of a dish ("Doesn't look right?" on a post card)
+  // and the 41 flavor scores worked out from it, in lib/tryNext.ts AX order.
+  `CREATE TABLE IF NOT EXISTS post_flavor_notes (
+    post_id TEXT PRIMARY KEY REFERENCES posts(id) ON DELETE CASCADE,
+    description TEXT NOT NULL,
+    s REAL[] NOT NULL,
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
+  )`,
 ];
 
 for (const statement of statements) {

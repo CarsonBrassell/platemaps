@@ -52,6 +52,8 @@ import { FLAVOR_WHEELS, type FlavorWheel } from "@/lib/flavorWheelSnapshots";
 import { isForMeUser } from "@/lib/forMeGate";
 import { AX as TN_AX, LABEL as TN_LABEL, norm as tnNorm, kindSql, prepTryNext, rankTryNext, ZCAP, TRY_NEXT_VERSION, wheelOf, type PoolRow, type TryNextFeedback, type TryNextPlate } from "@/lib/tryNext";
 import { TRY_NEXT_DATA, WHEEL_CONSTS } from "@/lib/tryNextData";
+import { foldDishName as tnFoldName } from "@/lib/dishNameMatch";
+import { readDishName } from "@/lib/dishWords";
 import { eaterTypeOf, type EaterRow, type EaterType } from "@/lib/eaterType";
 import {
   applyOpToPrefs,
@@ -1275,6 +1277,7 @@ export async function getUserPublicPosts(
 
 /** What the flavor wheel needs from a post; `Post` satisfies it. */
 export type WheelSource = {
+  id?: string | null;
   restaurant?: string | null;
   restaurantId?: string | null;
   dishName?: string | null;
@@ -6342,13 +6345,15 @@ async function scoredWheelFor(
   return { wheel, flavors, next: [] };
 }
 
-type TnRated = { restaurant: string; dish: string; rating: number | null };
+type TnRated = { id?: string; restaurantId?: string | null; restaurant: string; dish: string; rating: number | null };
 
 /** A person's named plates, ratings on the 0-100 scale (a pre-2026 restaurant review carries 1-5 stars). */
 const tnRated = (posts: readonly WheelSource[]): TnRated[] =>
   posts
     .filter((p) => p.restaurant?.trim() && p.dishName?.trim() && !/forgot the name/i.test(p.dishName))
     .map((p) => ({
+      id: p.id ?? undefined,
+      restaurantId: p.restaurantId ?? null,
       restaurant: p.restaurant!.trim(),
       dish: p.dishName!.trim(),
       rating: typeof p.rating === "number" ? (p.ratingKind === "restaurant" ? p.rating * 20 : p.rating) : null,
@@ -6369,6 +6374,194 @@ export function tnMenuNumber(k: string, menu = false): { n: number; rest: string
   return m ? { n: Number(m[1]), rest: (m[2] ?? "").trim() } : null;
 }
 
+/** A user-supplied dish description's flavor vector, by post id. The table may not exist yet: then there are none. */
+async function tnNotesFor(ids: readonly string[]): Promise<Map<string, number[]>> {
+  const out = new Map<string, number[]>();
+  if (ids.length === 0) return out;
+  try {
+    const rows = await sql`SELECT post_id, s FROM post_flavor_notes WHERE post_id = ANY(${[...ids]}) AND s IS NOT NULL`;
+    for (const r of rows) {
+      const s = (r.s as unknown[]).map(Number);
+      if (s.length === 41 && s.every(Number.isFinite)) out.set(String(r.post_id), s);
+    }
+  } catch {
+    /* no table yet */
+  }
+  return out;
+}
+
+/** Menu sections that are not the food list, for counting a menu number by position. */
+const TN_DRINK_SECTION = /beverage|drink|coffee|tea\b|juice|smoothie|cocktail|beer|wine|soda|shake|boba/i;
+
+type TnResolved = { s: number[] | null; source: "user" | "menu" | "name" | "none"; unknown: boolean; read?: string };
+type TnCand = { s: number[]; sim: number; d: string; k: string; sec: string };
+
+/**
+ * A dish's stored grade from its name. `dish_haiku_scores` is a model's read of every food dish that has
+ * no menu description (2026-12-10); `dish_name_scores` is the word-rule read, kept for drinks, which the
+ * model run left out. `s` null means the dish was looked at and deliberately left ungraded (a made-up
+ * name, an add-on, an "of the day"), which is an answer: nothing further down may guess at it.
+ * `partial` means only the certain flavors are there.
+ */
+type TnStored = { s: number[] | null; partial: boolean };
+function tnStoredOf(x: Record<string, unknown>): TnStored | null {
+  const vec = (v: unknown): number[] | null => {
+    const s = Array.isArray(v) ? v.map(Number) : [];
+    return s.length === 41 && s.every(Number.isFinite) && s.some((n) => n > 0) ? s : null;
+  };
+  if (typeof x.status === "string") return { s: x.status === "ok" || x.status === "partial" ? vec(x.hs) : null, partial: x.status !== "ok" };
+  if (typeof x.kind === "string") return { s: x.kind === "scored" || x.kind === "partial" ? vec(x.ns) : null, partial: x.kind !== "scored" };
+  return null;
+}
+
+/**
+ * What one menu section's scored dishes agree on, for a dish pinned to that section (a bare menu number
+ * whose own row has no score). A flavor is kept when at least 80% of the section has it, at the strength
+ * 80% of them reach. It needs five dishes: with one or two, "80% agree" just copies them. Only ever the
+ * dish's own section, never the whole restaurant.
+ */
+const TN_MIN_CANDIDATES = 5;
+function tnConfident(cands: readonly number[][]): number[] | null {
+  const n = cands.length;
+  if (n < TN_MIN_CANDIDATES) return null;
+  const s = new Array<number>(41).fill(0);
+  for (let a = 0; a < 41; a++) {
+    if (TN_AX[a] === "salty") continue; /* never scored: a constant fill, which would always "agree" */
+    const col = cands.map((c) => c[a]).sort((x, y) => x - y);
+    if (col.filter((v) => v > 0).length / n >= 0.8) s[a] = col[Math.floor(0.2 * n)];
+  }
+  return s.some((v) => v > 0) ? s : null;
+}
+
+/** Stored name grades for (restaurant, dish) pairs, by position. The grade tables may not exist: then there are none. */
+async function tnNameGrades(rids: readonly (string | null)[], rests: readonly string[], folds: readonly string[]): Promise<Map<number, TnStored>> {
+  const out = new Map<number, TnStored>();
+  if (folds.length === 0) return out;
+  try {
+    const rows = await sql`
+      SELECT DISTINCT ON (q.i) q.i, h.status, h.s AS hs, n.kind, n.s AS ns
+      FROM unnest(${folds.map((_, j) => j)}::int[], ${[...rids]}::text[], ${[...rests]}::text[], ${[...folds]}::text[]) AS q(i, rid, rest, fold)
+      JOIN dishes d ON d.name_folded = q.fold
+      JOIN restaurants r ON r.id = d.restaurant_id AND (r.id::text = q.rid OR (q.rid IS NULL AND lower(r.name) = lower(q.rest)))
+      LEFT JOIN dish_haiku_scores h ON h.dish_id = d.id::text
+      LEFT JOIN dish_name_scores n ON n.dish_id = d.id::text
+      WHERE h.dish_id IS NOT NULL OR n.dish_id IS NOT NULL
+      ORDER BY q.i, (h.status = 'ok') DESC NULLS LAST, (h.status = 'partial') DESC NULLS LAST, (n.kind = 'scored') DESC NULLS LAST`;
+    for (const x of rows as Record<string, unknown>[]) {
+      const g = tnStoredOf(x);
+      if (g) out.set(Number(x.i), g);
+    }
+  } catch {
+    /* no grade tables yet */
+  }
+  return out;
+}
+
+/**
+ * One flavor vector per post, best source first: the person's own dish description; the same dish at the
+ * same restaurant (a bare menu number counts as that item, by code on the pool row or else by its position
+ * on the saved menu); that dish's stored grade from its name; the closest named dish on that restaurant's
+ * menu; and last the words of the name itself. Never another restaurant's dishes, and never an average of
+ * the restaurant: that step read no part of the name and scored a Coke as Carbs and Meat (2026-12-10).
+ */
+async function tnResolve(rated: readonly TnRated[]): Promise<TnResolved[]> {
+  const out: TnResolved[] = rated.map(() => ({ s: null, source: "none", unknown: false }));
+  const notes = await tnNotesFor(rated.map((r) => r.id).filter((x): x is string => !!x));
+  const open: number[] = [];
+  rated.forEach((r, i) => {
+    const n = r.id ? notes.get(r.id) : undefined;
+    if (n) out[i] = { s: n, source: "user", unknown: false };
+    else open.push(i);
+  });
+  if (open.length === 0) return out;
+  const rk = open.map((i) => tnNorm(rated[i].restaurant));
+  const dk = open.map((i) => tnNorm(rated[i].dish));
+  const here = await sql`
+    SELECT q.i, t.s, t.description, t.dkey, t.section, similarity(t.dkey, q.dkey) AS sim
+    FROM unnest(${open.map((_, j) => j)}::int[], ${rk}::text[], ${dk}::text[]) AS q(i, rkey, dkey)
+    JOIN try_next_pool t ON t.rkey = q.rkey`;
+  const by = new Map<number, TnCand[]>();
+  for (const x of here as Record<string, unknown>[]) {
+    const s = (x.s as unknown[]).map(Number);
+    if (s.length !== 41) continue;
+    const l = by.get(Number(x.i)) ?? [];
+    l.push({ s, sim: Number(x.sim), d: typeof x.description === "string" ? x.description.trim() : "", k: typeof x.dkey === "string" ? x.dkey : "", sec: typeof x.section === "string" ? tnNorm(x.section) : "" });
+    by.set(Number(x.i), l);
+  }
+  const stored = await tnNameGrades(open.map((i) => rated[i].restaurantId ?? null), open.map((i) => rated[i].restaurant), open.map((i) => tnFoldName(rated[i].dish)));
+  const named = (g: TnStored): TnResolved => (g.s ? { s: g.s, source: "name", unknown: g.partial } : { s: null, source: "none", unknown: false });
+  const avg = (vs: number[][]) => vs[0].map((_, k) => vs.reduce((t, v) => t + v[k], 0) / vs.length);
+  for (let j = 0; j < open.length; j++) {
+    const i = open[j];
+    const r = rated[i];
+    const h = (by.get(j) ?? []).sort((x, y) => y.sim - x.sim);
+    const menu = (c: TnCand[], read = true): TnResolved => ({ s: c.length === 1 ? c[0].s : avg(c.map((x) => x.s)), source: "menu", unknown: false, read: read && c[0].d ? c[0].d : undefined });
+    /* A post named by its menu number ("#13", "No. 13", "13 pho tai") means that restaurant's item 13,
+       which menus write as "P13. RARE STEAK…", "13. …" or "#13 …". Its name looks nothing like "13" to
+       the similarity match, and a city-wide step once borrowed some other restaurant's "13" (a pho scored
+       as a chicken curry, 2026-12-07). So: the number on this menu's own codes; else the Nth dish of its
+       saved menu, food sections only. */
+    const num = tnMenuNumber(dk[j]);
+    const coded = num ? h.filter((x) => tnMenuNumber(x.k, true)?.n === num.n) : [];
+    if (num && coded.length > 0) {
+      const best = num.rest ? Math.max(...coded.map((x) => x.sim)) : 0;
+      out[i] = menu(num.rest ? coded.filter((x) => x.sim >= best - 0.1) : coded);
+      continue;
+    }
+    if (num && !num.rest && r.restaurantId) {
+      try {
+        const rows = await sql`
+          SELECT d.name, d.section, g.status, g.s AS hs, n.kind, n.s AS ns
+          FROM dishes d LEFT JOIN dish_haiku_scores g ON g.dish_id = d.id::text LEFT JOIN dish_name_scores n ON n.dish_id = d.id::text
+          WHERE d.restaurant_id = ${r.restaurantId} ORDER BY d.sort_order, d.id`;
+        const food = (rows as Record<string, unknown>[]).filter((d) => !TN_DRINK_SECTION.test(String(d.section ?? "")));
+        const hit = food[num.n - 1];
+        const key = hit ? tnNorm(String(hit.name)) : "";
+        const row = key ? h.find((x) => x.k === key) : undefined;
+        if (row) {
+          out[i] = menu([row]);
+          continue;
+        }
+        const g = hit ? tnStoredOf(hit) : null;
+        if (g) {
+          out[i] = named(g);
+          continue;
+        }
+        const sec = hit ? tnNorm(String(hit.section ?? "")) : "";
+        const peers = sec ? tnConfident(h.filter((x) => x.sec === sec).map((x) => x.s)) : null;
+        if (peers) {
+          out[i] = { s: peers, source: "menu", unknown: true };
+          continue;
+        }
+      } catch {
+        /* no menu to count */
+      }
+    }
+    const typed = !num || !!num.rest;
+    /* The same dish, described on the menu: the best read there is. */
+    if (typed && h.length > 0 && h[0].sim >= 0.9) {
+      out[i] = menu([h[0]]);
+      continue;
+    }
+    /* The same dish with no description: its stored grade, or its stored "cannot be graded". */
+    const g = stored.get(j);
+    if (g) {
+      out[i] = named(g);
+      continue;
+    }
+    if (typed && h.length > 0 && h[0].sim >= 0.4) {
+      out[i] = menu([h[0]]);
+      continue;
+    }
+    /* Not on the saved menu at all: what the words of the name say, and only what they say. */
+    if (typed) {
+      const w = readDishName(r.dish, undefined, r.restaurant);
+      if ((w.kind === "scored" || w.kind === "partial") && w.s.some((v) => v > 0)) out[i] = { s: w.s, source: "name", unknown: w.kind === "partial" };
+    }
+  }
+  return out;
+}
+
 async function tnPlatesFor(
   userId: string,
   rated: readonly TnRated[],
@@ -6378,7 +6571,7 @@ async function tnPlatesFor(
   /* Plates: the hand-scored vector where the account has one, otherwise the pool table's. */
   const left = [...(own?.plates ?? [])];
   const plates: TryNextPlate[] = [];
-  const lookup: { restaurant: string; dish: string; rating: number | null }[] = [];
+  const lookup: TnRated[] = [];
   for (const r of rated) {
     const i = left.findIndex((m) => tnNorm(m.restaurant) === tnNorm(r.restaurant) && tnNorm(m.dish) === tnNorm(r.dish));
     if (i >= 0) {
@@ -6388,70 +6581,48 @@ async function tnPlatesFor(
   }
   const beenKeys: string[] = [];
   if (lookup.length > 0) {
-    /* A post's flavor scores, best source first: the same dish at the same restaurant; the closest
-       named dish on that restaurant's menu; dishes with the same or a very similar name anywhere
-       (averaged); the average of that restaurant's menu. Free-typed names rarely match exactly, and
-       without these steps most people would have no profile at all. */
-    const idx = lookup.map((_, i) => i);
-    const rk = lookup.map((r) => tnNorm(r.restaurant));
-    const dk = lookup.map((r) => tnNorm(r.dish));
-    const [here, near] = await Promise.all([
-      sql`
-        SELECT q.i, t.s, t.description, t.dkey, similarity(t.dkey, q.dkey) AS sim
-        FROM unnest(${idx}::int[], ${rk}::text[], ${dk}::text[]) AS q(i, rkey, dkey)
-        JOIN try_next_pool t ON t.rkey = q.rkey`,
-      sql`
-        SELECT q.i, x.s, x.sim
-        FROM unnest(${idx}::int[], ${dk}::text[]) AS q(i, dkey)
-        CROSS JOIN LATERAL (
-          SELECT t.s, similarity(t.dkey, q.dkey) AS sim FROM try_next_pool t
-          WHERE t.dkey % q.dkey ORDER BY sim DESC, t.id LIMIT 6
-        ) x`.catch(() => []),
-    ]);
-    const vec = (x: unknown) => (x as unknown[]).map(Number);
-    const avg = (vs: number[][]) => vs[0].map((_, k) => vs.reduce((s, v) => s + v[k], 0) / vs.length);
-    const group = (rows: Record<string, unknown>[]) => {
-      const m = new Map<number, { s: number[]; sim: number; d: string; k: string }[]>();
-      for (const x of rows) {
-        const s = vec(x.s);
-        if (s.length !== 41) continue;
-        const l = m.get(Number(x.i)) ?? [];
-        l.push({ s, sim: Number(x.sim), d: typeof x.description === "string" ? x.description.trim() : "", k: typeof x.dkey === "string" ? x.dkey : "" });
-        m.set(Number(x.i), l);
-      }
-      return m;
-    };
-    const hereBy = group(here as Record<string, unknown>[]);
-    const nearBy = group(near as Record<string, unknown>[]);
+    const res = await tnResolve(lookup);
     lookup.forEach((r, i) => {
-      const h = (hereBy.get(i) ?? []).sort((x, y) => y.sim - x.sim);
-      const n = (nearBy.get(i) ?? []).sort((x, y) => y.sim - x.sim);
-      let s: number[] | null = null;
-      /* A post named by its menu number ("#13", "No. 13", "13 pho tai") means that restaurant's item 13,
-         which menus write as "P13. RARE STEAK…", "13. …" or "#13 …". Its name looks nothing like "13" to
-         the similarity match, and the city-wide step then borrowed some other restaurant's "13" (a pho
-         scored as a chicken curry, 2026-12-07). So: match the number on this menu first, and never take a
-         bare number's flavors from another restaurant. */
-      const num = tnMenuNumber(dk[i]);
-      const coded = num ? h.filter((x) => tnMenuNumber(x.k, true)?.n === num.n) : [];
-      if (num && coded.length > 0) {
-        const best = num.rest ? Math.max(...coded.map((x) => x.sim)) : 0;
-        const pick = num.rest ? coded.filter((x) => x.sim >= best - 0.1) : coded;
-        s = avg(pick.map((x) => x.s));
-        if (pick[0].d) reads.set(`${r.restaurant}|${r.dish}`, pick[0].d);
-      }
-      else if (num && !num.rest) { if (h.length > 0) s = avg(h.map((x) => x.s)); }
-      else if (h[0] && h[0].sim >= 0.4) {
-        s = h[0].s;
-        if (h[0].d) reads.set(`${r.restaurant}|${r.dish}`, h[0].d);
-      }
-      else if (n[0] && n[0].sim >= 0.5) s = avg(n.filter((x) => x.sim >= n[0].sim - 0.1).map((x) => x.s));
-      else if (h.length > 0) s = avg(h.map((x) => x.s));
-      if (s) plates.push({ restaurant: r.restaurant, dish: r.dish, rating: r.rating, s });
-      else beenKeys.push(tnNorm(r.restaurant));
+      const x = res[i];
+      if (x.s) {
+        plates.push({ restaurant: r.restaurant, dish: r.dish, rating: r.rating, s: x.s });
+        if (x.read) reads.set(`${r.restaurant}|${r.dish}`, x.read);
+      } else beenKeys.push(tnNorm(r.restaurant));
     });
   }
   return { plates, beenKeys, reads };
+}
+
+export type PostFlavors = {
+  bars: { key: string; label: string; v: number }[];
+  unknown: boolean;
+  source: "user" | "menu" | "name" | "none";
+};
+
+/** One post's flavor bars exactly as the wheel reads it (see tnResolve). Null when the post has no named dish. */
+export async function getPostFlavors(postId: string): Promise<PostFlavors | null> {
+  try {
+    const rows = await sql`
+      SELECT p.user_id, p.restaurant, p.restaurant_id, p.dish_name FROM posts p WHERE p.id = ${postId}`;
+    const p = rows[0];
+    if (!p || !String(p.restaurant ?? "").trim() || !String(p.dish_name ?? "").trim()) return null;
+    const r: TnRated = { id: postId, restaurant: String(p.restaurant).trim(), dish: String(p.dish_name).trim(), rating: null, restaurantId: (p.restaurant_id as string | null) ?? null };
+    let x: TnResolved = { s: null, source: "none", unknown: false };
+    const own = TRY_NEXT_DATA[String(p.user_id)];
+    const m = own?.plates.find((q) => tnNorm(q.restaurant) === tnNorm(r.restaurant) && tnNorm(q.dish) === tnNorm(r.dish));
+    const notes = await tnNotesFor([postId]);
+    if (notes.has(postId)) x = { s: notes.get(postId)!, source: "user", unknown: false };
+    else if (m) x = { s: m.s, source: "menu", unknown: false };
+    else x = (await tnResolve([r]))[0];
+    if (!x.s) return { bars: [], unknown: false, source: "none" };
+    const bars = TN_AX.map((k, a) => ({ key: k, label: TN_LABEL[k], v: Math.min(10, Math.round(x.s![a])) }))
+      .filter((b) => b.v > 0)
+      .sort((a, b) => b.v - a.v)
+      .slice(0, 8);
+    return { bars, unknown: x.unknown, source: x.source };
+  } catch {
+    return null;
+  }
 }
 
 /**
@@ -6476,8 +6647,9 @@ export async function getTryNextFor(
     const rx = await tnReactionsFor(userId);
     if (rx.wanted.length) fb.wanted = rx.wanted;
     if (rx.passed.length) fb.passed = rx.passed;
+    const notes = await tnNotesFor(rated.map((r) => r.id).filter((x): x is string => !!x));
     const sig = createHash("sha1")
-      .update(TRY_NEXT_VERSION + JSON.stringify([rated.map((r) => [tnNorm(r.restaurant), tnNorm(r.dish), r.rating]), fb]))
+      .update(TRY_NEXT_VERSION + JSON.stringify([rated.map((r) => [tnNorm(r.restaurant), tnNorm(r.dish), r.rating]), fb]) + (notes.size ? JSON.stringify([...notes]) : ""))
       .digest("hex");
     try {
       const hit = await sql`SELECT sig, next FROM try_next_cache WHERE user_id = ${userId}`;
