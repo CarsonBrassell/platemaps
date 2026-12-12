@@ -16,7 +16,7 @@ import type { FlavorWheel } from "@/lib/flavorWheelSnapshots";
  */
 
 /** Bump when the formula (here or in the pool table) changes; it is part of the cache signature. */
-export const TRY_NEXT_VERSION = "tn7";
+export const TRY_NEXT_VERSION = "tn8";
 
 export const AX = "spicy,sweet,sour,salty,bitter,smoky,rich,crispy,meat,redmeat,poultry,seafood,rawfish,offal,sweetheat,dessert,citrus,funky,allium,cheese,lowslow,braised,brothy,warmspice,herbs,carbs,drinks,brunch,creamy,charred,fresh,fried,buttery,nutty,pickled,premium,fruity,greens,noodles,bread,cured".split(",");
 export const LABEL: Record<string, string> = { spicy: "Spicy", sweet: "Sweet", sour: "Sour", salty: "Salty", bitter: "Bitter", smoky: "Smoky", rich: "Rich", crispy: "Crispy", meat: "Meat", redmeat: "Red meat", poultry: "Poultry", seafood: "Seafood", rawfish: "Raw fish", offal: "Offal", sweetheat: "Sweet heat", dessert: "Dessert", citrus: "Citrus", funky: "Fermented", allium: "Garlic, onion", cheese: "Cheese", lowslow: "Low and slow", braised: "Braised", brothy: "Brothy", warmspice: "Warm spice", herbs: "Herbs", carbs: "Carbs", drinks: "Drinks", brunch: "Brunch", creamy: "Creamy", charred: "Charred", fresh: "Fresh, light", fried: "Fried", buttery: "Buttery", nutty: "Nutty", pickled: "Pickled, tangy", premium: "Premium", fruity: "Fruity", greens: "Greens", noodles: "Pasta, noodles", bread: "Bread, dough", cured: "Cured" };
@@ -32,7 +32,7 @@ export const isDr = (s: number[]) => s[DI] >= 7;
  * matchas, a beer and a boba put Bitter second for someone with no bitter food at all (Calvin,
  * 2026-12-11: "drinks should count for way less").
  */
-const DRINK_W = 0.25;
+const DRINK_W = 0.5;
 
 /**
  * No flavor counts past this on the dish scale. A rare flavor has a tiny spread across the pool, so a
