@@ -9,6 +9,9 @@ import { Map as MapLibreMap, type GeoJSONSource } from "maplibre-gl";
 import type { MapRestaurant } from "@/components/RestaurantMap";
 import { PhoneFeedMapPanel } from "@/components/mobile/PhoneFeedMapPanel";
 import { EMPTY_PLATE_SCORE } from "@/lib/plateScore";
+import { LABEL as AX_LABELS } from "@/lib/tryNext";
+
+const SAMPLE_FLAVORS = ["spicy", "sweet", "herbs", "smoky", "citrus"];
 import { Header } from "@/components/Header";
 import { milesBetween } from "@/lib/geo";
 import { useMyLocation } from "@/lib/myLocation";
@@ -65,7 +68,6 @@ function FocusDot({ mapRef }: { mapRef: RefObject<MapLibreMap | null> }) {
 }
 
 type Row = RestaurantView & { plateScore?: PlateScore };
-type Post = { restaurantId?: string };
 
 const DEFAULT_CENTER = { lat: 32.7157, lng: -117.1611 };
 /** The swipe deck's cards. Each is a craving that stands for several canonical cuisines. */
@@ -154,11 +156,6 @@ function priceMatch(r: Row, lo: number, hi: number): boolean {
   return bl < PRICE_STOPS[hi - 1].to && bh > PRICE_STOPS[lo - 1].from;
 }
 
-const FLAVORS: Record<string, { label: string; cuisines: string[]; line: string }> = {
-  spicy: { label: "Spicy", cuisines: ["Mexican", "Thai", "Indian", "Korean", "Latin American", "Chinese"], line: "Heat, chili and char" },
-  herbs: { label: "Herbs & fresh", cuisines: ["Mediterranean", "Italian", "Vietnamese", "Greek", "Vegetarian"], line: "Basil, mint and bright greens" },
-  sweet: { label: "Sweet", cuisines: ["Bakery & Desserts", "Coffee & Tea", "Breakfast & Brunch"], line: "Pastry, syrup and something cold" },
-};
 
 const photoOf = (r: Row) => r.photo ?? DRAFT_PHOTOS[r.id];
 /** PlateMaps data only. Yelp/Google stars are never shown and never used to rank. */
@@ -276,7 +273,6 @@ function DualRange({ min, max, lo, hi, onChange }: { min: number; max: number; l
 export default function DiscoverSplitDraft() {
   const [all, setAll] = useState<Row[]>([]);
   const [miles, setMiles] = useState(2);
-  const [minePosts, setMinePosts] = useState<Post[]>([]);
   const [shown, setShown] = useState(12);
   // The funnel: pick a few cuisines -> price range + distance -> the places left.
   const [step, setStep] = useState<Step>("meal");
@@ -324,7 +320,6 @@ export default function DiscoverSplitDraft() {
 
   useEffect(() => {
     fetch("/api/restaurants").then((r) => r.json()).then((d) => setAll(d.restaurants ?? [])).catch(() => {});
-    fetch("/api/posts?mine=1").then((r) => r.json()).then((d) => setMinePosts(d.posts ?? [])).catch(() => {});
   }, []);
 
   const near = useMemo(
@@ -444,25 +439,74 @@ export default function DiscoverSplitDraft() {
     setDishPick([]);
   };
 
-  /* Flavor: the top flavor in the person's own posts, else Spicy */
-  const flavor = useMemo(() => {
-    const score: Record<string, number> = { spicy: 0, herbs: 0, sweet: 0 };
-    for (const p of minePosts) {
-      const c = p.restaurantId ? byId.get(p.restaurantId)?.cuisine : null;
-      for (const k of Object.keys(FLAVORS)) if (c && FLAVORS[k].cuisines.includes(c)) score[k]++;
+  /* Flavor profile: one row per prominent flavor from the person's own flavor wheel (same data as the profile
+     screen), each with ONE restaurant carrying that flavor. The restaurant rotates daily: the route orders the
+     candidates by a hash of the local day, the caller and the flavor. No wheel (signed out) shows sample flavors. */
+  const [wheelKeys, setWheelKeys] = useState<string[] | null>(null);
+  const [flavorCands, setFlavorCands] = useState<{ flavor: string; label: string; ids: string[] }[]>([]);
+  useEffect(() => {
+    let live = true;
+    fetch("/api/account/flavor-wheel?lite=1")
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d: { wheel?: { wheel?: [string, number, number][] } | null } | null) => {
+        const byLabel = new Map(Object.entries(AX_LABELS).map(([k, v]) => [v.toLowerCase(), k]));
+        const keys = (d?.wheel?.wheel ?? [])
+          .filter((w) => w[1] > 0)
+          .sort((a, b) => b[1] - a[1])
+          .map((w) => byLabel.get(w[0].toLowerCase()))
+          .filter((k): k is string => !!k)
+          .slice(0, 5);
+        if (live) setWheelKeys(keys.length >= 3 ? keys : SAMPLE_FLAVORS);
+      })
+      .catch(() => live && setWheelKeys(SAMPLE_FLAVORS));
+    return () => {
+      live = false;
+    };
+  }, []);
+  useEffect(() => {
+    if (!wheelKeys) return;
+    const d = new Date();
+    const day = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    fetch(`/api/drafts/flavor-picks?flavors=${wheelKeys.join(",")}&day=${day}&lat=${center.lat}&lng=${center.lng}`)
+      .then((r) => r.json())
+      .then((j) => setFlavorCands(j.picks ?? []))
+      .catch(() => {});
+  }, [wheelKeys, center.lat, center.lng]);
+  const flavorRows = useMemo(() => {
+    const taken = new Set<string>();
+    const out: { key: string; label: string; r: Row; mi: number }[] = [];
+    for (const c of flavorCands) {
+      const opts = c.ids
+        .map((id) => byId.get(id))
+        .filter((r): r is Row => !!r && !taken.has(r.id))
+        .map((r) => ({ r, mi: milesBetween(center, r) }));
+      // Daily order is kept; within it, a place that is close and has a photo is preferred.
+      const rank = ({ r, mi }: { r: Row; mi: number }) => (photoOf(r) && mi < 10 ? 0 : photoOf(r) ? 1 : 2);
+      const pick = [...opts].sort((a, b) => rank(a) - rank(b) || opts.indexOf(a) - opts.indexOf(b))[0];
+      if (!pick) continue;
+      taken.add(pick.r.id);
+      out.push({ key: c.flavor, label: c.label, ...pick });
     }
-    const best = Object.entries(score).sort((a, b) => b[1] - a[1])[0];
-    const key = best[1] > 0 ? best[0] : "spicy";
-    const total = Object.values(score).reduce((a, b) => a + b, 0);
-    return { key, pct: total ? Math.round((best[1] / total) * 100) : 64, ...FLAVORS[key] };
-  }, [minePosts, byId]);
-  const flavorPicks = near.filter(({ r }) => r.cuisine && flavor.cuisines.includes(r.cuisine)).slice(0, 4);
+    return out;
+  }, [flavorCands, byId, center]);
+  const flavorPicks = flavorRows;
 
   /* The rest, in a zig-zag */
   const used = new Set([...recommended, ...flavorPicks].map((x) => ("r" in x ? x.r.id : "")));
-  const restAll = near.filter(({ r }) => !used.has(r.id));
-  // Places with a photo first; the existing closeness / PlateMaps-score order breaks ties inside each group.
-  const rest = [...restAll.filter(({ r }) => photoOf(r)), ...restAll.filter(({ r }) => !photoOf(r))];
+  // Photos first, and the first 8 are always photo covers: if fewer than 8 in-range places have one, the
+  // nearest photo places beyond the range fill the front. Closeness / PlateMaps-score order breaks ties.
+  const usedIds = new Set(used);
+  const withPhoto = new Map<string, { r: Row; mi: number }>();
+  for (const x of near) if (!usedIds.has(x.r.id) && photoOf(x.r)) withPhoto.set(x.r.id, x);
+  if (withPhoto.size < 8) {
+    all
+      .filter((r) => photoOf(r) && !usedIds.has(r.id) && !withPhoto.has(r.id))
+      .map((r) => ({ r, mi: milesBetween(center, r) }))
+      .sort((a, b) => a.mi - b.mi)
+      .slice(0, 8 - withPhoto.size)
+      .forEach((x) => withPhoto.set(x.r.id, x));
+  }
+  const rest = [...withPhoto.values(), ...near.filter(({ r }) => !usedIds.has(r.id) && !withPhoto.has(r.id))];
   const rows: (typeof rest)[] = [];
   for (let i = 0; i < Math.min(shown, rest.length); i += 2) rows.push(rest.slice(i, i + 2));
 
@@ -614,15 +658,33 @@ export default function DiscoverSplitDraft() {
           </div>
         </div>
 
-        {/* 3. One flavor category */}
-        <div className="mt-10">
-          <Title sub={`${flavor.pct}% of your taste · ${flavor.line}`}>You like it {flavor.label.toLowerCase()}</Title>
-          <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
-            {flavorPicks.map(({ r, mi }) => (
-              <Photo key={r.id} r={r} mi={mi} className="h-56" />
-            ))}
+        {/* 3. Flavor profile: one restaurant per flavor, a different one each day */}
+        {flavorRows.length > 0 && (
+          <div className="mt-10">
+            <Title sub="One pick for each flavor you lean toward. Fresh every day.">Your flavor profile</Title>
+            <ul className="flex flex-col gap-2">
+              {flavorRows.map(({ key, label, r, mi }) => (
+                <li key={key}>
+                  <Link href={`/restaurant/${r.id}`} className="flex min-h-[72px] items-center gap-3 rounded-2xl bg-white px-4 py-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pm-orange">
+                    {photoOf(r) && (
+                      <span className="relative h-14 w-14 shrink-0 overflow-hidden rounded-xl bg-pm-orange-tint">
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img src={photoOf(r)} alt="" className="absolute inset-0 h-full w-full object-cover" loading="lazy" />
+                      </span>
+                    )}
+                    <span className="min-w-0 flex-1">
+                      <span className="mono-label block text-[11px] text-pm-orange-text">{label}</span>
+                      <span className="block truncate font-display text-base font-semibold text-zinc-900">{r.name}</span>
+                      <span className="mono-label block truncate text-[10px] text-zinc-500">
+                        {[r.cuisine, `${mi.toFixed(1)} mi`, plateLabel(r)].filter(Boolean).join(" · ")}
+                      </span>
+                    </span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
           </div>
-        </div>
+        )}
 
         {/* 5. The rest, zig-zag */}
         <div className="mt-10">
