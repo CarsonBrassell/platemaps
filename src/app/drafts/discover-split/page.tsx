@@ -3,10 +3,13 @@
 import { PostFirstPlate } from "@/components/RestaurantPhoto";
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Map as MapLibreMap, setWorkerUrl, type GeoJSONSource } from "maplibre-gl";
-import "maplibre-gl/dist/maplibre-gl.css";
+import dynamic from "next/dynamic";
+import { createContext, useContext, type RefObject } from "react";
+import { Map as MapLibreMap, type GeoJSONSource } from "maplibre-gl";
+import type { MapRestaurant } from "@/components/RestaurantMap";
+import { PhoneFeedMapPanel } from "@/components/mobile/PhoneFeedMapPanel";
+import { EMPTY_PLATE_SCORE } from "@/lib/plateScore";
 import { Header } from "@/components/Header";
-import { NEO_NOIR_STYLE } from "@/lib/mapStyle";
 import { milesBetween } from "@/lib/geo";
 import { useMyLocation } from "@/lib/myLocation";
 import type { RestaurantView } from "@/data/restaurantTypes";
@@ -22,14 +25,49 @@ import { CodesPage, DealsButton, Search } from "../discover-deals/DealsBar";
  * a zig-zag. Nothing imports this; deleting the folder removes it. Dev only.
  */
 
-setWorkerUrl("/maplibre-gl-worker.mjs");
+/* The thumbnail IS the Map tab's own component, so its embers, aura and night style are the real ones by
+   construction. It is fed the places the quiz has left, and a pointer-proof cover keeps it a picture. */
+const RestaurantMap = dynamic(() => import("@/components/RestaurantMap").then((m) => m.RestaurantMap), {
+  ssr: false,
+  loading: () => <div className="skeleton-dark h-full w-full rounded-2xl" />,
+});
+
+/** The green dot for the row under the list's thumb. RestaurantMap hands its mapRef to its searchField, so this
+    rides in that slot, draws nothing of its own and just puts the dot on the real map. */
+const FocusCtx = createContext<{ lat: number; lng: number } | null>(null);
+function FocusDot({ mapRef }: { mapRef: RefObject<MapLibreMap | null> }) {
+  const f = useContext(FocusCtx);
+  useEffect(() => {
+    let off = false;
+    const put = () => {
+      const map = mapRef.current;
+      if (off || !map || !map.isStyleLoaded()) return false;
+      if (!map.getSource("ds-focus")) {
+        map.addSource("ds-focus", { type: "geojson", data: { type: "FeatureCollection", features: [] } });
+        map.addLayer({ id: "ds-focus-glow", type: "circle", source: "ds-focus", paint: { "circle-radius": 18, "circle-color": "#39ff14", "circle-opacity": 0.35, "circle-blur": 0.9 } });
+        map.addLayer({ id: "ds-focus-dot", type: "circle", source: "ds-focus", paint: { "circle-radius": 8, "circle-color": "#39ff14", "circle-stroke-color": "#eaffe0", "circle-stroke-width": 2 } });
+      }
+      (map.getSource("ds-focus") as GeoJSONSource).setData({
+        type: "FeatureCollection",
+        features: f ? [{ type: "Feature", properties: {}, geometry: { type: "Point", coordinates: [f.lng, f.lat] } }] : [],
+      });
+      if (f) map.easeTo({ center: [f.lng, f.lat], zoom: Math.max(map.getZoom(), 13), duration: 350 });
+      return true;
+    };
+    if (put()) return;
+    const t = setInterval(() => put() && clearInterval(t), 300);
+    return () => {
+      off = true;
+      clearInterval(t);
+    };
+  }, [f, mapRef]);
+  return null;
+}
 
 type Row = RestaurantView & { plateScore?: PlateScore };
 type Post = { restaurantId?: string };
 
 const DEFAULT_CENTER = { lat: 32.7157, lng: -117.1611 };
-const SRC = "ds-restaurants";
-const LOCKED = ["dragPan", "scrollZoom", "touchZoomRotate", "doubleClickZoom", "boxZoom", "dragRotate", "keyboard", "touchPitch"];
 /** The swipe deck's cards. Each is a craving that stands for several canonical cuisines. */
 const GROUPS: { key: string; label: string; line: string; cuisines: string[] }[] = [
   { key: "mexican", label: "Mexican", line: "Tacos, burritos, mariscos", cuisines: ["Mexican", "Latin American"] },
@@ -40,9 +78,6 @@ const GROUPS: { key: string; label: string; line: string; cuisines: string[] }[]
   { key: "sweets", label: "Coffee & sweets", line: "Pastry, coffee, dessert", cuisines: ["Bakery & Desserts", "Coffee & Tea"] },
   { key: "med", label: "Mediterranean", line: "Mezze, kebabs, falafel", cuisines: ["Mediterranean", "Greek", "Vegetarian"] },
 ];
-const MAP_DOTS = 25; // labels (and every place) at or under this many places; above it, a sample of unlabelled dots
-const DOT_CAP = 300; // most dots drawn at once; a stable sample so filters remove dots rather than reshuffle
-const MAX_LABELS = 12;
 
 type Step = "meal" | "cuisine" | "range" | "dish" | "list";
 const STEPS: Step[] = ["meal", "cuisine", "range", "dish", "list"];
@@ -261,31 +296,31 @@ export default function DiscoverSplitDraft() {
     [fixLat, fixLng],
   );
 
-  const mapEl = useRef<HTMLDivElement>(null);
-  const mapRef = useRef<MapLibreMap | null>(null);
-  const [mapReady, setMapReady] = useState(false);
   const [expanded, setExpanded] = useState(false);
-  // Expand / collapse: one map instance, its container goes fixed full-screen. Page scroll and filter state are untouched.
+  const [feedPosts, setFeedPosts] = useState<unknown[] | null>(null);
+  const [mapSource, setMapSource] = useState<"discover" | "friends">("discover");
+  // Opening the map puts the app's real Map tab over this page. The page stays mounted underneath, so
+  // scroll position and the quiz are exactly as they were when it closes.
   useEffect(() => {
-    const map = mapRef.current;
-    if (!map || !mapReady) return;
-    LOCKED.forEach((h) => (map as unknown as Record<string, { enable: () => void; disable: () => void }>)[h][expanded ? "enable" : "disable"]());
-    map.touchZoomRotate.disableRotation();
-    map.dragRotate.disable();
-    map.resize();
-    if (expanded) {
-      const y = window.scrollY;
-      const prev = document.body.style.overflow;
-      document.body.style.overflow = "hidden";
-      const onKey = (e: KeyboardEvent) => e.key === "Escape" && setExpanded(false);
-      window.addEventListener("keydown", onKey);
-      return () => {
-        document.body.style.overflow = prev;
-        window.removeEventListener("keydown", onKey);
-        window.scrollTo(0, y);
-      };
-    }
-  }, [expanded, mapReady]);
+    if (!expanded) return;
+    const y = window.scrollY;
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setExpanded(false);
+    window.addEventListener("keydown", onKey);
+    return () => {
+      document.body.style.overflow = prev;
+      window.removeEventListener("keydown", onKey);
+      window.scrollTo(0, y);
+    };
+  }, [expanded]);
+  useEffect(() => {
+    if (!expanded || feedPosts) return;
+    fetch("/api/posts/discover")
+      .then((r) => r.json())
+      .then((d) => setFeedPosts(d.posts ?? []))
+      .catch(() => setFeedPosts([]));
+  }, [expanded, feedPosts]);
 
   useEffect(() => {
     fetch("/api/restaurants").then((r) => r.json()).then((d) => setAll(d.restaurants ?? [])).catch(() => {});
@@ -302,60 +337,6 @@ export default function DiscoverSplitDraft() {
     [all, center, miles],
   );
   const byId = useMemo(() => new Map(all.map((r) => [r.id, r])), [all]);
-
-  /* Map */
-  useEffect(() => {
-    if (!mapEl.current || mapRef.current) return;
-    const map = new MapLibreMap({
-      container: mapEl.current,
-      style: NEO_NOIR_STYLE,
-      center: [center.lng, center.lat],
-      zoom: 12,
-      attributionControl: { compact: true },
-    });
-    mapRef.current = map;
-    map.on("load", () => {
-      map.addSource(SRC, { type: "geojson", data: { type: "FeatureCollection", features: [] } });
-      // The Map tab's ember, same constants as RestaurantMap: soft #e8875a halo, #f0a06a inner light,
-      // crisp #d98a5f-to-#ffb07a core, no outline. Radii use its zoom stops at a middling intensity.
-      const byZoom = (a: number, b: number, c: number, d: number) =>
-        ["interpolate", ["linear"], ["zoom"], 9, a, 13, b, 15, c, 18, d] as unknown as number;
-      const I = 1;
-      const K = 1.4; // the Map tab is a full screen; this one is a thumbnail, so its embers are drawn a little larger
-      const lit = ["get", "liked"] as unknown as boolean;
-      map.addLayer({ id: "ds-glow", type: "circle", source: SRC, paint: { "circle-color": "#e8875a", "circle-blur": byZoom(2, 1.5, 1.15, 1), "circle-radius": byZoom(K * (5 + 5 * I), K * (8 + 7 * I), K * (11 + 9 * I), K * (16 + 12 * I)), "circle-opacity": ["*", 0.4 + 0.3 * I, ["get", "a"]] } });
-      map.addLayer({ id: "ds-inner", type: "circle", source: SRC, paint: { "circle-color": "#f0a06a", "circle-blur": byZoom(1.5, 1, 0.7, 0.6), "circle-radius": byZoom(K * (2.5 + 2.5 * I), K * (4 + 3 * I), K * (5 + 4.5 * I), K * (7 + 5 * I)), "circle-opacity": ["*", 0.8, ["get", "a"]] } });
-      map.addLayer({ id: "ds-dot", type: "circle", source: SRC, paint: { "circle-color": ["case", lit, "#ffb07a", "#d98a5f"], "circle-blur": byZoom(1.35, 0.65, 0.3, 0.18), "circle-radius": byZoom(K * (1.8 + 1.6 * I), K * (2.4 + 2.4 * I), K * (3 + 3.4 * I), K * (4 + 4.5 * I)), "circle-opacity": ["*", 0.95, ["get", "a"]] } });
-      map.addLayer({
-        id: "ds-name",
-        type: "symbol",
-        source: SRC,
-        filter: ["==", ["get", "lab"], true],
-        layout: {
-          "text-field": ["get", "name"],
-          "text-font": ["Spline Sans Mono Regular"],
-          "text-size": 11,
-          "text-anchor": "bottom",
-          "text-offset": [0, -0.7],
-          "text-max-width": 9,
-          "symbol-sort-key": ["-", 0, ["get", "q"]],
-        },
-        paint: { "text-color": "#f3e0d3", "text-halo-color": "#191c22", "text-halo-width": 1.6, "text-opacity": ["get", "a"], "text-halo-color-transition": { duration: 0 } },
-      });
-      // The one restaurant under the list's thumb: a neon green dot on top of its orange one.
-      map.addSource("ds-focus", { type: "geojson", data: { type: "FeatureCollection", features: [] } });
-      map.addLayer({ id: "ds-focus-glow", type: "circle", source: "ds-focus", paint: { "circle-radius": 18, "circle-color": "#39ff14", "circle-opacity": 0.35, "circle-blur": 0.9 } });
-      map.addLayer({ id: "ds-focus-dot", type: "circle", source: "ds-focus", paint: { "circle-radius": 8, "circle-color": "#39ff14", "circle-stroke-color": "#eaffe0", "circle-stroke-width": 2 } });
-      setMapReady(true);
-    });
-    // Inline the map is a picture: every gesture is the page's. The expanded view turns them on.
-    LOCKED.forEach((h) => (map as unknown as Record<string, { disable: () => void }>)[h].disable());
-    return () => {
-      map.remove();
-      mapRef.current = null;
-    };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
 
   const groupOf = useMemo(() => {
     const m = new Map<string, string>();
@@ -424,79 +405,14 @@ export default function DiscoverSplitDraft() {
 
   const focusedRow = useMemo(() => near.find(({ r }) => r.id === focusId)?.r ?? null, [near, focusId]);
 
-  /* Every place in range starts as an orange dot (a stable sample of up to DOT_CAP). Each filter only
-     removes dots from that same sample, so the map thins out instead of reshuffling. At 25 or fewer
-     the real labelled dots take over. Removed dots fade out rather than pop. */
-  const sample = useMemo(() => {
-    const h = (id: string) => {
-      let x = 0;
-      for (let i = 0; i < id.length; i++) x = (x * 31 + id.charCodeAt(i)) >>> 0;
-      return x;
-    };
-    return new Set([...near].sort((a, b) => h(a.r.id) - h(b.r.id)).slice(0, DOT_CAP).map(({ r }) => r.id));
-  }, [near]);
-  const features = useMemo(() => {
-    const out: GeoJSON.Feature[] = [];
-    const few = mapRows.length <= MAP_DOTS;
-    mapRows.forEach(({ r }, i) => {
-      if (!few && !sample.has(r.id)) return;
-      out.push({
-        type: "Feature",
-        id: out.length,
-        properties: { rid: r.id, name: r.name, q: quality(r), lab: few && i < MAX_LABELS, liked: false, a: 1 },
-        geometry: { type: "Point", coordinates: [r.lng, r.lat] },
-      });
-    });
-    return out;
-  }, [mapRows, sample]);
-
-  const shownRef = useRef<Map<string, GeoJSON.Feature>>(new Map());
-  const rafRef = useRef(0);
-  useEffect(() => {
-    const map = mapRef.current;
-    if (!map || !mapReady) return;
-    const src = map.getSource(SRC) as GeoJSONSource;
-    const next = new Map(features.map((f) => [(f.properties as { rid: string }).rid, f]));
-    const gone = [...shownRef.current.entries()].filter(([id]) => !next.has(id)).map(([, f]) => f);
-    shownRef.current = next;
-    cancelAnimationFrame(rafRef.current);
-    if (gone.length === 0 || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      src.setData({ type: "FeatureCollection", features });
-      return;
-    }
-    const t0 = performance.now();
-    const tick = (now: number) => {
-      const k = Math.min(1, (now - t0) / 250);
-      const fading = gone.map((f) => ({ ...f, properties: { ...f.properties, lab: false, a: 1 - k } }));
-      src.setData({ type: "FeatureCollection", features: k < 1 ? [...features, ...fading] : features });
-      if (k < 1) rafRef.current = requestAnimationFrame(tick);
-    };
-    rafRef.current = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(rafRef.current);
-  }, [features, mapReady]);
-
-  /* Green neon dot follows the list. */
-  const focused = focusedRow;
-  useEffect(() => {
-    const map = mapRef.current;
-    if (!map || !mapReady) return;
-    (map.getSource("ds-focus") as GeoJSONSource).setData({
-      type: "FeatureCollection",
-      features: focused && step === "list" ? [{ type: "Feature" as const, properties: {}, geometry: { type: "Point" as const, coordinates: [focused.lng, focused.lat] } }] : [],
-    });
-    if (focused && step === "list") map.easeTo({ center: [focused.lng, focused.lat], duration: 350 });
-  }, [focused, step, mapReady]);
-
-  useEffect(() => {
-    const map = mapRef.current;
-    if (!map || !mapReady) return;
-    const dLat = miles / 69;
-    const dLng = miles / (69 * Math.cos((center.lat * Math.PI) / 180));
-    map.fitBounds(
-      [[center.lng - dLng, center.lat - dLat], [center.lng + dLng, center.lat + dLat]],
-      { padding: 20, duration: 500 },
-    );
-  }, [miles, center.lat, center.lng, mapReady]);
+  const thumbRestaurants = useMemo<MapRestaurant[]>(
+    () => mapRows.map(({ r }) => ({ id: r.id, name: r.name, lat: r.lat, lng: r.lng, rating: r.rating, hours: r.hours, plateScore: r.plateScore ?? EMPTY_PLATE_SCORE })),
+    [mapRows],
+  );
+  const focusPt = step === "list" && focusedRow ? { lat: focusedRow.lat, lng: focusedRow.lng } : null;
+  const focusKey = focusPt ? `${focusPt.lat},${focusPt.lng}` : "";
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const focusStable = useMemo(() => focusPt, [focusKey]);
 
   /* Top strip */
   const recommended = near.slice(0, 8);
@@ -568,27 +484,33 @@ export default function DiscoverSplitDraft() {
 
         {/* 2. Map on top, the funnel below it */}
         <div className="mt-8 rounded-3xl bg-white p-2 sm:p-3">
-          <div className="relative h-72 sm:h-96">
-            <style>{`.ds-inline .maplibregl-canvas-container,.ds-inline .maplibregl-canvas{touch-action:pan-y!important}`}</style>
-            <div className={expanded ? "fixed inset-0 z-[60] bg-[#191c22]" : "ds-inline absolute inset-0 overflow-hidden rounded-2xl bg-[#191c22]"}>
-              <div ref={mapEl} className="h-full w-full" aria-label="Map of restaurants near you" />
-              {expanded && (
-                <>
-                  <button type="button" onClick={() => setExpanded(false)} className="mono-label absolute right-4 top-[max(1rem,env(safe-area-inset-top))] min-h-11 rounded-full bg-[#191c22]/90 px-5 text-[11px] text-[#f3e0d3] focus-visible:outline-2 focus-visible:outline-pm-orange">
-                    Close map
-                  </button>
-                  <span className="mono-label pointer-events-none absolute bottom-[calc(max(1rem,env(safe-area-inset-bottom))+3rem)] left-4 rounded-full bg-[#191c22]/85 px-3 py-1 text-[11px] text-[#f3e0d3]">{mapRows.length} places</span>
-                </>
-              )}
+          <div className="relative h-72 overflow-hidden rounded-2xl bg-[#191c22] sm:h-96">
+            {/* The real map as a picture: its own controls hidden, and the cover below takes every touch so a swipe is the page's. */}
+            <div className="h-full [&>div]:h-full [&_.map-fun-tiles]:h-full [&_.map-fun-tiles]:rounded-none [&_.maplibregl-ctrl]:hidden" aria-hidden="true">
+              <FocusCtx.Provider value={focusStable}>
+                <RestaurantMap restaurants={thumbRestaurants} commentsByRestaurant={{}} mode="discover" searchField={FocusDot} />
+              </FocusCtx.Provider>
             </div>
-            {!expanded && (
-              <>
-                <button type="button" onClick={() => setExpanded(true)} aria-label="Expand map" className="absolute inset-0 rounded-2xl focus-visible:outline-2 focus-visible:outline-pm-orange" style={{ touchAction: "pan-y" }} />
-                <span className="mono-label pointer-events-none absolute left-2 top-2 rounded-full bg-[#191c22]/85 px-3 py-1 text-[11px] text-[#f3e0d3]">{mapRows.length} places</span>
-                <span className="mono-label pointer-events-none absolute right-2 top-2 rounded-full bg-[#191c22]/85 px-3 py-1 text-[11px] text-[#f3e0d3]">Tap to expand</span>
-              </>
-            )}
+            <button type="button" onClick={() => setExpanded(true)} aria-label="Open the map" className="absolute inset-0 focus-visible:outline-2 focus-visible:outline-pm-orange" style={{ touchAction: "pan-y" }} />
+            <span className="mono-label pointer-events-none absolute left-2 top-2 rounded-full bg-[#191c22]/85 px-3 py-1 text-[11px] text-white">{mapRows.length} places</span>
+            <span className="mono-label pointer-events-none absolute right-2 top-2 rounded-full bg-[#191c22]/85 px-3 py-1 text-[11px] text-white">Tap to open map</span>
           </div>
+          {expanded && (
+            <div className="fixed inset-0 z-[60] bg-[#191c22]" style={{ ["--phone-nav-space" as string]: "1rem" }}>
+              <PhoneFeedMapPanel
+                posts={(feedPosts ?? []) as never}
+                source={mapSource}
+                onSourceChange={setMapSource}
+                isSignedIn={false}
+                onVote={() => {}}
+                onHeart={() => {}}
+                onOpenPost={() => setExpanded(false)}
+              />
+              <button type="button" onClick={() => setExpanded(false)} className="mono-label absolute right-4 top-[max(1rem,env(safe-area-inset-top))] z-20 min-h-11 rounded-full bg-black/75 px-5 text-[12px] font-semibold text-white focus-visible:outline-2 focus-visible:outline-pm-orange">
+                Close map
+              </button>
+            </div>
+          )}
 
           <div className="mt-2 rounded-2xl bg-[#F7F4EC] p-3 sm:p-4">
             <div className="flex items-baseline justify-between gap-2">
