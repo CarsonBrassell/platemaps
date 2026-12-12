@@ -1317,6 +1317,8 @@ const statements = [
   `ALTER TABLE posts ADD COLUMN IF NOT EXISTS meal_id TEXT REFERENCES posts(id) ON DELETE CASCADE`,
   `ALTER TABLE posts ADD COLUMN IF NOT EXISTS course_index INTEGER NOT NULL DEFAULT 0`,
   `CREATE INDEX IF NOT EXISTS idx_posts_meal ON posts (meal_id) WHERE meal_id IS NOT NULL`,
+  // Hidden admin-set extra upvotes, shown publicly as "anonymous users".
+  `ALTER TABLE posts ADD COLUMN IF NOT EXISTS upvote_boost INTEGER NOT NULL DEFAULT 0`,
 
   // Walking distance (lib/walking.ts). Discover cards within 3 miles show a
   // routed distance — "0.7 mi" along the streets — instead of the straight line, from
@@ -1618,6 +1620,57 @@ const statements = [
     model TEXT NOT NULL,
     labeled_at TIMESTAMPTZ NOT NULL DEFAULT now()
   )`,
+
+  // --- Saved + Try next reactions (2026-12-08, For me users only) -----------
+  //
+  // SPEC: probe/for-me/must-try/SPEC.md. The profile's Saved tab holds three
+  // kinds of thing, and each has a home:
+  //   - feed posts      -> the existing post_saves table (the feed bookmark),
+  //                        unchanged; it has no timestamp, so the list orders
+  //                        those by the post's own date
+  //   - Try next dishes -> try_next_reactions, below
+  //   - restaurants     -> saved_restaurants, below
+  // All private: only ever read with the session's own user id.
+  //
+  // try_next_reactions: one row per (person, pool dish). 'want' is "Looks good"
+  // (shows in Saved, +0.4 in getTryNextFor), 'pass' is "Not for me" (the dish
+  // never comes back, -0.6). removed_at is the undo / un-save: the row stays
+  // and getTryNextFor ignores a removed row. `card` is the Try next card as it
+  // was shown (flavor words, the "like your X" line) so Saved can draw the tile
+  // without recomputing picks. done_post_id is reserved for "posted at it"
+  // (SPEC phase 2). pool_id has no foreign key: try_next_pool is built by probe
+  // scripts, not by this file.
+  `CREATE TABLE IF NOT EXISTS try_next_reactions (
+    user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    pool_id BIGINT NOT NULL,
+    reaction TEXT NOT NULL CHECK (reaction IN ('want', 'pass')),
+    card JSONB,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+    removed_at TIMESTAMPTZ,
+    done_post_id TEXT,
+    PRIMARY KEY (user_id, pool_id)
+  )`,
+  `CREATE TABLE IF NOT EXISTS saved_restaurants (
+    user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    restaurant_id TEXT NOT NULL REFERENCES restaurants(id) ON DELETE CASCADE,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+    PRIMARY KEY (user_id, restaurant_id)
+  )`,
+  // The author's own description of a dish ("Doesn't look right?" on a post card)
+  // and the 41 flavor scores worked out from it, in lib/tryNext.ts AX order.
+  `CREATE TABLE IF NOT EXISTS post_flavor_notes (
+    post_id TEXT PRIMARY KEY REFERENCES posts(id) ON DELETE CASCADE,
+    description TEXT NOT NULL,
+    s REAL[] NOT NULL,
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
+  )`,
+  // Feed search labels (2026-12-11). What a plate IS (one of PLATE_CATEGORIES in
+  // src/lib/plateLabels.ts: sandwich, coffee, boba ...), its traits (healthy,
+  // spicy ...) and the occasions a restaurant suits (date night, groups ...).
+  // NULL means not labeled yet: search then falls back to matching words.
+  `ALTER TABLE posts ADD COLUMN IF NOT EXISTS category TEXT`,
+  `ALTER TABLE posts ADD COLUMN IF NOT EXISTS traits TEXT[]`,
+  `ALTER TABLE restaurants ADD COLUMN IF NOT EXISTS occasions TEXT[]`,
 ];
 
 for (const statement of statements) {

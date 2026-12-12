@@ -47,6 +47,8 @@ export type Account = {
   forMe?: true;
   /** Set only for the accounts that get the Discover buttons. Mirrors AccountJson. */
   discoverModes?: true;
+  /** Set only for the accounts that get the weekly friends board and bubble. Mirrors AccountJson. */
+  leaderboardNudges?: true;
   profileV2?: true;
   /** Set only for admin accounts (lib/adminGate.ts). Mirrors AccountJson. */
   admin?: true;
@@ -567,6 +569,17 @@ export function useForMeAccess(): boolean {
  */
 export function useDiscoverModesAccess(): boolean {
   const flagged = useAuth().account?.discoverModes === true;
+  return useHydrated() && flagged;
+}
+
+/**
+ * Whether this viewer gets the weekly friends board and the Friends-tab bubble
+ * (lib/forMeGate.ts, lib/leaderboardNudge.ts). Hydration-gated for the same
+ * reason as `useForMeAccess`. Display only: /api/friends/weekly checks the
+ * session's id itself.
+ */
+export function useLeaderboardNudgeAccess(): boolean {
+  const flagged = useAuth().account?.leaderboardNudges === true;
   return useHydrated() && flagged;
 }
 

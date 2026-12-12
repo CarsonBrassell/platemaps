@@ -207,11 +207,24 @@ export default function PhonePost() {
   /* Every step forward is a history entry, so back — the button below, the
      phone's back gesture, the browser's arrow — walks back through the flow
      instead of dropping out of it. See useStepHistory. */
-  const go = useStepHistory(index, (next: number) => {
-    setBack(next < index);
-    setError(null);
-    setIndex(next);
-  });
+  const hasWork =
+    photos.length > 0 || note.trim().length > 0 || plates.length > 0 || dish !== null;
+  /* With work on the first step, back asks "Discard this post?" like the close
+     button does, instead of dropping the photo on the way out. */
+  const { go, rearm } = useStepHistory(
+    index,
+    (next: number) => {
+      setBack(next < index);
+      setError(null);
+      setIndex(next);
+    },
+    { active: hasWork, onBlocked: () => setConfirmLeave(true) },
+  );
+  /** Closes the discard question and keeps the post open. */
+  function keepEditing() {
+    setConfirmLeave(false);
+    rearm();
+  }
 
   function title() {
     switch (step) {
@@ -417,8 +430,6 @@ export default function PhonePost() {
     go(step === "photo" ? afterPhoto : index + 1);
   }
 
-  const hasWork =
-    photos.length > 0 || note.trim().length > 0 || plates.length > 0 || dish !== null;
   function leave() {
     if (hasWork) setConfirmLeave(true);
     else router.push(to("/m/feed"));
@@ -828,7 +839,7 @@ export default function PhonePost() {
       )}
 
       {confirmLeave && (
-        <Dialog title="Discard this post?" onClose={() => setConfirmLeave(false)} variant="sheet">
+        <Dialog title="Discard this post?" onClose={keepEditing} variant="sheet">
           <div className="px-5 pb-5 pt-2">
             <p className="text-sm leading-relaxed text-zinc-600">
               Your photo and notes will be lost.
@@ -836,14 +847,16 @@ export default function PhonePost() {
             <div className="mt-5 flex flex-col gap-2">
               <button
                 type="button"
-                onClick={() => router.push(to("/m/feed"))}
+                /* replace, not push: a pushed feed left the discarded composer
+                   one back press behind it. */
+                onClick={() => router.replace(to("/m/feed"))}
                 className="flex min-h-11 items-center justify-center rounded-full bg-red-700 px-6 text-sm font-semibold text-white transition-transform active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pm-orange"
               >
                 Discard post
               </button>
               <button
                 type="button"
-                onClick={() => setConfirmLeave(false)}
+                onClick={keepEditing}
                 className="flex min-h-11 items-center justify-center rounded-full px-6 text-sm font-medium text-zinc-700 transition-colors hover:bg-pm-grey-tint focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pm-orange"
               >
                 Keep editing

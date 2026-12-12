@@ -1,0 +1,76 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Must-try mockup</title>
+<style>
+:root{--o:#c9591f;--ot:#a8481a;--tint:#f3e0d3;--cream:#F7F4EC;--line:#e4dccb;--grey:#665c4e}
+*{box-sizing:border-box}body{margin:0;background:#ddd6c6;font-family:-apple-system,Segoe UI,Roboto,sans-serif;display:flex;gap:28px;justify-content:center;padding:28px;flex-wrap:wrap}
+.phone{width:375px;min-height:760px;background:var(--cream);border-radius:34px;padding:18px 16px 24px;box-shadow:0 10px 30px #0002}
+.cap{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--grey);font-weight:600;text-align:center;margin:-4px 0 12px}
+.lbl{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--ot);font-weight:700}
+h2{font-family:Georgia,serif;font-size:22px;margin:4px 0 12px;color:#18181b;line-height:1.15}
+.card{background:#fff;border-radius:18px;padding:14px;margin-top:12px;transition:opacity .25s,transform .25s}
+.card.gone{opacity:0;transform:translateX(-30px);height:0;padding:0;margin:0;overflow:hidden}
+.row{display:grid;grid-template-columns:56px 1fr auto;gap:12px;align-items:center}
+.ph{width:56px;height:56px;border-radius:12px}
+.dish{font-family:Georgia,serif;font-weight:600;font-size:16px;color:#18181b}.spot{font-size:12px;color:#71717a;margin-top:2px}
+.ing{font-size:12.5px;color:#52525b;margin:10px 0 0}
+.why{background:var(--cream);border-radius:12px;padding:9px 12px;font-size:12.5px;color:#3f3f46;margin-top:10px}.why b{color:var(--ot)}
+.btns{display:flex;gap:8px;margin-top:12px}
+.btn{flex:1;min-height:44px;border-radius:999px;border:0;font-size:14px;font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px}
+.yes{background:var(--o);color:#fff}.no{background:var(--cream);color:var(--grey);font-weight:500}
+.yes.on{background:var(--tint);color:var(--ot)}
+.tried{display:block;width:100%;margin-top:8px;background:none;border:0;color:var(--grey);font-size:12.5px;text-decoration:underline;cursor:pointer}
+.toast{background:#18181b;color:#fff;font-size:13px;border-radius:12px;padding:10px 14px;margin-top:12px;display:flex;justify-content:space-between}
+.toast a{color:#f3b28c;font-weight:600;text-decoration:none}
+.prof{display:flex;align-items:center;gap:12px}.av{width:56px;height:56px;border-radius:50%;background:#f0d9a8;display:flex;align-items:center;justify-content:center;font-family:Georgia;font-weight:600}
+.tabs{display:flex;gap:6px;margin:16px 0 4px}.tab{flex:1;text-align:center;padding:9px 0;border-radius:999px;font-size:13px;font-weight:600;background:#fff;color:var(--grey)}.tab.on{background:#18181b;color:#fff}
+.mt{background:#fff;border-radius:16px;padding:12px;margin-top:10px;display:grid;grid-template-columns:48px 1fr auto;gap:12px;align-items:center}
+.mt .ph{width:48px;height:48px}.dist{font-size:11.5px;color:var(--grey)}
+.chip{font-size:11px;background:var(--tint);color:var(--ot);border-radius:999px;padding:3px 8px;font-weight:600;display:inline-block;margin-top:4px}
+.go{font-size:12px;font-weight:600;color:#fff;background:var(--o);border-radius:999px;padding:7px 12px}
+.sub{font-size:12.5px;color:var(--grey);margin:2px 0 6px}
+.note{font-size:11.5px;color:var(--grey);margin-top:14px;text-align:center}
+</style></head><body>
+
+<div class="phone">
+ <div class="cap">1 · Try next, with the new buttons</div>
+ <div class="lbl">Try next</div>
+ <h2>New mixes of what you go back for</h2>
+ <div id="cards"></div>
+ <div id="toast"></div>
+</div>
+
+<div class="phone">
+ <div class="cap">2 · Profile → Must-try tab</div>
+ <div class="prof"><div class="av">CL</div><div><div class="dish" style="font-size:20px">Calvin</div><div class="spot">24 plates · 17 spots</div></div></div>
+ <div class="tabs"><div class="tab">Plates</div><div class="tab">Saved</div><div class="tab on">Must-try <span id="cnt"></span></div></div>
+ <div class="sub">Dishes you said look good. Closest first.</div>
+ <div id="list"></div>
+ <div class="note">Tap a row → restaurant page. Swipe left to remove. Posting there checks it off.</div>
+</div>
+
+<script>
+const T=['#f0d9a8','#e8c1a6','#cfd8b8','#d8c9e0'];
+const picks=[
+ {d:'Birria ramen',s:'Tacos El Gordo · Chula Vista',i:'Consommé broth, braised beef, chile oil, cilantro',w:[['Rich','your tonkotsu'],['Spicy','your al pastor']],km:'4.1 mi',tag:'Rich · Spicy'},
+ {d:'Khao soi',s:'Sab E Lee · Linda Vista',i:'Curry noodle soup, crispy noodles, pickled mustard',w:[['Creamy','your panang'],['Tangy','your larb']],km:'2.3 mi',tag:'Creamy · Tangy'},
+ {d:'Uni toast',s:'Ironside · Little Italy',i:'Brioche, sea urchin, lardo, chive',w:[['Briny','your oysters'],['Buttery','your croissant']],km:'1.2 mi',tag:'Briny · Buttery'}
+];
+let must=[{d:'Lamb barbacoa',s:'Super Cocina · City Heights',km:'0.9 mi',tag:'Smoky · Rich'},{d:'Sea urchin pasta',s:'Cesarina · Point Loma',km:'3.6 mi',tag:'Briny · Creamy'}];
+function render(){
+ document.getElementById('cards').innerHTML=picks.map((p,k)=>`<div class="card" id="c${k}">
+  <div class="row"><div class="ph" style="background:${T[k%4]}"></div><div><div class="dish">${p.d}</div><div class="spot">${p.s}</div></div><span style="color:#999">›</span></div>
+  <p class="ing">${p.i}</p>
+  <div class="why">${p.w.map(([f,x])=>`<b>${f}</b> like ${x}`).join(', ')}.</div>
+  <div class="btns"><button class="btn no" onclick="pass(${k})">✕ Not for me</button><button class="btn yes" id="y${k}" onclick="want(${k})">＋ Looks good</button></div>
+  <button class="tried">Already tried this</button></div>`).join('');
+ const l=document.getElementById('list');
+ l.innerHTML=must.map((m,k)=>`<div class="mt"><div class="ph" style="background:${T[(k+2)%4]}"></div><div><div class="dish" style="font-size:15px">${m.d}</div><div class="spot">${m.s}</div><span class="chip">${m.tag}</span></div><div style="text-align:right"><div class="dist">${m.km}</div><div style="height:6px"></div><span class="go">Go</span></div></div>`).join('');
+ document.getElementById('cnt').textContent='· '+must.length;
+}
+function toast(h){const t=document.getElementById('toast');t.innerHTML=`<div class="toast">${h}</div>`;clearTimeout(window._t);window._t=setTimeout(()=>t.innerHTML='',2600)}
+function want(k){const b=document.getElementById('y'+k);if(b.classList.contains('on'))return;b.classList.add('on');b.textContent='✓ On your Must-try';
+ must.unshift({d:picks[k].d,s:picks[k].s,km:picks[k].km,tag:picks[k].tag});const c=document.getElementById('cnt');
+ document.getElementById('list').innerHTML='';renderList();toast(`Added to Must-try <a href="#">View</a>`)}
+function renderList(){const l=document.getElementById('list');l.innerHTML=must.map((m,k)=>`<div class="mt"><div class="ph" style="background:${T[(k+2)%4]}"></div><div><div class="dish" style="font-size:15px">${m.d}</div><div class="spot">${m.s}</div><span class="chip">${m.tag}</span></div><div style="text-align:right"><div class="dist">${m.km}</div><div style="height:6px"></div><span class="go">Go</span></div></div>`).join('');document.getElementById('cnt').textContent='· '+must.length}
+function pass(k){document.getElementById('c'+k).classList.add('gone');toast(`Got it — fewer like that <a href="#">Undo</a>`)}
+render();
+</script></body></html>

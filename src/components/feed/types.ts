@@ -54,6 +54,9 @@ export type Post = {
    */
   dishId?: string;
   dishName?: string;
+  /** Plate label (lib/plateLabels.ts); absent when unlabeled. */
+  category?: string;
+  traits?: string[];
   price?: string;
   /** Native scale: 1-5 stars with ratingKind "restaurant", 0-100% with
       ratingKind "dish". No ratingKind on a row that still has a rating means

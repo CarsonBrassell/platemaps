@@ -1,4 +1,5 @@
 import { del } from "@vercel/blob";
+import { guessPlateCategory } from "@/lib/plateLabels";
 import { createHash, randomUUID } from "node:crypto";
 import type { MatchedDish, Restaurant, RestaurantView } from "@/data/restaurantTypes";
 import type { Dish } from "@/data/dishes";
@@ -16,6 +17,7 @@ import {
   type FeedSort,
 } from "@/lib/feedSort";
 import { FEED_WINDOW_DAYS } from "@/lib/feedWindow";
+import { buildSearchTerms, FUZZY_MIN_SIMILARITY, wholeWordSqlPattern } from "@/lib/searchAliases";
 import { RANKS, rankByKey } from "@/lib/ranks";
 import { dishRatingKey } from "@/lib/dishRatingKey";
 import {
@@ -49,8 +51,10 @@ import { sql } from "@/lib/sqlClient";
 import { buildLiveWheel, MIN_PLATES, UNLOCK_POSTS, type WheelPlate } from "@/lib/flavorWheelLive";
 import { FLAVOR_WHEELS, type FlavorWheel } from "@/lib/flavorWheelSnapshots";
 import { isForMeUser } from "@/lib/forMeGate";
-import { AX as TN_AX, LABEL as TN_LABEL, norm as tnNorm, kindSql, prepTryNext, rankTryNext, ZCAP, TRY_NEXT_VERSION, wheelOf, type PoolRow, type TryNextPlate } from "@/lib/tryNext";
+import { AX as TN_AX, LABEL as TN_LABEL, norm as tnNorm, kindSql, prepTryNext, rankTryNext, ZCAP, TRY_NEXT_VERSION, wheelOf, type PoolRow, type TryNextFeedback, type TryNextPlate } from "@/lib/tryNext";
 import { TRY_NEXT_DATA, WHEEL_CONSTS } from "@/lib/tryNextData";
+import { foldDishName as tnFoldName } from "@/lib/dishNameMatch";
+import { readDishName } from "@/lib/dishWords";
 import { eaterTypeOf, type EaterRow, type EaterType } from "@/lib/eaterType";
 import {
   applyOpToPrefs,
@@ -766,6 +770,10 @@ export type Post = {
   restaurantLat?: number;
   restaurantLng?: number;
   dishName?: string;
+  /** What kind of plate it is (lib/plateLabels.ts), or absent when unlabeled. */
+  category?: string;
+  /** Traits of the plate (healthy, spicy ...), or absent when unlabeled. */
+  traits?: string[];
   price?: string;
   /**
    * A restaurant review's star count (1-5) or a dish review's percent
@@ -963,6 +971,8 @@ async function hydratePosts(
       FROM (
         SELECT post_id, 1 AS up, 0 AS down FROM post_upvotes WHERE post_id = ANY(${ids})
         UNION ALL
+        SELECT id, upvote_boost, 0 FROM posts WHERE id = ANY(${ids}) AND upvote_boost > 0
+        UNION ALL
         SELECT post_id, 0, 1 FROM post_downvotes WHERE post_id = ANY(${ids})
       ) v
       GROUP BY post_id
@@ -1073,6 +1083,8 @@ async function hydratePosts(
       restaurantLat: row.restaurant_lat === null ? undefined : Number(row.restaurant_lat),
       restaurantLng: row.restaurant_lng === null ? undefined : Number(row.restaurant_lng),
       dishName: row.dish_name ?? undefined,
+      category: row.category ?? undefined,
+      traits: row.traits ?? undefined,
       price: row.price ?? undefined,
       // NUMERIC comes back as a string over the HTTP driver.
       rating: row.rating === null || row.rating === undefined ? undefined : Number(row.rating),
@@ -1117,13 +1129,22 @@ async function hydratePosts(
 const POST_SELECT = `
   SELECT p.id, p.user_id, p.text, p.restaurant, p.created_at,
          p.restaurant_id, p.restaurant_lat, p.restaurant_lng,
-         p.dish_name, p.price, p.rating, p.rating_kind, p.location_label, p.media,
+         p.dish_name, p.category, p.traits, p.price, p.rating, p.rating_kind, p.location_label, p.media,
          p.vibe, p.photos_public, p.meal_id,
          u.name AS author_name, u.avatar_url AS author_avatar_url,
          u.points AS author_points
   FROM posts p
   JOIN users u ON u.id = p.user_id
 `;
+
+/** The labeled restaurants among `ids`: id -> occasions (unlabeled ones are left out). */
+export async function getRestaurantOccasions(ids: readonly string[]): Promise<Record<string, string[]>> {
+  if (ids.length === 0) return {};
+  const rows = await sql`
+    SELECT id, occasions FROM restaurants WHERE id = ANY(${[...ids]}) AND occasions IS NOT NULL
+  `;
+  return Object.fromEntries(rows.map((r) => [String(r.id), r.occasions as string[]]));
+}
 
 /** Most plates one restaurant thread will carry, newest kept. */
 const RESTAURANT_THREAD_LIMIT = 200;
@@ -1272,6 +1293,7 @@ export async function getUserPublicPosts(
 
 /** What the flavor wheel needs from a post; `Post` satisfies it. */
 export type WheelSource = {
+  id?: string | null;
   restaurant?: string | null;
   restaurantId?: string | null;
   dishName?: string | null;
@@ -1635,7 +1657,7 @@ export async function getPersonalityMatchForProfile(
  * `probe/trending-2026-10-27/verify-impl.mjs` runs the real text against the
  * database; rerun both after retuning a constant.
  */
-const TRENDING_NET = `(COALESCE(uv.count, 0) - COALESCE(dv.count, 0)${
+const TRENDING_NET = `(COALESCE(uv.count, 0) + p.upvote_boost - COALESCE(dv.count, 0)${
   TRENDING_COMMENT_WEIGHT > 0 ? ` + ${TRENDING_COMMENT_WEIGHT} * COALESCE(cm.count, 0)` : ""
 })::float8`;
 const TRENDING_SCORE = `((CASE WHEN ${TRENDING_NET} >= 0
@@ -1851,6 +1873,195 @@ export async function getFriendsFeed(
   return feedPage(rows as FeedRow[], limit, at, false, viewerId, true);
 }
 
+/** Longest search a person can run, and the most words of it that count. */
+export const FEED_SEARCH_MAX_CHARS = 100;
+const FEED_SEARCH_MAX_WORDS = 6;
+/** Candidates the database hands back for ranking — newest first, so a hit cap
+    drops the oldest weak matches rather than a random slice. */
+const FEED_SEARCH_CANDIDATES = 200;
+
+export type FeedSearchScope = "discover" | "friends" | "saved";
+
+/**
+ * Search over the WHOLE feed, not the 60-day window `getDiscoverFeed` and
+ * `getFriendsFeed` read — posts never expire, and search is the one place an
+ * old post should still be reachable. Returns candidates (newest first, capped
+ * at FEED_SEARCH_CANDIDATES) that every word of `q` matches somewhere; the
+ * caller ranks them (lib/feedSearchRank.ts).
+ *
+ * Audience and privacy rules are copied from the feed each scope stands for:
+ * - discover: getDiscoverFeed's — everyone, minus blocked-either-way authors,
+ *   `meal_id IS NULL`, media stripped in SQL when `photos_public` is false,
+ *   and NEVER post_hearts (includeHearts false).
+ * - friends: getFriendsFeed's — mutual friends only, minus blocked authors.
+ * - saved: the viewer's own post_saves (getSavedFor's read), minus blocked
+ *   authors. Photo gating for authors who are no longer friends is
+ *   hydratePosts's, the same as every other caller of POST_SELECT.
+ *
+ * Every word is bound as a parameter, with `\`, `%` and `_` escaped so the
+ * person's text is always a literal substring. A comment by a blocked user
+ * does not make a post match.
+ */
+export async function searchFeedPosts(
+  viewerId: string | null,
+  q: string,
+  scope: FeedSearchScope,
+  limit = FEED_SEARCH_CANDIDATES,
+  /**
+   * The viewer's position, for the Nearby filter - same meaning and same
+   * radius predicate as `getDiscoverFeed`'s `here`. Discover scope only (the
+   * plain feed offers Nearby nowhere else); ignored for friends and saved.
+   */
+  here: Coords | null = null,
+): Promise<Post[]> {
+  const words = q
+    .slice(0, FEED_SEARCH_MAX_CHARS)
+    .toLowerCase()
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, FEED_SEARCH_MAX_WORDS);
+  if (words.length === 0) return [];
+  if (scope !== "discover" && !viewerId) return [];
+
+  const blockedIds = viewerId ? await getBlockedEitherWayIds(viewerId) : [];
+  const params: unknown[] = [blockedIds, Math.min(limit, FEED_SEARCH_CANDIDATES)];
+  let audience = "";
+  if (scope !== "discover") {
+    params.push(viewerId);
+    audience =
+      scope === "friends"
+        ? `AND p.user_id IN (
+             SELECT CASE WHEN f.user_a = $3 THEN f.user_b ELSE f.user_a END
+             FROM friendships f WHERE f.user_a = $3 OR f.user_b = $3)`
+        : `AND p.id IN (SELECT post_id FROM post_saves WHERE user_id = $3)`;
+  }
+  /* Per term (a word, or a nickname / food phrase like "north park" or "fried
+     chicken"): an OR of
+     - substrings of the literal words (word, singular/plural, food synonyms) on
+       the SHORT fields: dish, restaurant names, author, label, cuisine
+       (primary, tags, secondary), neighborhood;
+     - the same words as WHOLE words on the LONG text (caption, comments), so
+       "deli" is not "delicious"; a synonym marked "=" is a whole word on the
+       short fields too;
+     - cuisine-only synonyms on the cuisine fields;
+     - the nickname's neighborhoods;
+     - a trigram typo match (strict_word_similarity) on the short name fields.
+     lib/searchAliases.ts builds the terms; feedSearchRank.ts scores the same
+     matches the same way. */
+  const likeAny = (list: string[]) => {
+    params.push(list.map((w) => `%${w.replace(/[\\%_]/g, (c) => `\\${c}`)}%`));
+    return `ANY($${params.length}::text[])`;
+  };
+  const wordAny = (list: string[]) => {
+    params.push(list.map(wholeWordSqlPattern));
+    return `ANY($${params.length}::text[])`;
+  };
+  const SECONDARY = "array_to_string(r.cuisine_secondary, ' ')";
+  const wordTests = buildSearchTerms(words).map((t) => {
+    const parts: string[] = [];
+    const literal = [...t.exact, ...t.stems, ...t.synonyms];
+    if (literal.length > 0) {
+      const n = likeAny(literal);
+      const w = wordAny(literal);
+      parts.push(`p.dish_name ILIKE ${n} OR p.restaurant ILIKE ${n}
+         OR u.name ILIKE ${n} OR p.location_label ILIKE ${n}
+         OR r.name ILIKE ${n} OR r.cuisine ILIKE ${n}
+         OR r.cuisine_tags ILIKE ${n} OR ${SECONDARY} ILIKE ${n}
+         OR r.neighborhood ILIKE ${n}
+         OR p.text ~* ${w}
+         OR EXISTS (SELECT 1 FROM comments c
+                    WHERE c.post_id = p.id AND c.user_id != ALL($1) AND c.text ~* ${w})`);
+    }
+    if (t.wholeSynonyms.length > 0) {
+      const w = wordAny(t.wholeSynonyms);
+      parts.push(`p.dish_name ~* ${w} OR p.restaurant ~* ${w} OR u.name ~* ${w}
+         OR p.location_label ~* ${w} OR r.name ~* ${w} OR r.cuisine ~* ${w}
+         OR r.cuisine_tags ~* ${w} OR ${SECONDARY} ~* ${w} OR r.neighborhood ~* ${w}
+         OR p.text ~* ${w}
+         OR EXISTS (SELECT 1 FROM comments c
+                    WHERE c.post_id = p.id AND c.user_id != ALL($1) AND c.text ~* ${w})`);
+    }
+    if (t.cuisineSynonyms.length > 0) {
+      const n = likeAny(t.cuisineSynonyms);
+      parts.push(`r.cuisine ILIKE ${n} OR r.cuisine_tags ILIKE ${n} OR ${SECONDARY} ILIKE ${n}`);
+    }
+    if (t.aliases.length > 0) {
+      const n = likeAny(t.aliases);
+      parts.push(`r.neighborhood ILIKE ${n} OR p.location_label ILIKE ${n}`);
+    }
+    if (t.fuzzy) {
+      params.push(t.fuzzy);
+      const w = `$${params.length}::text`;
+      parts.push(
+        ["p.dish_name", "p.restaurant", "r.name", "r.neighborhood", "r.cuisine", "r.cuisine_tags", SECONDARY]
+          .map((col) => `strict_word_similarity(${w}, ${col}) >= ${FUZZY_MIN_SIMILARITY}`)
+          .join(" OR "),
+      );
+    }
+    const wordTest = `(${parts.join(" OR ")})`;
+    if (!t.labels) return wordTest;
+    /* A label term: a labeled hit matches outright; a row labeled for that
+       kind without a hit never matches on words (so "drinks" cannot return a
+       sandwich from "... Coffee"); an unlabeled row still word-matches. */
+    const { categories, traits, occasions } = t.labels;
+    const hits: string[] = [];
+    if (categories.length > 0) {
+      params.push(categories);
+      hits.push(`p.category = ANY($${params.length}::text[])`);
+    }
+    if (traits.length > 0) {
+      params.push(traits);
+      hits.push(`p.traits && $${params.length}::text[]`);
+    }
+    if (occasions.length > 0) {
+      params.push(occasions);
+      hits.push(`r.occasions && $${params.length}::text[]`);
+    }
+    /* A label hit or a word hit. The ranker (feedSearchRank.ts) sorts them into
+       its three pools: the plate is the thing, the caption says the word, or
+       anything looser. */
+    return `(${hits.join(" OR ")} OR ${wordTest})`;
+  });
+  let nearbyFilter = "";
+  if (here && scope === "discover") {
+    params.push(here.lat, here.lng);
+    const latIdx = params.length - 1;
+    const lngIdx = params.length;
+    // Verbatim getDiscoverFeed's predicate: no coordinates, no match.
+    nearbyFilter = `
+       AND p.restaurant_lat IS NOT NULL AND p.restaurant_lng IS NOT NULL
+       AND (2 * 3958.8 * ASIN(LEAST(1, SQRT(
+             POWER(SIN(RADIANS(p.restaurant_lat - $${latIdx}::float8) / 2), 2)
+             + COS(RADIANS($${latIdx}::float8)) * COS(RADIANS(p.restaurant_lat))
+               * POWER(SIN(RADIANS(p.restaurant_lng - $${lngIdx}::float8) / 2), 2)
+           )))) <= ${NEARBY_RADIUS_MI}`;
+  }
+  const media =
+    scope === "discover" ? "CASE WHEN p.photos_public THEN p.media ELSE '[]'::jsonb END" : "p.media";
+  const rows = await sql.query(
+    `SELECT p.id, p.user_id, p.text, p.restaurant, p.created_at,
+            p.restaurant_id, p.restaurant_lat, p.restaurant_lng,
+            p.dish_name, p.category, p.traits, p.price, p.rating, p.rating_kind, p.location_label,
+            ${media} AS media,
+            p.vibe, p.photos_public, p.meal_id,
+            u.name AS author_name, u.avatar_url AS author_avatar_url,
+            u.points AS author_points
+     FROM posts p
+     JOIN users u ON u.id = p.user_id
+     LEFT JOIN restaurants r ON r.id = p.restaurant_id
+     WHERE p.user_id != ALL($1)
+       AND p.meal_id IS NULL
+       ${audience}${nearbyFilter}
+       AND ${wordTests.join("\n       AND ")}
+     ORDER BY p.created_at DESC, p.id DESC
+     LIMIT $2`,
+    params,
+  );
+  /* Discover never reads hearts — see getDiscoverFeed; the other two scopes are
+     the viewer's own audiences, where heartedByMe is legitimate state. */
+  return hydratePosts(rows, viewerId, scope !== "discover");
+}
+
 /**
  * Recomputes a restaurant's main photo: the public post photo with the most
  * upvotes there, ties going to the earlier post (then the earlier photo in
@@ -1891,7 +2102,7 @@ export async function refreshRestaurantCover(
              AND p.photos_public
              AND m.elem->>'type' = 'image'
              AND m.elem->>'url' ~ ${pattern}
-           ORDER BY (SELECT count(*) FROM post_upvotes u WHERE u.post_id = p.id) DESC,
+           ORDER BY ((SELECT count(*) FROM post_upvotes u WHERE u.post_id = p.id) + p.upvote_boost) DESC,
                     p.created_at ASC, p.id ASC, m.ord ASC
            LIMIT 1
         ) c
@@ -2025,6 +2236,8 @@ export async function profileRowsForDishTaste(): Promise<ProfileRow[]> {
 }
 
 export async function createPost(data: {
+  /** The restaurant's cuisine, only to help label the plate on publish. */
+  restaurantCuisine?: string | null;
   id: string;
   userId: string;
   authorName: string;
@@ -2074,13 +2287,13 @@ export async function createPost(data: {
   const rows = await sql`
     INSERT INTO posts (
       id, user_id, text, restaurant, restaurant_id, restaurant_lat, restaurant_lng,
-      dish_name, price, rating, rating_kind, location_label, media, vibe,
+      dish_name, category, price, rating, rating_kind, location_label, media, vibe,
       photos_public
     )
     VALUES (
       ${data.id}, ${data.userId}, ${data.text}, ${data.restaurant ?? null},
       ${data.restaurantId ?? null}, ${data.restaurantLat ?? null}, ${data.restaurantLng ?? null},
-      ${data.dishName ?? null}, ${data.price ?? null}, ${data.rating ?? null}, ${data.ratingKind ?? null},
+      ${data.dishName ?? null}, ${guessPlateCategory(data.dishName, data.restaurantCuisine)}, ${data.price ?? null}, ${data.rating ?? null}, ${data.ratingKind ?? null},
       ${data.locationLabel ?? null}, ${JSON.stringify(media)}::jsonb,
       ${data.vibe ?? null}, ${data.photosPublic}
     )
@@ -2103,13 +2316,13 @@ export async function createPost(data: {
     await sql`
       INSERT INTO posts (
         id, user_id, text, restaurant, restaurant_id, restaurant_lat, restaurant_lng,
-        dish_name, price, rating, rating_kind, location_label, media, vibe,
+        dish_name, category, price, rating, rating_kind, location_label, media, vibe,
         photos_public, meal_id, course_index
       )
       VALUES (
         ${c.id}, ${data.userId}, '', ${data.restaurant ?? null},
         ${data.restaurantId ?? null}, ${data.restaurantLat ?? null}, ${data.restaurantLng ?? null},
-        ${c.dishName ?? null}, ${c.price ?? null}, ${c.rating}, 'dish',
+        ${c.dishName ?? null}, ${guessPlateCategory(c.dishName, data.restaurantCuisine)}, ${c.price ?? null}, ${c.rating}, 'dish',
         ${data.locationLabel ?? null}, ${JSON.stringify(c.media)}::jsonb,
         NULL, ${data.photosPublic}, ${data.id}, ${c.courseIndex}
       )
@@ -2523,7 +2736,7 @@ export async function castVote(
   }
 
   const [upRows, downRows] = await Promise.all([
-    sql`SELECT count(*)::int AS count FROM post_upvotes WHERE post_id = ${postId}`,
+    sql`SELECT (count(*) + (SELECT upvote_boost FROM posts WHERE id = ${postId}))::int AS count FROM post_upvotes WHERE post_id = ${postId}`,
     sql`SELECT count(*)::int AS count FROM post_downvotes WHERE post_id = ${postId}`,
   ]);
 
@@ -2735,7 +2948,7 @@ export type PostUpvoter = {
 export async function getPostUpvoters(
   postId: string,
   viewerId: string | null,
-): Promise<PostUpvoter[]> {
+): Promise<{ upvoters: PostUpvoter[]; anonymous: number }> {
   const viewer = viewerId ?? "";
   const rows = await sql`
     SELECT u.id, u.name, u.avatar_url, v.created_at,
@@ -2755,13 +2968,16 @@ export async function getPostUpvoters(
     ORDER BY v.created_at DESC
     LIMIT 500
   `;
-  return rows.map((r) => ({
+  const boostRows = await sql`SELECT upvote_boost FROM posts WHERE id = ${postId}`;
+  const anonymous = Math.max(0, Number(boostRows[0]?.upvote_boost ?? 0));
+  const upvoters = rows.map((r) => ({
     id: r.id as string,
     name: r.name as string,
     avatarUrl: (r.avatar_url as string | null) ?? undefined,
     createdAt: new Date(r.created_at as string).toISOString(),
     isFriend: r.is_friend as boolean,
   }));
+  return { upvoters, anonymous };
 }
 
 export async function toggleSave(postId: string, userId: string): Promise<boolean> {
@@ -3067,6 +3283,61 @@ export async function getFriends(userId: string): Promise<FriendSummary[]> {
     avatarUrl: (r.avatar_url as string | null) ?? undefined,
     points: r.points as number,
   }));
+}
+
+export type FriendsWeekly = {
+  /** The viewer and each friend, with Plate Points earned inside each window. */
+  people: { id: string; name: string; avatarUrl?: string; thisWeek: number; lastWeek: number }[];
+};
+
+/**
+ * The viewer and their friends with the Plate Points each earned this
+ * calendar week and last (lib/weekWindow.ts), for the friends board's This
+ * week view and the leaderboard bubble.
+ *
+ * Summed from point_events, the ledger the site-wide board also reads, so a
+ * point counts the same way here: +5 a post, +1 an upvote, +2 a comment and
+ * every other award in lib/points.ts. Everyone is returned, zero or not. A
+ * friend with no events is a seat at the table, not a missing row. Hidden
+ * leaderboard accounts are not filtered: the friends board never filtered
+ * them (it reads users.points), and these are people the viewer chose.
+ *
+ * `lastStart` <= created_at < `thisStart` is last week; created_at >=
+ * `thisStart` is this one. Callers pass the instants, so the result never
+ * depends on the database's clock or time zone.
+ */
+export async function getFriendsWeekly(
+  userId: string,
+  window: { lastStart: Date; thisStart: Date }
+): Promise<FriendsWeekly> {
+  const lastStart = window.lastStart.toISOString();
+  const thisStart = window.thisStart.toISOString();
+  const rows = await sql`
+    WITH people AS (
+      SELECT u.id, u.name, u.avatar_url FROM users u WHERE u.id = ${userId}
+      UNION
+      SELECT u.id, u.name, u.avatar_url
+      FROM friendships f
+      JOIN users u ON u.id = CASE WHEN f.user_a = ${userId} THEN f.user_b ELSE f.user_a END
+      WHERE f.user_a = ${userId} OR f.user_b = ${userId}
+    )
+    SELECT p.id, p.name, p.avatar_url,
+      COALESCE(SUM(e.amount) FILTER (WHERE e.created_at >= ${thisStart}), 0)::int AS this_pts,
+      COALESCE(SUM(e.amount) FILTER (WHERE e.created_at >= ${lastStart} AND e.created_at < ${thisStart}), 0)::int AS last_pts
+    FROM people p
+    LEFT JOIN point_events e ON e.user_id = p.id AND e.created_at >= ${lastStart}
+    GROUP BY p.id, p.name, p.avatar_url
+    ORDER BY p.name ASC
+  `;
+  return {
+    people: rows.map((r) => ({
+      id: r.id as string,
+      name: r.name as string,
+      avatarUrl: (r.avatar_url as string | null) ?? undefined,
+      thisWeek: r.this_pts as number,
+      lastWeek: r.last_pts as number,
+    })),
+  };
 }
 
 /** Incoming (need this user's response) and outgoing (awaiting the other side). */
@@ -4044,7 +4315,7 @@ export async function exportUserData(userId: string): Promise<Record<string, unk
     sql`SELECT p.id, p.text, p.restaurant, p.restaurant_id, p.dish_name, p.price,
                p.rating, p.rating_kind, p.location_label, p.tags, p.amenities, p.vibe,
                p.photos_public, p.created_at,
-               (SELECT count(*) FROM post_upvotes v WHERE v.post_id = p.id)::int AS upvotes,
+               ((SELECT count(*) FROM post_upvotes v WHERE v.post_id = p.id) + p.upvote_boost)::int AS upvotes,
                (SELECT count(*) FROM comments c WHERE c.post_id = p.id)::int AS comment_count
         FROM posts p WHERE p.user_id = ${userId} AND p.meal_id IS NULL ORDER BY p.created_at ASC`,
     sql`SELECT id, post_id, text, created_at FROM comments
@@ -6144,13 +6415,15 @@ async function scoredWheelFor(
   return { wheel, flavors, next: [] };
 }
 
-type TnRated = { restaurant: string; dish: string; rating: number | null };
+type TnRated = { id?: string; restaurantId?: string | null; restaurant: string; dish: string; rating: number | null };
 
 /** A person's named plates, ratings on the 0-100 scale (a pre-2026 restaurant review carries 1-5 stars). */
 const tnRated = (posts: readonly WheelSource[]): TnRated[] =>
   posts
     .filter((p) => p.restaurant?.trim() && p.dishName?.trim() && !/forgot the name/i.test(p.dishName))
     .map((p) => ({
+      id: p.id ?? undefined,
+      restaurantId: p.restaurantId ?? null,
       restaurant: p.restaurant!.trim(),
       dish: p.dishName!.trim(),
       rating: typeof p.rating === "number" ? (p.ratingKind === "restaurant" ? p.rating * 20 : p.rating) : null,
@@ -6171,6 +6444,193 @@ export function tnMenuNumber(k: string, menu = false): { n: number; rest: string
   return m ? { n: Number(m[1]), rest: (m[2] ?? "").trim() } : null;
 }
 
+/** A user-supplied dish description's flavor vector, by post id. The table may not exist yet: then there are none. */
+async function tnNotesFor(ids: readonly string[]): Promise<Map<string, number[]>> {
+  const out = new Map<string, number[]>();
+  if (ids.length === 0) return out;
+  try {
+    const rows = await sql`SELECT post_id, s FROM post_flavor_notes WHERE post_id = ANY(${[...ids]}) AND s IS NOT NULL`;
+    for (const r of rows) {
+      const s = (r.s as unknown[]).map(Number);
+      if (s.length === 41 && s.every(Number.isFinite)) out.set(String(r.post_id), s);
+    }
+  } catch {
+    /* no table yet */
+  }
+  return out;
+}
+
+/** Menu sections that are not the food list, for counting a menu number by position. */
+const TN_DRINK_SECTION = /beverage|drink|coffee|tea\b|juice|smoothie|cocktail|beer|wine|soda|shake|boba/i;
+
+type TnResolved = { s: number[] | null; source: "user" | "menu" | "name" | "none"; unknown: boolean; read?: string };
+type TnCand = { s: number[]; sim: number; d: string; k: string; sec: string };
+
+/**
+ * A dish's stored grade from its name. `dish_haiku_scores` is a model's read of every food dish that has
+ * no menu description (2026-12-10); `dish_name_scores` is the word-rule read, kept for drinks, which the
+ * model run left out. `s` null means the dish was looked at and deliberately left ungraded (a made-up
+ * name, an add-on, an "of the day"), which is an answer: nothing further down may guess at it.
+ * `partial` means only the certain flavors are there.
+ */
+type TnStored = { s: number[] | null; partial: boolean };
+function tnStoredOf(x: Record<string, unknown>): TnStored | null {
+  const vec = (v: unknown): number[] | null => {
+    const s = Array.isArray(v) ? v.map(Number) : [];
+    return s.length === 41 && s.every(Number.isFinite) && s.some((n) => n > 0) ? s : null;
+  };
+  if (typeof x.status === "string") return { s: x.status === "ok" || x.status === "partial" ? vec(x.hs) : null, partial: x.status !== "ok" };
+  if (typeof x.kind === "string") return { s: x.kind === "scored" || x.kind === "partial" ? vec(x.ns) : null, partial: x.kind !== "scored" };
+  return null;
+}
+
+/**
+ * What one menu section's scored dishes agree on, for a dish pinned to that section (a bare menu number
+ * whose own row has no score). A flavor is kept when at least 80% of the section has it, at the strength
+ * 80% of them reach. It needs five dishes: with one or two, "80% agree" just copies them. Only ever the
+ * dish's own section, never the whole restaurant.
+ */
+const TN_MIN_CANDIDATES = 5;
+function tnConfident(cands: readonly number[][]): number[] | null {
+  const n = cands.length;
+  if (n < TN_MIN_CANDIDATES) return null;
+  const s = new Array<number>(41).fill(0);
+  for (let a = 0; a < 41; a++) {
+    const col = cands.map((c) => c[a]).sort((x, y) => x - y);
+    if (col.filter((v) => v > 0).length / n >= 0.8) s[a] = col[Math.floor(0.2 * n)];
+  }
+  return s.some((v) => v > 0) ? s : null;
+}
+
+/** Stored name grades for (restaurant, dish) pairs, by position. The grade tables may not exist: then there are none. */
+async function tnNameGrades(rids: readonly (string | null)[], rests: readonly string[], folds: readonly string[]): Promise<Map<number, TnStored>> {
+  const out = new Map<number, TnStored>();
+  if (folds.length === 0) return out;
+  try {
+    const rows = await sql`
+      SELECT DISTINCT ON (q.i) q.i, h.status, h.s AS hs, n.kind, n.s AS ns
+      FROM unnest(${folds.map((_, j) => j)}::int[], ${[...rids]}::text[], ${[...rests]}::text[], ${[...folds]}::text[]) AS q(i, rid, rest, fold)
+      JOIN dishes d ON d.name_folded = q.fold
+      JOIN restaurants r ON r.id = d.restaurant_id AND (r.id::text = q.rid OR (q.rid IS NULL AND lower(r.name) = lower(q.rest)))
+      LEFT JOIN dish_haiku_scores h ON h.dish_id = d.id::text
+      LEFT JOIN dish_name_scores n ON n.dish_id = d.id::text
+      WHERE h.dish_id IS NOT NULL OR n.dish_id IS NOT NULL
+      ORDER BY q.i, (h.status = 'ok') DESC NULLS LAST, (h.status = 'partial') DESC NULLS LAST, (n.kind = 'scored') DESC NULLS LAST`;
+    for (const x of rows as Record<string, unknown>[]) {
+      const g = tnStoredOf(x);
+      if (g) out.set(Number(x.i), g);
+    }
+  } catch {
+    /* no grade tables yet */
+  }
+  return out;
+}
+
+/**
+ * One flavor vector per post, best source first: the person's own dish description; the same dish at the
+ * same restaurant (a bare menu number counts as that item, by code on the pool row or else by its position
+ * on the saved menu); that dish's stored grade from its name; the closest named dish on that restaurant's
+ * menu; and last the words of the name itself. Never another restaurant's dishes, and never an average of
+ * the restaurant: that step read no part of the name and scored a Coke as Carbs and Meat (2026-12-10).
+ */
+async function tnResolve(rated: readonly TnRated[]): Promise<TnResolved[]> {
+  const out: TnResolved[] = rated.map(() => ({ s: null, source: "none", unknown: false }));
+  const notes = await tnNotesFor(rated.map((r) => r.id).filter((x): x is string => !!x));
+  const open: number[] = [];
+  rated.forEach((r, i) => {
+    const n = r.id ? notes.get(r.id) : undefined;
+    if (n) out[i] = { s: n, source: "user", unknown: false };
+    else open.push(i);
+  });
+  if (open.length === 0) return out;
+  const rk = open.map((i) => tnNorm(rated[i].restaurant));
+  const dk = open.map((i) => tnNorm(rated[i].dish));
+  const here = await sql`
+    SELECT q.i, t.s, t.description, t.dkey, t.section, similarity(t.dkey, q.dkey) AS sim
+    FROM unnest(${open.map((_, j) => j)}::int[], ${rk}::text[], ${dk}::text[]) AS q(i, rkey, dkey)
+    JOIN try_next_pool t ON t.rkey = q.rkey`;
+  const by = new Map<number, TnCand[]>();
+  for (const x of here as Record<string, unknown>[]) {
+    const s = (x.s as unknown[]).map(Number);
+    if (s.length !== 41) continue;
+    const l = by.get(Number(x.i)) ?? [];
+    l.push({ s, sim: Number(x.sim), d: typeof x.description === "string" ? x.description.trim() : "", k: typeof x.dkey === "string" ? x.dkey : "", sec: typeof x.section === "string" ? tnNorm(x.section) : "" });
+    by.set(Number(x.i), l);
+  }
+  const stored = await tnNameGrades(open.map((i) => rated[i].restaurantId ?? null), open.map((i) => rated[i].restaurant), open.map((i) => tnFoldName(rated[i].dish)));
+  const named = (g: TnStored): TnResolved => (g.s ? { s: g.s, source: "name", unknown: g.partial } : { s: null, source: "none", unknown: false });
+  const avg = (vs: number[][]) => vs[0].map((_, k) => vs.reduce((t, v) => t + v[k], 0) / vs.length);
+  for (let j = 0; j < open.length; j++) {
+    const i = open[j];
+    const r = rated[i];
+    const h = (by.get(j) ?? []).sort((x, y) => y.sim - x.sim);
+    const menu = (c: TnCand[], read = true): TnResolved => ({ s: c.length === 1 ? c[0].s : avg(c.map((x) => x.s)), source: "menu", unknown: false, read: read && c[0].d ? c[0].d : undefined });
+    /* A post named by its menu number ("#13", "No. 13", "13 pho tai") means that restaurant's item 13,
+       which menus write as "P13. RARE STEAK…", "13. …" or "#13 …". Its name looks nothing like "13" to
+       the similarity match, and a city-wide step once borrowed some other restaurant's "13" (a pho scored
+       as a chicken curry, 2026-12-07). So: the number on this menu's own codes; else the Nth dish of its
+       saved menu, food sections only. */
+    const num = tnMenuNumber(dk[j]);
+    const coded = num ? h.filter((x) => tnMenuNumber(x.k, true)?.n === num.n) : [];
+    if (num && coded.length > 0) {
+      const best = num.rest ? Math.max(...coded.map((x) => x.sim)) : 0;
+      out[i] = menu(num.rest ? coded.filter((x) => x.sim >= best - 0.1) : coded);
+      continue;
+    }
+    if (num && !num.rest && r.restaurantId) {
+      try {
+        const rows = await sql`
+          SELECT d.name, d.section, g.status, g.s AS hs, n.kind, n.s AS ns
+          FROM dishes d LEFT JOIN dish_haiku_scores g ON g.dish_id = d.id::text LEFT JOIN dish_name_scores n ON n.dish_id = d.id::text
+          WHERE d.restaurant_id = ${r.restaurantId} ORDER BY d.sort_order, d.id`;
+        const food = (rows as Record<string, unknown>[]).filter((d) => !TN_DRINK_SECTION.test(String(d.section ?? "")));
+        const hit = food[num.n - 1];
+        const key = hit ? tnNorm(String(hit.name)) : "";
+        const row = key ? h.find((x) => x.k === key) : undefined;
+        if (row) {
+          out[i] = menu([row]);
+          continue;
+        }
+        const g = hit ? tnStoredOf(hit) : null;
+        if (g) {
+          out[i] = named(g);
+          continue;
+        }
+        const sec = hit ? tnNorm(String(hit.section ?? "")) : "";
+        const peers = sec ? tnConfident(h.filter((x) => x.sec === sec).map((x) => x.s)) : null;
+        if (peers) {
+          out[i] = { s: peers, source: "menu", unknown: true };
+          continue;
+        }
+      } catch {
+        /* no menu to count */
+      }
+    }
+    const typed = !num || !!num.rest;
+    /* The same dish, described on the menu: the best read there is. */
+    if (typed && h.length > 0 && h[0].sim >= 0.9) {
+      out[i] = menu([h[0]]);
+      continue;
+    }
+    /* The same dish with no description: its stored grade, or its stored "cannot be graded". */
+    const g = stored.get(j);
+    if (g) {
+      out[i] = named(g);
+      continue;
+    }
+    if (typed && h.length > 0 && h[0].sim >= 0.4) {
+      out[i] = menu([h[0]]);
+      continue;
+    }
+    /* Not on the saved menu at all: what the words of the name say, and only what they say. */
+    if (typed) {
+      const w = readDishName(r.dish, undefined, r.restaurant);
+      if ((w.kind === "scored" || w.kind === "partial") && w.s.some((v) => v > 0)) out[i] = { s: w.s, source: "name", unknown: w.kind === "partial" };
+    }
+  }
+  return out;
+}
+
 async function tnPlatesFor(
   userId: string,
   rated: readonly TnRated[],
@@ -6180,7 +6640,7 @@ async function tnPlatesFor(
   /* Plates: the hand-scored vector where the account has one, otherwise the pool table's. */
   const left = [...(own?.plates ?? [])];
   const plates: TryNextPlate[] = [];
-  const lookup: { restaurant: string; dish: string; rating: number | null }[] = [];
+  const lookup: TnRated[] = [];
   for (const r of rated) {
     const i = left.findIndex((m) => tnNorm(m.restaurant) === tnNorm(r.restaurant) && tnNorm(m.dish) === tnNorm(r.dish));
     if (i >= 0) {
@@ -6190,70 +6650,48 @@ async function tnPlatesFor(
   }
   const beenKeys: string[] = [];
   if (lookup.length > 0) {
-    /* A post's flavor scores, best source first: the same dish at the same restaurant; the closest
-       named dish on that restaurant's menu; dishes with the same or a very similar name anywhere
-       (averaged); the average of that restaurant's menu. Free-typed names rarely match exactly, and
-       without these steps most people would have no profile at all. */
-    const idx = lookup.map((_, i) => i);
-    const rk = lookup.map((r) => tnNorm(r.restaurant));
-    const dk = lookup.map((r) => tnNorm(r.dish));
-    const [here, near] = await Promise.all([
-      sql`
-        SELECT q.i, t.s, t.description, t.dkey, similarity(t.dkey, q.dkey) AS sim
-        FROM unnest(${idx}::int[], ${rk}::text[], ${dk}::text[]) AS q(i, rkey, dkey)
-        JOIN try_next_pool t ON t.rkey = q.rkey`,
-      sql`
-        SELECT q.i, x.s, x.sim
-        FROM unnest(${idx}::int[], ${dk}::text[]) AS q(i, dkey)
-        CROSS JOIN LATERAL (
-          SELECT t.s, similarity(t.dkey, q.dkey) AS sim FROM try_next_pool t
-          WHERE t.dkey % q.dkey ORDER BY sim DESC, t.id LIMIT 6
-        ) x`.catch(() => []),
-    ]);
-    const vec = (x: unknown) => (x as unknown[]).map(Number);
-    const avg = (vs: number[][]) => vs[0].map((_, k) => vs.reduce((s, v) => s + v[k], 0) / vs.length);
-    const group = (rows: Record<string, unknown>[]) => {
-      const m = new Map<number, { s: number[]; sim: number; d: string; k: string }[]>();
-      for (const x of rows) {
-        const s = vec(x.s);
-        if (s.length !== 41) continue;
-        const l = m.get(Number(x.i)) ?? [];
-        l.push({ s, sim: Number(x.sim), d: typeof x.description === "string" ? x.description.trim() : "", k: typeof x.dkey === "string" ? x.dkey : "" });
-        m.set(Number(x.i), l);
-      }
-      return m;
-    };
-    const hereBy = group(here as Record<string, unknown>[]);
-    const nearBy = group(near as Record<string, unknown>[]);
+    const res = await tnResolve(lookup);
     lookup.forEach((r, i) => {
-      const h = (hereBy.get(i) ?? []).sort((x, y) => y.sim - x.sim);
-      const n = (nearBy.get(i) ?? []).sort((x, y) => y.sim - x.sim);
-      let s: number[] | null = null;
-      /* A post named by its menu number ("#13", "No. 13", "13 pho tai") means that restaurant's item 13,
-         which menus write as "P13. RARE STEAK…", "13. …" or "#13 …". Its name looks nothing like "13" to
-         the similarity match, and the city-wide step then borrowed some other restaurant's "13" (a pho
-         scored as a chicken curry, 2026-12-07). So: match the number on this menu first, and never take a
-         bare number's flavors from another restaurant. */
-      const num = tnMenuNumber(dk[i]);
-      const coded = num ? h.filter((x) => tnMenuNumber(x.k, true)?.n === num.n) : [];
-      if (num && coded.length > 0) {
-        const best = num.rest ? Math.max(...coded.map((x) => x.sim)) : 0;
-        const pick = num.rest ? coded.filter((x) => x.sim >= best - 0.1) : coded;
-        s = avg(pick.map((x) => x.s));
-        if (pick[0].d) reads.set(`${r.restaurant}|${r.dish}`, pick[0].d);
-      }
-      else if (num && !num.rest) { if (h.length > 0) s = avg(h.map((x) => x.s)); }
-      else if (h[0] && h[0].sim >= 0.4) {
-        s = h[0].s;
-        if (h[0].d) reads.set(`${r.restaurant}|${r.dish}`, h[0].d);
-      }
-      else if (n[0] && n[0].sim >= 0.5) s = avg(n.filter((x) => x.sim >= n[0].sim - 0.1).map((x) => x.s));
-      else if (h.length > 0) s = avg(h.map((x) => x.s));
-      if (s) plates.push({ restaurant: r.restaurant, dish: r.dish, rating: r.rating, s });
-      else beenKeys.push(tnNorm(r.restaurant));
+      const x = res[i];
+      if (x.s) {
+        plates.push({ restaurant: r.restaurant, dish: r.dish, rating: r.rating, s: x.s });
+        if (x.read) reads.set(`${r.restaurant}|${r.dish}`, x.read);
+      } else beenKeys.push(tnNorm(r.restaurant));
     });
   }
   return { plates, beenKeys, reads };
+}
+
+export type PostFlavors = {
+  bars: { key: string; label: string; v: number }[];
+  unknown: boolean;
+  source: "user" | "menu" | "name" | "none";
+};
+
+/** One post's flavor bars exactly as the wheel reads it (see tnResolve). Null when the post has no named dish. */
+export async function getPostFlavors(postId: string): Promise<PostFlavors | null> {
+  try {
+    const rows = await sql`
+      SELECT p.user_id, p.restaurant, p.restaurant_id, p.dish_name FROM posts p WHERE p.id = ${postId}`;
+    const p = rows[0];
+    if (!p || !String(p.restaurant ?? "").trim() || !String(p.dish_name ?? "").trim()) return null;
+    const r: TnRated = { id: postId, restaurant: String(p.restaurant).trim(), dish: String(p.dish_name).trim(), rating: null, restaurantId: (p.restaurant_id as string | null) ?? null };
+    let x: TnResolved = { s: null, source: "none", unknown: false };
+    const own = TRY_NEXT_DATA[String(p.user_id)];
+    const m = own?.plates.find((q) => tnNorm(q.restaurant) === tnNorm(r.restaurant) && tnNorm(q.dish) === tnNorm(r.dish));
+    const notes = await tnNotesFor([postId]);
+    if (notes.has(postId)) x = { s: notes.get(postId)!, source: "user", unknown: false };
+    else if (m) x = { s: m.s, source: "menu", unknown: false };
+    else x = (await tnResolve([r]))[0];
+    if (!x.s) return { bars: [], unknown: false, source: "none" };
+    const bars = TN_AX.map((k, a) => ({ key: k, label: TN_LABEL[k], v: Math.min(10, Math.round(x.s![a])) }))
+      .filter((b) => b.v > 0)
+      .sort((a, b) => b.v - a.v)
+      .slice(0, 8);
+    return { bars, unknown: x.unknown, source: x.source };
+  } catch {
+    return null;
+  }
 }
 
 /**
@@ -6273,9 +6711,14 @@ export async function getTryNextFor(
     const own = TRY_NEXT_DATA[userId];
     const rated = tnRated(posts);
     if (rated.length === 0) return null;
-    const fb = own?.feedback ?? {};
+    const fb: TryNextFeedback = { ...(own?.feedback ?? {}) };
+    /* Looks good / Not for me taps. Only keys that have entries are added, so everyone without reactions keeps their old signature. */
+    const rx = await tnReactionsFor(userId);
+    if (rx.wanted.length) fb.wanted = rx.wanted;
+    if (rx.passed.length) fb.passed = rx.passed;
+    const notes = await tnNotesFor(rated.map((r) => r.id).filter((x): x is string => !!x));
     const sig = createHash("sha1")
-      .update(TRY_NEXT_VERSION + JSON.stringify([rated.map((r) => [tnNorm(r.restaurant), tnNorm(r.dish), r.rating]), fb]))
+      .update(TRY_NEXT_VERSION + JSON.stringify([rated.map((r) => [tnNorm(r.restaurant), tnNorm(r.dish), r.rating]), fb]) + (notes.size ? JSON.stringify([...notes]) : ""))
       .digest("hex");
     try {
       const hit = await sql`SELECT sig, next FROM try_next_cache WHERE user_id = ${userId}`;
@@ -6290,7 +6733,7 @@ export async function getTryNextFor(
     if (plates.length === 0) return null;
 
     /* The dishes feedback names, whether or not they are eligible picks. */
-    const fbKeys = [fb.liked, fb.okay, fb.disliked, fb.seen]
+    const fbKeys = [fb.liked, fb.okay, fb.disliked, fb.seen, fb.wanted, fb.passed]
       .flatMap((l) => l ?? [])
       .map((e) => {
         const [dish, spot] = e.split(" @ ");
@@ -6357,6 +6800,141 @@ export async function getTryNextFor(
   } catch {
     return null;
   }
+}
+
+// ---------------------------------------------------------------------------
+// Saved + Try next reactions (2026-12-08, For me users only; SPEC probe/for-me/must-try/SPEC.md).
+// Tables: try_next_reactions, saved_restaurants (scripts/migrate.mjs). Feed posts reuse post_saves.
+// Everything here is keyed by the session's own user id and never reachable with someone else's.
+// ---------------------------------------------------------------------------
+
+/** "dish @ spot" strings the Try next ranking reads, from the person's live reactions. */
+async function tnReactionsFor(userId: string): Promise<{ wanted: string[]; passed: string[] }> {
+  const out = { wanted: [] as string[], passed: [] as string[] };
+  if (!isForMeUser(userId)) return out;
+  try {
+    const rows = await sql`
+      SELECT r.reaction, t.dish, t.restaurant
+        FROM try_next_reactions r JOIN try_next_pool t ON t.id = r.pool_id
+       WHERE r.user_id = ${userId} AND r.removed_at IS NULL`;
+    for (const r of rows) {
+      const e = `${String(r.dish).replace(/ @ /g, " ")} @ ${String(r.restaurant).replace(/ @ /g, " ")}`;
+      (r.reaction === "want" ? out.wanted : out.passed).push(e);
+    }
+  } catch {
+    /* table not migrated yet: no reactions */
+  }
+  /* Sorted so the cache signature does not depend on row order. */
+  out.wanted.sort();
+  out.passed.sort();
+  return out;
+}
+
+export type SavedCard = { flavors: string[]; from: [string, string] | null; restaurantId: string | null };
+
+/** The pool dish a Try next card names, or null. */
+async function tnPoolIdFor(dish: string, spot: string): Promise<number | null> {
+  const rows = await sql`SELECT id FROM try_next_pool WHERE dkey = ${tnNorm(dish)} AND rkey = ${tnNorm(spot)} ORDER BY id LIMIT 1`;
+  return rows[0] ? Number(rows[0].id) : null;
+}
+
+/**
+ * Records, replaces or undoes a reaction to a Try next card. "want" is Looks good (needs the card to
+ * draw the Saved tile from), "pass" is Not for me, "clear" undoes either. False when the dish is not in the pool.
+ */
+export async function setTryNextReaction(
+  userId: string,
+  dish: string,
+  spot: string,
+  reaction: "want" | "pass" | "clear",
+  card: SavedCard | null,
+): Promise<boolean> {
+  const poolId = await tnPoolIdFor(dish, spot);
+  if (poolId == null) return false;
+  if (reaction === "clear") {
+    await sql`UPDATE try_next_reactions SET removed_at = now() WHERE user_id = ${userId} AND pool_id = ${poolId}`;
+    return true;
+  }
+  await sql`
+    INSERT INTO try_next_reactions (user_id, pool_id, reaction, card, created_at, removed_at)
+    VALUES (${userId}, ${poolId}, ${reaction}, ${reaction === "want" && card ? JSON.stringify(card) : null}::jsonb, now(), NULL)
+    ON CONFLICT (user_id, pool_id) DO UPDATE
+      SET reaction = EXCLUDED.reaction, card = EXCLUDED.card, created_at = now(), removed_at = NULL`;
+  return true;
+}
+
+/** Saves or unsaves a listed restaurant for the person. False when no such restaurant. */
+export async function setRestaurantSaved(userId: string, restaurantId: string, saved: boolean): Promise<boolean> {
+  if (!saved) {
+    await sql`DELETE FROM saved_restaurants WHERE user_id = ${userId} AND restaurant_id = ${restaurantId}`;
+    return true;
+  }
+  const ok = await sql`SELECT 1 FROM restaurants WHERE id = ${restaurantId} AND listed`;
+  if (ok.length === 0) return false;
+  await sql`INSERT INTO saved_restaurants (user_id, restaurant_id) VALUES (${userId}, ${restaurantId}) ON CONFLICT DO NOTHING`;
+  return true;
+}
+
+/** Ids only: the cheap read the restaurant page's bookmark uses. */
+export async function getSavedRestaurantIds(userId: string): Promise<string[]> {
+  try {
+    const rows = await sql`SELECT restaurant_id FROM saved_restaurants WHERE user_id = ${userId}`;
+    return rows.map((r) => r.restaurant_id as string);
+  } catch {
+    return [];
+  }
+}
+
+export type SavedListItem =
+  | { kind: "post"; at: string; post: Post; by: string; restaurantId: string | null }
+  | { kind: "dish"; at: string; dish: string; spot: string; flavors: string[]; from: [string, string] | null; restaurantId: string | null }
+  | { kind: "spot"; at: string; id: string; name: string; area: string; cuisine: string; lat: number | null; lng: number | null; percent: number | null };
+
+/** Everything the person saved, newest first. Posts have no save time, so they sit at the post's own date. */
+export async function getSavedFor(userId: string): Promise<SavedListItem[]> {
+  const [blocked, postRows, dishRows, spotRows] = await Promise.all([
+    getBlockedEitherWayIds(userId).catch(() => [] as string[]),
+    sql.query(
+      `${POST_SELECT} WHERE p.meal_id IS NULL AND p.id IN (SELECT post_id FROM post_saves WHERE user_id = $1) ORDER BY p.created_at DESC LIMIT 200`,
+      [userId],
+    ),
+    sql`SELECT r.card, r.created_at, t.dish, t.restaurant FROM try_next_reactions r JOIN try_next_pool t ON t.id = r.pool_id
+         WHERE r.user_id = ${userId} AND r.reaction = 'want' AND r.removed_at IS NULL ORDER BY r.created_at DESC LIMIT 200`.catch(() => []),
+    sql`SELECT s.created_at, x.id, x.name, x.cuisine, x.neighborhood, x.lat, x.lng
+          FROM saved_restaurants s JOIN restaurants x ON x.id = s.restaurant_id
+         WHERE s.user_id = ${userId} AND x.listed ORDER BY s.created_at DESC LIMIT 200`.catch(() => []),
+  ]);
+  const items: SavedListItem[] = [];
+  const hidden = new Set(blocked);
+  const posts = (await hydratePosts(postRows, userId)).filter((p) => !hidden.has(p.userId));
+  for (const p of posts) items.push({ kind: "post", at: p.createdAt, post: p, by: p.authorName, restaurantId: p.restaurantId ?? null });
+  for (const r of dishRows) {
+    const c = (r.card ?? {}) as Partial<SavedCard>;
+    items.push({
+      kind: "dish",
+      at: new Date(r.created_at as string).toISOString(),
+      dish: String(r.dish),
+      spot: String(r.restaurant),
+      flavors: Array.isArray(c.flavors) ? c.flavors.slice(0, 2).map(String) : [],
+      from: Array.isArray(c.from) && c.from.length === 2 ? [String(c.from[0]), String(c.from[1])] : null,
+      restaurantId: typeof c.restaurantId === "string" ? c.restaurantId : null,
+    });
+  }
+  const scores = await Promise.all(spotRows.map((r) => getRestaurantPlateScore(r.id as string).catch(() => null)));
+  spotRows.forEach((r, i) =>
+    items.push({
+      kind: "spot",
+      at: new Date(r.created_at as string).toISOString(),
+      id: r.id as string,
+      name: r.name as string,
+      area: (r.neighborhood as string | null) ?? "",
+      cuisine: (r.cuisine as string | null) ?? "",
+      lat: r.lat == null ? null : Number(r.lat),
+      lng: r.lng == null ? null : Number(r.lng),
+      percent: scores[i]?.percent ?? null,
+    }),
+  );
+  return items.sort((a, b) => b.at.localeCompare(a.at));
 }
 
 // ---------------------------------------------------------------------------

@@ -40,7 +40,6 @@ import { useNearby, NEARBY_RADIUS_MI, milesBetween } from "@/lib/nearby";
 import { formatMiles } from "@/lib/geo";
 import { havasuLast, isHavasu } from "@/lib/havasu";
 import { FeedSearchField } from "@/components/feed/FeedSearchField";
-import { searchFeed } from "@/lib/feedFilters";
 import { QUERY_PARAM } from "@/lib/discoverFilters";
 
 const RestaurantMap = dynamic(
@@ -147,8 +146,18 @@ function FeedPageInner() {
   /* The sort rides only the Discover tab. The map reads the same endpoint but
      is not a list you scroll, so re-ranking its bubbles under a control it
      doesn't show would change what's on screen for no visible reason. */
-  const endpoint =
-    navKey === "saved"
+  /* The search term, from the URL. With one set, the list comes from the
+     server search route (every post, ranked) scoped to the tab you are on. */
+  const query = searchParams.get(QUERY_PARAM)?.trim() ?? "";
+  const searching = query.length > 0 && (tab !== "map" || navKey === "saved");
+  const searchScope = navKey === "saved" ? "saved" : tab === "friends" ? "friends" : "discover";
+  /* The sort switch only shows on Discover, so only that scope's search
+     carries it; friends and saved search in the default (new) order. */
+  const searchUrl = (next: FeedSort) =>
+    `/api/posts/search?scope=${searchScope}&q=${encodeURIComponent(query)}${searchScope === "discover" ? `&sort=${next}` : ""}`;
+  const endpoint = searching
+    ? searchUrl(sort)
+    : navKey === "saved"
       ? "/api/posts?mine=1"
       : tab === "friends" || (tab === "map" && mapSource === "friends")
         ? "/api/posts/friends"
@@ -158,7 +167,6 @@ function FeedPageInner() {
 
   const {
     posts,
-    places,
     loadError,
     offline,
     banner,
@@ -182,7 +190,13 @@ function FeedPageInner() {
     // Only Discover with the Nearby filter on ever carries a position, and
     // only once one has been fixed — see NearbyFeedGate for what covers the
     // gap before that.
-    coords: tab === "discover" && nearbyOn && nearby.state === "ready" ? nearby.coords : null,
+    coords:
+      (!searching || searchScope === "discover") &&
+      tab === "discover" &&
+      nearbyOn &&
+      nearby.state === "ready"
+        ? nearby.coords
+        : null,
   });
 
   /*
@@ -464,8 +478,6 @@ function FeedPageInner() {
    * what a term is matched against, which is deliberately more than Discover's
    * search covers.
    */
-  const query = searchParams.get(QUERY_PARAM)?.trim() ?? "";
-
   const search = useCallback(
     (next: string) => {
       const params = new URLSearchParams(window.location.search);
@@ -479,18 +491,19 @@ function FeedPageInner() {
   );
 
   const visiblePosts = useMemo(
-    () => havasuLast(searchFeed(scopedPosts, places, query), isHavasu),
-    [scopedPosts, places, query],
+    () => havasuLast(scopedPosts, isHavasu),
+    [scopedPosts],
   );
   /* Cards FLIP to their new places when the sort changes — see useFlip. The
      old list stays up (inert) while the new order loads, in place of a skeleton. */
   const { containerRef: flipRef, begin: beginSortFlip, held: flipHeld } = useFlip({ posts, shown: visiblePosts, endpoint });
   const handleSortChange = useCallback(
     (next: FeedSort) => {
-      beginSortFlip(`/api/posts/discover?sort=${next}`);
+      beginSortFlip(searching ? searchUrl(next) : `/api/posts/discover?sort=${next}`);
       setSort(next);
     },
-    [beginSortFlip],
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [beginSortFlip, searching, searchScope, query],
   );
   const listPosts = posts === null && flipHeld ? flipHeld : visiblePosts;
   /** A term is on and it is hiding plates — what the "2 of 30" line reports. */
@@ -610,9 +623,12 @@ function FeedPageInner() {
                 <span className="font-medium text-zinc-900">&ldquo;{query}&rdquo;</span>
               </p>
               <div className="flex shrink-0 items-baseline gap-3">
-                <p role="status" className="mono-label tabular-nums text-zinc-500">
-                  {visiblePosts.length} of {scopedPosts.length}
-                </p>
+                {/* No count while the Nearby gate is up: nothing was searched yet. */}
+                {!showNearbyGate && (
+                  <p role="status" className="mono-label tabular-nums text-zinc-500">
+                    {visiblePosts.length} {visiblePosts.length === 1 ? "result" : "results"}
+                  </p>
+                )}
                 {/* Quiet underlined text, the rank this app gives the way out of
                     a choice — not something competing with the plates. */}
                 <button
@@ -755,10 +771,12 @@ function FeedPageInner() {
               <div className="rounded-2xl bg-white px-6 py-12 text-center">
                 <p className="font-display text-base font-semibold text-zinc-900">
                   No plates match &ldquo;{query}&rdquo;
+                  {tab === "discover" && nearbyOn && searchScope === "discover"
+                    ? ` within ${NEARBY_RADIUS_MI} mi`
+                    : ""}
                 </p>
                 <p className="mx-auto mt-1 max-w-xs text-sm text-zinc-500">
-                  Search covers captions, dishes, restaurants, cuisines and the comments
-                  on a plate. A shorter term will reach more of them.
+                  Try a shorter term, or just one word of it.
                 </p>
                 <button
                   type="button"

@@ -16,18 +16,23 @@ import type { FlavorWheel } from "@/lib/flavorWheelSnapshots";
  */
 
 /** Bump when the formula (here or in the pool table) changes; it is part of the cache signature. */
-export const TRY_NEXT_VERSION = "tn4";
+export const TRY_NEXT_VERSION = "tn10";
 
-export const AX = "spicy,sweet,sour,salty,bitter,smoky,rich,crispy,meat,redmeat,poultry,seafood,rawfish,offal,sweetheat,dessert,citrus,funky,allium,cheese,lowslow,braised,brothy,warmspice,herbs,carbs,drinks,brunch,creamy,charred,fresh,fried,buttery,nutty,pickled,premium,fruity,greens,noodles,bread,cured".split(",");
-export const LABEL: Record<string, string> = { spicy: "Spicy", sweet: "Sweet", sour: "Sour", salty: "Salty", bitter: "Bitter", smoky: "Smoky", rich: "Rich", crispy: "Crispy", meat: "Meat", redmeat: "Red meat", poultry: "Poultry", seafood: "Seafood", rawfish: "Raw fish", offal: "Offal", sweetheat: "Sweet heat", dessert: "Dessert", citrus: "Citrus", funky: "Fermented", allium: "Garlic, onion", cheese: "Cheese", lowslow: "Low and slow", braised: "Braised", brothy: "Brothy", warmspice: "Warm spice", herbs: "Herbs", carbs: "Carbs", drinks: "Drinks", brunch: "Brunch", creamy: "Creamy", charred: "Charred", fresh: "Fresh, light", fried: "Fried", buttery: "Buttery", nutty: "Nutty", pickled: "Pickled, tangy", premium: "Premium", fruity: "Fruity", greens: "Greens", noodles: "Pasta, noodles", bread: "Bread, dough", cured: "Cured" };
+export const AX = "spicy,sweet,sour,pasta,bitter,smoky,rich,crispy,meat,redmeat,poultry,seafood,rawfish,offal,sweetheat,dessert,citrus,funky,allium,cheese,lowslow,braised,brothy,warmspice,herbs,carbs,drinks,brunch,creamy,charred,fresh,fried,buttery,nutty,pickled,premium,fruity,greens,noodles,bread,cured".split(",");
+export const LABEL: Record<string, string> = { spicy: "Spicy", sweet: "Sweet", sour: "Sour", pasta: "Pasta", bitter: "Bitter", smoky: "Smoky", rich: "Rich", crispy: "Crispy", meat: "Meat", redmeat: "Red meat", poultry: "Poultry", seafood: "Seafood", rawfish: "Raw fish", offal: "Offal", sweetheat: "Sweet heat", dessert: "Dessert", citrus: "Citrus", funky: "Fermented", allium: "Garlic, onion", cheese: "Cheese", lowslow: "Low and slow", braised: "Braised", brothy: "Brothy", warmspice: "Warm spice", herbs: "Herbs", carbs: "Carbs", drinks: "Drinks", brunch: "Brunch", creamy: "Creamy", charred: "Charred", fresh: "Fresh, light", fried: "Fried", buttery: "Buttery", nutty: "Nutty", pickled: "Pickled, tangy", premium: "Premium", fruity: "Fruity", greens: "Greens", noodles: "Noodles", bread: "Bread, dough", cured: "Cured" };
 
 const DI = AX.indexOf("drinks");
-const MI = AX.indexOf("meat");
 const DSI = AX.indexOf("dessert");
-/** Salty was never scored in the whole-database run (constant fill), so with that pool it sits out. */
-const SALT = AX.indexOf("salty");
+/* Pasta sits in the slot Salty used to hold. Salty was never scored, so the slot was free, and the stored
+   vectors keep their length. Pasta and Noodles were one flavor until 2026-12-11 (lib/noodleSplit.ts). */
 const DK = new Set(["drinks", "sweet", "bitter", "citrus", "fruity"]);
-const isDr = (s: number[]) => s[DI] >= 7;
+export const isDr = (s: number[]) => s[DI] >= 7;
+/**
+ * How much a drink counts toward Sweet, Bitter, Citrus and Fruity on the wheel. At full weight a few
+ * matchas, a beer and a boba put Bitter second for someone with no bitter food at all (Calvin,
+ * 2026-12-11: "drinks should count for way less").
+ */
+const DRINK_W = 0.5;
 
 /**
  * No flavor counts past this on the dish scale. A rare flavor has a tiny spread across the pool, so a
@@ -41,10 +46,16 @@ const capz = (x: number) => Math.max(-ZCAP, Math.min(ZCAP, x));
  * 3 meatless main. This replaced the on/off drink and meat gates, which hid whole kinds.
  */
 const KIND_DEFAULT = [0, 0, 0.61, 0.39], KIND_PRIOR = 3;
-const kindOf = (s: number[]) => (isDr(s) ? 0 : s[DSI] >= 5 ? 1 : s[MI] >= 5 ? 2 : 3);
+/* A main is a meat main when it has any animal in it at all, not when Meat alone is high (Calvin,
+   2026-12-07: "if it has meat it should score for meat"). The scorer gave Meat 2-4 to 293 dishes with
+   Poultry 6-9 (turkey chorizo, shawarma hash), and 3,163 meatless-lane dishes had an animal score of 1-4
+   (sausage gravy, bacon wedge, chicken strips, fish flakes). Seafood and Cured (bacon, prosciutto) count, so
+   someone who eats no meat is never shown shrimp or bacon as "meatless". */
+const ANIMAL = ["meat", "redmeat", "poultry", "seafood", "rawfish", "offal", "cured"].map((x) => AX.indexOf(x));
+const kindOf = (s: number[]) => (isDr(s) ? 0 : s[DSI] >= 5 ? 1 : ANIMAL.some((a) => s[a] > 0) ? 2 : 3);
 /** The same kinds in SQL; -1 is a part-drink dish (drink z of 1 or more, not a drink), which is never shown. */
 export const kindSql = (t = "t") =>
-  `CASE WHEN ${t}.s[${DI + 1}] >= 7 THEN 0 WHEN ${t}.z${DI} >= 1 THEN -1 WHEN ${t}.s[${DSI + 1}] >= 5 THEN 1 WHEN ${t}.s[${MI + 1}] >= 5 THEN 2 ELSE 3 END`;
+  `CASE WHEN ${t}.s[${DI + 1}] >= 7 THEN 0 WHEN ${t}.z${DI} >= 1 THEN -1 WHEN ${t}.s[${DSI + 1}] >= 5 THEN 1 WHEN GREATEST(${ANIMAL.map((a) => `${t}.s[${a + 1}]`).join(", ")}) > 0 THEN 2 ELSE 3 END`;
 /** How many of `n` cards each kind gets: the weight of the plates the person rated well, pulled toward a default split. */
 export function slotsFor(rows: readonly (TryNextPlate & { e: number })[], n: number, needMeat: boolean): number[] {
   const liked = [0, 0, 0, 0], count = [0, 0, 0, 0];
@@ -72,6 +83,10 @@ export type TryNextFeedback = {
   okay?: string[];
   disliked?: string[];
   seen?: string[];
+  /** "Looks good" taps (try_next_reactions): interest, weaker than having eaten it. */
+  wanted?: string[];
+  /** "Not for me" taps: never comes back, and counts against its flavors. */
+  passed?: string[];
   reasons?: Record<string, string[]>;
   niche?: boolean;
   avoid?: string[];
@@ -114,6 +129,8 @@ const key = (dish: string, spot: string) => norm(dish) + "@" + norm(spot);
 const mean = (v: number[]) => v.reduce((s, x) => s + x, 0) / v.length;
 
 const LR = 0.04;
+/** Try next reaction weights, on the scale of liked 1 / okay 0.5 / disliked -1. */
+const WANT_W = 0.4, PASS_W = -0.6;
 const NTOPC = 3000;
 const VEC = 1, REP = 3, HISTL = 1, FMT = 1, KNOWNW = 0.75;
 
@@ -125,17 +142,19 @@ export function wheelOf(plates: TryNextPlate[], wc: WheelConsts): { rows: WheelR
   const clip = (z: number) => Math.max(-2.5, Math.min(2.5, z)), c3 = (z: number) => Math.max(-3, Math.min(3, z));
   const z1 = (s: number[], a: number) => clip((cv(s[a], a) - wc.mu[a]) / wc.sd[a]);
   const z2 = (s: number[], a: number) => c3((z1(s, a) - wc.m1[a]) / wc.s1[a]);
-  const ZF = (s: number[], a: number) => (isDr(s) && !DK.has(AX[a]) ? 0 : z2(s, a) - wc.m2[a]);
+  /* A drink counts DRINK_W on the flavors it shares with food, and in full only on Drinks itself. */
+  const dw = (s: number[], a: number) => (!isDr(s) || a === DI ? 1 : DK.has(AX[a]) ? DRINK_W : 0);
+  const ZF = (s: number[], a: number) => dw(s, a) * (z2(s, a) - wc.m2[a]);
   const rows: WheelRow[] = plates.map((m) => {
     const R = m.adj !== undefined && m.adj !== null ? m.adj : m.rating;
     const w = R == null ? 0.8 : R >= 94 ? Math.min(1.5, 1.3 + ((R - 94) / 2) * 0.2) : R >= 80 ? 1 + ((R - 80) / 14) * 0.3 : R >= 70 ? 0.7 + ((R - 70) / 10) * 0.3 : R >= 60 ? 0.4 + ((R - 60) / 10) * 0.3 : Math.max(-1, -(60 - R) / 20);
     return { ...m, e: w * (m.dish.trim() ? 1 : 0.5) };
   });
   const sumAbs = rows.reduce((s, x) => s + Math.abs(x.e), 0), K = (5 * sumAbs) / rows.length, den = sumAbs + K;
-  const res: [string, number, number][] = AX.filter((x) => x !== "salty").map((id) => {
+  const res: [string, number, number][] = AX.map((id) => {
     const k = AX.indexOf(id);
     const nu = rows.reduce((s, x) => s + x.e * ZF(x.s, k), 0) / den;
-    const e2 = rows.filter((x) => DK.has(id) || !isDr(x.s)).reduce((s, x) => s + x.e * x.e, 0);
+    const e2 = rows.reduce((s, x) => s + Math.pow(x.e * dw(x.s, k), 2), 0);
     return [LABEL[id], +nu.toFixed(2), +((nu * den) / Math.sqrt(e2 * wc.v2[k])).toFixed(2)];
   });
   return { rows, res };
@@ -180,7 +199,7 @@ export function prepTryNext(
   const byKey = new Map<string, PoolRow>();
   for (const c of [...lookup].sort((a, b) => a.id - b.id)) byKey.set(c.dkey + "@" + c.rkey, c);
   const gone = new Set<string>();
-  const lists: [string[] | undefined, number][] = [[FB.liked, 1], [FB.okay, 0.5], [FB.disliked, -1], [FB.seen, 0]];
+  const lists: [string[] | undefined, number][] = [[FB.liked, 1], [FB.okay, 0.5], [FB.disliked, -1], [FB.seen, 0], [FB.wanted, WANT_W], [FB.passed, PASS_W]];
   for (const [list, sign] of lists) for (const e of list || []) {
     const [dish, spot] = e.split(" @ "), k = key(dish, spot || ""); gone.add(k);
     const c = byKey.get(k); if (!c) continue;
@@ -188,7 +207,7 @@ export function prepTryNext(
   }
   const mains = rows.filter((r) => !isDr(r.s) && !(r.s[DSI] >= 5));
   const fbMeat = (FB.disliked || []).map((e) => byKey.get(key(e.split(" @ ")[0], e.split(" @ ")[1] ?? ""))).filter((x): x is PoolRow => !!x);
-  const meatYes = mains.filter((r) => r.s[MI] >= 5).length + fbMeat.filter((c) => !c.meat).length;
+  const meatYes = mains.filter((r) => ANIMAL.some((a) => r.s[a] > 0)).length + fbMeat.filter((c) => !c.meat).length;
   const meatShare = meatYes / Math.max(1, mains.length + fbMeat.length);
   const meatMode = meatShare >= 0.8 ? "yes" : meatShare <= 0.2 ? "no" : "any";
   const why = Object.values(FB.reasons || {}).flat();
@@ -220,7 +239,7 @@ export function rankTryNext(input: TryNextInput): FlavorWheel["next"] {
     .filter((d) => !P.gone.has(d.dkey + "@" + d.rkey) && !(niche && d.bigchain) && !avoidR.some((a) => d.rkey.includes(a)) && !turnOff(d.s) && !P.been.has(d.rkey) && (isDr(d.s) || d.z[DI] < 1))
     .map((d) => {
       const z = d.z, zc = z.map(capz);
-      const hits = profKeys.filter((k) => k !== SALT && prof[k] > 0 && d.s[k] >= 5).sort((a, b) => prof[b] * zc[b] - prof[a] * zc[a]);
+      const hits = profKeys.filter((k) => prof[k] > 0 && d.s[k] >= 5).sort((a, b) => prof[b] * zc[b] - prof[a] * zc[a]);
       const raw = profKeys.reduce((t, k) => t + prof[k] * zc[k], 0);
       return { d, z, hits, raw, fit: raw };
     })
@@ -229,7 +248,7 @@ export function rankTryNext(input: TryNextInput): FlavorWheel["next"] {
 
   // Format preference, learned from feedback.
   const fmtW = new Map<string, number[]>();
-  for (const [list, w] of [[FB.liked, 1], [FB.okay, 0.5], [FB.disliked, -1]] as [string[] | undefined, number][]) for (const e of list || []) {
+  for (const [list, w] of [[FB.liked, 1], [FB.okay, 0.5], [FB.disliked, -1], [FB.wanted, WANT_W], [FB.passed, PASS_W]] as [string[] | undefined, number][]) for (const e of list || []) {
     const [dish, spot] = e.split(" @ "), x = P.byKey.get(key(dish, spot || "")); if (!x) continue;
     (fmtW.get(x.fmt) || fmtW.set(x.fmt, []).get(x.fmt)!).push(w);
   }
@@ -248,7 +267,7 @@ export function rankTryNext(input: TryNextInput): FlavorWheel["next"] {
     for (const r of top) if (r.d.known) r.fit -= KNOWNW * fm;
     for (const r of top) if (P.avoidWords.some((w) => new RegExp("(^|[^a-z])" + w + "([^a-z]|$)", "i").test(r.d.dish + " " + (r.d.description || "")))) r.fit -= fm;
     /* Variety: every dish already shown and every pick placed above pulls down dishes with a similar makeup. */
-    const shownU = ([[FB.liked, HISTL], [FB.okay, 1], [FB.disliked, 1], [FB.seen, 1]] as [string[] | undefined, number][])
+    const shownU = ([[FB.liked, HISTL], [FB.okay, 1], [FB.disliked, 1], [FB.seen, 1], [FB.wanted, 1], [FB.passed, 1]] as [string[] | undefined, number][])
       .flatMap(([l, w]) => (l || []).map((e) => { const [dish, spot] = e.split(" @ "); return P.byKey.get(key(dish, spot || "")); }).filter((x): x is PoolRow => !!x).map((x) => [unit(x.z), w] as [number[], number]));
     for (const r of top) { r.u = unit(r.z); r.sim = Math.max(0, ...shownU.map(([v, w]) => w * dot(r.u as number[], v))); }
     const out: Cand[] = [], pool = top.slice();

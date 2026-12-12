@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useRouter } from "next/navigation";
+import { ProfileTabs, SavedGrid, useProfileSaved, type ProfileTab } from "@/components/ProfileSaved";
 import { UPVOTE_MILESTONES } from "@/lib/points";
 import { PLATES_KEPT, ShowAllToggle, useFoldedList } from "@/components/ShowAllToggle";
 import { ChatIcon, VoteArrowUpIcon } from "@/components/icons";
@@ -1039,6 +1041,10 @@ export function ProfileShelves({
   const openPost = openId ? posts.find((p) => p.id === openId) ?? null : null;
 
   const archive = useFoldedList(all, PLATES_KEPT);
+  /* Dev-preview only: null outside a ProfileSavedContext provider. */
+  const savedCtx = useProfileSaved();
+  const router = useRouter();
+  const [profileTab, setProfileTab] = useState<ProfileTab>(savedCtx?.initial ?? "posts");
 
   const open = (post: ShelfPost) => {
     setOpenId(post.id);
@@ -1079,9 +1085,20 @@ export function ProfileShelves({
               in globals.css and hard-sets `font-weight: 500`, so a
               `font-semibold` here would be silently dropped (AGENTS.md). The
               step up is colour and spacing, which is all that is on offer. */}
-          <p className="mono-label mb-2.5 text-zinc-900">
-            {`All posts · ${all.length}`}
-          </p>
+          {savedCtx ? (
+            <ProfileTabs tab={profileTab} onChange={setProfileTab} posts={all.length} saved={savedCtx.items.length} />
+          ) : (
+            <p className="mono-label mb-2.5 text-zinc-900">
+              {`All posts · ${all.length}`}
+            </p>
+          )}
+          {savedCtx && profileTab === "saved" ? (
+            <SavedGrid
+              items={savedCtx.items}
+              renderPost={(post, tone, href) => <PlateTile key={post.id} post={post} tone={tone} tab onOpen={() => { if (href) router.push(href); }} />}
+            />
+          ) : (
+            <>
           {/* The archive: the same tiles as the shelf, minus the news marks,
               and carrying the count and percent the shelf tiles trade for a
               disc. `cardMeta` is the single source for that string, so the
@@ -1111,6 +1128,8 @@ export function ProfileShelves({
               controls="profile-archive"
               moreLabel="See more"
             />
+          )}
+            </>
           )}
         </>
       )}

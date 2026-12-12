@@ -74,7 +74,7 @@ export const GROUP_FLAVORS: Record<Group, Record<string, number>> = {
   "Deep & savory": {
     Fermented: 1, Offal: 1, "Warm spice": 1,
     Bitter: 0.8, "Garlic, onion": 0.8, Brothy: 0.8, "World foods": 0.8,
-    "Pasta, noodles": 0.6,
+    "Pasta, noodles": 0.6, Pasta: 0.6, Noodles: 0.6,
   },
 };
 
@@ -83,7 +83,7 @@ const FAMILIES: readonly (readonly string[])[] = [
   ["Spicy", "Smoky", "Sweet heat", "Charred", "Warm spice"],
   ["Cheese", "Creamy", "Buttery", "Rich", "Nutty", "Premium"],
   ["Meat", "Cured", "Poultry", "Offal", "Red meat", "Low and slow", "Braised"],
-  ["Brunch", "Crispy", "Garlic, onion", "Pasta, noodles", "Bread, dough", "Carbs", "Fried", "Brothy", "World foods"],
+  ["Brunch", "Crispy", "Garlic, onion", "Pasta, noodles", "Pasta", "Noodles", "Bread, dough", "Carbs", "Fried", "Brothy", "World foods"],
   ["Bitter", "Herbs", "Fruity", "Pickled, tangy", "Greens", "Fresh, light", "Fermented", "Citrus", "Sour"],
   ["Raw fish", "Seafood"],
   ["Sweet", "Drinks", "Dessert"],

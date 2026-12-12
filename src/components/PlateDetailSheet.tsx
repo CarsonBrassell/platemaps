@@ -24,6 +24,7 @@ import { askForPushInContext } from "@/lib/pushClient";
 import type { ShelfPost } from "@/components/ProfileShelves";
 import { MealCollage, collagePlatesFor } from "@/components/feed/MealCollage";
 import { ShimmerImage } from "@/components/ShimmerImage";
+import { PostFlavors } from "@/components/feed/PostFlavors";
 import { UpvotersSheet } from "@/components/feed/UpvotersSheet";
 
 /**
@@ -936,7 +937,10 @@ export function PlateDetailSheet({
              of the grid tile's own button rather than a child of it — a menu
              popping out of an `overflow-hidden` frame gets cut off by it. */
           <div className="relative mb-3">
-            <div className="overflow-hidden rounded-xl">
+            <div className="relative overflow-hidden rounded-xl">
+              {/* "Flavors?" — bottom-left (Calvin, 2026-12-08); the options
+                  menu moved to the top-left to make room, hearts keep bottom-right. */}
+              <PostFlavors postId={post.id} mode="photo" />
               {post.courses?.length ? (
                 <MealCollage
                   plates={collagePlatesFor({ ...post, media: post.media ?? [] })}
@@ -971,8 +975,7 @@ export function PlateDetailSheet({
               <PostOptionsMenu
                 name={name}
                 onDelete={handleDelete}
-                wrapperClassName="absolute bottom-2 left-2 z-20"
-                openUp
+                wrapperClassName="absolute left-2 top-2 z-20"
               />
             )}
           </div>

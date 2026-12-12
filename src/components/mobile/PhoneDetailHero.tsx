@@ -1,5 +1,6 @@
 "use client";
 
+import { SaveRestaurantButton } from "@/components/SaveRestaurantButton";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import type { Restaurant } from "@/data/restaurantTypes";
@@ -125,6 +126,7 @@ export function PhoneDetailHero({
           </svg>
           Back
         </Link>
+        <SaveRestaurantButton restaurantId={restaurant.id} variant="chip" />
 
         {/* Yelp requires attribution wherever their photo appears. The chip
             marks the photo; the *link* back to the business lives in the

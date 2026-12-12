@@ -1,5 +1,6 @@
 "use client";
 
+import { SaveRestaurantButton } from "@/components/SaveRestaurantButton";
 import { useEffect, useMemo, useState } from "react";
 import { useQueryParams } from "@/lib/queryString";
 import type { Restaurant } from "@/data/restaurantTypes";
@@ -113,6 +114,7 @@ export function RestaurantDetail({
 
   return (
     <div className="flex flex-col gap-4">
+      <SaveRestaurantButton restaurantId={restaurant.id} variant="row" />
       <RestaurantHeader restaurant={restaurant} score={plateScore} />
 
       {/* The thread used to start below the full menu, which on a long menu put
