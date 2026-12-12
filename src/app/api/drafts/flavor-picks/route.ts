@@ -5,51 +5,64 @@ import { getCurrentUser } from "@/lib/session";
 import { sql } from "@/lib/sqlClient";
 
 /**
- * DRAFT (/drafts/discover-split): for each flavor asked for, a short list of restaurants whose dishes carry
- * that flavor, ordered by a seed of (local day, caller, flavor). The same person sees the same order all day
- * and a different one tomorrow. The client takes the first candidate not already used by another flavor.
+ * DRAFT (/drafts/discover-split): for each flavor asked for, restaurants whose dishes carry that flavor, in
+ * the order the client should try them. Two lists per flavor:
+ *   `ids`      places WITH a photo (the draft passes the ids it has photos for in `photo`), widening the
+ *              search from 10 to 25 to 50 miles; each ring is ordered by a seed of (local day, caller, flavor),
+ *              so the order is stable all day and different tomorrow. `miles` says which ring each came from.
+ *   `fallback` the best no-photo matches within 10 miles, same seed, used only when no photo place is left.
  *
  * Flavor data is `try_next_pool`, the per-dish flavor z-scores the Try next cards are built from; `zN` is the
- * column for `AX[N]`. Read-only, takes no user id (the caller is the session), and answers a signed-out caller
- * with the same lists seeded by "anon".
+ * column for `AX[N]`. Read-only, takes no user id (the caller is the session), signed out is seeded "anon".
  */
 const MAX_FLAVORS = 8;
 const CANDIDATES = 12;
+/** Degrees of latitude for 10, 25 and 50 miles (longitude is widened by 1.2 for San Diego's latitude). */
+const RINGS: [number, number][] = [[10, 0.145], [25, 0.362], [50, 0.725]];
 
 export async function GET(req: Request) {
   const url = new URL(req.url);
   const day = /^\d{4}-\d{2}-\d{2}$/.test(url.searchParams.get("day") ?? "") ? (url.searchParams.get("day") as string) : new Date().toISOString().slice(0, 10);
-  const flavors = (url.searchParams.get("flavors") ?? "")
-    .split(",")
-    .filter((k) => AX.includes(k))
-    .slice(0, MAX_FLAVORS);
-  // Near the reader: a box of about 10 miles around the point asked for, else the whole county.
+  const flavors = (url.searchParams.get("flavors") ?? "").split(",").filter((k) => AX.includes(k)).slice(0, MAX_FLAVORS);
+  const photoIds = (url.searchParams.get("photo") ?? "").split(",").filter((x) => /^[\w-]{1,20}$/.test(x)).slice(0, 500);
   const lat = Number(url.searchParams.get("lat"));
   const lng = Number(url.searchParams.get("lng"));
-  const box = Number.isFinite(lat) && Number.isFinite(lng) && url.searchParams.has("lat") ? [lat - 0.15, lat + 0.15, lng - 0.18, lng + 0.18] : [-90, 90, -180, 180];
+  const has = url.searchParams.has("lat") && Number.isFinite(lat) && Number.isFinite(lng);
   const user = await getCurrentUser().catch(() => null);
   const who = user?.id ?? "anon";
-  const out: { flavor: string; label: string; ids: string[] }[] = [];
+  const seeded = (key: string, ids: string[]) =>
+    ids
+      .map((id) => ({ id, h: createHash("sha1").update(`${day}|${who}|${key}|${id}`).digest("hex") }))
+      .sort((a, b) => (a.h < b.h ? -1 : 1))
+      .map((x) => x.id);
+  const out: { flavor: string; label: string; ids: { id: string; miles: number }[]; fallback: string[] }[] = [];
   try {
     for (const key of flavors) {
       const z = `z${AX.indexOf(key)}`;
-      const rows = (await sql.query(
-        `SELECT t.restaurant_id AS id, max(t.${z}) AS z
-           FROM try_next_pool t JOIN restaurants r ON r.id = t.restaurant_id
-          WHERE t.eligible AND r.listed AND r.hold_reason IS NULL AND r.lat IS NOT NULL AND r.lng IS NOT NULL
-            AND r.lat BETWEEN $1 AND $2 AND r.lng BETWEEN $3 AND $4
-          GROUP BY t.restaurant_id
-          ORDER BY max(t.${z}) DESC NULLS LAST
-          LIMIT 60`,
-        box,
-      )) as { id: string }[];
-      const ids = rows
-        .map((r) => r.id)
-        .map((id) => ({ id, h: createHash("sha1").update(`${day}|${who}|${key}|${id}`).digest("hex") }))
-        .sort((a, b) => (a.h < b.h ? -1 : 1))
-        .slice(0, CANDIDATES)
-        .map((x) => x.id);
-      out.push({ flavor: key, label: LABEL[key] ?? key, ids });
+      const q = (d: number, onlyPhoto: boolean) =>
+        sql.query(
+          `SELECT t.restaurant_id AS id, max(t.${z}) AS z
+             FROM try_next_pool t JOIN restaurants r ON r.id = t.restaurant_id
+            WHERE t.eligible AND r.listed AND r.hold_reason IS NULL AND r.lat IS NOT NULL AND r.lng IS NOT NULL
+              AND r.lat BETWEEN $1 AND $2 AND r.lng BETWEEN $3 AND $4
+              AND ($5::boolean = false OR t.restaurant_id = ANY($6))
+            GROUP BY t.restaurant_id ORDER BY max(t.${z}) DESC NULLS LAST LIMIT 60`,
+          has ? [lat - d, lat + d, lng - d * 1.2, lng + d * 1.2, onlyPhoto, photoIds] : [-90, 90, -180, 180, onlyPhoto, photoIds],
+        ) as unknown as Promise<{ id: string }[]>;
+      const ids: { id: string; miles: number }[] = [];
+      const seen = new Set<string>();
+      for (const [miles, d] of RINGS) {
+        const rows = photoIds.length ? await q(d, true) : [];
+        // Within a ring, the best flavor matches (top 12 by score) are the pool, then the daily seed orders them.
+        const fresh = seeded(key + miles, rows.slice(0, CANDIDATES).map((r) => r.id).filter((id) => !seen.has(id)));
+        for (const id of fresh) {
+          seen.add(id);
+          ids.push({ id, miles });
+        }
+        if (ids.length >= CANDIDATES || !has) break;
+      }
+      const fb = await q(RINGS[0][1], false);
+      out.push({ flavor: key, label: LABEL[key] ?? key, ids: ids.slice(0, CANDIDATES), fallback: seeded(key, fb.slice(0, CANDIDATES).map((r) => r.id)) });
     }
   } catch {
     return NextResponse.json({ picks: [] });

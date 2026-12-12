@@ -451,7 +451,7 @@ export default function DiscoverSplitDraft() {
      screen), each with ONE restaurant carrying that flavor. The restaurant rotates daily: the route orders the
      candidates by a hash of the local day, the caller and the flavor. No wheel (signed out) shows sample flavors. */
   const [wheelKeys, setWheelKeys] = useState<string[] | null>(null);
-  const [flavorCands, setFlavorCands] = useState<{ flavor: string; label: string; ids: string[] }[]>([]);
+  const [flavorCands, setFlavorCands] = useState<{ flavor: string; label: string; ids: { id: string; miles: number }[]; fallback: string[] }[]>([]);
   useEffect(() => {
     let live = true;
     fetch("/api/account/flavor-wheel?lite=1")
@@ -475,7 +475,7 @@ export default function DiscoverSplitDraft() {
     if (!wheelKeys) return;
     const d = new Date();
     const day = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-    fetch(`/api/drafts/flavor-picks?flavors=${wheelKeys.join(",")}&day=${day}&lat=${center.lat}&lng=${center.lng}`)
+    fetch(`/api/drafts/flavor-picks?flavors=${wheelKeys.join(",")}&day=${day}&lat=${center.lat}&lng=${center.lng}&photo=${Object.keys(DRAFT_PHOTOS).join(",")}`)
       .then((r) => r.json())
       .then((j) => setFlavorCands(j.picks ?? []))
       .catch(() => {});
@@ -484,16 +484,13 @@ export default function DiscoverSplitDraft() {
     const taken = new Set<string>();
     const out: { key: string; label: string; r: Row; mi: number }[] = [];
     for (const c of flavorCands) {
-      const opts = c.ids
-        .map((id) => byId.get(id))
-        .filter((r): r is Row => !!r && !taken.has(r.id))
-        .map((r) => ({ r, mi: milesBetween(center, r) }));
-      // Daily order is kept; within it, a place that is close and has a photo is preferred.
-      const rank = ({ r, mi }: { r: Row; mi: number }) => (photoOf(r) && mi < 10 ? 0 : photoOf(r) ? 1 : 2);
-      const pick = [...opts].sort((a, b) => rank(a) - rank(b) || opts.indexOf(a) - opts.indexOf(b))[0];
-      if (!pick) continue;
-      taken.add(pick.r.id);
-      out.push({ key: c.flavor, label: c.label, ...pick });
+      // A place with a photo first (nearest ring first, daily order inside it); a no-photo match only when none is left.
+      const withPhoto = c.ids.map((x) => byId.get(x.id)).filter((r): r is Row => !!r && !taken.has(r.id) && !!photoOf(r));
+      const plain = c.fallback.map((id) => byId.get(id)).filter((r): r is Row => !!r && !taken.has(r.id));
+      const r = withPhoto[0] ?? plain[0];
+      if (!r) continue;
+      taken.add(r.id);
+      out.push({ key: c.flavor, label: c.label, r, mi: milesBetween(center, r) });
     }
     return out;
   }, [flavorCands, byId, center]);
