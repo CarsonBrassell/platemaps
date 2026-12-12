@@ -38,7 +38,7 @@ import {
   type PersonalityProfile,
 } from "@/lib/personality";
 import { isStoredPhotoUrl, storedPhotoOwner, storedPhotoSqlPattern } from "@/lib/photos";
-import { brandKey, foldAccents } from "@/lib/brandName";
+import { brandKey, foldAccents, nameKey } from "@/lib/brandName";
 import { hashToken, SESSION_TTL_SECONDS } from "@/lib/tokens";
 // From lib/geo.ts for the same reason discoverFilters.ts takes it from there:
 // lib/nearby.ts is a React hook and this module is server-only.
@@ -4565,6 +4565,36 @@ export async function getDishRatingsForRestaurant(
 }
 
 /**
+ * A photo OF a plate: the public photo on a post that names that plate at that restaurant.
+ *
+ * Discover's plate cards (the recommended row, the flavor row) show a dish, so the picture has to be of that dish,
+ * never the restaurant's cover. Public means the post's `photos_public` snapshot is true (a private photo is
+ * never read here), and displayable means our own storage, the same filter every other surface applies. The plate
+ * is matched by `nameKey` (letters and digits only), so "Pad Kra Pao" and "pad kra-pao" are one plate. Newest
+ * post wins. Keyed `"<restaurantId>|<nameKey>"`.
+ */
+export async function getPlatePhotos(restaurantIds: readonly string[]): Promise<Map<string, string>> {
+  const out = new Map<string, string>();
+  if (restaurantIds.length === 0) return out;
+  const rows = await sql`
+    SELECT restaurant_id, dish_name, media->0->>'url' AS url
+    FROM posts
+    WHERE restaurant_id = ANY(${[...new Set(restaurantIds)]})
+      AND photos_public
+      AND dish_name IS NOT NULL
+      AND jsonb_typeof(media) = 'array' AND jsonb_array_length(media) > 0
+    ORDER BY created_at DESC
+  `;
+  for (const row of rows) {
+    const url = row.url as string | null;
+    if (!url || !isStoredPhotoUrl(url)) continue;
+    const key = `${row.restaurant_id as string}|${nameKey(row.dish_name as string)}`;
+    if (!out.has(key)) out.set(key, url);
+  }
+  return out;
+}
+
+/**
  * The best-rated plates in the app, for Discover's "What we recommend".
  *
  * Every plate is the same grouping `getDishRatingsForRestaurant` uses
@@ -4574,12 +4604,15 @@ export async function getDishRatingsForRestaurant(
  * and a recommendation rail is the last place to print it as a verdict. Listed
  * restaurants only, so a closed or held place never gets recommended.
  *
- * Ordered by the weighted average, then by how many ratings stand behind it.
+ * Ordered by the weighted average, then by how many ratings stand behind it. One plate per restaurant (its
+ * best), and one per brand, so a place with a pile of posts takes one slot, not the row.
  */
 export async function getTopPlates(
   minRatings: number,
   limit: number,
-): Promise<{ restaurantId: string; dishName: string; average: number; ratings: number }[]> {
+): Promise<{ restaurantId: string; dishName: string; average: number; ratings: number; photo: string | null }[]> {
+  /* Read well past `limit`: the same restaurant can own many of the best plates (one place with a pile of
+     posts), and the list is cut to ONE plate per restaurant, and per brand, below. */
   const rows = await sql`
     SELECT posts.restaurant_id AS restaurant_id,
            ${sql.unsafe(PLATE_AVERAGE)}::float AS average,
@@ -4594,14 +4627,30 @@ export async function getTopPlates(
     GROUP BY posts.restaurant_id, ${sql.unsafe(PLATE_GROUP)}
     HAVING count(*) >= ${minRatings}
     ORDER BY average DESC, ratings DESC
-    LIMIT ${limit}
+    LIMIT ${limit * 10}
   `;
-  return rows.map((row) => ({
-    restaurantId: row.restaurant_id as string,
-    dishName: row.name as string,
-    average: row.average as number,
-    ratings: row.ratings as number,
-  }));
+  const ids = [...new Set(rows.map((row) => row.restaurant_id as string))];
+  const named = ids.length
+    ? await sql`SELECT id, name, neighborhood FROM restaurants WHERE id = ANY(${ids})`
+    : [];
+  const brandById = new Map(
+    named.map((n) => [n.id as string, brandKey(n.name as string, [n.neighborhood as string | null]) || (n.id as string)]),
+  );
+  const seen = new Set<string>();
+  const out: { restaurantId: string; dishName: string; average: number; ratings: number; photo: string | null }[] = [];
+  for (const row of rows) {
+    const id = row.restaurant_id as string;
+    const brand = brandById.get(id) ?? id;
+    if (seen.has(id) || seen.has(brand)) continue;
+    seen.add(id);
+    seen.add(brand);
+    out.push({ restaurantId: id, dishName: row.name as string, average: row.average as number, ratings: row.ratings as number, photo: null });
+    if (out.length >= limit) break;
+  }
+  /* The card's picture is that plate's own public post photo, or none (the client draws the grey block). */
+  const photos = await getPlatePhotos(out.map((x) => x.restaurantId));
+  for (const x of out) x.photo = photos.get(`${x.restaurantId}|${nameKey(x.dishName)}`) ?? null;
+  return out;
 }
 
 /**

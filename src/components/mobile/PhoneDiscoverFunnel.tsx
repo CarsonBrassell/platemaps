@@ -22,6 +22,7 @@ const FLAVOR_COLORS: Record<string, string> = {
 import { BrandMark, WordMark } from "@/components/BrandMark";
 import { useQueryParams } from "@/lib/queryString";
 import { milesBetween } from "@/lib/geo";
+import { brandKey } from "@/lib/brandName";
 import { useMyLocation } from "@/lib/myLocation";
 import type { RestaurantView } from "@/data/restaurantTypes";
 import type { PlateScore } from "@/lib/plateScore";
@@ -81,6 +82,10 @@ function FocusDot({ mapRef }: { mapRef: RefObject<MapLibreMap | null> }) {
 
 type Row = RestaurantView & { plateScore?: PlateScore };
 
+/** One restaurant = one brand: a place and its other branches or duplicate listings share a key. Every row of this
+    screen shows each key at most once, and no key appears in two rows. */
+const brandOf = (r: Pick<Row, "id" | "name" | "neighborhood">) => brandKey(r.name, [r.neighborhood]) || r.id;
+
 /** Where the funnel stands until the browser gives a position: North Park. */
 const DEFAULT_CENTER = { lat: 32.7415, lng: -117.1297 };
 /** Zoom that fits a circle of `mi` miles inside the thumbnail (about 140px of radius). */
@@ -134,13 +139,13 @@ function varied<T>(rows: T[], seed: number): T[] {
 }
 
 /** A photo card. `chip` is the white caption strip; `tall` sizes it. */
-function Photo({ r, mi, note, title, pct, className = "" }: { r: Row; mi?: number; note?: string; title?: string; pct?: string; className?: string }) {
+function Photo({ r, mi, note, title, pct, cover, className = "" }: { r: Row; mi?: number; note?: string; title?: string; pct?: string; cover?: string | null; className?: string }) {
   return (
     <Link
-      href={`/restaurant/${r.id}`}
+      href={`/m/restaurant/${r.id}`}
       className={`relative block overflow-hidden rounded-2xl bg-[#e8e8ea] [-webkit-tap-highlight-color:transparent] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pm-orange ${className}`}
     >
-      <CoverImage src={photoOf(r)} />
+      <CoverImage src={cover !== undefined ? cover : photoOf(r)} />
       <span className="absolute inset-x-2 bottom-2 flex flex-col rounded-xl bg-white px-3 py-2">
         <span className="truncate font-display text-base font-semibold text-zinc-900">{title ?? r.name}</span>
         <span className="flex justify-between gap-2">
@@ -182,20 +187,20 @@ function SpotList({ items, focusId, onFocus }: { items: { r: Row; mi: number }[]
         const on = r.id === focusId;
         return (
           <li key={r.id} className="shrink-0 snap-start" style={{ height: ROW }}>
-            <button
-              type="button"
-              onPointerDown={(e) => e.preventDefault()}
-              onClick={() => {
-                // Select only. Never scroll: not the page, not this list.
-                onFocus(r.id);
-              }}
-              className={`flex h-[52px] w-full flex-col justify-center rounded-lg px-2 text-left transition-colors focus-visible:outline-2 focus-visible:outline-pm-orange ${on ? "bg-[#d9ffd0]" : "bg-white"}`}
+            {/* The whole row opens the restaurant on its menu. The green dot still follows the row at the top of the
+                list as it scrolls (onScroll above), so a tap never has to be the thing that moves the map. */}
+            <Link
+              href={`/m/restaurant/${r.id}#full-menu`}
+              className={`flex h-[52px] w-full items-center gap-2 rounded-lg px-2 text-left transition-colors focus-visible:outline-2 focus-visible:outline-pm-orange ${on ? "bg-[#d9ffd0]" : "bg-white"}`}
             >
-              <span className="truncate font-display text-xs font-semibold leading-tight text-zinc-900 sm:text-base">{r.name}</span>
-              <span className="mono-label truncate text-[9px] text-zinc-500 sm:text-xs">
-                {r.cuisine} · {mi.toFixed(1)} mi · {plateLabel(r) ?? "Not rated yet"}{r.priceBand ? ` · ${r.priceBand}` : ""}
+              <span className="min-w-0 flex-1">
+                <span className="block truncate font-display text-xs font-semibold leading-tight text-zinc-900 sm:text-base">{r.name}</span>
+                <span className="mono-label block truncate text-[9px] text-zinc-500 sm:text-xs">
+                  {r.cuisine} · {mi.toFixed(1)} mi · {plateLabel(r) ?? "Not rated yet"}{r.priceBand ? ` · ${r.priceBand}` : ""}
+                </span>
               </span>
-            </button>
+              <span className="mono-label shrink-0 text-[10px] text-pm-orange-text">Menu →</span>
+            </Link>
           </li>
         );
       })}
@@ -220,7 +225,7 @@ function DualRange({ min, max, lo, hi, onChange }: { min: number; max: number; l
 
 export function PhoneDiscoverFunnel() {
   const [all, setAll] = useState<Row[]>([]);
-  const [miles, setMiles] = useState(2);
+  const [miles, setMiles] = useState(15);
   const [shown, setShown] = useState(12);
   // The funnel: pick a few cuisines -> price range + distance -> the places left.
   const [step, setStep] = useState<Step>("meal");
@@ -385,7 +390,7 @@ export function PhoneDiscoverFunnel() {
   /* Top strip */
   /* "What we recommend" is the best-rated plates in the app (PlateMaps ratings, 2+ ratings each, from
      /api/discover/top-plates), best first, ties by closeness. Each plate is one card; no plates, no strip. */
-  const [topPlates, setTopPlates] = useState<{ restaurantId: string; dishName: string; average: number; ratings: number }[]>([]);
+  const [topPlates, setTopPlates] = useState<{ restaurantId: string; dishName: string; average: number; ratings: number; photo: string | null }[]>([]);
   useEffect(() => {
     let live = true;
     fetch("/api/discover/top-plates")
@@ -404,7 +409,8 @@ export function PhoneDiscoverFunnel() {
           return r ? { r, p, pct: Math.round(p.average), mi: milesBetween(center, r) } : null;
         })
         .filter((x): x is NonNullable<typeof x> => !!x)
-        .sort((a, b) => b.pct - a.pct || a.mi - b.mi || b.p.ratings - a.p.ratings)
+        .sort((a, b) => b.pct - a.pct || b.p.ratings - a.p.ratings || a.mi - b.mi)
+        .filter((x, i, arr) => arr.findIndex((y) => brandOf(y.r) === brandOf(x.r)) === i)
         .slice(0, 10),
     [topPlates, byId, center],
   );
@@ -440,7 +446,7 @@ export function PhoneDiscoverFunnel() {
      screen), each with ONE restaurant carrying that flavor. The restaurant rotates daily: the route orders the
      candidates by a hash of the local day, the caller and the flavor. No wheel (signed out, or under three flavors) hides the section. */
   const [wheelKeys, setWheelKeys] = useState<string[] | null>(null);
-  const [flavorCands, setFlavorCands] = useState<{ flavor: string; label: string; ids: { id: string; miles: number }[]; fallback: string[] }[]>([]);
+  const [flavorCands, setFlavorCands] = useState<{ flavor: string; label: string; ids: { id: string; miles: number; dish: string; photo: string }[]; fallback: { id: string; dish: string }[] }[]>([]);
   useEffect(() => {
     let live = true;
     fetch("/api/account/flavor-wheel?lite=1")
@@ -470,37 +476,49 @@ export function PhoneDiscoverFunnel() {
       .catch(() => {});
   }, [wheelKeys, center.lat, center.lng]);
   const flavorRows = useMemo(() => {
-    const taken = new Set<string>();
-    const out: { key: string; label: string; r: Row; mi: number }[] = [];
+    const taken = new Set<string>(recommended.map((x) => brandOf(x.r)));
+    const out: { key: string; label: string; r: Row; mi: number; dish: string; photo: string | null }[] = [];
     for (const c of flavorCands) {
-      // A place with a photo first (nearest ring first, daily order inside it); a no-photo match only when none is left.
-      const withPhoto = c.ids.map((x) => byId.get(x.id)).filter((r): r is Row => !!r && !taken.has(r.id) && !!photoOf(r));
-      const plain = c.fallback.map((id) => byId.get(id)).filter((r): r is Row => !!r && !taken.has(r.id));
-      const r = withPhoto[0] ?? plain[0];
-      if (!r) continue;
-      taken.add(r.id);
-      out.push({ key: c.flavor, label: c.label, r, mi: milesBetween(center, r) });
+      // A dish with its own photo first (nearest ring first, daily order inside it); a dish with no photo only when none is left.
+      const pick =
+        c.ids.map((x) => ({ r: byId.get(x.id), dish: x.dish, photo: x.photo as string | null })).find((x) => x.r && !taken.has(brandOf(x.r))) ??
+        c.fallback.map((x) => ({ r: byId.get(x.id), dish: x.dish, photo: null as string | null })).find((x) => x.r && !taken.has(brandOf(x.r)));
+      if (!pick || !pick.r) continue;
+      taken.add(brandOf(pick.r));
+      out.push({ key: c.flavor, label: c.label, r: pick.r, mi: milesBetween(center, pick.r), dish: pick.dish, photo: pick.photo });
     }
     return out;
-  }, [flavorCands, byId, center]);
+  }, [flavorCands, byId, center, recommended]);
   const flavorPicks = flavorRows;
 
   /* The rest, in a zig-zag */
-  const used = new Set([...recommended, ...flavorPicks].map((x) => ("r" in x ? x.r.id : "")));
+  const usedBrands = new Set([...recommended, ...flavorPicks].map((x) => brandOf(x.r)));
   // Photos first, and the first 8 are always photo covers: if fewer than 8 in-range places have one, the
   // nearest photo places beyond the range fill the front. Closeness / PlateMaps-score order breaks ties.
-  const usedIds = new Set(used);
+  // A brand already shown above (recommended, flavor) or earlier in the wall never appears again.
+  const wallBrands = new Set(usedBrands);
   const withPhoto = new Map<string, { r: Row; mi: number }>();
-  for (const x of near) if (!usedIds.has(x.r.id) && photoOf(x.r)) withPhoto.set(x.r.id, x);
-  if (withPhoto.size < 8) {
-    all
-      .filter((r) => photoOf(r) && !usedIds.has(r.id) && !withPhoto.has(r.id))
-      .map((r) => ({ r, mi: milesBetween(center, r) }))
-      .sort((a, b) => a.mi - b.mi)
-      .slice(0, 8 - withPhoto.size)
-      .forEach((x) => withPhoto.set(x.r.id, x));
+  for (const x of near) {
+    const k = brandOf(x.r);
+    if (photoOf(x.r) && !wallBrands.has(k)) {
+      wallBrands.add(k);
+      withPhoto.set(x.r.id, x);
+    }
   }
-  const rest = [...withPhoto.values(), ...near.filter(({ r }) => !usedIds.has(r.id) && !withPhoto.has(r.id))];
+  if (withPhoto.size < 8) {
+    const extra = all
+      .filter((r) => photoOf(r) && !withPhoto.has(r.id))
+      .map((r) => ({ r, mi: milesBetween(center, r) }))
+      .sort((a, b) => a.mi - b.mi);
+    for (const x of extra) {
+      if (withPhoto.size >= 8) break;
+      const k = brandOf(x.r);
+      if (wallBrands.has(k)) continue;
+      wallBrands.add(k);
+      withPhoto.set(x.r.id, x);
+    }
+  }
+  const rest = [...withPhoto.values(), ...near.filter(({ r }) => !withPhoto.has(r.id) && !wallBrands.has(brandOf(r)))];
   const rows: (typeof rest)[] = [];
   for (let i = 0; i < Math.min(shown, rest.length); i += 2) rows.push(rest.slice(i, i + 2));
 
@@ -538,7 +556,7 @@ export function PhoneDiscoverFunnel() {
             <ul className="flex flex-col gap-2">
               {hits.map(({ r, mi }) => (
                 <li key={r.id}>
-                  <Link href={`/restaurant/${r.id}`} className="flex min-h-14 flex-col justify-center rounded-2xl bg-white px-4 py-2 focus-visible:outline-2 focus-visible:outline-pm-orange">
+                  <Link href={`/m/restaurant/${r.id}`} className="flex min-h-14 flex-col justify-center rounded-2xl bg-white px-4 py-2 focus-visible:outline-2 focus-visible:outline-pm-orange">
                     <span className="truncate font-display text-base font-semibold text-zinc-900">{r.name}</span>
                     <span className="mono-label truncate text-[11px] text-pm-grey-text">{[r.cuisine, r.neighborhood, `${mi.toFixed(1)} mi`].filter(Boolean).join(" · ")}</span>
                   </Link>
@@ -555,7 +573,7 @@ export function PhoneDiscoverFunnel() {
             <Title sub="The highest rated plates on PlateMaps">What we recommend</Title>
             <div className="-mx-4 flex gap-3 overflow-x-auto px-4 pb-2 sm:mx-0 sm:px-0">
               {recommended.map(({ r, p, pct, mi }) => (
-                <Photo key={`${r.id}:${p.dishName}`} r={r} mi={mi} title={p.dishName} note={r.name} pct={`${pct}%`} className="h-64 w-72 shrink-0 sm:w-80" />
+                <Photo key={`${r.id}:${p.dishName}`} r={r} mi={mi} title={p.dishName} note={r.name} pct={`${pct}%`} cover={p.photo} className="h-64 w-72 shrink-0 sm:w-80" />
               ))}
             </div>
           </>
@@ -656,7 +674,7 @@ export function PhoneDiscoverFunnel() {
                   {PRICE_STOPS.map((p) => (<span key={p.label}>{p.from}{p.to === Infinity ? "+" : ""}</span>))}
                 </div>
                 <p className="mt-2 font-mono text-sm text-zinc-900">Distance {miles} mi</p>
-                <input type="range" min={0.5} max={15} step={0.5} value={miles} onChange={(e) => setMiles(Number(e.target.value))} aria-label="Distance in miles" className="big w-full" />
+                <input type="range" min={0.5} max={25} step={0.5} value={miles} onChange={(e) => setMiles(Number(e.target.value))} aria-label="Distance in miles" className="big w-full" />
                 <div className="mt-3 flex gap-2">
                   <button type="button" onClick={() => setStep("cuisine")} className="mono-label min-h-12 w-24 rounded-full bg-white text-xs text-zinc-900 focus-visible:outline-2 focus-visible:outline-pm-orange">Back</button>
                   <button type="button" onClick={() => { setStep("dish"); }} className="mono-label min-h-12 flex-1 rounded-full bg-pm-orange text-xs text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pm-orange">Next</button>
@@ -704,18 +722,18 @@ export function PhoneDiscoverFunnel() {
           <div className="mt-10">
             <Title sub="One pick for each flavor you lean toward. Fresh every day.">Your flavor profile</Title>
             <ul className="-mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto overscroll-x-contain px-4 pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:mx-0 sm:px-0">
-              {flavorRows.map(({ key, label, r, mi }) => (
+              {flavorRows.map(({ key, label, r, mi, dish, photo }) => (
                 <li key={key} className="w-40 shrink-0 snap-start scroll-ml-4">
-                  <Link href={`/restaurant/${r.id}`} className="block overflow-hidden rounded-2xl bg-white [-webkit-tap-highlight-color:transparent] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pm-orange">
+                  <Link href={`/m/restaurant/${r.id}`} className="block overflow-hidden rounded-2xl bg-white [-webkit-tap-highlight-color:transparent] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pm-orange">
                     <span className="relative block h-40 bg-[#e8e8ea]">
-                      <CoverImage src={photoOf(r)} compact />
+                      <CoverImage src={photo} compact />
                       <span className="mono-label absolute left-2 top-2 rounded-full bg-white/95 px-3 py-1 text-[11px] font-bold" style={{ color: FLAVOR_COLORS[key] ?? "#A8481A" }}>
                         {label}
                       </span>
                     </span>
                     <span className="block px-3 py-2">
-                      <span className="block truncate font-display text-base font-semibold text-zinc-900">{r.name}</span>
-                      <span className="block truncate text-xs text-zinc-500">{r.cuisine}</span>
+                      <span className="block truncate font-display text-base font-semibold text-zinc-900">{dish}</span>
+                      <span className="block truncate text-xs text-zinc-500">{r.name}</span>
                       <span className="mono-label block truncate text-[10px] text-pm-orange-text">
                         {[`${mi.toFixed(1)} mi`, plateLabel(r)].filter(Boolean).join(" · ")}
                       </span>

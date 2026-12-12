@@ -19,6 +19,9 @@ const combos: { name: string; meals: string[]; liked: string[]; priceMin: number
   { name: "Lunch+Asian+$0-20+4mi", meals: ["lunch"], liked: ["asian"], priceMin: 1, priceMax: 2, miles: 4 },
   { name: "Dinner+American+Seafood+$20-50+6mi", meals: ["dinner"], liked: ["american", "seafood"], priceMin: 3, priceMax: 4, miles: 6 },
   { name: "Coffee&dessert+none+any+1mi", meals: ["sweet"], liked: [], priceMin: 1, priceMax: 5, miles: 1 },
+  { name: "Default 15mi+Dinner+any+any", meals: ["dinner"], liked: [], priceMin: 1, priceMax: 5, miles: 15 },
+  { name: "Default 15mi+Lunch+Italian+Asian+$10-30", meals: ["lunch"], liked: ["italian", "asian"], priceMin: 2, priceMax: 3, miles: 15 },
+  { name: "25mi max+Breakfast+any", meals: ["breakfast"], liked: [], priceMin: 1, priceMax: 5, miles: 25 },
   { name: "Late night+Sat+Mexican+any+3mi", meals: ["late"], liked: ["mexican"], priceMin: 1, priceMax: 5, miles: 3, day: 5 },
 ];
 // Independent re-check of "open during the meal" straight from the raw slots, written differently on purpose.
