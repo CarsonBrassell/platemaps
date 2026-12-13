@@ -697,25 +697,20 @@ html.pm-lock-scroll .pm-phone-content {
      element does with its children. */
   place-content: center;
   place-items: center;
-  /* The artwork's own ground, not the app's cream: `logo-mark.png` is fully
-     opaque with a cream ground baked in (there is no transparent variant, and
-     CLAUDE.md forbids hand-keying one), so on any other colour the mark sits
-     in a visible pale rectangle. #f6f0eb is the mean of the PNG's pixels
-     outside the pin's silhouette, measured with sharp. It is 3 levels of
-     green from --background, and the sheet fades into the app over 0.4s, so
-     the step is not seen. Switch this to var(--background) or #fff the day a
-     transparent mark comes out of logo:build. */
-  background: #f6f0eb;
+  /* 2026-12-12: the splash is now the transparent stacked lockup, not
+     logo-mark.png, so it sits on the app's own cream — the same ground as
+     the native launch image it follows. */
+  background: #f7f4ec;
   /* Never eats the first tap, even during the hold. */
   pointer-events: none;
-  animation: phone-splash-out 1.6s ease-in forwards;
+  animation: phone-splash-out 2.4s ease-in forwards;
 }
 
-/* 75% of 1.6s is 1.2s, where the hold ends and the 0.4s fade starts. Change
-   the duration and this number moves with it. */
+/* 83.33% of 2.4s is 2s, where the hold ends and the 0.4s fade starts — two
+   seconds was Calvin's ask. Change the duration and this number moves with it. */
 @keyframes phone-splash-out {
   0%,
-  75% {
+  83.33% {
     opacity: 1;
     visibility: visible;
   }
