@@ -1,5 +1,3 @@
-import { BrandMark } from "@/components/BrandMark";
-
 /**
  * The mark, held over the app for a beat when it opens, then the sheet fades
  * to reveal the app. The mark itself never moves.
@@ -52,10 +50,27 @@ import { BrandMark } from "@/components/BrandMark";
  * remount, so moving between Feed, Discover and Friends does not re-flash it.
  * A cold app launch is a fresh document, which is exactly "first opened".
  */
+/*
+ * **The splash shows the stacked lockup Calvin chose (2026-12-12), not
+ * `BrandMark`:** the black plate with the orange map arrow over "PlateMaps",
+ * the same picture the native launch image is moving to, so the hand-off
+ * from the native screen to this one does not change logo mid-launch.
+ * `public/splash-lockup.webp` is a 1004x980 transparent export, so the sheet
+ * can sit on the app's own cream. The size notes above describe the old mark.
+ */
 export function PhoneSplash() {
   return (
     <div className="phone-splash" aria-hidden="true">
-      <BrandMark size="full" className="h-48 w-auto" />
+      {/* eslint-disable-next-line @next/next/no-img-element -- painted from
+          the first bytes of the document, before next/image could hydrate */}
+      <img
+        src="/splash-lockup.webp"
+        alt=""
+        width={1004}
+        height={980}
+        fetchPriority="high"
+        className="h-auto w-56"
+      />
     </div>
   );
 }
