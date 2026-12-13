@@ -7,7 +7,7 @@
  * (the env file does not override a variable already set). Rows checked: the recommended plates, the flavor
  * picks, the funnel results (inRange).
  */
-import { getTopPlates } from "../src/lib/db";
+import { recommendedPlates } from "../src/lib/recommendedPlates";
 import { brandKey } from "../src/lib/brandName";
 import { inRange } from "../src/lib/discoverFunnel";
 import { flavorPicksFor } from "../src/lib/flavorPicks";
@@ -28,7 +28,8 @@ const dupes = (label: string, rows: R[]) => {
   }
   console.log(`${bad ? "" : "PASS "}${label}: ${rows.length} rows, ${brands.size} brands`);
 };
-const plates = await getTopPlates(2, 10);
+const plates = (await recommendedPlates()).slice(0, 10);
+for (const [i, p] of plates.entries()) console.log(`  ${i + 1}. ${byId.get(p.restaurantId)?.name} | ${p.dishName} | ${Math.round(p.average)}% (${p.ratings}) | ${p.photo ? "photo of dish" : "grey"}`);
 dupes("recommended plates", plates.map((p) => byId.get(p.restaurantId)).filter((r): r is R => !!r));
 for (const [lat, lng, mi] of [[32.7415, -117.1297, 2], [32.7157, -117.1611, 5], [32.8, -117.24, 15]] as const) {
   dupes(`funnel results (${mi} mi)`, inRange(all as never[], { lat, lng }, mi).map((x) => x.r as unknown as R));

@@ -409,7 +409,7 @@ export function PhoneDiscoverFunnel() {
           return r ? { r, p, pct: Math.round(p.average), mi: milesBetween(center, r) } : null;
         })
         .filter((x): x is NonNullable<typeof x> => !!x)
-        .sort((a, b) => b.pct - a.pct || b.p.ratings - a.p.ratings || a.mi - b.mi)
+        /* The server sends them in display order: the pinned picks, then the ranking. Do not re-sort. */
         .filter((x, i, arr) => arr.findIndex((y) => brandOf(y.r) === brandOf(x.r)) === i)
         .slice(0, 10),
     [topPlates, byId, center],

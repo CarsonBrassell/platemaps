@@ -4654,6 +4654,40 @@ export async function getTopPlates(
 }
 
 /**
+ * The single best-rated plate at each of these restaurants, whatever its rating count (one rating is enough
+ * here: these are hand-picked places, so the floor `getTopPlates` applies to a ranking does not apply), with its
+ * own photo if it has a public one. A restaurant with no rated plate is simply absent from the result.
+ */
+export async function getBestPlatesFor(
+  restaurantIds: readonly string[],
+): Promise<Map<string, { dishName: string; average: number; ratings: number; photo: string | null }>> {
+  const out = new Map<string, { dishName: string; average: number; ratings: number; photo: string | null }>();
+  if (restaurantIds.length === 0) return out;
+  const rows = await sql`
+    SELECT posts.restaurant_id AS restaurant_id,
+           ${sql.unsafe(PLATE_AVERAGE)}::float AS average,
+           count(*)::int AS ratings,
+           (array_agg(trim(posts.dish_name) ORDER BY posts.created_at DESC))[1] AS name
+    FROM posts
+    LEFT JOIN users ON users.id = posts.user_id
+    WHERE posts.restaurant_id = ANY(${[...restaurantIds]})
+      AND posts.rating_kind = 'dish'
+      AND posts.rating IS NOT NULL
+      AND posts.dish_name IS NOT NULL
+    GROUP BY posts.restaurant_id, ${sql.unsafe(PLATE_GROUP)}
+    ORDER BY average DESC, ratings DESC
+  `;
+  for (const row of rows) {
+    const id = row.restaurant_id as string;
+    if (out.has(id)) continue;
+    out.set(id, { dishName: row.name as string, average: row.average as number, ratings: row.ratings as number, photo: null });
+  }
+  const photos = await getPlatePhotos([...out.keys()]);
+  for (const [id, x] of out) x.photo = photos.get(`${id}|${nameKey(x.dishName)}`) ?? null;
+  return out;
+}
+
+/**
  * Enough to read the room about one plate. A dish is a much narrower subject
  * than a restaurant, so this is a ceiling that is rarely reached rather than a
  * page size — the sheet has no "load more" because there is nothing to load.
