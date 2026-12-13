@@ -26,7 +26,7 @@ import { brandKey } from "@/lib/brandName";
 import { useMyLocation } from "@/lib/myLocation";
 import type { RestaurantView } from "@/data/restaurantTypes";
 import type { PlateScore } from "@/lib/plateScore";
-import { GROUPS, MEALS, PRICE_STOPS, dishHas, groupOf as cuisineGroup, hasHours, inRange, isFullPriceRange, mealMatch, priceMatch, sdDay } from "@/lib/discoverFunnel";
+import { CENTRAL_MIN, GROUPS, MEALS, PRICE_STOPS, centrality, groupOf as cuisineGroup, hasHours, inRange, isFullPriceRange, mealMatch, priceFits, rankFunnel, rankScored, sdDay, venueAllowed, type MenuItem } from "@/lib/discoverFunnel";
 import { CodesPage, DealsButton } from "@/components/mobile/PhoneDeals";
 
 /**
@@ -108,7 +108,7 @@ const DISH_WORDS: Record<string, string[]> = {
   med: ["falafel", "hummus", "gyro", "kebab", "shawarma", "salad", "pita"],
 };
 const UNCOUNTABLE = new Set(["pasta", "sushi", "pho", "ramen", "nachos", "fish", "ceviche", "risotto", "poke", "coffee", "fried rice", "ice cream", "pad thai", "curry", "steak", "birria", "carnitas", "tiramisu", "brisket"]);
-const dishLabel = (w: string) => { const c = w[0].toUpperCase() + w.slice(1); return UNCOUNTABLE.has(w) || w.endsWith("s") ? c : c + "s"; };
+const dishLabel = (w: string) => { const c = w[0].toUpperCase() + w.slice(1); return UNCOUNTABLE.has(w) || w.endsWith("s") ? c : /(ch|sh|x)$/.test(w) ? c + "es" : c + "s"; };
 
 const priceText = (lo: number, hi: number) => {
   const a = PRICE_STOPS[lo - 1], b = PRICE_STOPS[hi - 1];
@@ -129,15 +129,6 @@ function mulberry32(a: number) {
     return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
   };
 }
-/** Weighted random order of the best POOL matches (better rank = more likely early), then the rest as ranked. */
-const POOL = 30;
-function varied<T>(rows: T[], seed: number): T[] {
-  const rnd = mulberry32(seed);
-  const pool = rows.slice(0, POOL).map((x, i) => ({ x, k: Math.pow(rnd(), 1 / (1 / (1 + i * 0.08))) }));
-  pool.sort((a, b) => b.k - a.k);
-  return [...pool.map((p) => p.x), ...rows.slice(POOL)];
-}
-
 /** A photo card. `chip` is the white caption strip; `tall` sizes it. */
 function Photo({ r, mi, note, title, pct, cover, className = "" }: { r: Row; mi?: number; note?: string; title?: string; pct?: string; cover?: string | null; className?: string }) {
   return (
@@ -232,7 +223,7 @@ export function PhoneDiscoverFunnel() {
   const [dealsOpen, setDealsOpen] = useState(false);
   const [meals, setMeals] = useState<string[]>([]);
   const [dishPick, setDishPick] = useState<string[]>([]);
-  const [dishMap, setDishMap] = useState<Record<string, string[]>>({});
+  const [menuMap, setMenuMap] = useState<Record<string, MenuItem[]>>({});
   const [liked, setLiked] = useState<string[]>([]);
   const [focusId, setFocusId] = useState<string | null>(null);
   const [priceMin, setPriceMin] = useState(1);
@@ -314,43 +305,37 @@ export function PhoneDiscoverFunnel() {
   const noHours = useMemo(() => (timed ? near.filter(({ r }) => !hasHours(r)).length : 0), [near, timed]);
   const afterMeal = useMemo(() => near.filter(({ r }) => mealMatch(r, meals, day)), [near, meals, day]);
   const afterCuisine = useMemo(
-    () => afterMeal.filter(({ r }) => liked.length === 0 || (!!cuisineGroup(r) && liked.includes(cuisineGroup(r) as string))),
-    [afterMeal, liked],
+    () => afterMeal.filter(({ r }) => (liked.length === 0 || (!!cuisineGroup(r) && liked.includes(cuisineGroup(r) as string))) && venueAllowed(r, { meals, liked })),
+    [afterMeal, liked, meals],
   );
   const noPrice = useMemo(() => (reached(step, "range") && !isFullPriceRange(priceMin, priceMax) ? afterCuisine.filter(({ r }) => !r.priceBand).length : 0), [afterCuisine, step, priceMin, priceMax]);
   const afterPrice = useMemo(
-    () => (reached(step, "range") ? afterCuisine.filter(({ r }) => priceMatch(r, priceMin, priceMax)) : afterCuisine),
+    () => (reached(step, "range") ? afterCuisine.filter(({ r }) => priceFits(r, priceMin, priceMax)) : afterCuisine),
     [afterCuisine, step, priceMin, priceMax],
   );
-  /* What is left, ordered by PlateMaps data (rated plates first, higher percent first), then closeness. */
-  const mapRows = useMemo(() => {
-    const rows =
-      reached(step, "dish") && dishPick.length > 0
-        ? afterPrice.filter(({ r }) => {
-            const names = dishMap[r.id];
-            return !!names && dishPick.some((w) => dishHas(names, w));
-          })
-        : afterPrice;
-    const pct = (r: Row) => r.plateScore?.percent ?? -1;
-    return [...rows].sort((a, b) => pct(b.r) - pct(a.r) || a.mi - b.mi);
-  }, [afterPrice, step, dishPick, dishMap]);
+  /* What is left, scored (cuisine fit, open for the meal, how central each picked dish is to the place, PlateMaps
+     rating, closeness) and ordered best first. With a dish picked, a place whose menu is not loaded or where the
+     dish is only a minor item drops out: unknown is not a match. See rankFunnel in lib/discoverFunnel.ts. */
+  const answers = useMemo(() => ({ meals, liked, priceMin, priceMax, dishPick: reached(step, "dish") ? dishPick : [], day }), [meals, liked, priceMin, priceMax, dishPick, step, day]);
+  const mapScored = useMemo(() => rankFunnel(afterPrice, answers, miles, menuMap), [afterPrice, answers, miles, menuMap]);
+  const mapRows = useMemo(() => mapScored.map(({ r, mi }) => ({ r, mi })), [mapScored]);
 
   /* Dish chips: fetch the menu items of EVERY place still in (in batches under the route's cap of 500), so a
      dish answer is matched against real menu data for the whole set, never just its first few hundred. */
   useEffect(() => {
     if (step !== "dish") return;
-    const todo = afterPrice.map(({ r }) => r.id).filter((id) => !(id in dishMap));
+    const todo = afterPrice.map(({ r }) => r.id).filter((id) => !(id in menuMap));
     if (todo.length === 0) return;
     let live = true;
     (async () => {
-      for (let i = 0; i < todo.length && live; i += 400) {
-        const ids = todo.slice(i, i + 400);
+      for (let i = 0; i < todo.length && live; i += 100) {
+        const ids = todo.slice(i, i + 100);
         try {
-          const d = (await (await fetch(`/api/restaurants/dishes?ids=${ids.join(",")}`)).json()) as { dishes?: Record<string, { name: string }[]> };
+          const d = (await (await fetch(`/api/restaurants/dishes?ids=${ids.join(",")}`)).json()) as { dishes?: Record<string, { name: string; section?: string; description?: string }[]> };
           if (!live) return;
-          setDishMap((m) => {
+          setMenuMap((m) => {
             const next = { ...m };
-            for (const id of ids) next[id] = (d.dishes?.[id] ?? []).map((x) => x.name.toLowerCase());
+            for (const id of ids) next[id] = (d.dishes?.[id] ?? []).map((x, order) => ({ name: x.name, section: x.section ?? null, description: x.description ?? null, order }));
             return next;
           });
         } catch {
@@ -361,19 +346,20 @@ export function PhoneDiscoverFunnel() {
     return () => {
       live = false;
     };
-  }, [step, afterPrice, dishMap]);
+  }, [step, afterPrice, menuMap]);
 
   const dishChips = useMemo(() => {
     const groups = liked.length > 0 ? liked : Object.keys(DISH_WORDS);
     const vocab = [...new Set(groups.flatMap((g) => DISH_WORDS[g] ?? []))];
     const counts = new Map<string, number>();
     for (const { r } of afterPrice) {
-      const names = dishMap[r.id];
-      if (!names) continue;
-      for (const w of vocab) if (dishHas(names, w)) counts.set(w, (counts.get(w) ?? 0) + 1);
+      const menu = menuMap[r.id];
+      if (!menu || menu.length === 0) continue;
+      /* Counted the way the results are: places where the dish is central, not places with one such item. */
+      for (const w of vocab) if (centrality(w, r, menu).total >= CENTRAL_MIN) counts.set(w, (counts.get(w) ?? 0) + 1);
     }
     return [...counts.entries()].filter(([, n]) => n >= 3).sort((a, b) => b[1] - a[1]).slice(0, 8);
-  }, [afterPrice, dishMap, liked]);
+  }, [afterPrice, menuMap, liked]);
 
   const focusedRow = useMemo(() => near.find(({ r }) => r.id === focusId)?.r ?? null, [near, focusId]);
 
@@ -428,7 +414,7 @@ export function PhoneDiscoverFunnel() {
   }, [afterMeal]);
 
   const [seed, setSeed] = useState(1);
-  const list = useMemo(() => varied(mapRows, seed).slice(0, 60), [mapRows, seed]);
+  const list = useMemo(() => rankScored(mapScored, mulberry32(seed)).slice(0, 60), [mapScored, seed]);
 
   const toggle = (key: string) =>
     setLiked((l) => (l.includes(key) ? l.filter((k) => k !== key) : [...l, key]));
@@ -668,7 +654,7 @@ export function PhoneDiscoverFunnel() {
             {step === "range" && (
               <>
                 <p className="mt-2 font-mono text-sm text-zinc-900">Price {priceText(priceMin, priceMax)}</p>
-                {noPrice > 0 && <p className="text-xs text-pm-grey-text">{noPrice} places list no price, so they are left out while the range is narrowed.</p>}
+                {noPrice > 0 && <p className="text-xs text-pm-grey-text">{noPrice} places list no price, so they are ranked lower while the range is narrowed.</p>}
                 <DualRange min={1} max={5} lo={priceMin} hi={priceMax} onChange={(a, b) => { setPriceMin(a); setPriceMax(b); }} />
                 <div className="flex justify-between font-mono text-[10px] text-zinc-500">
                   {PRICE_STOPS.map((p) => (<span key={p.label}>{p.from}{p.to === Infinity ? "+" : ""}</span>))}
@@ -698,7 +684,7 @@ export function PhoneDiscoverFunnel() {
                 </div>
                 <div className="mt-3 flex gap-2">
                   <button type="button" onClick={() => setStep("range")} className="mono-label min-h-12 w-24 rounded-full bg-white text-xs text-zinc-900 focus-visible:outline-2 focus-visible:outline-pm-orange">Back</button>
-                  <button type="button" onClick={() => { { const ns = Math.floor(Math.random() * 2 ** 31); setSeed(ns); setFocusId(varied(mapRows, ns)[0]?.r.id ?? null); } setStep("list"); }} className="mono-label min-h-12 flex-1 rounded-full bg-pm-orange text-xs text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pm-orange">Done</button>
+                  <button type="button" onClick={() => { { const ns = Math.floor(Math.random() * 2 ** 31); setSeed(ns); setFocusId(rankScored(mapScored, mulberry32(ns))[0]?.r.id ?? null); } setStep("list"); }} className="mono-label min-h-12 flex-1 rounded-full bg-pm-orange text-xs text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pm-orange">Done</button>
                 </div>
               </>
             )}
