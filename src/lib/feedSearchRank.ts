@@ -14,7 +14,12 @@
 
 import type { Post } from "@/components/feed/types";
 import type { FeedPlaces } from "@/lib/feedFilters";
-import { FEED_SORT_DEFAULT, type FeedSort } from "@/lib/feedSort";
+import { FEED_SORT_DEFAULT, trendingScore, type FeedSort } from "@/lib/feedSort";
+
+/** Search Trending: a band always outranks the next one (far beyond any feed score). */
+const BAND_GAP = 10_000;
+/** Search Trending: points per doubling of the feed's trending score, against MIX_COST. */
+const HOT_POINTS = 40;
 import {
   buildSearchTerms,
   FUZZY_MIN_SIMILARITY,
@@ -344,10 +349,14 @@ export function scoreFeedPost(
  *   is in restaurant, dish, neighborhood or cuisine at exact / nickname /
  *   plural / synonym quality. 1: every word has a non-typo hit somewhere
  *   (author, caption, comments too). 2: some word matched only by typo, so a
- *   typo never outranks an exact hit. Within a band, the weighted relevance
- *   score, then has-a-photo, net votes, newest.
- * The feed's own `trendingScore` is deliberately not used here: it decays to
- * ~0 after a day, which made search's Trending indistinguishable from New.
+ *   typo never outranks an exact hit. Within a band, the feed's own
+ *   `trendingScore` (votes over age), exactly as the plain Trending feed
+ *   orders them.
+ * Changed 2026-12-14 (Calvin): within a band this used to be relevance, then
+ * photo, then votes, with age only breaking ties, so searching "breakfast"
+ * put Carson's 55-day-old Madi plates above Ruby's 13-day-old Kensington Cafe
+ * plates with more votes. Relevance still decides the pools and bands; inside
+ * them a plate is ranked the way the feed ranks it.
  */
 export function rankFeedSearch(
   posts: readonly Post[],
@@ -357,13 +366,23 @@ export function rankFeedSearch(
 ): Post[] {
   const q = query.trim().toLowerCase().replace(/\s+/g, " ");
   const terms = buildSearchTerms(q.split(" ").filter(Boolean).slice(0, MAX_WORDS)).map(compile);
+  const now = Date.now();
   const scored = posts.map((post) => {
     const { total, band, pool } = scoreOf(post, places, q, terms);
+    const hot = trendingScore({
+      up: post.upvoteCount,
+      down: post.downvoteCount,
+      ageHours: (now - (Date.parse(post.createdAt) || now)) / 3_600_000,
+    });
     return {
       post,
       band,
       pool,
-      score: total,
+      /* What takeTurns picks on. Trending: the band as a hard tier, then
+         HOT_POINTS per doubling of the feed's score, so the mix costs (12 for
+         a repeat restaurant ...) only let a plate jump one that is less than
+         about twice as hot. New never reads it past the sort below. */
+      score: sort === "trending" ? -BAND_GAP * band + HOT_POINTS * Math.log2(hot) : total,
       photo: post.media?.length ? 1 : 0,
       net: post.upvoteCount - post.downvoteCount,
       at: Date.parse(post.createdAt) || 0,
@@ -371,7 +390,7 @@ export function rankFeedSearch(
   });
   scored.sort((a, b) =>
     sort === "trending"
-      ? a.band - b.band || b.score - a.score || b.photo - a.photo || b.net - a.net || b.at - a.at
+      ? b.score - a.score || b.photo - a.photo || b.at - a.at
       : b.at - a.at || b.score - a.score,
   );
   /* Three pools. 0: the plate IS what was searched (its label, or the word in
