@@ -114,20 +114,11 @@ export function PostFlavors({
       }}
       className={
         mode === "photo"
-          ? "absolute inset-0 z-30 flex items-end overflow-y-auto bg-[rgba(36,26,16,.66)] p-4 pt-14 backdrop-blur-[14px]"
-          : "relative flex min-h-[220px] items-end overflow-hidden rounded-xl bg-[#eee5d2] p-4 pt-14"
+          ? "absolute inset-0 z-30 flex items-end overflow-y-auto bg-[rgba(36,26,16,.58)] p-4 pt-10 backdrop-blur-[3px]"
+          : "relative flex min-h-[220px] items-end overflow-hidden rounded-xl bg-[#eee5d2] p-4 pt-10"
       }
     >
       {mode === "block" && <div className="absolute inset-0 bg-[rgba(36,26,16,.66)]" />}
-      <button
-        ref={closeRef}
-        type="button"
-        aria-label="Close flavors"
-        onClick={() => setOpen(false)}
-        className="absolute right-2 top-2 flex h-11 w-11 items-center justify-center rounded-full bg-white/[.16] text-[26px] leading-none text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
-      >
-        &times;
-      </button>
       <div className="relative w-full text-white">
         <p className="mono-label mb-3.5 text-white/70">Flavors &middot; out of 10</p>
         {state === "loading" && <p className="text-[13px] text-white/75">Loading&hellip;</p>}
@@ -161,20 +152,32 @@ export function PostFlavors({
             ) : (
               data.unknown && <p className="mb-3.5 mt-1 text-[12.5px] text-white/[.72]">Rest of the dish unknown</p>
             )}
-            {data.canEdit && (
-              <button
-                type="button"
-                onClick={() => {
-                  setSheetError(null);
-                  setSheet(true);
-                }}
-                className="min-h-11 rounded-full bg-white/[.16] px-[18px] text-[13.5px] font-medium text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
-              >
-                {data.bars.length === 0 ? "Type what was in it" : "Not right? Type what was in it"}
-              </button>
-            )}
           </>
         )}
+        {/* Clear on the left closes the scrim; the author's rewrite link sits
+            to its right as plain text, not a pill (Calvin, 2026-12-14). */}
+        <div className="mt-1 flex items-center justify-between gap-3">
+          <button
+            ref={closeRef}
+            type="button"
+            onClick={() => setOpen(false)}
+            className="min-h-11 rounded-full bg-white/[.16] px-[18px] text-[13.5px] font-medium text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+          >
+            Clear
+          </button>
+          {data && state === "idle" && data.canEdit && (
+            <button
+              type="button"
+              onClick={() => {
+                setSheetError(null);
+                setSheet(true);
+              }}
+              className="min-h-11 text-right text-[13px] font-medium text-white/85 underline underline-offset-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+            >
+              {data.bars.length === 0 ? "Type what was in it" : "Not right? Type what was in it"}
+            </button>
+          )}
+        </div>
       </div>
     </div>
   );
