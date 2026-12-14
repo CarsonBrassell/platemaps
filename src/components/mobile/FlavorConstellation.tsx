@@ -48,8 +48,15 @@ const arcD = (r: number, a1: number, a2: number, rev?: boolean) => { const [x1, 
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
 const words = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
 
-/** The wheel's own flavor names: the first tier of every family in TREE. */
-export const FLAVOR_BASICS: ReadonlySet<string> = new Set(TREE.flatMap(([, , , tree]) => tree.split(";").map((bs) => bs.split(">")[0])));
+/* The word-list wheel (lib/flavorWheelLive.ts) carries Pasta and Noodles where the
+   hand-built and scored wheels carry one "Pasta, noodles"; draw whichever the wheel has. */
+const PASTA_NOODLES = "Pasta, noodles>Udon(Soba)|Cacio e pepe";
+const PASTA_AND_NOODLES = "Pasta>Cacio e pepe|Carbonara;Noodles>Udon(Soba)|Dan dan";
+const splitTree = TREE.map(([a, b, c, t]) => [a, b, c, t.replace(PASTA_NOODLES, PASTA_AND_NOODLES)] as [string, string, string, string]);
+const treeFor = (has: (n: string) => boolean) => (!has("Pasta, noodles") && (has("Pasta") || has("Noodles")) ? splitTree : TREE);
+
+/** The wheel's own flavor names: the first tier of every family in TREE, in either pasta form. */
+export const FLAVOR_BASICS: ReadonlySet<string> = new Set([...TREE, ...splitTree].flatMap(([, , , tree]) => tree.split(";").map((bs) => bs.split(">")[0])));
 
 /** What one basic spoke looks like at an instant of the post flash (see `flashSpoke` in mount). */
 type SpokeOv = { len: number; lit: boolean; op: number; top: boolean; hot: boolean; tip: number };
@@ -71,7 +78,7 @@ function mount(svg: SVGSVGElement, note: HTMLDivElement, data: FlavorWheel, flas
   const named = (n: string) => new RegExp(`(^|[^a-z])${words(n).replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}([^a-z]|$)`).test(plates);
 
   const PAR: Record<string, string> = {};
-  const fams = TREE.map(([full, word, col, tree]) => {
+  const fams = treeFor((n) => scoreOf.has(n)).map(([full, word, col, tree]) => {
     const b: Star[] = [], r: Star[] = [], x: Star[] = [];
     tree.split(";").forEach((bs) => {
       const [bn, rest] = bs.split(">");

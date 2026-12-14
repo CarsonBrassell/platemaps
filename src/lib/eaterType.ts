@@ -151,6 +151,8 @@ type Kind = { key: string; name: string; emoji: string; read: string };
 /** How a wheel flavor is said inside a sentence. The comma names would read as two flavors in a list. */
 const SAID: Record<string, string> = {
   "Pasta, noodles": "noodles",
+  Pasta: "pasta",
+  Noodles: "noodles",
   "Garlic, onion": "garlic",
   "Bread, dough": "bread",
   "Pickled, tangy": "pickled and tangy",

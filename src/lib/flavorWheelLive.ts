@@ -6,7 +6,7 @@ import type { FlavorWheel } from "@/lib/flavorWheelSnapshots";
  *
  * The five wheels in lib/flavorWheelSnapshots.ts were scored by hand, offline.
  * This is the same picture worked out in the request: each plate is read for
- * the wheel's 41 flavors from its words (the dish name, what the person wrote,
+ * the wheel's 42 flavors from its words (the dish name, what the person wrote,
  * and the menu's own description of that dish when the restaurant lists it),
  * and the person's share of plates carrying a flavor is set against how often
  * an ordinary menu dish carries it (`BASELINE`). Above the menu is a lean
@@ -22,7 +22,9 @@ import type { FlavorWheel } from "@/lib/flavorWheelSnapshots";
  * ranking the snapshots were built with.
  *
  * The flavor names are the basics in FlavorConstellation's TREE and must match
- * it exactly: the component lights a spoke by name.
+ * it exactly: the component lights a spoke by name. This wheel splits the
+ * snapshots' "Pasta, noodles" into Pasta and Noodles; the constellation draws
+ * whichever the wheel carries (see `treeFor` there).
  */
 
 const fold = (s: string | null | undefined) =>
@@ -63,7 +65,8 @@ export const FLAVOR_LEXICON: readonly [string, RegExp][] = [
   ["Brunch", w("eggs?|benedict|pancakes?|waffles?|french toast|omelet\\w*|brunch|hash|breakfast|mimosas?|bloody mary|chilaquiles|huevos|avocado toast|granola|bagels?|scrambles?|frittata|quiche|shakshuka|croissants?|biscuits?|acai|machaca")],
   ["Crispy", w("crispy|crunchy|crisp|battered|tempura|katsu|panko|breaded|fritters?|chips|tostadas?|fries|chicharron|wings?|schnitzel|tonkatsu|karaage|tenders?|nuggets|rings|calamari|pakoras?|samosas?|egg rolls?|spring rolls?|taquitos?|flautas?|dorados?|hash browns?|tots|croquettes?|churros?|fried")],
   ["Garlic, onion", w("garlic|garlicky|onions?|scallions?|shallots?|chives?|leeks?|aioli|scampi|ajo|cebolla|toum|al ajillo|mojo")],
-  ["Pasta, noodles", w("pasta|noodles?|spaghetti|fettuccine|penne|rigatoni|linguine|ravioli|gnocchi|lasagna|mac|ramen|udon|soba|pho|pad thai|lo mein|chow mein|yakisoba|japchae|vermicelli|tagliatelle|pappardelle|orzo|tortellini|carbonara|bolognese|cacio e pepe|alfredo|laksa|pad see ew|drunken noodles?|bucatini|dan dan")],
+  ["Pasta", w("pasta|spaghetti|fettuccine|fettuccini|penne|rigatoni|linguine|linguini|ravioli|gnocchi|lasagna|mac|macaroni|ziti|tagliatelle|pappardelle|orzo|tortellini|carbonara|bolognese|cacio e pepe|alfredo|bucatini|cavatappi|orecchiette|farfalle|fusilli|capellini|angel hair|manicotti|cannelloni|agnolotti")],
+  ["Noodles", w("noodles?|ramen|udon|soba|pho|pad thai|lo mein|chow mein|chow fun|ho fun|mei fun|yakisoba|japchae|vermicelli|laksa|pad see ew|drunken noodles?|dan dan|somen|pancit|jjajangmyeon|bun bo")],
   ["Bread, dough", w("bread|toast|sandwich|subs?|hoagie|bagels?|buns?|rolls?|baguette|ciabatta|focaccia|sourdough|pita|naan|flatbread|pizza|calzone|tortas?|panini|brioche|pretzels?|biscuits?|croissants?|dumplings?|bao|empanadas?|pupusas?|arepas?|tortillas?|burritos?|tacos?|quesadillas?|wraps?|burgers?|cheeseburger|gyoza|potstickers?|dough|crust|banh mi|melt|sliders?")],
   ["Carbs", w("rice|potato|potatoes|fries|pasta|noodles?|bread|pizza|burritos?|sandwich|bagels?|toast|pancakes?|waffles?|gnocchi|risotto|mac|ramen|udon|fried rice|tortillas?|tacos?|nachos|dumplings?|biryani|bibimbap|poke bowl|bowl|mashed|tots|hash browns?|polenta|grits|couscous|quinoa")],
   ["Fried", w("fried|deep fried|fries|tempura|katsu|battered|fritters?|wings?|tenders?|nuggets|chicharron|karaage|donuts?|doughnuts?|churros?|egg rolls?|taquitos?|flautas?|calamari|rings|chimichanga|tots|croquettes?|pakoras?|samosas?|schnitzel|beignets?|funnel cake|chips|hash browns?|corn dogs?")],
@@ -93,12 +96,14 @@ export const FLAVOR_LEXICON: readonly [string, RegExp][] = [
  * corpus (name plus description) that matches the pattern above. Measured over
  * the `dishes` table (566,384 lines) on 2026-11-29 with the lexicon in this file; re-measure
  * if the lexicon changes, because a wider pattern raises its own baseline.
+ * Pasta and Noodles were split from one "Pasta, noodles" flavor on 2026-12-14
+ * and measured then (592,270 lines; probe/flavor-split/measure.mjs).
  */
 export const BASELINE: Record<string, number> = {
   "Spicy": 0.0757, "Smoky": 0.0688, "Sweet heat": 0.0099, "Charred": 0.0971, "Warm spice": 0.031,
   "Cheese": 0.2077, "Creamy": 0.1582, "Buttery": 0.0375, "Rich": 0.083, "Nutty": 0.0413, "Premium": 0.018,
   "Meat": 0.3312, "Cured": 0.0747, "Poultry": 0.14, "Offal": 0.0084, "Red meat": 0.127, "Low and slow": 0.0434, "Braised": 0.0376,
-  "Brunch": 0.0921, "Crispy": 0.1737, "Garlic, onion": 0.1131, "Pasta, noodles": 0.0384, "Bread, dough": 0.2747,
+  "Brunch": 0.0921, "Crispy": 0.1737, "Garlic, onion": 0.1131, "Pasta": 0.0197, "Noodles": 0.0223, "Bread, dough": 0.2747,
   "Carbs": 0.303, "Fried": 0.1443, "Brothy": 0.0309, "World foods": 0.096,
   "Bitter": 0.0755, "Herbs": 0.0575, "Fruity": 0.0854, "Pickled, tangy": 0.0576, "Greens": 0.1603,
   "Fresh, light": 0.1443, "Fermented": 0.0413, "Citrus": 0.053, "Sour": 0.0769,
