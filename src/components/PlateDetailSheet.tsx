@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useState, type ReactNode } from "react";
+import Link from "next/link";
+import { useSurfaceHref } from "@/lib/surfaceHref";
 import { Dialog } from "@/components/feed/Dialog";
 import { Composer } from "@/components/feed/Composer";
 import {
@@ -634,6 +636,32 @@ function CommentVotes({
   );
 }
 
+/**
+ * The restaurant's name, as a link to its page (Calvin, 2026-12-14: on someone
+ * else's profile the restaurant in an opened plate could not be tapped). Same
+ * id rule as the feed card's `RestaurantRef`: `restaurantId`, else `placeId`.
+ * With neither it stays plain text. `useSurfaceHref` keeps /u/[id] on the web
+ * restaurant page and /m/u/[id] on the phone one.
+ */
+function RestaurantLink({ post }: { post: ShelfPost }) {
+  const sh = useSurfaceHref();
+  const id = post.restaurantId ?? post.placeId;
+  if (!post.restaurant) return null;
+  if (!id) return <>{post.restaurant}</>;
+  const href = sh(post.dishId ? `/m/restaurant/${id}?dish=${post.dishId}` : `/m/restaurant/${id}`);
+  return (
+    <Link
+      href={href}
+      className="relative inline-flex min-h-11 items-center gap-1 rounded-sm underline decoration-zinc-300 underline-offset-[3px] transition-colors hover:text-zinc-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pm-orange"
+    >
+      {post.restaurant}
+      <svg aria-hidden="true" viewBox="0 0 12 12" className="h-3 w-3 shrink-0">
+        <path d="M4.5 2.5 8 6l-3.5 3.5" fill="none" stroke="currentColor" strokeWidth={1.6} strokeLinecap="round" strokeLinejoin="round" />
+      </svg>
+    </Link>
+  );
+}
+
 export function PlateDetailSheet({
   post,
   onClose,
@@ -1013,7 +1041,7 @@ export function PlateDetailSheet({
               </p>
               {post.restaurant && (
                 <p className="mt-auto pr-10 pt-4 font-display text-[13px] font-semibold text-zinc-900">
-                  {post.restaurant}
+                  <RestaurantLink post={post} />
                 </p>
               )}
               {post.restaurant ? (
@@ -1093,8 +1121,10 @@ export function PlateDetailSheet({
         {/* Named the same way the shelf card names it, so the plate you tapped
             is unmistakably the plate you got. */}
         {/* The words block already carries the restaurant as its caption. */}
-        {post.dishName && post.restaurant && !words && (
-          <p className="mb-1 text-[13px] text-zinc-500">{post.restaurant}</p>
+        {post.restaurant && !words && (post.dishName || isMeal) && (
+          <p className="mb-1 text-[13px] text-zinc-500">
+            <RestaurantLink post={post} />
+          </p>
         )}
 
         {!words && scoreLine}

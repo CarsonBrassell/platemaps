@@ -11,6 +11,7 @@ import {
   getUserPublicPosts,
 } from "@/lib/db";
 import { getCurrentUser } from "@/lib/session";
+import { resolvePostRefs } from "@/lib/discover";
 import { signInHrefFor } from "@/lib/signInGate";
 import { initials } from "@/lib/format";
 import { PlateStarIcon } from "@/components/icons";
@@ -65,13 +66,15 @@ export default async function PublicProfilePage({
      place, so exactly one of the two is ever non-null. The block check above
      has already run. */
   const isSelf = viewer.id === profile.id;
-  const [favoriteRestaurant, posts, taste, personality, flavor] = await Promise.all([
+  const [favoriteRestaurant, rawPosts, taste, personality, flavor] = await Promise.all([
     profile.favoriteRestaurantId ? getRestaurantById(profile.favoriteRestaurantId) : null,
     getUserPublicPosts(profile.id, viewer?.id ?? null),
     getTasteMatchForProfile(viewer.id, profile.id),
     getPersonalityMatchForProfile(viewer.id, profile.id),
     isSelf ? getFlavorProfile(profile.id) : null,
   ]);
+  /* Restaurant links in the plate detail sheet need placeId/dishId (2026-12-14). */
+  const { posts } = await resolvePostRefs(rawPosts);
 
   const rank = rankFor(profile.points);
   const nextRank = RANKS[RANKS.findIndex((r) => r.key === rank.key) + 1] ?? null;

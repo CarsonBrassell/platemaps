@@ -9,6 +9,7 @@ import {
   getUserPublicPosts,
 } from "@/lib/db";
 import { getCurrentUser } from "@/lib/session";
+import { resolvePostRefs } from "@/lib/discover";
 import { signInHrefFor } from "@/lib/signInGate";
 import type { FlavorWheel } from "@/lib/flavorWheelSnapshots";
 import { PublicProfilePlates } from "@/components/ProfileShelves";
@@ -62,10 +63,13 @@ export default async function PhonePublicProfilePage({
      2026-11-27). The taste match, the food personality wheel and the two
      favorites used to be read and drawn here; they are gone from this screen,
      so their queries are too. `/u/[id]` still shows them. */
-  const [posts, eater] = await Promise.all([
+  const [rawPosts, eater] = await Promise.all([
     getUserPublicPosts(profile.id, viewer.id),
     getEaterTypeFor(profile.id),
   ]);
+  /* placeId/dishId, so a plate's restaurant opens its page from the detail
+     sheet even when the post stored only the name (Calvin, 2026-12-14). */
+  const { posts } = await resolvePostRefs(rawPosts);
 
   /* The flavor wheel, for the few accounts that have one, in the shape a
      visitor may see (Calvin, 2026-11-28: the wheel shows on public profiles).

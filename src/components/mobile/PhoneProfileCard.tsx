@@ -1,3 +1,5 @@
+import Link from "next/link";
+import { CameraIcon, SettingsIcon } from "@/components/icons";
 import { FlavorConstellation } from "@/components/mobile/FlavorConstellation";
 import { PhoneProfileFriendButton } from "@/components/mobile/PhoneProfileFriendButton";
 import { PhoneProfileMenu } from "@/components/mobile/PhoneProfileMenu";
@@ -63,8 +65,21 @@ export function PhoneProfileCard({
   profile,
   wheel,
   personality,
+  settingsHref,
+  why,
+  onChangePhoto,
+  photoBusy,
 }: {
   profile: { id: string; name: string; avatarUrl?: string; points: number };
+  /** Your own profile (Calvin, 2026-12-14: same card as everyone else's): a
+   *  settings button takes the menu's corner, and there is no Add friend. */
+  settingsHref?: string;
+  /** The personality reading, when the caller has its own (the owner's
+   *  second-person `read`); otherwise the third-person line below. */
+  why?: string;
+  /** Your own profile: tapping the photo picks a new one (camera chip on it). */
+  onChangePhoto?: () => void;
+  photoBusy?: boolean;
   wheel: FlavorWheel | null;
   /** Their flavor personality (lib/eaterType.ts), when they have one. */
   personality: { key: string; name: string } | null;
@@ -94,7 +109,17 @@ export function PhoneProfileCard({
       className="relative mx-4 flow-root rounded-[28px] bg-white px-5 pb-5 text-center"
       style={{ marginTop: PROUD + 8 }}
     >
-      <PhoneProfileMenu userId={profile.id} name={profile.name} />
+      {settingsHref ? (
+        <Link
+          href={settingsHref}
+          aria-label="Settings"
+          className="absolute right-2 top-2 flex h-11 w-11 items-center justify-center rounded-full text-pm-grey-text transition-colors hover:bg-pm-grey-tint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pm-orange"
+        >
+          <SettingsIcon className="h-5 w-5" />
+        </Link>
+      ) : (
+        <PhoneProfileMenu userId={profile.id} name={profile.name} />
+      )}
 
       {/* The disc behind the ring is the page's cream, so the ring reads as
           cut into the card's edge rather than laid over it. */}
@@ -103,6 +128,32 @@ export function PhoneProfileCard({
         style={{ marginTop: -PROUD }}
       >
         <ProfileRingArc size={136} r={R} frac={frac} animateIn />
+        {onChangePhoto ? (
+          <button
+            type="button"
+            onClick={onChangePhoto}
+            disabled={photoBusy}
+            aria-label="Change profile photo"
+            className="absolute inset-0 rounded-full transition-transform active:scale-95 disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pm-orange"
+          >
+          {profile.avatarUrl ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              src={profile.avatarUrl}
+              alt=""
+              className="absolute left-1/2 top-1/2 h-[108px] w-[108px] -translate-x-1/2 -translate-y-1/2 rounded-full object-cover"
+            />
+          ) : (
+            <div className="absolute left-1/2 top-1/2 flex h-[108px] w-[108px] -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-pm-grey-tint font-mono text-3xl font-medium text-pm-grey-text">
+              {initials(profile.name)}
+            </div>
+          )}
+            <span className="absolute left-[14px] bottom-[14px] flex h-7 w-7 items-center justify-center rounded-full border-2 border-white bg-pm-orange text-[#F7F4EC]">
+              <CameraIcon className="h-3.5 w-3.5" />
+            </span>
+          </button>
+        ) : (
+          <>
         {profile.avatarUrl ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img
@@ -114,6 +165,8 @@ export function PhoneProfileCard({
           <div className="absolute left-1/2 top-1/2 flex h-[108px] w-[108px] -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-pm-grey-tint font-mono text-3xl font-medium text-pm-grey-text">
             {initials(profile.name)}
           </div>
+        )}
+          </>
         )}
         {/* Tapping the crest opens every rank (RankLadderModal). */}
         <RankLadderButton
@@ -162,9 +215,11 @@ export function PhoneProfileCard({
         </div>
       </div>
 
-      <div className="mt-4 empty:hidden">
-        <PhoneProfileFriendButton userId={profile.id} compact />
-      </div>
+      {!settingsHref && (
+        <div className="mt-4 empty:hidden">
+          <PhoneProfileFriendButton userId={profile.id} compact />
+        </div>
+      )}
 
       {/* Flavor personality and wheel, under a rule in the same card.
 
@@ -199,8 +254,8 @@ export function PhoneProfileCard({
                   </svg>
                 </span>
               </summary>
-              {WHY[personality.key] && (
-                <p className="mt-2 text-[13.5px] leading-snug text-zinc-600">{WHY[personality.key]}</p>
+              {(why ?? WHY[personality.key]) && (
+                <p className="mt-2 text-[13.5px] leading-snug text-zinc-600">{why ?? WHY[personality.key]}</p>
               )}
             </details>
           ) : (

@@ -70,6 +70,11 @@ export type ShelfPost = {
   userId?: string;
   text: string;
   restaurant?: string;
+  /** Where the restaurant name in the detail sheet links (`restaurantId`, else `placeId`). */
+  restaurantId?: string;
+  placeId?: string;
+  /** The menu line, when the dish name matched one: opens it on the restaurant page. */
+  dishId?: string;
   dishName?: string;
   rating?: number;
   ratingKind?: "restaurant" | "dish";
@@ -969,8 +974,12 @@ export function ProfileShelves({
   onDelete,
   sheetExtra,
   tab,
+  mosaic,
 }: {
   posts: ShelfPost[];
+  /** The public profile's big/small mosaic for the archive (Calvin, 2026-12-14:
+   *  your own profile should look like someone else's). */
+  mosaic?: boolean;
   arrival: RollCallArrival;
   /** Optional block for the opened plate's sheet, above its comments. */
   sheetExtra?: (post: ShelfPost) => ReactNode;
@@ -1040,7 +1049,7 @@ export function ProfileShelves({
   const [openId, setOpenId] = useState<string | null>(null);
   const openPost = openId ? posts.find((p) => p.id === openId) ?? null : null;
 
-  const archive = useFoldedList(all, PLATES_KEPT);
+  const archive = useFoldedList(all, mosaic ? 6 : PLATES_KEPT);
   /* Dev-preview only: null outside a ProfileSavedContext provider. */
   const savedCtx = useProfileSaved();
   const router = useRouter();
@@ -1103,6 +1112,21 @@ export function ProfileShelves({
               and carrying the count and percent the shelf tiles trade for a
               disc. `cardMeta` is the single source for that string, so the
               percent stays dish-only here exactly as it is up there. */}
+          {mosaic ? (
+            <Mosaic
+              id="profile-archive"
+              posts={archive.visible}
+              onOpen={(postId) => {
+                const post = posts.find((p) => p.id === postId);
+                if (post) open(post);
+              }}
+              news={(post) =>
+                badgeTotals[post.id]
+                  ? { revealed: !!shownBadges[post.id], pulsing: !!pulsing[post.id] }
+                  : undefined
+              }
+            />
+          ) : (
           <Collage
             id="profile-archive"
             posts={archive.visible}
@@ -1121,6 +1145,7 @@ export function ProfileShelves({
               />
             )}
           />
+          )}
           {archive.foldable && (
             <ShowAllToggle
               expanded={archive.expanded}
@@ -1186,10 +1211,13 @@ function Mosaic({
   id,
   posts,
   onOpen,
+  news,
 }: {
   id?: string;
   posts: ShelfPost[];
   onOpen: (postId: string) => void;
+  /** Your own profile only: the roll-call badge and pulse for a plate. */
+  news?: (post: ShelfPost) => { revealed: boolean; pulsing: boolean } | undefined;
 }) {
   const blocks: ShelfPost[][] = [];
   let i = 0;
@@ -1197,7 +1225,7 @@ function Mosaic({
   const rest = posts.slice(i);
   const tone = (n: number) => ((n + 2) % 3) + 1;
   const small = (post: ShelfPost, n: number) => (
-    <PlateTile key={post.id} post={post} tone={tone(n)} tab onOpen={() => onOpen(post.id)} />
+    <PlateTile key={post.id} post={post} tone={tone(n)} tab news={news?.(post)} onOpen={() => onOpen(post.id)} />
   );
   return (
     <div id={id} className="space-y-1.5">
@@ -1209,6 +1237,7 @@ function Mosaic({
               tone={tone(b * 3)}
               tab
               fill={!big.courses?.length}
+              news={news?.(big)}
               onOpen={() => onOpen(big.id)}
             />
           </div>
@@ -1239,7 +1268,7 @@ function Mosaic({
           <div className="grid grid-cols-2 gap-1.5">{small(rest[0], i)}</div>
         ) : (
           <div className="flex h-52">
-            <PlateTile post={rest[0]} tone={tone(i)} tab fill onOpen={() => onOpen(rest[0].id)} />
+            <PlateTile post={rest[0]} tone={tone(i)} tab fill news={news?.(rest[0])} onOpen={() => onOpen(rest[0].id)} />
           </div>
         ))}
     </div>
