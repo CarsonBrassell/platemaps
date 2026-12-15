@@ -7,7 +7,7 @@
  * browser bundle (see the note on `lib/db.ts` being server-only).
  *
  * - **Trending** is *recent plates with the most upvotes* — net votes inside a
- *   soft 24-hour window, newest first on ties (`trendingScore` below is the
+ *   soft 48-hour window, newest first on ties (`trendingScore` below is the
  *   curve and the three constants after it are the shape of it;
  *   `getDiscoverFeed` runs the identical expression in SQL).
  * - **New** is `created_at DESC`, nothing else, and it is the default
@@ -18,7 +18,7 @@
  *
  * That pair is deliberately the Yik Yak split, and it is the whole of what was
  * borrowed. Yik Yak's Hot is the last ~24 hours ranked by net votes and its New
- * is chronological; Trending here is that same 24-hour net-vote ranking with
+ * is chronological; Trending here is Hot's net-vote ranking over a wider 48-hour window, with
  * the cliff at the end of the day softened into a tail (see `TRENDING_EDGE` for
  * why a cliff does not survive this volume). Yik Yak's other defining mechanic
  * was a ~5-mile herd radius, and New and Trending don't have one baked in: both
@@ -52,10 +52,10 @@ export const FEED_SORT_DEFAULT: FeedSort = "new";
  * A day is the unit because it is the unit people check a feed in: a plate
  * posted this morning is still "today's" plate tonight. The window is where the
  * freshness factor has given up about a quarter of itself — exactly
- * `2^(-GRAVITY / EDGE)`, 0.77 at the defaults — and it is soft rather than a
+ * `2^(-GRAVITY / EDGE)`, 0.84 at the defaults — and it is soft rather than a
  * cliff for the reason written out on `TRENDING_EDGE`.
  */
-export const TRENDING_WINDOW_HOURS = 24;
+export const TRENDING_WINDOW_HOURS = 48;
 
 /**
  * How sharp the edge of the window is: the exponent inside
@@ -73,8 +73,8 @@ export const TRENDING_WINDOW_HOURS = 24;
  *
  * `EDGE` is how close to a wall that knee is. As it grows, `fresh` flattens to
  * exactly 1 inside the window and `(WINDOW / age)^GRAVITY` outside it — the
- * hard cut with a polynomial tail. At 6 the factor is 0.994 at 12 hours, 0.77
- * at 24, 0.39 at 36 and 0.21 at 48: flat enough that inside the first day the
+ * hard cut with a polynomial tail. At 6 (with the 48-hour window) the factor is
+ * 0.996 at 24 hours, 0.84 at 48, 0.53 at 72 and 0.35 at 96: flat enough that inside the first day the
  * order is net votes with the newest first on ties (what Hot is), steep enough
  * that the second day is clearly a different regime. Lower values smear the
  * knee until votes stop being the first thing the order answers to inside the
@@ -86,36 +86,35 @@ export const TRENDING_EDGE = 6;
 /**
  * The exponent of the tail: far past the window, `fresh` falls like
  * `(WINDOW / age)^GRAVITY`, so doubling a plate's age past the window divides
- * its score by about 2^2.25 ≈ 4.8.
+ * its score by about 2^1.5 ≈ 2.8.
  *
- * **Why 2.25.** It is the value at which the hold times come out right for a
- * feed this quiet. The table is how long a plate with the given net votes stays
+ * **Why 1.5 (with a 48-hour window).** Calvin, 2026-12-14: votes should count
+ * for more and time for less, so plates people actually upvoted sit at the
+ * top for days instead of being pushed off by every fresh +3. This replaced
+ * 2.25 with a 24-hour window, where a +4 plate held 36h and a +30 plate 81h.
+ *
+ * The table is how long a plate with the given net votes stays
  * above a *brand-new* +1 plate (a fresh publish seeds the author's own upvote,
  * so +1 is what a new plate scores, v = 2), solved from the formula and
  * matching the replay in `probe/trending-2026-10-27/`:
  *
  * | net votes | outranks a new +1 plate until |
  * | --------- | ----------------------------- |
- * | +2        | 27h                           |
- * | +4        | 36h                           |
- * | +10       | 51h                           |
- * | +30       | 81h                           |
- * | +100      | 137h (5.7 days)               |
- * | ~+160     | 169h (a week)                 |
+ * | +2        | 61h                           |
+ * | +4        | 88h (3.7 days)                |
+ * | +10       | 150h (6.2 days)               |
+ * | +30       | 298h (12.4 days)              |
+ * | +100      | 656h (27 days)                |
  *
- * That is the shape wanted: the top of the feed turns over daily unless a plate
- * is real, and the few that are real hold on for days. The observed maximum is
- * +4 (measured 2026-10-27, net votes), which buys a plate a day and a half —
- * long enough to be seen, short enough that a plate posted tonight is never
- * walled out. The neighbours show why it is not rounder: at an exponent of 1 a
- * +10 plate holds the top for 5.5 days and a +30 plate for 15, which is a
- * leaderboard rather than a trend; at 4 a +4 plate gets 29 hours and a +100
- * plate 64, so even a plate people love is gone before the weekend.
+ * Inside the first two days the order is still net votes with the newest
+ * first on ties (fresh is 0.996 at 24h, 0.84 at 48h); after that a plate
+ * needs real votes to stay up. A stronger tune (72h window, gravity 1.2) was
+ * shown alongside and not picked: it let 6-11 day old +20s fill the top five.
  *
  * Re-solve the table before moving it as volume grows: the number is only right
  * for a given posting rate.
  */
-export const TRENDING_GRAVITY = 2.25;
+export const TRENDING_GRAVITY = 1.5;
 
 /**
  * What a comment is worth against an upvote in the Trending net-vote term.

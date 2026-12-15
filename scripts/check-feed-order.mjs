@@ -45,12 +45,12 @@ beats(plate(0, 1), plate(6 * H, 1), "equal net: brand new beats 6h");
 
 // Past the window a plate has to be genuinely popular to hold on.
 beats(NEW_PLUS_1, plate(3 * D, 2), "brand-new +1 beats 3d +2");
-beats(NEW_PLUS_1, plate(5 * D, 30), "brand-new +1 beats 5d +30");
+beats(NEW_PLUS_1, plate(14 * D, 30), "brand-new +1 beats 14d +30");
 beats(NEW_PLUS_1, plate(7 * D, 10), "brand-new +1 beats 7d +10");
 beats(plate(2 * D, 40), NEW_PLUS_1, "2d +40 beats brand-new +1");
 beats(plate(7 * D, 100), NEW_ZERO, "7d +100 beats brand-new 0");
-// A week of hold needs roughly +160: that is where it meets a fresh +1.
-near(plate(7 * D, 160), NEW_PLUS_1, 0.05, "7d +160 roughly ties brand-new +1");
+// About six days of hold needs +10: that is where it meets a fresh +1.
+near(plate(150, 10), NEW_PLUS_1, 0.05, "150h +10 roughly ties brand-new +1");
 
 // The hold-time table in feedSort.ts: net N stays above a new +1 until ~Xh.
 const holdsUntil = (net) => {
@@ -63,7 +63,7 @@ const holdsUntil = (net) => {
   }
   return lo;
 };
-for (const [net, hours] of [[2, 27], [4, 36], [10, 51], [30, 81], [100, 137], [160, 169]]) {
+for (const [net, hours] of [[2, 61], [4, 88], [10, 150], [30, 298], [100, 656]]) {
   assert.ok(Math.abs(holdsUntil(net) - hours) < 1, `+${net} holds ~${hours}h, got ${holdsUntil(net).toFixed(1)}`);
 }
 
