@@ -6,7 +6,10 @@ import { signOutNative } from "@/lib/oauthClient";
 
 export type Account = {
   id: string;
+  /** The unique @username. */
   name: string;
+  /** The Name shown on the profile header (falls back to `name` server-side). */
+  displayName: string;
   email: string;
   points: number;
   avatarUrl?: string;
@@ -72,8 +75,22 @@ type AuthContextValue = {
     name: string,
     email: string,
     password: string,
-    agreedToTerms: boolean
+    agreedToTerms: boolean,
+    displayName: string
   ) => Promise<string | null>;
+  /**
+   * Like `signUp`, but the new account is handed back instead of adopted, so
+   * the stepped sign-up can show its "You're in" screen before the app flips
+   * to signed-in. The session cookie is already set; the caller adopts the
+   * account with `completeOAuth(account)` when the person taps Start exploring.
+   */
+  createAccount: (
+    name: string,
+    email: string,
+    password: string,
+    agreedToTerms: boolean,
+    displayName: string
+  ) => Promise<{ error: string | null; account?: Account }>;
   signIn: (email: string, password: string) => Promise<string | null>;
   signOut: () => Promise<void>;
   /**
@@ -114,6 +131,8 @@ type AuthContextValue = {
   ) => Promise<string | null>;
   /** Rename. Resolves to an error string, or null with the context renamed. */
   changeUsername: (name: string) => Promise<string | null>;
+  /** Change the display Name (not the @username). Resolves to an error string, or null. */
+  changeDisplayName: (displayName: string) => Promise<string | null>;
   /**
    * Ask to move the account to `email`. Takes the password because the server
    * re-authenticates — see /api/account/email.
@@ -301,16 +320,29 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     name: string,
     email: string,
     password: string,
-    agreedToTerms: boolean
+    agreedToTerms: boolean,
+    displayName: string
   ) {
+    const result = await createAccount(name, email, password, agreedToTerms, displayName);
+    if (result.error || !result.account) return result.error ?? "Something went wrong. Try again.";
+    setAccount(result.account);
+    return null;
+  }
+
+  async function createAccount(
+    name: string,
+    email: string,
+    password: string,
+    agreedToTerms: boolean,
+    displayName: string
+  ): Promise<{ error: string | null; account?: Account }> {
     const res = await fetch("/api/auth/signup", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ name, email, password, agreedToTerms }),
+      body: JSON.stringify({ name, displayName, email, password, agreedToTerms }),
     });
-    if (!res.ok) return parseError(res);
-    setAccount(await res.json());
-    return null;
+    if (!res.ok) return { error: await parseError(res) };
+    return { error: null, account: (await res.json()) as Account };
   }
 
   async function signIn(email: string, password: string) {
@@ -367,6 +399,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ name }),
+    });
+    if (!res.ok) return parseError(res);
+    setAccount(await res.json());
+    return null;
+  }
+
+  async function changeDisplayName(displayName: string) {
+    const res = await fetch("/api/account/display-name", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ displayName }),
     });
     if (!res.ok) return parseError(res);
     setAccount(await res.json());
@@ -517,6 +560,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         loading,
         resolved,
         signUp,
+        createAccount,
         signIn,
         signOut,
         deleteAccount,
@@ -525,6 +569,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         updateAvatar,
         updateSettings,
         changeUsername,
+        changeDisplayName,
         changeEmail,
         resendVerification,
         sendPhoneCode,

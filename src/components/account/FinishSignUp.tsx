@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useAuth, type Account } from "@/lib/auth";
 import { PROVIDER_NAME, type PendingSignup } from "@/components/account/SocialButtons";
 import { parseExisting } from "@/lib/oauthClient";
+import { DISPLAY_NAME_MAX, USERNAME_MAX, USERNAME_PATTERN, slugUsername } from "@/lib/usernameShape";
 
 /**
  * The one screen a brand-new Apple / Google person sees before they have an
@@ -37,7 +38,6 @@ import { parseExisting } from "@/lib/oauthClient";
  */
 
 /** Same rule, same wording as the email sign-up forms. The server checks again. */
-const USERNAME_RE = /^[A-Za-z0-9_]{3,24}$/;
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 const FOCUS =
@@ -73,7 +73,9 @@ export function FinishSignUp({
   const [state, setState] = useState<State>(() =>
     pending === "load" ? { kind: "loading" } : { kind: "ready", signup: pending }
   );
+  const [displayName, setDisplayName] = useState("");
   const [name, setName] = useState("");
+  const [userTouched, setUserTouched] = useState(false);
   const [email, setEmail] = useState("");
   const [agreed, setAgreed] = useState(false);
   const [error, setError] = useState("");
@@ -162,8 +164,12 @@ export function FinishSignUp({
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
     setError("");
-    if (!USERNAME_RE.test(name)) {
-      setError("Pick a username — 3-24 characters, letters, numbers and underscores only.");
+    if (!displayName.trim()) {
+      setError("Enter your name.");
+      return;
+    }
+    if (!USERNAME_PATTERN.test(name)) {
+      setError("Pick a username: 3-30 characters, lowercase letters, numbers, periods and underscores.");
       return;
     }
     if (signup.needsEmail && !EMAIL_RE.test(email.trim())) {
@@ -182,6 +188,7 @@ export function FinishSignUp({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           name,
+          displayName: displayName.trim(),
           agreedToTerms: agreed,
           // Only when the provider gave none. The server ignores it otherwise
           // and stores a typed address as unverified, always.
@@ -348,8 +355,27 @@ export function FinishSignUp({
             as <span className="font-mono text-[13px] text-zinc-800">{signup.email}</span>
           </>
         )}
-        . Pick a username to finish — nothing is created until you do.
+        . Add your name and a username to finish — nothing is created until you do.
       </p>
+
+      <label htmlFor="finish-signup-display" className="mb-1 block text-sm font-medium text-zinc-700">
+        Name
+      </label>
+      <input
+        id="finish-signup-display"
+        value={displayName}
+        onChange={(e) => {
+          setDisplayName(e.target.value);
+          if (!userTouched) setName(slugUsername(e.target.value.replace(/\s+/g, "")));
+          if (error) setError("");
+        }}
+        placeholder="Maya Ellis"
+        autoComplete="name"
+        maxLength={DISPLAY_NAME_MAX}
+        disabled={busy}
+        className={INPUT[variant]}
+      />
+      <p className="-mt-2 mb-4 text-xs text-zinc-500">Shown on your profile. Can be anything.</p>
 
       <label htmlFor="finish-signup-name" className="mb-1 block text-sm font-medium text-zinc-700">
         Username
@@ -358,19 +384,20 @@ export function FinishSignUp({
         id="finish-signup-name"
         value={name}
         onChange={(e) => {
-          setName(e.target.value);
+          setUserTouched(true);
+          setName(slugUsername(e.target.value));
           if (error) setError("");
         }}
         placeholder="yourname"
         autoComplete="username"
         autoCapitalize="none"
         autoCorrect="off"
-        maxLength={24}
+        maxLength={USERNAME_MAX}
         disabled={busy}
         className={INPUT[variant]}
       />
       <p className="-mt-2 mb-4 text-xs text-zinc-500">
-        3-24 characters — letters, numbers and underscores only, and it has to be unique.
+        3-30 characters: lowercase letters, numbers, periods and underscores. It has to be unique.
       </p>
 
       {signup.needsEmail && (

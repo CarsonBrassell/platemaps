@@ -104,9 +104,10 @@ export default async function PublicProfilePage({
         )}
 
         <h1 className="mt-4 flex items-center justify-center gap-1.5 font-display text-2xl font-semibold text-zinc-900">
-          {profile.name}
+          {profile.displayName}
           <VerifiedBadge userId={profile.id} />
         </h1>
+        <p className="mt-0.5 font-mono text-sm text-pm-grey-text">@{profile.name}</p>
 
         {/* The rank is what someone's lifetime points *mean*. It shows here,
             on the phone twin, and as a chip on the phone Friends' Table — not

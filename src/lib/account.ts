@@ -26,7 +26,10 @@ import { isAdminUser } from "@/lib/adminGate";
  */
 export type AccountJson = {
   id: string;
+  /** The unique @username. */
   name: string;
+  /** The Name shown on the profile header; falls back to `name` for older accounts. */
+  displayName: string;
   email: string;
   points: number;
   avatarUrl?: string;
@@ -112,6 +115,7 @@ export function accountJson(user: User): AccountJson {
   return {
     id: user.id,
     name: user.name,
+    displayName: user.displayName ?? user.name,
     email: user.email,
     points: user.points,
     avatarUrl: user.avatarUrl,

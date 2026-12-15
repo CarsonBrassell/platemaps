@@ -310,7 +310,7 @@ function ProfileOverview() {
           profile similar"). Yours swaps the ⋯ menu for settings, drops Add
           friend, and the photo is a button that changes it. */}
       <PhoneProfileCard
-        profile={{ id: account.id, name: account.name, avatarUrl: account.avatarUrl ?? undefined, points: arrival.displayPoints }}
+        profile={{ id: account.id, name: account.name, displayName: account.displayName, avatarUrl: account.avatarUrl ?? undefined, points: arrival.displayPoints }}
         wheel={null}
         personality={null}
         settingsHref={to("/m/account/settings")}

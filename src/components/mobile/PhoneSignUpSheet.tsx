@@ -1,11 +1,10 @@
 "use client";
 
-import { useCallback, useEffect, useId, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import { useAuth } from "@/lib/auth";
 import { OPEN_BROWSING } from "@/lib/signInGate";
 import { PhoneProfileAuth } from "@/components/mobile/PhoneProfileAuth";
-import { CloseIcon } from "@/components/icons";
 import { useExitAnimation } from "@/lib/useExitAnimation";
 
 /**
@@ -45,9 +44,6 @@ const ARM_MS = 600;
 
 const FOCUSABLE =
   'a[href],button:not([disabled]),input:not([disabled]),[tabindex]:not([tabindex="-1"])';
-const FOCUS =
-  "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pm-orange";
-
 function wasDismissed(): boolean {
   try {
     return window.localStorage.getItem(STORAGE_KEY) === "1";
@@ -131,8 +127,6 @@ export function PhoneSignUpSheet() {
 function Sheet({ onDismiss: onDismissProp }: { onDismiss: () => void }) {
   const { closing, requestClose: onDismiss, exitEndProps } = useExitAnimation(onDismissProp);
   const panelRef = useRef<HTMLDivElement>(null);
-  const headingId = useId();
-  const [step, setStep] = useState<"intro" | "signup" | "login">("intro");
   /* A tap already on its way when the sheet appears is not an answer to it. */
   const shownAt = useRef(0);
   const tooSoon = (e: React.SyntheticEvent) => {
@@ -192,69 +186,16 @@ function Sheet({ onDismiss: onDismissProp }: { onDismiss: () => void }) {
         ref={panelRef}
         role="dialog"
         aria-modal="true"
-        aria-labelledby={headingId}
-        className={`${closing ? "animate-sheet-out" : "animate-sheet-in"} flex max-h-[92dvh] w-full flex-col rounded-t-2xl bg-white`}
+        aria-label="Join PlateMaps"
+        className={`${closing ? "animate-sheet-out" : "animate-sheet-in"} flex h-[92dvh] w-full flex-col rounded-t-2xl bg-[#F7F4EC]`}
         {...exitEndProps}
       >
-        <div className="shrink-0 px-4 pb-1 pt-2.5">
+        <div className="shrink-0 px-4 pt-2.5">
           <div className="mx-auto h-1 w-10 rounded-full bg-zinc-300" />
-          <div className="mt-1.5 flex items-center gap-2">
-            <h2 id={headingId} className="font-display text-lg font-semibold text-zinc-900">
-              {step === "intro" ? "Join PlateMaps" : "Your account"}
-            </h2>
-            <button
-              type="button"
-              onClick={onDismiss}
-              aria-label="Close"
-              className={`-mr-2 ml-auto flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-zinc-500 ${FOCUS}`}
-            >
-              <CloseIcon className="h-5 w-5" />
-            </button>
-          </div>
         </div>
 
-        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-1">
-          {step === "intro" ? (
-            <>
-              <p className="mb-5 text-sm text-zinc-500">
-                Post your plates, follow friends and earn Plate Points. You can keep browsing the
-                map and feed without an account.
-              </p>
-              <button
-                type="button"
-                onClick={() => setStep("signup")}
-                className={`mb-2 min-h-11 w-full rounded-full bg-pm-orange px-4 text-sm font-semibold text-[#F7F4EC] transition-transform active:scale-[0.97] ${FOCUS}`}
-              >
-                Sign up
-              </button>
-              <button
-                type="button"
-                onClick={() => setStep("login")}
-                className={`mb-2 min-h-11 w-full rounded-full bg-pm-grey-tint px-4 text-sm font-medium text-zinc-900 transition-transform active:scale-[0.97] ${FOCUS}`}
-              >
-                Log in
-              </button>
-              <button
-                type="button"
-                onClick={onDismiss}
-                className={`min-h-11 w-full rounded-full px-4 text-sm text-pm-grey-text ${FOCUS}`}
-              >
-                Not now
-              </button>
-            </>
-          ) : (
-            <>
-              {/* key: switching intro -> form picks the chosen tab once. */}
-              <PhoneProfileAuth key={step} variant="sheet" initialMode={step} />
-              <button
-                type="button"
-                onClick={onDismiss}
-                className={`mt-2 min-h-11 w-full rounded-full px-4 text-sm text-pm-grey-text ${FOCUS}`}
-              >
-                Not now
-              </button>
-            </>
-          )}
+        <div className="flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain">
+          <PhoneProfileAuth variant="sheet" onNotNow={onDismiss} />
         </div>
       </div>
     </div>

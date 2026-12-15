@@ -56,6 +56,7 @@ export function useAccountSecurity(returnTo: OAuthReturnTo = "/account/settings"
   const {
     account,
     changeUsername,
+    changeDisplayName,
     changeEmail,
     resendVerification,
     changePassword,
@@ -214,6 +215,22 @@ export function useAccountSecurity(returnTo: OAuthReturnTo = "/account/settings"
     if (message) setUsernameError(message);
     else setUsernameSaved(true);
     setUsernameBusy(false);
+  }
+
+  // --- Name (the display name, not the @username) --------------------------
+  const [displayName, setDisplayName] = useState(account?.displayName ?? "");
+  const [displayNameBusy, setDisplayNameBusy] = useState(false);
+  const [displayNameError, setDisplayNameError] = useState("");
+  const [displayNameSaved, setDisplayNameSaved] = useState(false);
+
+  async function saveDisplayName() {
+    setDisplayNameBusy(true);
+    setDisplayNameError("");
+    setDisplayNameSaved(false);
+    const message = await changeDisplayName(displayName.trim());
+    if (message) setDisplayNameError(message);
+    else setDisplayNameSaved(true);
+    setDisplayNameBusy(false);
   }
 
   // --- Email ---------------------------------------------------------------
@@ -383,6 +400,19 @@ export function useAccountSecurity(returnTo: OAuthReturnTo = "/account/settings"
   }
 
   return {
+    displayName: {
+      value: displayName,
+      set: (v: string) => {
+        setDisplayName(v);
+        setDisplayNameError("");
+        setDisplayNameSaved(false);
+      },
+      busy: displayNameBusy,
+      error: displayNameError,
+      saved: displayNameSaved,
+      dirty: displayName.trim().length > 0 && displayName.trim() !== account?.displayName,
+      save: saveDisplayName,
+    },
     username: {
       value: username,
       set: (v: string) => {

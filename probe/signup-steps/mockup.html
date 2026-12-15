@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sign-up steps mockup</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600&family=Spline+Sans+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+  :root{--charcoal:#232019;--orange:#c9591f;--orange-tint:#f3e0d3;--orange-text:#a8481a;--grey-tint:#ede8dc;--grey-text:#665c4e;--cream:#F7F4EC;--green:#2f7d4f}
+  *{box-sizing:border-box;margin:0}
+  body{font-family:Inter,system-ui,sans-serif;background:#d9d3c6;display:flex;gap:28px;justify-content:center;align-items:flex-start;padding:28px;flex-wrap:wrap}
+  .phone{width:375px;height:760px;background:var(--cream);border-radius:38px;overflow:hidden;position:relative;box-shadow:0 20px 50px rgba(35,32,25,.25);display:flex;flex-direction:column}
+  .cap{font:600 11px/1 Inter;letter-spacing:.08em;text-transform:uppercase;color:var(--grey-text);text-align:center;margin-top:10px}
+  .top{display:flex;align-items:center;gap:10px;padding:54px 20px 0}
+  .back{width:40px;height:40px;border-radius:50%;border:0;background:transparent;font-size:22px;color:var(--charcoal);cursor:pointer}
+  .bars{flex:1;display:flex;gap:5px}
+  .bars i{flex:1;height:4px;border-radius:4px;background:var(--grey-tint);transition:background .3s}
+  .bars i.on{background:var(--orange)}
+  .body{flex:1;padding:36px 26px 0;display:flex;flex-direction:column}
+  .step{font:600 11px/1 Inter;letter-spacing:.1em;text-transform:uppercase;color:var(--orange-text);margin-bottom:12px}
+  h1{font:600 31px/1.12 Fraunces,serif;color:var(--charcoal);letter-spacing:-.01em}
+  .sub{margin-top:10px;font-size:15px;line-height:1.45;color:var(--grey-text)}
+  .field{margin-top:34px;display:flex;align-items:center;border-bottom:2px solid var(--charcoal);padding-bottom:8px}
+  .field span,.field input.mono{font:500 24px 'Spline Sans Mono',monospace;color:var(--grey-text);margin-right:2px}
+  .field input{flex:1;border:0;background:transparent;font:500 26px Inter;color:var(--charcoal);outline:0;min-width:0}
+  .field input::placeholder{color:#b9b0a1}
+  .note{margin-top:10px;font-size:13px;color:var(--grey-text);min-height:18px}
+  .ok{color:var(--green);font-weight:500}
+  .chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+  .chip{font-family:'Spline Sans Mono',monospace;border:1px solid #d9d1c2;background:#fff;border-radius:999px;padding:7px 12px;font-size:13px;color:var(--charcoal);cursor:pointer}
+  .foot{padding:18px 22px 34px}
+  .cta{width:100%;height:54px;border:0;border-radius:999px;background:var(--orange);color:var(--cream);font:600 16px Inter;cursor:pointer;transition:opacity .2s,transform .1s}
+  .cta:active{transform:scale(.97)}
+  .cta[disabled]{opacity:.35}
+  .alt{display:block;text-align:center;margin-top:14px;font-size:14px;color:var(--grey-text)}
+  .alt b{color:var(--charcoal)}
+  .check{display:flex;gap:12px;margin-top:30px;font-size:14px;line-height:1.45;color:var(--charcoal);cursor:pointer;align-items:flex-start}
+  .box{flex:none;width:24px;height:24px;border-radius:7px;border:2px solid var(--charcoal);display:flex;align-items:center;justify-content:center;color:#fff;font-size:14px}
+  .box.on{background:var(--orange);border-color:var(--orange)}
+  .check u{color:var(--orange-text)}
+  /* welcome */
+  .hero{flex:1;display:flex;flex-direction:column;justify-content:flex-end;padding:0 26px 10px;position:relative}
+  .plates{position:absolute;inset:0}.plates i{position:absolute;border-radius:50%}
+  .logo{font:600 15px Fraunces,serif;color:var(--orange-text);margin-bottom:14px}
+  .hero h1{font-size:40px}
+  .ghost{width:100%;height:54px;border-radius:999px;border:1.5px solid var(--charcoal);background:transparent;font:600 16px Inter;color:var(--charcoal);margin-top:10px;cursor:pointer}
+  .social{display:flex;gap:10px;margin-top:10px}
+  .social button{flex:1;height:48px;border-radius:999px;border:1px solid #d9d1c2;background:#fff;font:500 14px Inter;cursor:pointer}
+  /* profile preview */
+  .card{margin-top:28px;background:#fff;border-radius:22px;padding:22px;text-align:center;}
+  .av{width:84px;height:84px;border-radius:50%;margin:0 auto;background:var(--orange-tint);display:flex;align-items:center;justify-content:center;font:600 32px Fraunces,serif;color:var(--orange-text)}
+  .card .n{margin-top:12px;font:600 21px Fraunces,serif;color:var(--charcoal)}
+  .card .u{margin-top:2px;font:500 14px 'Spline Sans Mono',monospace;color:var(--grey-text)}
+  .post{margin-top:16px;display:flex;align-items:center;gap:10px;text-align:left;border-top:1px solid var(--grey-tint);padding-top:14px}
+  .post .s{width:34px;height:34px;border-radius:50%;background:var(--orange-tint);display:flex;align-items:center;justify-content:center;font:600 14px Fraunces;color:var(--orange-text)}
+  .post b{font:500 14px 'Spline Sans Mono',monospace;color:var(--charcoal)} .post small{display:block;font-size:12px;color:var(--grey-text)}
+  .fade{animation:f .35s ease}
+  @keyframes f{from{opacity:0;transform:translateX(18px)}to{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+<div>
+  <div class="phone" id="app"></div>
+  <div class="cap">Live mockup — click through</div>
+</div>
+<script>
+window.S={i:0,name:"",user:"",userTouched:false,email:"",pw:"",agree:false};
+const TAKEN=["calvin","maya","mayaellis","foodie","platemaps"];
+const steps=["welcome","name","user","email","pw","agree","done"];
+const app=document.getElementById("app");
+const slug=s=>s.toLowerCase().replace(/[^a-z0-9._]/g,"").slice(0,30);
+function userState(){
+  const u=S.user;
+  if(!u) return {ok:false,msg:"Letters, numbers, periods and underscores."};
+  if(u.length<3) return {ok:false,msg:"At least 3 characters."};
+  if(TAKEN.includes(u)) return {ok:false,msg:"That username is taken.",taken:true};
+  return {ok:true,msg:"✓ @"+u+" is available"};
+}
+function suggestions(){
+  const p=S.name.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  if(!p.length) return [];
+  const a=slug(p.join("")),b=slug(p.join(".")),c=slug(p[0]+"eats"),d=slug(p.join("_")+"."+(10+Math.floor(a.length*7)%89));
+  return [...new Set([a,b,c,d])].filter(x=>x&&!TAKEN.includes(x)&&x!==S.user).slice(0,3);
+}
+function bars(){const n=5,on=Math.min(S.i,n);return `<div class="bars">${Array.from({length:n},(_,k)=>`<i class="${k<on?"on":""}"></i>`).join("")}</div>`}
+function topBar(){return `<div class="top"><button class="back" onclick="go(-1)">←</button>${bars()}</div>`}
+function go(d){S.i=Math.max(0,Math.min(steps.length-1,S.i+d));render()}
+function render(){
+  const st=steps[S.i];let h="";
+  if(st==="welcome"){
+    h=`<div class="hero fade"><div class="plates"><i style="left:40px;top:120px;width:128px;height:128px;background:#d98a55"></i><i style="right:36px;top:90px;width:92px;height:92px;background:#e9b48f"></i><i style="left:190px;top:230px;width:76px;height:76px;background:#f3e0d3"></i></div><div class="logo" style="position:relative">PlateMaps</div><h1 style="position:relative">Every great plate in San Diego.</h1><p class="sub">Post what you eat, follow friends, find your next favorite dish.</p></div>
+    <div class="foot"><button class="cta" onclick="go(1)">Create account</button><button class="ghost">Log in</button>
+    <div class="social"><button>Apple</button><button>Google</button></div><span class="alt">Not now</span></div>`;
+  }
+  if(st==="name"){
+    h=`${topBar()}<div class="body fade"><div class="step">Step 1 of 5</div><h1>What's your name?</h1><p class="sub">This is how friends find you. It can be anything — your real name or a nickname.</p>
+    <div class="field"><input id="in" placeholder="Maya Ellis" value="${S.name}" oninput="S.name=this.value;if(!S.userTouched)S.user=slug(this.value.replace(/\\s+/g,''));upd()"></div><div class="note">Shown on your profile and posts.</div></div>
+    <div class="foot"><button class="cta" id="c" onclick="go(1)">Continue</button></div>`;
+  }
+  if(st==="user"){
+    const s=userState();
+    h=`${topBar()}<div class="body fade"><div class="step">Step 2 of 5</div><h1>Pick a username</h1><p class="sub">Your unique @handle. You can change it later.</p>
+    <div class="field"><span>@</span><input id="in" class="mono" value="${S.user}" autocapitalize="none" oninput="S.userTouched=true;this.value=slug(this.value);S.user=this.value;upd()"></div>
+    <div class="note ${s.ok?"ok":""}" id="n">${s.msg}</div>
+    <div class="chips" id="ch">${(!s.ok||s.taken?suggestions():[]).map(x=>`<button class="chip" onclick="S.user='${x}';S.userTouched=true;render()">@${x}</button>`).join("")}</div></div>
+    <div class="foot"><button class="cta" id="c" onclick="go(1)">Continue</button></div>`;
+  }
+  if(st==="email"){
+    h=`${topBar()}<div class="body fade"><div class="step">Step 3 of 5</div><h1>What's your email?</h1><p class="sub">For logging in and resetting your password. Never shown to anyone.</p>
+    <div class="field"><input id="in" type="email" placeholder="name@email.com" value="${S.email}" oninput="S.email=this.value;upd()"></div><div class="note"></div></div>
+    <div class="foot"><button class="cta" id="c" onclick="go(1)">Continue</button></div>`;
+  }
+  if(st==="pw"){
+    h=`${topBar()}<div class="body fade"><div class="step">Step 4 of 5</div><h1>Create a password</h1><p class="sub">At least 8 characters.</p>
+    <div class="field"><input id="in" type="password" placeholder="••••••••" value="${S.pw}" oninput="S.pw=this.value;upd()"></div><div class="note" id="n"></div></div>
+    <div class="foot"><button class="cta" id="c" onclick="go(1)">Continue</button></div>`;
+  }
+  if(st==="agree"){
+    h=`${topBar()}<div class="body fade"><div class="step">Step 5 of 5</div><h1>One last thing</h1><p class="sub">PlateMaps is for people 13 and older.</p>
+    <div class="check" onclick="S.agree=!S.agree;render()"><div class="box ${S.agree?"on":""}">${S.agree?"✓":""}</div><div>I am 13 or older and I agree to the <u>Terms of Service</u> and <u>Privacy Policy</u>.</div></div></div>
+    <div class="foot"><button class="cta" id="c" ${S.agree?"":"disabled"} onclick="go(1)">Create account</button></div>`;
+  }
+  if(st==="done"){
+    const nm=S.name.trim()||"Maya Ellis",u=S.user||"mayaellis";
+    h=`<div class="body fade" style="padding-top:90px"><h1>You're in, ${nm.split(" ")[0]}.</h1><p class="sub">Here's how you'll show up on PlateMaps.</p>
+    <div class="card"><div class="av">${nm[0].toUpperCase()}</div><div class="n">${nm}</div><div class="u">@${u}</div>
+    <div class="post"><div class="s">${nm[0].toUpperCase()}</div><div><b>${u}</b><small>posted Birria tacos · Tacos El Gordo</small></div></div></div></div>
+    <div class="foot"><button class="cta" onclick="S.i=0;render()">Start exploring</button></div>`;
+  }
+  app.innerHTML=h;upd();
+  const i=document.getElementById("in");if(i){i.focus();i.setSelectionRange?.(i.value.length,i.value.length)}
+}
+function upd(){
+  const c=document.getElementById("c");if(!c)return;const st=steps[S.i];
+  if(st==="name") c.disabled=!S.name.trim();
+  if(st==="user"){const s=userState();c.disabled=!s.ok;const n=document.getElementById("n");n.textContent=s.msg;n.className="note"+(s.ok?" ok":"");
+    document.getElementById("ch").innerHTML=(!s.ok&&S.user?suggestions():[]).map(x=>`<button class="chip" onclick="S.user='${x}';S.userTouched=true;render()">@${x}</button>`).join("")}
+  if(st==="email") c.disabled=!/^\S+@\S+\.\S+$/.test(S.email);
+  if(st==="pw"){c.disabled=S.pw.length<8;document.getElementById("n").textContent=S.pw?(S.pw.length<8?(8-S.pw.length)+" more characters":"✓ Looks good"):"";document.getElementById("n").className="note"+(S.pw.length>=8?" ok":"")}
+}
+document.addEventListener("keydown",e=>{if(e.key==="Enter"){const c=document.getElementById("c");if(c&&!c.disabled)c.click()}});
+render();
+</script>
+</body>
+</html>

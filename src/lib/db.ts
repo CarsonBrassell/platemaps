@@ -87,7 +87,13 @@ function displayablePhoto(photo: string | null | undefined): string | undefined 
 
 export type User = {
   id: string;
+  /** The unique @username. Not the display Name — see `displayName`. */
   name: string;
+  /**
+   * The free-form Name shown on profile headers (Instagram's model). Undefined
+   * for accounts made before the column; readers fall back to `name`.
+   */
+  displayName?: string;
   email: string;
   /**
    * Null for an account made with Apple or Google that never set a password.
@@ -179,6 +185,7 @@ function rowToUser(row: any): User {
   return {
     id: row.id,
     name: row.name,
+    displayName: row.display_name ?? undefined,
     email: row.email,
     passwordHash: row.password_hash ?? null,
     points: row.points,
@@ -247,6 +254,7 @@ export async function getUserById(id: string): Promise<User | null> {
 export async function createUser(data: {
   id: string;
   name: string;
+  displayName?: string;
   email: string;
   passwordHash: string;
 }): Promise<User> {
@@ -255,8 +263,8 @@ export async function createUser(data: {
   // rejected the request if the checkbox wasn't checked, so reaching this
   // insert means consent happened right now, not whenever a client claims.
   const rows = await sql`
-    INSERT INTO users (id, name, email, password_hash, agreed_to_terms_at)
-    VALUES (${data.id}, ${data.name}, ${data.email}, ${data.passwordHash}, NOW())
+    INSERT INTO users (id, name, display_name, email, password_hash, agreed_to_terms_at)
+    VALUES (${data.id}, ${data.name}, ${data.displayName ?? null}, ${data.email}, ${data.passwordHash}, NOW())
     RETURNING *
   `;
   return rowToUser(rows[0]);
@@ -4089,6 +4097,11 @@ export async function updateUserName(userId: string, name: string): Promise<void
   await sql`UPDATE users SET name = ${name} WHERE id = ${userId}`;
 }
 
+/** The free-form Name (not the @username). Caller has validated it. */
+export async function updateUserDisplayName(userId: string, displayName: string): Promise<void> {
+  await sql`UPDATE users SET display_name = ${displayName} WHERE id = ${userId}`;
+}
+
 /** Caller hashes. This never sees a plaintext password and must not start. */
 export async function updatePasswordHash(userId: string, passwordHash: string): Promise<void> {
   await sql`UPDATE users SET password_hash = ${passwordHash} WHERE id = ${userId}`;
@@ -4348,7 +4361,10 @@ export async function exportUserData(userId: string): Promise<Record<string, unk
 
 export type PublicProfile = {
   id: string;
+  /** The unique @username. */
   name: string;
+  /** The Name for the profile header: display_name, else the username. */
+  displayName: string;
   avatarUrl?: string;
   points: number;
   favoriteCuisine?: string;
@@ -4895,7 +4911,7 @@ export async function getAllRestaurantAspectTallies(): Promise<
  */
 export async function getPublicProfile(userId: string): Promise<PublicProfile | null> {
   const rows = await sql`
-    SELECT id, name, avatar_url, points, favorite_cuisine, favorite_restaurant_id
+    SELECT id, name, COALESCE(display_name, name) AS display_name, avatar_url, points, favorite_cuisine, favorite_restaurant_id
     FROM users WHERE id = ${userId}
   `;
   const row = rows[0];
@@ -4903,6 +4919,7 @@ export async function getPublicProfile(userId: string): Promise<PublicProfile | 
   return {
     id: row.id as string,
     name: row.name as string,
+    displayName: row.display_name as string,
     avatarUrl: (row.avatar_url as string | null) ?? undefined,
     points: row.points as number,
     favoriteCuisine: (row.favorite_cuisine as string | null) ?? undefined,
@@ -5868,6 +5885,7 @@ function rowToRevocable(row: any): RevocableToken {
 export async function createOAuthUser(data: {
   id: string;
   name: string;
+  displayName?: string;
   email: string;
   emailVerified: boolean;
   identity: IdentityInput;
@@ -5875,9 +5893,9 @@ export async function createOAuthUser(data: {
   const i = data.identity;
   const rows = await sql`
     WITH u AS (
-      INSERT INTO users (id, name, email, password_hash, agreed_to_terms_at, email_verified_at)
+      INSERT INTO users (id, name, display_name, email, password_hash, agreed_to_terms_at, email_verified_at)
       VALUES (
-        ${data.id}, ${data.name}, ${data.email}, NULL, NOW(),
+        ${data.id}, ${data.name}, ${data.displayName ?? null}, ${data.email}, NULL, NOW(),
         CASE WHEN ${data.emailVerified}::boolean THEN NOW() ELSE NULL END
       )
       RETURNING *

@@ -17,7 +17,7 @@ import { isSameOriginRequest } from "@/lib/originCheck";
 import { limitOrReject } from "@/lib/rateLimit";
 import { setSessionCookie } from "@/lib/session";
 import { uniqueViolationConstraint, userConflictMessage } from "@/lib/uniqueViolation";
-import { checkNewUsername } from "@/lib/username";
+import { checkDisplayName, checkNewUsername } from "@/lib/username";
 import { describeExisting, linkParkedIdentity, linkTargetFor, maskEmail } from "@/lib/oauth/complete";
 import { OAUTH_ERRORS } from "@/lib/oauth/errorCodes";
 import { PENDING_COOKIE, clearFlowCookie, readFlowCookie } from "@/lib/oauth/flowCookies";
@@ -111,7 +111,7 @@ export async function POST(req: NextRequest) {
   if (!body || typeof body !== "object") {
     return NextResponse.json({ error: "Bad request." }, { status: 400 });
   }
-  const { name, agreedToTerms, email, link } = body as Record<string, unknown>;
+  const { name, displayName, agreedToTerms, email, link } = body as Record<string, unknown>;
 
   const tokenHash = await readFlowCookie(PENDING_COOKIE);
   const pending = tokenHash ? await getPendingSignup(tokenHash) : null;
@@ -161,6 +161,8 @@ export async function POST(req: NextRequest) {
   const badName = checkNewUsername(name);
   if (badName) return NextResponse.json({ error: badName.error }, { status: badName.status });
   const username = String(name);
+  const shownName = checkDisplayName(displayName);
+  if (!shownName.ok) return NextResponse.json({ error: shownName.error }, { status: shownName.status });
 
   if (agreedToTerms !== true) {
     return NextResponse.json(
@@ -203,6 +205,7 @@ export async function POST(req: NextRequest) {
     user = await createOAuthUser({
       id: randomUUID(),
       name: username,
+      displayName: shownName.value,
       email: address,
       // Both halves required: the provider vouched, AND this is that address.
       emailVerified: fromProvider && pending.emailVerified,

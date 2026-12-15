@@ -3,14 +3,8 @@ import { accountJson } from "@/lib/account";
 import { getUserByName, getUserById, updateUserName } from "@/lib/db";
 import { getCurrentUser } from "@/lib/session";
 import { limitOrReject } from "@/lib/rateLimit";
-import { BLOCKED_MESSAGE, RESERVED_USERNAME_MESSAGE, isReservedUsername, moderateUsername } from "@/lib/moderation";
+import { checkNewUsername } from "@/lib/username";
 import { userConflictMessage } from "@/lib/uniqueViolation";
-
-/** The signup rule, repeated deliberately rather than imported from that
-    route — a route importing another route's constant is a circular-ish
-    dependency waiting to happen, and this pattern is short. If it changes,
-    it has to change in both places, which is why the message is identical. */
-const USERNAME_PATTERN = /^[a-zA-Z0-9_]{3,24}$/;
 
 /**
  * Change the username.
@@ -47,23 +41,13 @@ export async function POST(req: Request) {
     name = undefined;
   }
 
-  if (typeof name !== "string" || !USERNAME_PATTERN.test(name)) {
-    return NextResponse.json(
-      { error: "Username must be 3-24 characters, letters, numbers and underscores only." },
-      { status: 400 }
-    );
-  }
-
   /* Held to the stricter tier: a handle is printed on every post, comment and
      leaderboard row its owner touches, so ordinary profanity that is fine
-     inside one review is not fine as a name. See moderateUsername. */
-  if (moderateUsername(name).action === "block") {
-    return NextResponse.json({ error: BLOCKED_MESSAGE }, { status: 422 });
-  }
-
-  if (isReservedUsername(name)) {
-    return NextResponse.json({ error: RESERVED_USERNAME_MESSAGE }, { status: 422 });
-  }
+     inside one review is not fine as a name. New rule (lowercase, 3-30,
+     a-z 0-9 . _) lives in lib/username.ts with signup's. */
+  const bad = checkNewUsername(name);
+  if (bad) return NextResponse.json({ error: bad.error }, { status: bad.status });
+  if (typeof name !== "string") return NextResponse.json({ error: "Bad request." }, { status: 400 });
 
   if (name === user.name) {
     return NextResponse.json({ error: "That's already your username." }, { status: 400 });

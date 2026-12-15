@@ -54,7 +54,7 @@ const NO_CONFIRM_HERE =
  */
 export function AccountLedger({ variant = "web" }: { variant?: LedgerVariant }) {
   const { account } = useAuth();
-  const { email, username, password, devices, passwordless, signIn } = useAccountSecurity(
+  const { email, username, displayName, password, devices, passwordless, signIn } = useAccountSecurity(
     variant === "phone" ? "/m/account/settings" : "/account/settings"
   );
   const rows = useLedgerRows();
@@ -78,6 +78,7 @@ export function AccountLedger({ variant = "web" }: { variant?: LedgerVariant }) 
 
   const emailOpen = rows.isOpen("email");
   const usernameOpen = rows.isOpen("username");
+  const nameOpen = rows.isOpen("name");
   const passwordOpen = rows.isOpen("password");
 
   const pending = account?.pendingEmail;
@@ -315,11 +316,49 @@ export function AccountLedger({ variant = "web" }: { variant?: LedgerVariant }) 
         )}
       </LedgerRow>
 
+      {/* --- Name (display name; the @username is the next row) ------------- */}
+      <LedgerRow
+        label="Name"
+        state={displayName.value || "—"}
+        description="Shown on your profile. It can be anything and doesn't have to be unique."
+        variant={variant}
+        open={nameOpen}
+        onToggle={() => rows.toggle("name")}
+      >
+        <input
+          aria-label="Name"
+          value={displayName.value}
+          onChange={(e) => displayName.set(e.target.value)}
+          disabled={displayName.busy}
+          maxLength={50}
+          autoComplete="name"
+          className={`${input} mb-2`}
+        />
+        <div className={variant === "phone" ? "" : "flex flex-wrap items-center gap-2"}>
+          <button
+            type="button"
+            onClick={() => void displayName.save()}
+            disabled={displayName.busy || !displayName.dirty}
+            className={button}
+          >
+            {displayName.busy ? "Saving…" : "Save name"}
+          </button>
+          {displayName.saved && (
+            <p className={`text-xs text-zinc-500 ${variant === "phone" ? "mt-2" : ""}`}>Saved.</p>
+          )}
+          {displayName.error && (
+            <p role="alert" className={`text-xs text-red-700 ${variant === "phone" ? "mt-2" : ""}`}>
+              {displayName.error}
+            </p>
+          )}
+        </div>
+      </LedgerRow>
+
       {/* --- Username ------------------------------------------------------ */}
       <LedgerRow
         label="Username"
         state={username.value || "—"}
-        description="3-24 characters, letters, numbers and underscores. Changing it frees your old username for someone else to take."
+        description="3-30 characters: lowercase letters, numbers, periods and underscores. Changing it frees your old username for someone else to take."
         variant={variant}
         open={usernameOpen}
         onToggle={() => rows.toggle("username")}

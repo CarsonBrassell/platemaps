@@ -70,7 +70,7 @@ export function PhoneProfileCard({
   onChangePhoto,
   photoBusy,
 }: {
-  profile: { id: string; name: string; avatarUrl?: string; points: number };
+  profile: { id: string; name: string; displayName?: string; avatarUrl?: string; points: number };
   /** Your own profile (Calvin, 2026-12-14: same card as everyone else's): a
    *  settings button takes the menu's corner, and there is no Add friend. */
   settingsHref?: string;
@@ -185,9 +185,10 @@ export function PhoneProfileCard({
       </div>
 
       <h1 className="font-display mt-4 flex max-w-full items-center justify-center gap-1.5 text-[24px] font-semibold leading-tight tracking-tight text-zinc-900">
-        <span className="truncate">{profile.name}</span>
+        <span className="truncate">{profile.displayName ?? profile.name}</span>
         <VerifiedBadge userId={profile.id} />
       </h1>
+      <p className="mt-0.5 truncate font-mono text-sm text-pm-grey-text">@{profile.name}</p>
 
       {/* Rank and Plate Points side by side at equal weight, a hairline
           between them (Calvin, 2026-11-28). They used to share one small line

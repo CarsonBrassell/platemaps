@@ -1671,6 +1671,10 @@ const statements = [
   `ALTER TABLE posts ADD COLUMN IF NOT EXISTS category TEXT`,
   `ALTER TABLE posts ADD COLUMN IF NOT EXISTS traits TEXT[]`,
   `ALTER TABLE restaurants ADD COLUMN IF NOT EXISTS occasions TEXT[]`,
+  // Instagram-style Name vs @username: users.name stays the unique @username,
+  // display_name is the free-form Name. Nullable on purpose - no backfill;
+  // readers use COALESCE(display_name, name).
+  `ALTER TABLE users ADD COLUMN IF NOT EXISTS display_name TEXT`,
 ];
 
 for (const statement of statements) {

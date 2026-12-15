@@ -6,18 +6,13 @@ import { getUserByEmail, getUserByName, createUser, createSession } from "@/lib/
 import { setSessionCookie } from "@/lib/session";
 import { checkPassword } from "@/lib/password";
 import { checkEmail, normalizeEmail } from "@/lib/emailAddress";
-import { BLOCKED_MESSAGE, RESERVED_USERNAME_MESSAGE, isReservedUsername, moderateUsername } from "@/lib/moderation";
+import { checkDisplayName, checkNewUsername } from "@/lib/username";
 import { userConflictMessage } from "@/lib/uniqueViolation";
 import { clientIpBucket } from "@/lib/loginThrottle";
 import { issueEmailVerification } from "@/lib/emailVerification";
 import { contactsMatchEnabled } from "@/lib/contactsConfig";
 import { limitOrReject } from "@/lib/rateLimit";
 import { isSameOriginRequest } from "@/lib/originCheck";
-
-/** Same charset a handle already renders in — no space could survive
-    FoodPostCard's handleFor() anyway, so a signup that let one through would
-    just be a username that displays differently than it was typed. */
-const USERNAME_PATTERN = /^[a-zA-Z0-9_]{3,24}$/;
 
 export async function POST(req: NextRequest) {
   // Signup ends in setSessionCookie just like login does, so it needs the same
@@ -48,7 +43,7 @@ export async function POST(req: NextRequest) {
   if (!body || typeof body !== "object") {
     return NextResponse.json({ error: "Bad request." }, { status: 400 });
   }
-  const { name, email, password, agreedToTerms } = body as Record<string, unknown>;
+  const { name, displayName, email, password, agreedToTerms } = body as Record<string, unknown>;
 
   if (!name || !email || !password) {
     return NextResponse.json({ error: "Fill in every field." }, { status: 400 });
@@ -65,24 +60,14 @@ export async function POST(req: NextRequest) {
   }
   const address = normalizeEmail(String(email));
 
-  if (!USERNAME_PATTERN.test(String(name))) {
-    return NextResponse.json(
-      {
-        error:
-          "Username must be 3-24 characters, letters, numbers and underscores only.",
-      },
-      { status: 400 }
-    );
-  }
+  /* The @username: lowercase 3-30 of a-z 0-9 . _, then the stricter
+     moderation tier and the reserved list - all in lib/username.ts. */
+  const badName = checkNewUsername(name);
+  if (badName) return NextResponse.json({ error: badName.error }, { status: badName.status });
 
-  /* Same stricter tier as a rename — a handle chosen at signup is the one
-     everybody sees. See moderateUsername. */
-  if (moderateUsername(String(name)).action === "block") {
-    return NextResponse.json({ error: BLOCKED_MESSAGE }, { status: 422 });
-  }
-
-  if (isReservedUsername(String(name))) {
-    return NextResponse.json({ error: RESERVED_USERNAME_MESSAGE }, { status: 422 });
+  const shownName = checkDisplayName(displayName);
+  if (!shownName.ok) {
+    return NextResponse.json({ error: shownName.error }, { status: shownName.status });
   }
 
   // Checked against the username and address being created, so a password
@@ -126,6 +111,7 @@ export async function POST(req: NextRequest) {
     user = await createUser({
       id: randomUUID(),
       name: String(name),
+      displayName: shownName.value,
       email: address,
       passwordHash,
     });
