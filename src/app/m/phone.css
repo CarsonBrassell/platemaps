@@ -697,10 +697,15 @@ html.pm-lock-scroll .pm-phone-content {
      element does with its children. */
   place-content: center;
   place-items: center;
-  /* 2026-12-12: the splash is now the transparent stacked lockup, not
-     logo-mark.png, so it sits on the app's own cream — the same ground as
-     the native launch image it follows. */
-  background: #f7f4ec;
+  /* The artwork's own ground, not the app's cream: `logo-mark.png` is fully
+     opaque with a cream ground baked in (there is no transparent variant, and
+     CLAUDE.md forbids hand-keying one), so on any other colour the mark sits
+     in a visible pale rectangle. #f6f0eb is the mean of the PNG's pixels
+     outside the pin's silhouette, measured with sharp. It is 3 levels of
+     green from --background, and the sheet fades into the app over 0.4s, so
+     the step is not seen. Switch this to var(--background) or #fff the day a
+     transparent mark comes out of logo:build. */
+  background: #f6f0eb;
   /* Never eats the first tap, even during the hold. */
   pointer-events: none;
   animation: phone-splash-out 2.4s ease-in forwards;
