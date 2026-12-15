@@ -358,7 +358,7 @@ export function AccountLedger({ variant = "web" }: { variant?: LedgerVariant }) 
       <LedgerRow
         label="Username"
         state={username.value || "—"}
-        description="3-30 characters: lowercase letters, numbers, periods and underscores. Changing it frees your old username for someone else to take."
+        description="3-30 characters, with no spaces, @ or emoji. Changing it frees your old username for someone else to take."
         variant={variant}
         open={usernameOpen}
         onToggle={() => rows.toggle("username")}

@@ -86,7 +86,6 @@ export function PhoneSignUpSteps({
   const [step, setStep] = useState<Step>("name");
   const [name, setName] = useState("");
   const [username, setUsername] = useState("");
-  const [userTouched, setUserTouched] = useState(false);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [agreed, setAgreed] = useState(false);
@@ -307,7 +306,6 @@ export function PhoneSignUpSteps({
           value: name,
           onChange: (v) => {
             setName(v);
-            if (!userTouched) setUsername(slugUsername(v.replace(/\s+/g, "")));
           },
           placeholder: "Maya Ellis",
           autoComplete: "name",
@@ -319,11 +317,11 @@ export function PhoneSignUpSteps({
   } else if (step === "user") {
     const msg =
       userState === "empty"
-        ? "Lowercase letters, numbers, periods and underscores."
+        ? "No spaces, @ or emoji."
         : userState === "invalid"
           ? username.length < 3
             ? "At least 3 characters."
-            : "Lowercase letters, numbers, periods and underscores."
+            : "No spaces, @ or emoji."
           : userState === "checking"
             ? "Checking…"
             : userState === "taken"
@@ -339,7 +337,6 @@ export function PhoneSignUpSteps({
           label: "Username",
           value: username,
           onChange: (v) => {
-            setUserTouched(true);
             setUsername(slugUsername(v));
           },
           autoComplete: "username",
@@ -360,7 +357,6 @@ export function PhoneSignUpSteps({
                   key={c}
                   type="button"
                   onClick={() => {
-                    setUserTouched(true);
                     setUsername(c);
                     setError("");
                     inputRef.current?.focus();

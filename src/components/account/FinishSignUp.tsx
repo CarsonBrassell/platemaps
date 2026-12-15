@@ -75,7 +75,6 @@ export function FinishSignUp({
   );
   const [displayName, setDisplayName] = useState("");
   const [name, setName] = useState("");
-  const [userTouched, setUserTouched] = useState(false);
   const [email, setEmail] = useState("");
   const [agreed, setAgreed] = useState(false);
   const [error, setError] = useState("");
@@ -169,7 +168,7 @@ export function FinishSignUp({
       return;
     }
     if (!USERNAME_PATTERN.test(name)) {
-      setError("Pick a username: 3-30 characters, lowercase letters, numbers, periods and underscores.");
+      setError("Pick a username: 3-30 characters, with no spaces, @ or emoji.");
       return;
     }
     if (signup.needsEmail && !EMAIL_RE.test(email.trim())) {
@@ -366,7 +365,6 @@ export function FinishSignUp({
         value={displayName}
         onChange={(e) => {
           setDisplayName(e.target.value);
-          if (!userTouched) setName(slugUsername(e.target.value.replace(/\s+/g, "")));
           if (error) setError("");
         }}
         placeholder="Maya Ellis"
@@ -384,7 +382,6 @@ export function FinishSignUp({
         id="finish-signup-name"
         value={name}
         onChange={(e) => {
-          setUserTouched(true);
           setName(slugUsername(e.target.value));
           if (error) setError("");
         }}
@@ -397,7 +394,7 @@ export function FinishSignUp({
         className={INPUT[variant]}
       />
       <p className="-mt-2 mb-4 text-xs text-zinc-500">
-        3-30 characters: lowercase letters, numbers, periods and underscores. It has to be unique.
+        3-30 characters, with no spaces, @ or emoji. It has to be unique.
       </p>
 
       {signup.needsEmail && (
