@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { eaterTypeOf, type EaterRow } from "@/lib/eaterType";
-import { getFlavorWheelFor } from "@/lib/db";
+import { getFlavorWheelFor, getPlatePhotos } from "@/lib/db";
+import { nameKey } from "@/lib/brandName";
 import { FLAVOR_WHEELS } from "@/lib/flavorWheelSnapshots";
 import { getCurrentUser } from "@/lib/session";
 import { sql } from "@/lib/sqlClient";
@@ -65,9 +66,18 @@ export async function GET(req: Request) {
     const rows = (await sql`SELECT DISTINCT ON (lower(name)) id, lower(name) n FROM restaurants
       WHERE listed AND lower(name) = ANY(${names}) ORDER BY lower(name), sort_order, id`) as { id: string; n: string }[];
     const byName = new Map(rows.map((r) => [r.n, r.id]));
-    wheel = { ...w, next: w.next.map((d) => ({ ...d, restaurantId: byName.get(d.spot.trim().toLowerCase()) })) };
+    wheel = { ...w, next: w.next.map((d) => ({ ...d, restaurantId: d.restaurantId ?? byName.get(d.spot.trim().toLowerCase()) })) };
   } catch {
     // Cards render unlinked.
+  }
+  /* Discover's "Based on your flavor profile" cards show a photo OF THAT DISH when someone posted one, never the
+     restaurant's cover (same rule as the old flavor row). No photo leaves `photo` unset and the card draws its tone block. */
+  if (!lite && wheel && wheel.next.some((d) => d.restaurantId)) try {
+    const w = wheel;
+    const photos = await getPlatePhotos(w.next.map((d) => d.restaurantId).filter((x): x is string => !!x));
+    wheel = { ...w, next: w.next.map((d) => ({ ...d, photo: d.restaurantId ? (photos.get(`${d.restaurantId}|${nameKey(d.dish)}`) ?? null) : null })) };
+  } catch {
+    // Cards draw without photos.
   }
   return NextResponse.json({ wheel, eaterType });
 }

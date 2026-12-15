@@ -10,6 +10,8 @@ import type { MapRestaurant } from "@/components/RestaurantMap";
 import { PhoneFeedMapPanel } from "@/components/mobile/PhoneFeedMapPanel";
 import { EMPTY_PLATE_SCORE } from "@/lib/plateScore";
 import { LABEL as AX_LABELS } from "@/lib/tryNext";
+import { useForMeAccess } from "@/lib/auth";
+import { BookmarkIcon } from "@/components/icons";
 
 /** Each flavor's own color for its label; dark enough to read on a white chip. */
 const FLAVOR_COLORS: Record<string, string> = {
@@ -433,11 +435,65 @@ export function PhoneDiscoverFunnel() {
      candidates by a hash of the local day, the caller and the flavor. No wheel (signed out, or under three flavors) hides the section. */
   const [wheelKeys, setWheelKeys] = useState<string[] | null>(null);
   const [flavorCands, setFlavorCands] = useState<{ flavor: string; label: string; ids: { id: string; miles: number; dish: string; photo: string }[]; fallback: { id: string; dish: string }[] }[]>([]);
+  /* "Based on your flavor profile": the Try next picks (lib/tryNext.ts, the same formula as the profile's Try next
+     cards: every dish scored against the whole wheel, one per restaurant, places already posted skipped). They come
+     with the wheel itself, so this one request feeds both. The per-flavor row above is only the fallback when the
+     formula has no picks for this person. */
+  type TryPick = { dish: string; spot: string; ing: string; fl: [string, number][]; from: [string, string][]; restaurantId?: string; photo?: string | null };
+  const [tryNext, setTryNext] = useState<TryPick[]>([]);
+  /* Looks good / Not for me, the same reactions as the profile's Try next cards (POST /api/account/try-next, which
+     only For me accounts may call, so only they get the buttons). Looks good saves the dish to Saved; Not for me
+     drops it here at once and from the formula's next run. */
+  const forMe = useForMeAccess();
+  const pickKey = (dish: string, spot: string) => `${spot.trim().toLowerCase()}|${dish.trim().toLowerCase()}`;
+  const [wanted, setWanted] = useState<Set<string>>(new Set());
+  const [passed, setPassed] = useState<Set<string>>(new Set());
+  useEffect(() => {
+    if (!forMe) return;
+    let live = true;
+    fetch("/api/account/saved")
+      .then((r) => (r.ok ? r.json() : { items: [] }))
+      .then((d: { items?: { kind: string; dish?: string; spot?: string }[] }) => {
+        if (!live) return;
+        setWanted(new Set((d.items ?? []).flatMap((it) => (it.kind === "dish" && it.dish && it.spot ? [pickKey(it.dish, it.spot)] : []))));
+      })
+      .catch(() => {});
+    return () => {
+      live = false;
+    };
+  }, [forMe]);
+  const reactTo = async (p: TryPick, reaction: "want" | "pass" | "clear") => {
+    const k = pickKey(p.dish, p.spot);
+    try {
+      const res = await fetch("/api/account/try-next", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          dish: p.dish,
+          spot: p.spot,
+          reaction,
+          card: { flavors: p.fl.slice(0, 2).map(([n]) => n), from: p.from[0] ?? null, restaurantId: p.restaurantId ?? null },
+        }),
+      });
+      if (!res.ok) return;
+    } catch {
+      return;
+    }
+    if (reaction === "pass") setPassed((x) => new Set(x).add(k));
+    else
+      setWanted((x) => {
+        const n = new Set(x);
+        if (reaction === "want") n.add(k);
+        else n.delete(k);
+        return n;
+      });
+  };
   useEffect(() => {
     let live = true;
-    fetch("/api/account/flavor-wheel?lite=1")
+    fetch("/api/account/flavor-wheel")
       .then((r) => (r.ok ? r.json() : null))
-      .then((d: { wheel?: { wheel?: [string, number, number][] } | null } | null) => {
+      .then((d: { wheel?: { wheel?: [string, number, number][]; next?: TryPick[] } | null } | null) => {
+        if (live) setTryNext(d?.wheel?.next ?? []);
         const byLabel = new Map(Object.entries(AX_LABELS).map(([k, v]) => [v.toLowerCase(), k]));
         const keys = (d?.wheel?.wheel ?? [])
           .filter((w) => w[1] > 0)
@@ -453,14 +509,14 @@ export function PhoneDiscoverFunnel() {
     };
   }, []);
   useEffect(() => {
-    if (!wheelKeys || wheelKeys.length < 3) return;
+    if (!wheelKeys || wheelKeys.length < 3 || tryNext.length > 0) return;
     const d = new Date();
     const day = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
     fetch(`/api/discover/flavor-picks?flavors=${wheelKeys.join(",")}&day=${day}&lat=${center.lat}&lng=${center.lng}`)
       .then((r) => (r.ok ? r.json() : { picks: [] }))
       .then((j) => setFlavorCands(j.picks ?? []))
       .catch(() => {});
-  }, [wheelKeys, center.lat, center.lng]);
+  }, [wheelKeys, center.lat, center.lng, tryNext.length]);
   const flavorRows = useMemo(() => {
     const taken = new Set<string>(recommended.map((x) => brandOf(x.r)));
     const out: { key: string; label: string; r: Row; mi: number; dish: string; photo: string | null }[] = [];
@@ -475,7 +531,27 @@ export function PhoneDiscoverFunnel() {
     }
     return out;
   }, [flavorCands, byId, center, recommended]);
-  const flavorPicks = flavorRows;
+  const tryRows = useMemo(() => {
+    const keyOf = new Map(Object.entries(AX_LABELS).map(([k, v]) => [v.toLowerCase(), k]));
+    /* First on the screen now, so it no longer gives way to What we recommend; that strip skips these brands instead. */
+    const taken = new Set<string>();
+    const out: { r: Row; mi: number; dish: string; photo: string | null; pick: TryPick; bars: { label: string; key: string; v: number }[] }[] = [];
+    for (const n of tryNext) {
+      const r = n.restaurantId ? byId.get(n.restaurantId) : undefined;
+      if (!r || taken.has(brandOf(r)) || passed.has(pickKey(n.dish, n.spot))) continue;
+      taken.add(brandOf(r));
+      const bars = [...n.fl]
+        .filter(([, v]) => v > 0)
+        .sort((a, b) => b[1] - a[1])
+        .slice(0, 4)
+        .map(([label, v]) => ({ label, key: keyOf.get(label.toLowerCase()) ?? "", v: Math.min(10, v) }));
+      out.push({ r, mi: milesBetween(center, r), dish: n.dish, photo: n.photo ?? null, pick: n, bars });
+    }
+    return out.slice(0, 10);
+  }, [tryNext, byId, center, passed]);
+  const tryBrands = new Set(tryRows.map((x) => brandOf(x.r)));
+  const recommendedShown = recommended.filter((x) => !tryBrands.has(brandOf(x.r)));
+  const flavorPicks = tryRows.length > 0 ? tryRows : flavorRows;
 
   /* The rest, in a zig-zag */
   const usedBrands = new Set([...recommended, ...flavorPicks].map((x) => brandOf(x.r)));
@@ -553,19 +629,104 @@ export function PhoneDiscoverFunnel() {
           </div>
         ) : (
         <>
-        {/* 1. What we recommend, across the whole screen */}
-        {recommended.length > 0 && (
-          <>
+        {/* 1. Based on your flavor profile, first on the screen: the Try next formula's picks, each with the dish's own
+              flavor bars (its scores out of 10). Without picks, the old one-per-flavor row stands in. */}
+        {tryRows.length > 0 ? (
+          <div>
+            <Title sub="Dishes picked from your whole flavor wheel. Places you have posted are skipped.">Based on your flavor profile</Title>
+            <ul className="-mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto overscroll-x-contain px-4 pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:mx-0 sm:px-0">
+              {tryRows.map(({ r, mi, dish, photo, pick, bars }) => (
+                <li key={`${r.id}:${dish}`} className="flex w-72 shrink-0 snap-start scroll-ml-4 flex-col overflow-hidden rounded-2xl bg-white">
+                  <Link href={`/m/restaurant/${r.id}`} className="block flex-1 overflow-hidden rounded-2xl bg-white [-webkit-tap-highlight-color:transparent] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pm-orange">
+                    <span className="relative block h-36 bg-[#e8e8ea]">
+                      <CoverImage src={photo} compact />
+                    </span>
+                    <span className="block px-3 pb-3 pt-2">
+                      <span className="block truncate font-display text-base font-semibold text-zinc-900">{dish}</span>
+                      <span className="block truncate text-xs text-zinc-500">{r.name}</span>
+                      <span className="mono-label block truncate text-[10px] text-pm-orange-text">
+                        {[`${mi.toFixed(1)} mi`, plateLabel(r)].filter(Boolean).join(" · ")}
+                      </span>
+                      {pick.ing && <span className="mt-1.5 line-clamp-3 block text-[12.5px] leading-snug text-zinc-600">{pick.ing.replace(/\s*\|\s*/g, ", ")}</span>}
+                      <span className="mt-2 flex flex-col gap-1.5" aria-label={`Flavors: ${bars.map((x) => `${x.label} ${x.v.toFixed(1)} of 10`).join(", ")}`}>
+                        {bars.map((x) => (
+                          <span key={x.label} className="flex items-center gap-2">
+                            <span className="w-16 shrink-0 truncate text-[11px] text-zinc-600">{x.label}</span>
+                            <span className="h-1.5 flex-1 overflow-hidden rounded-full bg-[#EFEAE0]">
+                              <span className="block h-full rounded-full" style={{ width: `${x.v * 10}%`, background: FLAVOR_COLORS[x.key] ?? "#A8481A" }} />
+                            </span>
+                            <span className="w-6 shrink-0 text-right font-mono text-[10px] text-zinc-500">{x.v.toFixed(1)}</span>
+                          </span>
+                        ))}
+                      </span>
+                    </span>
+                  </Link>
+                  {forMe && (
+                    <span className="flex gap-2 px-3 pb-3">
+                      <button
+                        type="button"
+                        onClick={() => void reactTo(pick, "pass")}
+                        className="min-h-11 flex-1 rounded-full bg-[#F7F4EC] px-3 text-sm font-medium text-zinc-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pm-orange"
+                      >
+                        Not for me
+                      </button>
+                      <button
+                        type="button"
+                        aria-pressed={wanted.has(pickKey(pick.dish, pick.spot))}
+                        onClick={() => void reactTo(pick, wanted.has(pickKey(pick.dish, pick.spot)) ? "clear" : "want")}
+                        className="inline-flex min-h-11 flex-1 items-center justify-center gap-1.5 rounded-full bg-pm-orange px-3 text-sm font-semibold text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pm-orange focus-visible:ring-offset-2"
+                      >
+                        <BookmarkIcon filled={wanted.has(pickKey(pick.dish, pick.spot))} className="h-4 w-4" />
+                        {wanted.has(pickKey(pick.dish, pick.spot)) ? "Saved" : "Looks good"}
+                      </button>
+                    </span>
+                  )}
+                </li>
+              ))}
+            </ul>
+          </div>
+        ) : (
+          flavorRows.length > 0 && (
+          <div className="mt-8">
+            <Title sub="One pick for each flavor you lean toward. Fresh every day.">Your flavor profile</Title>
+            <ul className="-mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto overscroll-x-contain px-4 pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:mx-0 sm:px-0">
+              {flavorRows.map(({ key, label, r, mi, dish, photo }) => (
+                <li key={key} className="w-40 shrink-0 snap-start scroll-ml-4">
+                  <Link href={`/m/restaurant/${r.id}`} className="block overflow-hidden rounded-2xl bg-white [-webkit-tap-highlight-color:transparent] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pm-orange">
+                    <span className="relative block h-40 bg-[#e8e8ea]">
+                      <CoverImage src={photo} compact />
+                      <span className="mono-label absolute left-2 top-2 rounded-full bg-white/95 px-3 py-1 text-[11px] font-bold" style={{ color: FLAVOR_COLORS[key] ?? "#A8481A" }}>
+                        {label}
+                      </span>
+                    </span>
+                    <span className="block px-3 py-2">
+                      <span className="block truncate font-display text-base font-semibold text-zinc-900">{dish}</span>
+                      <span className="block truncate text-xs text-zinc-500">{r.name}</span>
+                      <span className="mono-label block truncate text-[10px] text-pm-orange-text">
+                        {[`${mi.toFixed(1)} mi`, plateLabel(r)].filter(Boolean).join(" · ")}
+                      </span>
+                    </span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )
+        )}
+
+        {/* 2. What we recommend, across the whole screen */}
+        {recommendedShown.length > 0 && (
+          <div className={tryRows.length > 0 || flavorRows.length > 0 ? "mt-8" : ""}>
             <Title sub="The highest rated plates on PlateMaps">What we recommend</Title>
             <div className="-mx-4 flex gap-3 overflow-x-auto px-4 pb-2 sm:mx-0 sm:px-0">
-              {recommended.map(({ r, p, pct, mi }) => (
+              {recommendedShown.map(({ r, p, pct, mi }) => (
                 <Photo key={`${r.id}:${p.dishName}`} r={r} mi={mi} title={p.dishName} note={r.name} pct={`${pct}%`} cover={p.photo} className="h-64 w-72 shrink-0 sm:w-80" />
               ))}
             </div>
-          </>
+          </div>
         )}
 
-        {/* 2. Map on top, the funnel below it */}
+        {/* 3. Map on top, the funnel below it */}
         <div className="mt-8">
           <Title sub="Answer 4 quick questions and we will find you a place to eat.">Find your cravings</Title>
         </div>
@@ -702,34 +863,6 @@ export function PhoneDiscoverFunnel() {
             )}
           </div>
         </div>
-
-        {/* 3. Flavor profile: one restaurant per flavor, a different one each day */}
-        {flavorRows.length > 0 && (
-          <div className="mt-10">
-            <Title sub="One pick for each flavor you lean toward. Fresh every day.">Your flavor profile</Title>
-            <ul className="-mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto overscroll-x-contain px-4 pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:mx-0 sm:px-0">
-              {flavorRows.map(({ key, label, r, mi, dish, photo }) => (
-                <li key={key} className="w-40 shrink-0 snap-start scroll-ml-4">
-                  <Link href={`/m/restaurant/${r.id}`} className="block overflow-hidden rounded-2xl bg-white [-webkit-tap-highlight-color:transparent] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pm-orange">
-                    <span className="relative block h-40 bg-[#e8e8ea]">
-                      <CoverImage src={photo} compact />
-                      <span className="mono-label absolute left-2 top-2 rounded-full bg-white/95 px-3 py-1 text-[11px] font-bold" style={{ color: FLAVOR_COLORS[key] ?? "#A8481A" }}>
-                        {label}
-                      </span>
-                    </span>
-                    <span className="block px-3 py-2">
-                      <span className="block truncate font-display text-base font-semibold text-zinc-900">{dish}</span>
-                      <span className="block truncate text-xs text-zinc-500">{r.name}</span>
-                      <span className="mono-label block truncate text-[10px] text-pm-orange-text">
-                        {[`${mi.toFixed(1)} mi`, plateLabel(r)].filter(Boolean).join(" · ")}
-                      </span>
-                    </span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
-        )}
 
         {/* 4. The rest, zig-zag */}
         <div className="mt-10">
