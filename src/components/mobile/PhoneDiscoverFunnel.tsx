@@ -12,6 +12,7 @@ import { EMPTY_PLATE_SCORE } from "@/lib/plateScore";
 import { LABEL as AX_LABELS } from "@/lib/tryNext";
 import { useForMeAccess } from "@/lib/auth";
 import { BookmarkIcon } from "@/components/icons";
+import { NO_PICK_FILTERS, PickFiltersSheet, activePickFilters, type PickFilters } from "@/components/mobile/PhoneFlavorPickFilters";
 
 /** Each flavor's own color for its label; dark enough to read on a white chip. */
 const FLAVOR_COLORS: Record<string, string> = {
@@ -448,6 +449,40 @@ export function PhoneDiscoverFunnel() {
   const pickKey = (dish: string, spot: string) => `${spot.trim().toLowerCase()}|${dish.trim().toLowerCase()}`;
   const [wanted, setWanted] = useState<Set<string>>(new Set());
   const [passed, setPassed] = useState<Set<string>>(new Set());
+  /* Filters on these picks (Calvin 2026-12-14; For me accounts while it is tried out). Applying asks the server to
+     run the same formula narrowed first (POST /api/account/flavor-picks); distance is measured from the screen's
+     own centre, the person's location when we have it. With no filter on, the unfiltered picks show as before. */
+  const [pickFilters, setPickFilters] = useState<PickFilters>(NO_PICK_FILTERS);
+  const [filtersOpen, setFiltersOpen] = useState(false);
+  const [filteredPicks, setFilteredPicks] = useState<TryPick[] | null>(null);
+  const [filtering, setFiltering] = useState(false);
+  const filterReq = useRef(0);
+  const pickFiltersOn = activePickFilters(pickFilters);
+  const applyPickFilters = async (next: PickFilters) => {
+    setPickFilters(next);
+    setFiltersOpen(false);
+    const req = ++filterReq.current;
+    if (activePickFilters(next).length === 0) {
+      setFilteredPicks(null);
+      setFiltering(false);
+      return;
+    }
+    setFiltering(true);
+    let picks: TryPick[] = [];
+    try {
+      const res = await fetch("/api/account/flavor-picks", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ lat: center.lat, lng: center.lng, miles: next.miles, price: next.price, kind: next.kind }),
+      });
+      if (res.ok) picks = ((await res.json()) as { next?: TryPick[] }).next ?? [];
+    } catch {
+      // An empty row with the filters still showing; the person can widen them.
+    }
+    if (req !== filterReq.current) return;
+    setFilteredPicks(picks);
+    setFiltering(false);
+  };
   useEffect(() => {
     if (!forMe) return;
     let live = true;
@@ -536,7 +571,7 @@ export function PhoneDiscoverFunnel() {
     /* First on the screen now, so it no longer gives way to What we recommend; that strip skips these brands instead. */
     const taken = new Set<string>();
     const out: { r: Row; mi: number; dish: string; photo: string | null; pick: TryPick; bars: { label: string; key: string; v: number }[] }[] = [];
-    for (const n of tryNext) {
+    for (const n of filteredPicks ?? tryNext) {
       const r = n.restaurantId ? byId.get(n.restaurantId) : undefined;
       if (!r || taken.has(brandOf(r)) || passed.has(pickKey(n.dish, n.spot))) continue;
       taken.add(brandOf(r));
@@ -548,7 +583,7 @@ export function PhoneDiscoverFunnel() {
       out.push({ r, mi: milesBetween(center, r), dish: n.dish, photo: n.photo ?? null, pick: n, bars });
     }
     return out.slice(0, 10);
-  }, [tryNext, byId, center, passed]);
+  }, [tryNext, filteredPicks, byId, center, passed]);
   const tryBrands = new Set(tryRows.map((x) => brandOf(x.r)));
   const recommendedShown = recommended.filter((x) => !tryBrands.has(brandOf(x.r)));
   const flavorPicks = tryRows.length > 0 ? tryRows : flavorRows;
@@ -631,9 +666,50 @@ export function PhoneDiscoverFunnel() {
         <>
         {/* 1. Based on your flavor profile, first on the screen: the Try next formula's picks, each with the dish's own
               flavor bars (its scores out of 10). Without picks, the old one-per-flavor row stands in. */}
-        {tryRows.length > 0 ? (
+        {tryRows.length > 0 || pickFiltersOn.length > 0 ? (
           <div>
-            <Title sub="Dishes picked from your whole flavor wheel. Places you have posted are skipped.">Based on your flavor profile</Title>
+            <div className="mb-3 flex items-start justify-between gap-3">
+              <div>
+                <h2 className="font-display text-2xl font-semibold text-zinc-900">Based on your flavor profile</h2>
+                <p className="text-sm text-pm-grey-text">Dishes picked from your whole flavor wheel. Places you have posted are skipped.</p>
+              </div>
+              {forMe && (
+                <button
+                  type="button"
+                  onClick={() => setFiltersOpen(true)}
+                  aria-haspopup="dialog"
+                  className={`inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full px-4 text-sm font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pm-orange focus-visible:ring-offset-2 ${
+                    pickFiltersOn.length > 0 ? "bg-pm-orange text-white" : "bg-white text-zinc-800"
+                  }`}
+                >
+                  Filters
+                  {pickFiltersOn.length > 0 && (
+                    <span className="rounded-full bg-white px-1.5 font-mono text-[11px] text-pm-orange-text">{pickFiltersOn.length}</span>
+                  )}
+                </button>
+              )}
+            </div>
+            {pickFiltersOn.length > 0 && (
+              <div className="-mt-1 mb-3 flex flex-wrap gap-1.5">
+                {pickFiltersOn.map((c) => (
+                  <button
+                    key={c.key}
+                    type="button"
+                    onClick={() => void applyPickFilters({ ...pickFilters, [c.key]: null })}
+                    aria-label={`Remove filter ${c.label}`}
+                    className="min-h-8 rounded-full bg-white px-3 font-mono text-[11px] text-pm-orange-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pm-orange"
+                  >
+                    {c.label} ×
+                  </button>
+                ))}
+              </div>
+            )}
+            {filtersOpen && <PickFiltersSheet initial={pickFilters} onApply={(next) => void applyPickFilters(next)} onClose={() => setFiltersOpen(false)} />}
+            {filtering ? (
+              <p className="rounded-2xl bg-white p-4 text-sm text-zinc-600">Finding picks…</p>
+            ) : tryRows.length === 0 ? (
+              <p className="rounded-2xl bg-white p-4 text-sm text-zinc-600">No picks match these filters. Try a wider distance or another price.</p>
+            ) : (
             <ul className="-mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto overscroll-x-contain px-4 pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:mx-0 sm:px-0">
               {tryRows.map(({ r, mi, dish, photo, pick, bars }) => (
                 <li key={`${r.id}:${dish}`} className="flex w-72 shrink-0 snap-start scroll-ml-4 flex-col overflow-hidden rounded-2xl bg-white">
@@ -684,6 +760,7 @@ export function PhoneDiscoverFunnel() {
                 </li>
               ))}
             </ul>
+            )}
           </div>
         ) : (
           flavorRows.length > 0 && (

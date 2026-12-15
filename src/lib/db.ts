@@ -6844,10 +6844,24 @@ export async function getPostFlavors(postId: string): Promise<PostFlavors | null
  * restaurant still counts as "been". Picks are cached in `try_next_cache` and recomputed only when the
  * person's posts or the formula version change.
  */
+/**
+ * Filters on the Discover picks (Calvin 2026-12-14): they narrow which dishes the formula may pick from, and the
+ * cards are still ranked by taste. Price is the dish's own menu price, matched by restaurant and folded name;
+ * a dish with no readable price is left out once a price filter is on. Quick bite is restaurant_kind q;
+ * sit-down is t or u. A filtered call neither reads nor writes try_next_cache, which holds the unfiltered 12.
+ */
+export type TryNextFilters = {
+  near?: { lat: number; lng: number; miles: number };
+  price?: "lo" | "mid" | "hi";
+  kind?: "quick" | "sit";
+};
+
 export async function getTryNextFor(
   userId: string,
   posts: readonly WheelSource[],
+  filters: TryNextFilters = {},
 ): Promise<FlavorWheel["next"] | null> {
+  const filtered = !!(filters.near || filters.price || filters.kind);
   try {
     const own = TRY_NEXT_DATA[userId];
     const rated = tnRated(posts);
@@ -6863,7 +6877,7 @@ export async function getTryNextFor(
       .digest("hex");
     try {
       const hit = await sql`SELECT sig, next FROM try_next_cache WHERE user_id = ${userId}`;
-      if (hit[0] && hit[0].sig === sig && Array.isArray(hit[0].next) && hit[0].next.length > 0) {
+      if (!filtered && hit[0] && hit[0].sig === sig && Array.isArray(hit[0].next) && hit[0].next.length > 0) {
         return hit[0].next as FlavorWheel["next"];
       }
     } catch {
@@ -6911,13 +6925,35 @@ export async function getTryNextFor(
     if (P.needMeat) where.push(`(${kindSql()}) <> 3`);
     for (const a of P.avoidAx) where.push(`t.s[${Number(a) + 1}] < 6`);
     if (fb.niche) where.push("NOT t.bigchain");
+    let priceJoin = "";
+    if (filters.near) {
+      const { lat, lng, miles } = filters.near;
+      const la = bind(lat);
+      where.push(
+        `r.id IS NOT NULL AND 69.0 * sqrt(power(r.lat - ${la}::float8, 2) + power((r.lng - ${bind(lng)}::float8) * cos(radians(${la}::float8)), 2)) <= ${bind(miles)}::float8`,
+      );
+    }
+    if (filters.kind) {
+      where.push(
+        `EXISTS (SELECT 1 FROM restaurant_kind rk WHERE rk.restaurant_id = t.restaurant_id AND rk.kind = ANY(${bind(filters.kind === "quick" ? ["q"] : ["t", "u"])}))`,
+      );
+    }
+    if (filters.price) {
+      /* One fold per menu dish, hash-joined to the pool: about 2s over the whole corpus, against 12s for a lookup per pool row. */
+      priceJoin = `JOIN (
+        SELECT d.restaurant_id, btrim(regexp_replace(lower(d.name), '[^a-z0-9]+', ' ', 'g')) AS k,
+               min(NULLIF(substring(d.price from '[0-9]+(?:\\.[0-9]+)?'), '')::numeric) AS price
+        FROM dishes d WHERE d.restaurant_id IN (SELECT DISTINCT restaurant_id FROM try_next_pool WHERE eligible) GROUP BY 1, 2
+      ) dp ON dp.restaurant_id = t.restaurant_id AND dp.k = t.dkey`;
+      where.push(filters.price === "lo" ? "dp.price < 15" : filters.price === "mid" ? "dp.price >= 15 AND dp.price <= 30" : "dp.price > 30");
+    }
     for (const a of (fb.avoid ?? []).map(tnNorm)) where.push(`position(${bind(a)} in t.rkey) = 0`);
     const cand = (
       await sql.query(
         `SELECT x.* FROM (
            SELECT y.*, row_number() OVER (PARTITION BY y.kind ORDER BY y.raw DESC, y.id) AS rn FROM (
              SELECT ${TN_COLS}, (${terms.join(" + ") || "0"}) AS raw, (${kindSql()}) AS kind
-             FROM try_next_pool t LEFT JOIN restaurants r ON r.id = t.restaurant_id
+             FROM try_next_pool t LEFT JOIN restaurants r ON r.id = t.restaurant_id ${priceJoin}
              WHERE ${where.join(" AND ")}
            ) y WHERE y.kind >= 0
          ) x WHERE x.rn <= (ARRAY[${tnLimits.join(", ")}])[x.kind + 1]
@@ -6927,7 +6963,7 @@ export async function getTryNextFor(
     ).map(tnPoolRow);
 
     const next = rankTryNext({ plates, beenKeys, feedback: fb, wheel: WHEEL_CONSTS, candidates: cand, feedbackRows: fbRows });
-    if (next.length > 0) {
+    if (next.length > 0 && !filtered) {
       try {
         await sql`
           INSERT INTO try_next_cache (user_id, sig, next, updated_at)

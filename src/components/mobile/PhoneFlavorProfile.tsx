@@ -125,6 +125,8 @@ export function PhoneFlavorProfile({ settingsHref, footer }: { settingsHref: str
       return next;
     });
   };
+  /* Calvin 2026-12-14: the dish suggestions live on Discover ("Based on your flavor profile") now, not the profile. Flip to bring them back. */
+  const SHOW_TRY_NEXT_ON_PROFILE = false;
   const nextShown = (data?.next ?? []).filter((d) => !tried.has(triedKey(d)) && !savedCtx?.passed?.has(dishKey(d.dish, d.spot)));
   if (!account) return null;
 
@@ -161,7 +163,7 @@ export function PhoneFlavorProfile({ settingsHref, footer }: { settingsHref: str
       </div>
 
       <div className="divide-y divide-[#e4dccb] px-4">
-      {nextShown.length > 0 && (
+      {SHOW_TRY_NEXT_ON_PROFILE && nextShown.length > 0 && (
         <section className="pb-3 pt-5">
           <Label>Try next</Label>
           <h2 className="font-display mt-1 text-[22px] font-semibold leading-tight text-zinc-900">New mixes of what you go back for</h2>
