@@ -43,13 +43,18 @@ export function PhoneProfilePostScreen({
   }) => void;
 }) {
   const { account } = useAuth();
-  const feed = usePostFeed({ endpoint: `/api/posts/${postId}` });
-  const post = feed.posts?.[0] ?? null;
-  const [commentsOpen, setCommentsOpen] = useState(false);
+  /* `?author=1`: the tapped plate first, then the rest of that person's
+     plates underneath, so you can keep scrolling through everything they
+     posted (Calvin, 2026-12-15). */
+  const feed = usePostFeed({ endpoint: `/api/posts/${postId}?author=1` });
+  const post = feed.posts?.find((p) => p.id === postId) ?? null;
+  const more = feed.posts?.filter((p) => p.id !== postId) ?? [];
+  const [commentsId, setCommentsId] = useState<string | null>(null);
+  const commentsPost = commentsId ? feed.posts?.find((p) => p.id === commentsId) ?? null : null;
 
   /* The hook drops a deleted post from its list; the profile follows. */
   useEffect(() => {
-    if (feed.posts && feed.posts.length === 0) {
+    if (feed.posts && !feed.posts.some((p) => p.id === postId)) {
       onDeleted?.(postId);
       onClose();
     }
@@ -71,6 +76,29 @@ export function PhoneProfilePostScreen({
     });
   }, [up, down, upMine, downMine]);
 
+  const renderCard = (p: NonNullable<typeof post>) => (
+            <PhoneFeedPostCard
+              key={p.id}
+              post={p}
+              currentUserId={account?.id ?? null}
+              surface="discover"
+              reactPoints={feed.reactPoints[p.id] ?? null}
+              onVote={feed.vote}
+              onSave={feed.save}
+              onShare={feed.share}
+              onOpenComments={(id: string) => setCommentsId(id)}
+              onDelete={
+                onDelete
+                  ? (id: string) => {
+                      onDelete(id);
+                      onClose();
+                    }
+                  : feed.remove
+              }
+              onRequireSignIn={() => feed.setBanner("Sign in to join in — it takes a second.")}
+            />
+  );
+
   const title = post?.dishName ?? post?.restaurant ?? "Plate";
 
   return (
@@ -84,25 +112,17 @@ export function PhoneProfilePostScreen({
           ) : !post ? (
             <div className="h-80 animate-pulse rounded-2xl bg-white" aria-label="Loading plate" />
           ) : (
-            <PhoneFeedPostCard
-              post={post}
-              currentUserId={account?.id ?? null}
-              surface="discover"
-              reactPoints={feed.reactPoints[post.id] ?? null}
-              onVote={feed.vote}
-              onSave={feed.save}
-              onShare={feed.share}
-              onOpenComments={() => setCommentsOpen(true)}
-              onDelete={
-                onDelete
-                  ? (id: string) => {
-                      onDelete(id);
-                      onClose();
-                    }
-                  : feed.remove
-              }
-              onRequireSignIn={() => feed.setBanner("Sign in to join in — it takes a second.")}
-            />
+            <>
+              {renderCard(post)}
+              {more.length > 0 && (
+                <>
+                  <p className="mono-label mt-8 mb-3 px-1 text-[color:var(--pm-grey-text)]">
+                    More from {post.authorName}
+                  </p>
+                  <div className="space-y-3">{more.map((p) => renderCard(p))}</div>
+                </>
+              )}
+            </>
           )}
           {feed.banner && (
             <p role="status" className="mt-3 px-1 text-center text-sm text-zinc-600">
@@ -111,11 +131,11 @@ export function PhoneProfilePostScreen({
           )}
         </div>
       </Dialog>
-      {commentsOpen && post && (
+      {commentsPost && (
         <CommentsScreen
-          post={post}
+          post={commentsPost}
           currentUserId={account?.id ?? null}
-          onClose={() => setCommentsOpen(false)}
+          onClose={() => setCommentsId(null)}
           onSubmit={feed.comment}
           onVoteComment={feed.voteComment}
           reactPoints={feed.commentReactPoints}

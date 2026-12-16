@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { getPostById, deletePost } from "@/lib/db";
+import { getPostById, deletePost, getUserPublicPosts } from "@/lib/db";
 import { getCurrentUser } from "@/lib/session";
 import { limitOrReject } from "@/lib/rateLimit";
 import { cachedJson } from "@/lib/httpCache";
@@ -27,6 +27,18 @@ export async function GET(
   // `posts` is the same row as a one-item list, the shape `usePostFeed`
   // reads, so the phone profile can open a plate as the feed's own card
   // (PhoneProfilePostScreen) with the feed's own handlers.
+  //
+  // `?author=1` (Calvin, 2026-12-15: open someone's post and scroll down to
+  // see all their posts) appends the author's other public posts, newest
+  // first, after the tapped one. getPostById above already said no when a
+  // block stands between viewer and author, so nothing leaks past it, and
+  // getUserPublicPosts is the same public-history query the profile uses.
+  if (new URL(req.url).searchParams.get("author") === "1") {
+    const rest = (await getUserPublicPosts(post.userId, user?.id ?? null)).filter(
+      (p) => p.id !== post.id
+    );
+    return cachedJson(req, { post, posts: [post, ...rest] }, { scope: "private" });
+  }
   return cachedJson(req, { post, posts: [post] }, { scope: "private" });
 }
 
