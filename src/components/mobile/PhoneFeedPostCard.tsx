@@ -18,6 +18,7 @@ import { useAdminAccess } from "@/lib/auth";
 import { ReportSheet } from "@/components/feed/ReportSheet";
 import { VerifiedBadge } from "@/components/VerifiedBadge";
 import { PhoneFeedAuthorAvatar } from "@/components/mobile/PhoneFeedAuthorAvatar";
+import { SendToGroupButton } from "@/components/mobile/groups/SendToGroupButton";
 
 /**
  * The feed's post card, phone version.
@@ -838,6 +839,9 @@ export function PhoneFeedPostCard(props: PhoneFeedPostCardProps) {
             />
           )}
         </div>
+
+        {/* Calvin-only: sends this post's dish (or the restaurant) to one of his groups. Renders nothing for anyone else. */}
+        <SendToGroupButton restaurantId={restaurantIdFor(post)} dishId={post.dishId} dishName={post.dishName} />
 
         <div ref={menuRef} className="relative shrink-0">
           <button

@@ -1,6 +1,7 @@
 "use client";
 
 import { SaveRestaurantButton } from "@/components/SaveRestaurantButton";
+import { SendToGroupButton } from "@/components/mobile/groups/SendToGroupButton";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import type { Restaurant } from "@/data/restaurantTypes";
@@ -144,9 +145,12 @@ export function PhoneDetailHero({
       </p>
 
       <div className="px-4 pt-2">
-        <h1 className="font-display mt-1.5 text-[26px] font-semibold leading-tight tracking-tight text-zinc-900">
-          {restaurant.name}
-        </h1>
+        <div className="mt-1.5 flex items-start justify-between gap-2">
+          <h1 className="font-display min-w-0 text-[26px] font-semibold leading-tight tracking-tight text-zinc-900">
+            {restaurant.name}
+          </h1>
+          <SendToGroupButton restaurantId={restaurant.id} className="-mr-2 -mt-1.5" />
+        </div>
         <p className="mt-1 text-[13px] text-pm-grey-text">
           {placeLine(restaurant.cuisine, restaurant.neighborhood, distance)}
         </p>

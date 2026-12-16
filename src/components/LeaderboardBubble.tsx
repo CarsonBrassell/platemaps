@@ -8,6 +8,7 @@ import { avatarPalette, initials } from "@/lib/format";
 import { fetchFriendsWeekly } from "@/lib/friendsWeekly";
 import {
   decide,
+  first,
   muteDaily,
   readMemory,
   scenarioNudge,
@@ -15,6 +16,14 @@ import {
   type Nudge,
   type Person,
 } from "@/lib/leaderboardNudge";
+import {
+  detectPasses,
+  isUrgent,
+  markSeen,
+  pickUpdates,
+  type GroupUpdate,
+  type UpdatesResponse,
+} from "@/lib/groupBubble";
 import { formatCountdown, weekEnd } from "@/lib/weekWindow";
 import "@/components/leaderboardBubble.css";
 
@@ -34,6 +43,13 @@ import "@/components/leaderboardBubble.css";
  * localStorage, and only for the account on lib/forMeGate.ts'
  * leaderboard-nudge list. Anyone else renders nothing, and the weekly
  * endpoint is not even called for them.
+ *
+ * The same bubble also carries up to two Group Challenges updates per page
+ * load (lib/groupBubble.ts, GET /api/groups/updates): an invite, a round that
+ * started or ended, "<Name> passed you", "ends tomorrow", a challenge a
+ * groupmate finished. Invites, results and starts come before the weekly-board
+ * bubble, the rest after it; each shows once (a seen list in localStorage) and
+ * the bubble shows one at a time. Names inside it are their own links.
  *
  * Development preview: `?lbBubble=monday-lost|monday-won|passed|took1|
  * friend1|close|last` forces a scenario from seeded people on any account.
@@ -82,6 +98,42 @@ const CROWN = (
   </svg>
 );
 
+/** Phone path for a group; the web has no groups pages, so the bubble there links into /m too. */
+const groupHref = (id: string) => `/m/groups/${id}`;
+
+type LinkFns = { person: () => React.ReactNode; group: () => React.ReactNode };
+
+function groupCopy(u: GroupUpdate): { tone: "win" | "neutral"; crown: boolean; line1: (n: LinkFns) => React.ReactNode; line2: string } {
+  switch (u.kind) {
+    case "invite":
+      return { tone: "neutral", crown: false, line1: (n) => <>{n.person()} invited you to {n.group()}</>, line2: "Join or decline on Friends" };
+    case "over":
+      if (u.you) return { tone: "win", crown: true, line1: (n) => <>You won {n.group()}</>, line2: "Round over · nice work" };
+      if (u.noWinner) return { tone: "neutral", crown: false, line1: (n) => <>{n.group()} is over</>, line2: "Round over · see how it ended" };
+      return { tone: "neutral", crown: false, line1: (n) => <>{n.person()} won {n.group()}</>, line2: "Round over · see the final points" };
+    case "started":
+      return { tone: "neutral", crown: false, line1: (n) => <>{n.group()} started</>, line2: "Post a dish to score points" };
+    case "passed": {
+      const k = u.ahead ?? 0;
+      return {
+        tone: "neutral",
+        crown: false,
+        line1: (n) => <>{n.person()} passed you in {n.group()}</>,
+        line2: `${k} ${k === 1 ? "point" : "points"} ahead of you`,
+      };
+    }
+    case "ends":
+      return { tone: "neutral", crown: false, line1: (n) => <>{n.group()} ends {u.endsDay}</>, line2: "Last chance for points" };
+    case "finished":
+      return {
+        tone: "neutral",
+        crown: false,
+        line1: (n) => <>{n.person()} finished {u.label} in {n.group()}</>,
+        line2: `+${u.bonus ?? 0} points`,
+      };
+  }
+}
+
 export function LeaderboardBubble({ href }: { href: string }) {
   const access = useLeaderboardNudgeAccess();
   const { account } = useAuth();
@@ -91,6 +143,8 @@ export function LeaderboardBubble({ href }: { href: string }) {
   const [place, setPlace] = useState<Placement | null>(null);
   const layerRef = useRef<HTMLDivElement>(null);
   const decided = useRef(false);
+  const [groupQueue, setGroupQueue] = useState<GroupUpdate[]>([]);
+  const groupDecided = useRef(false);
 
   const userId = account?.id ?? null;
 
@@ -121,9 +175,34 @@ export function LeaderboardBubble({ href }: { href: string }) {
     };
   }, [access, userId]);
 
+  /* Group updates: fetched once per page load, then each one is marked seen as it appears. */
+  useEffect(() => {
+    if (groupDecided.current || !access || !userId) return;
+    // No "live" cancel flag here: the once-per-load guard above means a StrictMode re-run never refetches,
+    // so cancelling the first fetch would drop the updates for the whole page load.
+    groupDecided.current = true;
+    fetch("/api/groups/updates", { cache: "no-store" })
+      .then((r) => (r.ok ? (r.json() as Promise<UpdatesResponse>) : null))
+      .then((j) => {
+        if (!j?.enabled) return;
+        const passes = detectPasses(userId, j.standings ?? []);
+        setGroupQueue(pickUpdates(userId, [...(j.updates ?? []), ...passes]));
+      })
+      .catch(() => {});
+  }, [access, userId]);
+
   /* On the Friends screen itself the bubble has nothing to point at. */
   const onFriends = /^\/(m\/)?friends(\/|$)/.test(pathname);
   if (onFriends && shown) setShown(null);
+  if (onFriends && groupQueue.length) setGroupQueue([]);
+
+  /* The group update on screen: urgent ones go before the weekly-board bubble, the rest after it. */
+  const groupNow = groupQueue.length && (isUrgent(groupQueue[0]) || !shown) ? groupQueue[0] : null;
+  const groupNowId = groupNow?.id ?? null;
+  useEffect(() => {
+    if (groupNowId && userId) markSeen(userId, groupNowId);
+  }, [groupNowId, userId]);
+  const dropGroup = () => setGroupQueue((q) => q.slice(1));
 
   /* The countdown: every 20s while days or hours remain, every second in the last hour. */
   const resetAt = shown?.resetAt ?? 0;
@@ -161,8 +240,9 @@ export function LeaderboardBubble({ href }: { href: string }) {
     });
   }, []);
 
+  const hasBubble = Boolean(shown) || groupQueue.length > 0;
   useLayoutEffect(() => {
-    if (!shown) return;
+    if (!hasBubble) return;
     measure();
     window.addEventListener("resize", measure);
     const settle = window.setTimeout(measure, 400);
@@ -170,12 +250,9 @@ export function LeaderboardBubble({ href }: { href: string }) {
       window.removeEventListener("resize", measure);
       window.clearTimeout(settle);
     };
-  }, [shown, measure]);
+  }, [hasBubble, measure]);
 
-  if (!shown || onFriends) return null;
-  const { nudge } = shown;
-  const [pre, post] = nudge.line2.split("{cd}");
-  const countdown = formatCountdown(shown.resetAt - now);
+  if ((!shown && !groupNow) || onFriends) return null;
   const youId = account?.id ?? "you";
 
   const style = place
@@ -187,6 +264,68 @@ export function LeaderboardBubble({ href }: { href: string }) {
         visibility: "visible",
       } as CSSProperties)
     : ({ visibility: "hidden" } as CSSProperties);
+
+  if (groupNow) {
+    const phone = href.startsWith("/m");
+    const profile = (id: string) => (phone ? `/m/u/${id}` : `/u/${id}`);
+    const copy = groupCopy(groupNow);
+    const p = groupNow.person;
+    const target = groupNow.kind === "invite" ? href : groupHref(groupNow.groupId);
+    const links: LinkFns = {
+      person: () =>
+        p ? (
+          <Link href={profile(p.id)} className="lbb-name" onClick={dropGroup}>
+            {first(p.name)}
+          </Link>
+        ) : (
+          "A friend"
+        ),
+      group: () => (
+        <Link href={groupHref(groupNow.groupId)} className="lbb-name" onClick={dropGroup}>
+          {groupNow.groupName}
+        </Link>
+      ),
+    };
+    return (
+      <div ref={layerRef} className="lbb-layer">
+        {place?.badge && groupNow.kind === "invite" && (
+          <span aria-hidden="true" className="lbb-badge" style={{ left: place.badge.left, top: place.badge.top }}>
+            1
+          </span>
+        )}
+        <div
+          role="status"
+          className={`lbb ${copy.tone === "win" ? "lbb-win" : ""} ${place?.below ? "lbb-below" : ""}`}
+          style={style}
+        >
+          <div className="lbb-in">
+            <Link href={target} className="lbb-main" aria-label={`Open ${groupNow.groupName}`} onClick={dropGroup} />
+            {p && (
+              <span className="lbb-faces">
+                {copy.crown && CROWN}
+                <Link href={profile(p.id)} className="lbb-name lbb-face-link" aria-label={p.name} onClick={dropGroup}>
+                  <Face person={{ ...p, points: 0 }} you={p.id === youId} />
+                </Link>
+              </span>
+            )}
+            <div className="lbb-tx">
+              <span className="lbb-t1">{copy.line1(links)}</span>
+              <span className="lbb-t2">{copy.line2}</span>
+            </div>
+            <button type="button" className="lbb-x" aria-label="Dismiss" onClick={dropGroup}>
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M18 6L6 18M6 6l12 12" />
+              </svg>
+            </button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  const { nudge } = shown!;
+  const [pre, post] = nudge.line2.split("{cd}");
+  const countdown = formatCountdown(shown!.resetAt - now);
 
   return (
     <div ref={layerRef} className="lbb-layer">

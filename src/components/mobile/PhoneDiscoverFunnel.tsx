@@ -12,6 +12,7 @@ import { EMPTY_PLATE_SCORE } from "@/lib/plateScore";
 import { LABEL as AX_LABELS } from "@/lib/tryNext";
 import { useForMeAccess } from "@/lib/auth";
 import { BookmarkIcon } from "@/components/icons";
+import { SendToGroupButton } from "@/components/mobile/groups/SendToGroupButton";
 import { NO_PICK_FILTERS, PickFiltersSheet, activePickFilters, type PickFilters } from "@/components/mobile/PhoneFlavorPickFilters";
 
 /** Each flavor's own color for its label; dark enough to read on a white chip. */
@@ -729,7 +730,8 @@ export function PhoneDiscoverFunnel() {
             ) : (
             <ul aria-busy={filtering} className={`-mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto overscroll-x-contain px-4 pb-2 transition-opacity motion-reduce:transition-none [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:mx-0 sm:px-0 ${filtering ? "opacity-40" : ""}`}>
               {tryRows.map(({ r, mi, dish, photo, pick, bars }) => (
-                <li key={`${r.id}:${dish}`} className="flex w-72 shrink-0 snap-start scroll-ml-4 flex-col overflow-hidden rounded-2xl bg-white">
+                <li key={`${r.id}:${dish}`} className="relative flex w-72 shrink-0 snap-start scroll-ml-4 flex-col overflow-hidden rounded-2xl bg-white">
+                  <SendToGroupButton restaurantId={r.id} dishName={dish} className="absolute right-1.5 top-1.5 z-10 bg-white/95 text-zinc-800" />
                   <Link href={`/m/restaurant/${r.id}`} className="block flex-1 overflow-hidden rounded-2xl bg-white [-webkit-tap-highlight-color:transparent] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pm-orange">
                     <span className="relative block h-36 bg-[#e8e8ea]">
                       <CoverImage src={photo} compact />

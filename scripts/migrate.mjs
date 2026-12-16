@@ -1676,10 +1676,120 @@ const statements = [
   // readers use COALESCE(display_name, name).
   `ALTER TABLE users ADD COLUMN IF NOT EXISTS display_name TEXT`,
   // Refer-a-friend: one row per invited account (an account can be invited
+
+  // Group Challenges (2026-12-14, Calvin-only while it is tried out). Scores are
+  // never stored while a round runs: lib/groups.ts works them out from posts on
+  // read. A finished round is frozen into challenge_group_rounds so its winner
+  // and win counts do not move if a post is later deleted.
+  `CREATE TABLE IF NOT EXISTS challenge_groups (
+    id TEXT PRIMARY KEY,
+    name TEXT NOT NULL,
+    leader_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    length_days INTEGER NOT NULL,
+    challenges TEXT[] NOT NULL DEFAULT '{}',
+    stake_kind TEXT NOT NULL DEFAULT 'chip_in',
+    stake_text TEXT,
+    invite_code TEXT NOT NULL UNIQUE,
+    round_number INTEGER NOT NULL DEFAULT 1,
+    round_started_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+    round_ends_at TIMESTAMPTZ NOT NULL,
+    ended_at TIMESTAMPTZ,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+  )`,
+  `CREATE TABLE IF NOT EXISTS challenge_group_members (
+    group_id TEXT NOT NULL REFERENCES challenge_groups(id) ON DELETE CASCADE,
+    user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    status TEXT NOT NULL DEFAULT 'invited' CHECK (status IN ('invited', 'joined')),
+    invited_by TEXT REFERENCES users(id) ON DELETE SET NULL,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+    joined_at TIMESTAMPTZ,
+    PRIMARY KEY (group_id, user_id)
+  )`,
+  `CREATE INDEX IF NOT EXISTS idx_challenge_group_members_user ON challenge_group_members (user_id)`,
+  `CREATE TABLE IF NOT EXISTS challenge_group_rounds (
+    group_id TEXT NOT NULL REFERENCES challenge_groups(id) ON DELETE CASCADE,
+    round_number INTEGER NOT NULL,
+    started_at TIMESTAMPTZ NOT NULL,
+    ends_at TIMESTAMPTZ NOT NULL,
+    winner_id TEXT REFERENCES users(id) ON DELETE SET NULL,
+    final JSONB,
+    picked_restaurant_id TEXT,
+    PRIMARY KEY (group_id, round_number)
+  )`,
   // once), written at signup when the pm_ref cookie is present. rewarded_at is
   // stamped when the invitee's first plate pays the inviter 15 points.
   `CREATE TABLE IF NOT EXISTS referrals (
     invitee_id TEXT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+
+  // Group Challenges chat. New tables only; the one ALTER is on a challenge_*
+  // table. Game events (challenge completions, round start/end) are computed on
+  // read from posts and challenge_group_rounds, never stored here.
+  // `restaurant_id` is a soft reference, like posts.restaurant_id: no foreign key.
+  `CREATE TABLE IF NOT EXISTS challenge_group_messages (
+    id TEXT PRIMARY KEY,
+    group_id TEXT NOT NULL REFERENCES challenge_groups(id) ON DELETE CASCADE,
+    user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    kind TEXT NOT NULL DEFAULT 'text' CHECK (kind IN ('text', 'spot')),
+    body TEXT NOT NULL DEFAULT '',
+    restaurant_id TEXT,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+    deleted_at TIMESTAMPTZ
+  )`,
+  `CREATE INDEX IF NOT EXISTS idx_challenge_group_messages_group_created ON challenge_group_messages (group_id, created_at)`,
+  `CREATE TABLE IF NOT EXISTS challenge_group_spot_ins (
+    message_id TEXT NOT NULL REFERENCES challenge_group_messages(id) ON DELETE CASCADE,
+    user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+    PRIMARY KEY (message_id, user_id)
+  )`,
+  `CREATE TABLE IF NOT EXISTS challenge_group_message_reports (
+    id TEXT PRIMARY KEY,
+    message_id TEXT NOT NULL REFERENCES challenge_group_messages(id) ON DELETE CASCADE,
+    reporter_id TEXT REFERENCES users(id) ON DELETE SET NULL,
+    reason TEXT NOT NULL,
+    note TEXT,
+    status TEXT NOT NULL DEFAULT 'open',
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+    UNIQUE (message_id, reporter_id)
+  )`,
+  `ALTER TABLE challenge_group_members ADD COLUMN IF NOT EXISTS last_read_at TIMESTAMPTZ`,
+  // Group Challenges 3-slot decks (2026-12-15). Decks are never stored (they are
+  // a deterministic shuffle of group id + round + tier); only how far each member
+  // has got is. A missing state row means "deck position 0, active since the
+  // round start (or the member's join)". `position` only ever goes up.
+  `ALTER TABLE challenge_groups ADD COLUMN IF NOT EXISTS theme TEXT NOT NULL DEFAULT 'mixed'`,
+  `CREATE TABLE IF NOT EXISTS challenge_group_card_state (
+    group_id TEXT NOT NULL REFERENCES challenge_groups(id) ON DELETE CASCADE,
+    round_number INTEGER NOT NULL,
+    user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    tier TEXT NOT NULL CHECK (tier IN ('E', 'M', 'H')),
+    position INTEGER NOT NULL DEFAULT 0,
+    active_since TIMESTAMPTZ NOT NULL,
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+    PRIMARY KEY (group_id, round_number, user_id, tier)
+  )`,
+  `CREATE TABLE IF NOT EXISTS challenge_group_card_done (
+    group_id TEXT NOT NULL REFERENCES challenge_groups(id) ON DELETE CASCADE,
+    round_number INTEGER NOT NULL,
+    user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    tier TEXT NOT NULL CHECK (tier IN ('E', 'M', 'H')),
+    position INTEGER NOT NULL,
+    card_id TEXT NOT NULL,
+    points INTEGER NOT NULL,
+    completed_at TIMESTAMPTZ NOT NULL,
+    post_id TEXT,
+    PRIMARY KEY (group_id, round_number, user_id, tier, position)
+  )`,
+  `CREATE TABLE IF NOT EXISTS challenge_group_card_skips (
+    group_id TEXT NOT NULL REFERENCES challenge_groups(id) ON DELETE CASCADE,
+    round_number INTEGER NOT NULL,
+    user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    tier TEXT NOT NULL CHECK (tier IN ('E', 'M', 'H')),
+    position INTEGER NOT NULL,
+    card_id TEXT NOT NULL,
+    skipped_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+    PRIMARY KEY (group_id, round_number, user_id, tier, position)
+  )`,
     inviter_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
     created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
     rewarded_at TIMESTAMPTZ
@@ -1693,5 +1803,20 @@ const statements = [
 for (const statement of statements) {
   await sql.query(statement);
 }
+  // Group Challenges lobby (2026-12-15): a group is made first and its round 1
+  // starts later, when the leader taps Start. false = live, so old rows keep working.
+  `ALTER TABLE challenge_groups ADD COLUMN IF NOT EXISTS lobby BOOLEAN NOT NULL DEFAULT false`,
+  // Leaving a group (2026-12-15): the member row is deleted, and this log is what
+  // the chat reads to print "<name> left the group". Gone with the group or the user.
+  `CREATE TABLE IF NOT EXISTS challenge_group_leaves (
+    id TEXT PRIMARY KEY,
+    group_id TEXT NOT NULL REFERENCES challenge_groups(id) ON DELETE CASCADE,
+    user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    left_at TIMESTAMPTZ NOT NULL DEFAULT now()
+  )`,
+  `CREATE INDEX IF NOT EXISTS idx_challenge_group_leaves_group ON challenge_group_leaves (group_id, left_at)`,
+  // Send to group (2026-12-15): a spot message may carry the dish it is about. Soft reference
+  // like restaurant_id (no foreign key), and no CHECK change: the kind stays 'spot'.
+  `ALTER TABLE challenge_group_messages ADD COLUMN IF NOT EXISTS dish_id TEXT`,
 
 console.log("Migration complete.");

@@ -210,3 +210,10 @@
   .lbb,
   .lbb-badge { animation: none; }
 }
+
+/* Group updates (lib/groupBubble.ts): the names inside the line are their own
+   links, lifted above the bubble-wide tap target (.lbb-main::after). */
+.lbb-name { position: relative; z-index: 1; color: inherit; text-decoration: underline; text-decoration-color: rgba(247, 244, 236, 0.45); text-underline-offset: 2px; }
+.lbb-win .lbb-name { text-decoration-color: rgba(35, 32, 25, 0.5); }
+.lbb-name.lbb-face-link { text-decoration: none; display: flex; border-radius: 9999px; }
+.lbb-name:focus-visible { outline: 2px solid var(--pm-orange); outline-offset: 2px; border-radius: 4px; }

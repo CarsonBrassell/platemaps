@@ -217,6 +217,7 @@ export function PhoneFriendsLeaderboard({
   const movement = useMemo(() => deriveMovement(memory, seats, you.id), [memory, seats, you.id]);
 
   const [manage, setManage] = useState(false);
+  const [expanded, setExpanded] = useState(false);
   const [landed, setLanded] = useState(false);
 
   const slots = useRef(new Map<number, HTMLElement>());
@@ -300,7 +301,11 @@ export function PhoneFriendsLeaderboard({
   const top = seats.slice(0, 3);
   const rest = seats.slice(3);
 
-  /* One list, no fold: every friend carries on down from the podium. */
+  /* Folded to the podium plus two rows (and your own row, wherever it sits,
+     so the climb animation keeps its target); the button opens the rest. */
+  const FOLD = 2;
+  const shown = expanded || manage ? rest : rest.filter((s, i) => i < FOLD || s.isYou);
+  const hidden = rest.length - shown.length;
 
   return (
     <section aria-labelledby="phone-leaderboard-heading" className="lb-root mb-7 mt-5 px-4">
@@ -328,11 +333,23 @@ export function PhoneFriendsLeaderboard({
       {rest.length > 0 && (
         <div className="mt-3 overflow-hidden rounded-2xl bg-white pb-1">
           <ol id="lb-line" start={4} className="flex flex-col gap-1 p-2">
-            {rest.map((seat, i) => (
+            {shown.map((seat, i) => (
               <SeatRow key={seat.entry.id} seat={seat} ctx={ctx} delay={rowDelay(Math.min(i, 8))} />
             ))}
           </ol>
         </div>
+      )}
+
+      {(hidden > 0 || (expanded && rest.length > FOLD)) && !manage && (
+        <button
+          type="button"
+          onClick={() => setExpanded(!expanded)}
+          aria-expanded={expanded}
+          aria-controls="lb-line"
+          className="mt-3 flex min-h-11 w-full items-center justify-center rounded-full bg-white text-sm font-semibold text-zinc-900 transition-transform active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pm-orange"
+        >
+          {expanded ? "Show less" : `See all ${seats.length - 1} friends`}
+        </button>
       )}
 
       <p className="mt-3 px-1 text-center font-mono text-[10px] uppercase tracking-[0.14em] text-pm-grey-text">

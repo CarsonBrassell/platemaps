@@ -1,6 +1,7 @@
 "use client";
 
 import { DishPosts } from "@/components/DishPosts";
+import { SendToGroupButton } from "@/components/mobile/groups/SendToGroupButton";
 import { formatPrice } from "@/lib/format";
 import { useExitAnimation } from "@/lib/useExitAnimation";
 
@@ -57,7 +58,10 @@ export function DishSheet({
         </div>
 
         <div className="px-4 pb-6 pt-3">
-          <h2 className="font-display text-2xl font-semibold text-zinc-900">{dish.name}</h2>
+          <div className="flex items-start justify-between gap-2">
+            <h2 className="font-display min-w-0 text-2xl font-semibold text-zinc-900">{dish.name}</h2>
+            <SendToGroupButton restaurantId={restaurantId} dishId={dish.id} className="-mr-2 -mt-2" />
+          </div>
           <p className="mt-1 font-mono text-xs uppercase tracking-[0.14em] text-zinc-500">
             {[formatPrice(dish.price), restaurantName].filter(Boolean).join(" · ")}
           </p>

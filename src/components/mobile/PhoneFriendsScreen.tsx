@@ -6,6 +6,7 @@ import { useQueryParams } from "@/lib/queryString";
 import { BrandMark } from "@/components/BrandMark";
 import { PhoneFindFriends } from "@/components/mobile/PhoneFindFriends";
 import { ReferralCard } from "@/components/ReferralCard";
+import { PhoneGroupsSection } from "@/components/mobile/groups/PhoneGroupsSection";
 import { PhoneFriendsLeaderboard } from "@/components/mobile/PhoneFriendsLeaderboard";
 import { PhoneRequestsSheet, type FriendRequest } from "@/components/mobile/PhoneRequestsSheet";
 import { useAuth, useLeaderboardNudgeAccess } from "@/lib/auth";
@@ -280,6 +281,9 @@ export function PhoneFriendsScreen() {
 
           {/* Invite a friend, 15 points each: gated inside the card (lib/forMeGate.ts isReferralUser). */}
           {!searching && <ReferralCard tree="phone" className="mx-4 mt-3" />}
+
+          {/* Group Challenges first, above the ranking: Calvin only, renders nothing for anyone else. */}
+          {!searching && <PhoneGroupsSection to={to} />}
 
           {/* While a search is open the ranking steps aside so results own the screen. */}
           {!searching &&

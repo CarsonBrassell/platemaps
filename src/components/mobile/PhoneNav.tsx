@@ -8,6 +8,7 @@ import { COACH_KEYS } from "@/components/MobileNav";
 import { useNavMorph } from "@/components/mobile/NavMorph";
 import { useNavAlerts } from "@/lib/navAlerts";
 import { useAuth } from "@/lib/auth";
+import { useGroupChatUnread } from "@/lib/useGroupChatUnread";
 import { OPEN_BROWSING } from "@/lib/signInGate";
 import { HomeIcon, CompassIcon, UsersIcon, UserIcon, PlusIcon } from "@/components/icons";
 
@@ -89,6 +90,8 @@ export function PhoneNav({ variant = DEFAULT_VARIANT }: { variant?: NavVariant }
   const pathname = usePathname();
   const params = useQueryParams();
   const alerts = useNavAlerts();
+  /* Unread group chat: 0 for everyone but the Group Challenges accounts, who alone also fetch it. */
+  const groupChat = useGroupChatUnread();
   const { isSignedIn } = useAuth();
 
   /* The variant travels in the URL, so every in-nav link has to carry it or the
@@ -109,6 +112,8 @@ export function PhoneNav({ variant = DEFAULT_VARIANT }: { variant?: NavVariant }
       <NotificationCount className="absolute -right-2.5 -top-1.5" />
     ) : slot.dot && alerts[slot.dot.slot] ? (
       <NavDot label={slot.dot.label} className="absolute -right-1 -top-0.5" />
+    ) : slot.dot && slot.dot.slot === "friends" && groupChat > 0 ? (
+      <NavDot label="New messages in your groups" className="absolute -right-1 -top-0.5" />
     ) : null;
 
   /* In open-browsing demo mode a signed-out visitor still gets the button —

@@ -11,6 +11,7 @@ import { useSurfaceHref } from "@/lib/surfaceHref";
 import { useAuth, useProfileV2Access } from "@/lib/auth";
 import type { FlavorWheel } from "@/lib/flavorWheelSnapshots";
 import type { EaterType } from "@/lib/eaterType";
+import { SendToGroupButton } from "@/components/mobile/groups/SendToGroupButton";
 
 /**
  * The Profile tab with the flavor wheel folded in, for the two gated accounts
@@ -245,9 +246,12 @@ export function PhoneFlavorProfile({ settingsHref, footer }: { settingsHref: str
                         {savedCtx.wanted?.has(dishKey(d.dish, d.spot)) ? "Saved" : "Looks good"}
                       </button>
                     </div>
-                    <button type="button" onClick={() => setAsking(key)} className="mx-auto mt-1 flex min-h-11 items-center px-3 text-[13px] font-medium text-pm-grey-text underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pm-orange">
-                      Already tried this
-                    </button>
+                    <div className="mt-1 flex items-center justify-center gap-1">
+                      <button type="button" onClick={() => setAsking(key)} className="flex min-h-11 items-center px-3 text-[13px] font-medium text-pm-grey-text underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pm-orange">
+                        Already tried this
+                      </button>
+                      <SendToGroupButton restaurantId={d.restaurantId} dishName={d.dish} label />
+                    </div>
                   </>
                 ) : (
                   <button
