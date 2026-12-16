@@ -6,8 +6,8 @@ import { useReferralAccess } from "@/lib/auth";
 import { initials } from "@/lib/format";
 
 /**
- * "Invite a friend": 15 Plate Points when an invited friend posts their first
- * plate. One component for both trees — the phone Friends screen and the web
+ * "Invite a friend": 15 Plate Points when an invited friend signs up
+ * with your link. One component for both trees — the phone Friends screen and the web
  * Friends page — so the function can't drift; `tree` only picks where a
  * person's name links (/m/u/<id> vs /u/<id>).
  *
@@ -88,7 +88,7 @@ export function ReferralCard({ tree, className = "" }: { tree: "phone" | "web"; 
         </span>
         <div className="min-w-0 flex-1">
           <p className="text-sm font-semibold text-zinc-900">Invite a friend</p>
-          <p className="text-xs text-zinc-500">15 points each when they post their first plate</p>
+          <p className="text-xs text-zinc-500">15 points for each friend who signs up</p>
         </div>
         <button
           type="button"
@@ -124,7 +124,7 @@ export function ReferralCard({ tree, className = "" }: { tree: "phone" | "web"; 
                 {p.rewarded ? (
                   <span className="font-mono text-xs font-semibold text-pm-orange-text">+15 earned</span>
                 ) : (
-                  <span className="text-xs text-zinc-500">Joined · no plate yet</span>
+                  <span className="text-xs text-zinc-500">Joined</span>
                 )}
               </li>
             ))}
