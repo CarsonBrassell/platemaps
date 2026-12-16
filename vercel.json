@@ -1,5 +1,12 @@
 {
   "crons": [
-    { "path": "/api/cron/flavor-reconcile", "schedule": "0 10 * * *" }
+    {
+      "path": "/api/cron/flavor-reconcile",
+      "schedule": "0 10 * * *"
+    },
+    {
+      "path": "/api/cron/notify",
+      "schedule": "0 17 * * *"
+    }
   ]
 }

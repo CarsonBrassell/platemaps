@@ -14,6 +14,7 @@ import { contactsMatchEnabled } from "@/lib/contactsConfig";
 import { limitOrReject } from "@/lib/rateLimit";
 import { isSameOriginRequest } from "@/lib/originCheck";
 import { captureReferral } from "@/lib/referrals";
+import { sendWelcomeEmail } from "@/lib/notifySchedule";
 
 export async function POST(req: NextRequest) {
   // Signup ends in setSessionCookie just like login does, so it needs the same
@@ -131,6 +132,9 @@ export async function POST(req: NextRequest) {
 
   // A pm_ref cookie from a /i/<handle> link ties this new account to its inviter.
   await captureReferral(user.id);
+
+  // Welcome email, after the response; sign-up never depends on it (lib/notifySchedule.ts).
+  after(() => sendWelcomeEmail({ id: user.id, email: address, name: user.displayName ?? user.name }));
 
   /* The confirmation link, sent once, after the response. Until this existed
      almost no account had a confirmed address, because nothing ever mailed

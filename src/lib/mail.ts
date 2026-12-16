@@ -280,3 +280,46 @@ export function sendReportNotice(input: {
     lines.join("\n"),
   );
 }
+
+/**
+ * A promotional / welcome HTML letter with RFC 8058 one-click unsubscribe headers.
+ * Used by the notification cron (lib/notifySchedule.ts). Never throws.
+ */
+export async function sendHtmlMail(opts: {
+  to: string;
+  subject: string;
+  html: string;
+  text: string;
+  /** Absolute URL a bare POST to which unsubscribes (List-Unsubscribe). */
+  oneClickUrl: string;
+}): Promise<SendResult> {
+  const key = process.env.RESEND_API_KEY;
+  const from = process.env.MAIL_FROM;
+  if (!key || !from) return { ok: false, reason: "unconfigured" };
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 10000);
+  try {
+    const res = await fetch("https://api.resend.com/emails", {
+      method: "POST",
+      headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
+      body: JSON.stringify({
+        from,
+        to: opts.to,
+        subject: opts.subject,
+        html: opts.html,
+        text: opts.text,
+        headers: {
+          "List-Unsubscribe": `<${opts.oneClickUrl}>`,
+          "List-Unsubscribe-Post": "List-Unsubscribe=One-Click",
+        },
+      }),
+      signal: controller.signal,
+    });
+    if (!res.ok) return { ok: false, reason: "failed", detail: `${res.status}` };
+    return { ok: true };
+  } catch (error) {
+    return { ok: false, reason: "failed", detail: controller.signal.aborted ? "timed out" : String(error) };
+  } finally {
+    clearTimeout(timeout);
+  }
+}

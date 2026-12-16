@@ -1,4 +1,4 @@
-import { NextRequest, NextResponse } from "next/server";
+import { NextRequest, NextResponse, after } from "next/server";
 import { randomUUID } from "node:crypto";
 import { accountJson } from "@/lib/account";
 import {
@@ -23,6 +23,7 @@ import { OAUTH_ERRORS } from "@/lib/oauth/errorCodes";
 import { PENDING_COOKIE, clearFlowCookie, readFlowCookie } from "@/lib/oauth/flowCookies";
 import { readiness } from "@/lib/oauth/providers";
 import { captureReferral } from "@/lib/referrals";
+import { sendWelcomeEmail } from "@/lib/notifySchedule";
 
 const NO_STORE = { "Cache-Control": "no-store" };
 
@@ -251,7 +252,12 @@ export async function POST(req: NextRequest) {
   await setSessionCookie(token);
 
   // Only an account created just now can be a referral, never the race winner.
-  if (created) await captureReferral(user.id);
+  if (created) {
+    await captureReferral(user.id);
+    // Welcome email, after the response; sign-up never depends on it (lib/notifySchedule.ts).
+    const welcomed = user;
+    after(() => sendWelcomeEmail({ id: welcomed.id, email: address, name: welcomed.displayName ?? welcomed.name }));
+  }
 
   return NextResponse.json(accountJson(user), { headers: NO_STORE });
 }
