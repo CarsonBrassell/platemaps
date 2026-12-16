@@ -125,6 +125,7 @@ export async function chatEvents(g: GroupRow, viewerId: string, since?: string):
       out.push({
         id: `c:${p.id}:${b.key}`,
         at: p.createdAt,
+        userId: p.userId,
         lead: `${p.userId === viewerId ? "You" : p.name.split(" ")[0]} finished`,
         em: `${b.label} · +${b.bonus}`,
       });
@@ -135,7 +136,7 @@ export async function chatEvents(g: GroupRow, viewerId: string, since?: string):
     WHERE l.group_id = ${g.id}`;
   for (const l of left) {
     if (blocked.has(l.user_id as string)) continue;
-    out.push({ id: `lv:${l.id}`, at: iso(l.left_at as string), lead: `${(l.name as string).split(" ")[0]} left the group`, em: "" });
+    out.push({ id: `lv:${l.id}`, at: iso(l.left_at as string), userId: l.user_id as string, lead: `${(l.name as string).split(" ")[0]} left the group`, em: "" });
   }
   const rounds = await sql`
     SELECT round_number, started_at, ends_at FROM challenge_group_rounds WHERE group_id = ${g.id}`;

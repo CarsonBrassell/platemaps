@@ -168,6 +168,17 @@ export async function compute(g: GroupRow, wins: Map<string, number>, viewerId?:
     for (const f of fr) friendIds.add(f.id as string);
   }
 
+  // Dish ids for the feed's dish links: posts only carry the dish's name, so match it to the menu.
+  const dishIdByKey = new Map<string, string>();
+  const rids = [...new Set(posts.map((x) => x.restaurant_id))];
+  if (rids.length) {
+    const menu = await sql`SELECT id, restaurant_id, name FROM dishes WHERE restaurant_id = ANY(${rids}) ORDER BY sort_order`;
+    for (const d of menu) {
+      const k = `${d.restaurant_id}\0${(d.name as string).trim().toLowerCase()}`;
+      if (!dishIdByKey.has(k)) dishIdByKey.set(k, d.id as string);
+    }
+  }
+
   const deckPosts: DeckPost[] = posts.map((x) => {
     const d = new Date(x.created_at);
     return {
@@ -192,7 +203,7 @@ export async function compute(g: GroupRow, wins: Map<string, number>, viewerId?:
   const feed: GroupFeedPost[] = [];
   const feedById = new Map<string, GroupFeedPost>();
   const everyoneBefore = new Set<string>();
-  const spotPosters = new Map<string, { name: string; people: Set<string> }>();
+  const spotPosters = new Map<string, { id: string; name: string; people: Set<string> }>();
   const base = new Map<string, { start: number; postPoints: number; n: number }>();
   let windowPosts = 0;
   for (const p of people) {
@@ -213,7 +224,7 @@ export async function compute(g: GroupRow, wins: Map<string, number>, viewerId?:
         postPoints += POST_POINTS;
       }
       const row = rowOf.get(x.id)!;
-      const sp = spotPosters.get(x.rid) ?? { name: row.rname ?? "A spot", people: new Set<string>() };
+      const sp = spotPosters.get(x.rid) ?? { id: x.rid, name: row.rname ?? "A spot", people: new Set<string>() };
       sp.people.add(id);
       spotPosters.set(x.rid, sp);
       const photoOk = !!row.photo && (row.photos_public || id === viewerId || friendIds.has(id));
@@ -224,6 +235,8 @@ export async function compute(g: GroupRow, wins: Map<string, number>, viewerId?:
         avatarUrl: (p.avatar_url as string | null) ?? undefined,
         createdAt: new Date(x.t).toISOString(),
         dish: row.dish_name,
+        dishId: row.dish_name ? dishIdByKey.get(`${row.restaurant_id}\0${row.dish_name.trim().toLowerCase()}`) : undefined,
+        restaurantId: row.restaurant_id,
         restaurant: row.rname ?? "A spot",
         neighborhood: row.neighborhood,
         cuisine: row.cuisine,
@@ -329,14 +342,14 @@ export async function compute(g: GroupRow, wins: Map<string, number>, viewerId?:
   const topSpots = [...spotPosters.values()]
     .sort((a, b) => b.people.size - a.people.size)
     .slice(0, 2)
-    .map((s) => s.name);
+    .map((s) => ({ id: s.id, name: s.name }));
   const best = [...members].sort((a, b) => b.done - a.done)[0];
   return {
     members,
     feed: feed.sort((x, y) => y.createdAt.localeCompare(x.createdAt)),
     recap: {
       topSpots,
-      mostChallenges: best && best.done > 0 ? { name: best.name, done: best.done } : null,
+      mostChallenges: best && best.done > 0 ? { id: best.id, name: best.name, done: best.done } : null,
       posts: windowPosts,
       newToGroupSpots: groupNew.length,
     },

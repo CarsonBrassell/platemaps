@@ -4,7 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useLeaderboardNudgeAccess, useAuth } from "@/lib/auth";
 import { TIER_LABEL, type GroupFeedPost, type GroupMemberView, type GroupView, type SlotView } from "@/lib/groupChallenges";
-import { Bubble, BubbleStack } from "./GroupBubbles";
+import { Bubble, BubbleLink, BubbleStack, PersonLink } from "./GroupBubbles";
 import { GroupChat } from "./GroupChat";
 import { GroupOptions } from "./GroupOptions";
 import { GroupPeople } from "./GroupPeople";
@@ -39,7 +39,7 @@ function EveryoneElse({ people, youId }: { people: GroupMemberView[]; youId?: st
   const lo = people[people.length - 1].points;
   return (
     <div className="mt-3 flex items-center justify-between rounded-2xl bg-white px-3 py-2">
-      <BubbleStack people={people} size={28} youId={youId} />
+      <BubbleStack people={people} size={28} youId={youId} link />
       <span className="text-right font-mono text-[10.5px] leading-[1.35] text-pm-grey-text">
         Everyone else
         <br />
@@ -59,8 +59,10 @@ function Podium({ members, youId }: { members: GroupMemberView[]; youId?: string
         const r = top.indexOf(m) + 1;
         return (
           <div key={m.id} className="flex w-[104px] min-w-0 flex-col items-center text-center">
-            <Bubble who={m} size={r === 1 ? 54 : r === 2 ? 44 : 40} you={m.id === youId} />
-            <p className="font-display mt-[5px] w-full truncate text-sm font-semibold text-zinc-900">{m.id === youId ? "You" : first(m.name)}</p>
+            <Link href={`/m/u/${m.id}`} className={`flex min-h-11 w-full min-w-0 flex-col items-center rounded-xl ${FOCUS}`}>
+              <Bubble who={m} size={r === 1 ? 54 : r === 2 ? 44 : 40} you={m.id === youId} />
+              <span className="font-display mt-[5px] block w-full truncate text-sm font-semibold text-zinc-900">{m.id === youId ? "You" : first(m.name)}</span>
+            </Link>
             <p className="mb-[5px] font-mono text-[11px] font-bold text-pm-orange-text">{m.points} points</p>
             <div
               className={`font-display flex w-full items-start justify-center rounded-t-xl pt-1.5 text-xl font-extrabold ${r === 1 ? "bg-pm-orange-tint text-pm-orange-text" : "bg-pm-grey-tint text-pm-grey-text"}`}
@@ -77,15 +79,16 @@ function Podium({ members, youId }: { members: GroupMemberView[]; youId?: string
 
 function FeedCard({ p, now, youId }: { p: GroupFeedPost; now: string; youId?: string }) {
   const where = [p.neighborhood, p.cuisine].filter(Boolean).join(" · ");
+  const restHref = `/m/restaurant/${p.restaurantId}`;
   return (
     <li className="mb-2 rounded-[18px] bg-white px-2.5 py-[9px]">
-      <div className="mb-[7px] flex items-center gap-[9px]">
+      <Link href={`/m/u/${p.userId}`} className={`mb-[7px] flex min-h-11 items-center gap-[9px] rounded-xl ${FOCUS}`}>
         <Bubble who={{ name: p.name, avatarUrl: p.avatarUrl }} size={32} you={p.userId === youId} />
         <div className="min-w-0">
           <b className="font-display block truncate text-[15px] font-semibold leading-tight text-zinc-900">{p.userId === youId ? "You" : first(p.name)}</b>
           <small className="font-mono text-[10px] text-pm-grey-text">{ago(p.createdAt, now)}</small>
         </div>
-      </div>
+      </Link>
       <div
         className={`relative flex items-end overflow-hidden rounded-xl p-2 ${p.photoUrl ? "h-36" : "h-[72px]"}`}
         style={p.photoUrl ? undefined : { background: `linear-gradient(135deg, ${hashColor(p.id)}, ${hashColor(p.restaurant)}99)` }}
@@ -95,7 +98,12 @@ function FeedCard({ p, now, youId }: { p: GroupFeedPost; now: string; youId?: st
           <img src={p.photoUrl} alt={p.dish ?? p.restaurant} loading="lazy" className="absolute inset-0 h-full w-full object-cover" />
         )}
         {p.dish && (
-          <span className="relative max-w-[60%] truncate rounded-full bg-[rgba(35,32,25,.65)] px-2 py-[3px] font-mono text-[10px] font-semibold text-[#F7F4EC]">{p.dish}</span>
+          <Link
+            href={p.dishId ? `${restHref}?dish=${p.dishId}` : restHref}
+            className={`relative max-w-[60%] truncate rounded-full bg-[rgba(35,32,25,.65)] px-2 py-[3px] font-mono text-[10px] font-semibold text-[#F7F4EC] after:absolute after:-inset-y-2 after:inset-x-0 after:content-[''] ${FOCUS}`}
+          >
+            {p.dish}
+          </Link>
         )}
         <span className="absolute right-[7px] top-[7px] flex flex-col items-end gap-1">
           <i className={`whitespace-nowrap rounded-full px-2 py-[3px] font-mono text-[9.5px] font-bold not-italic text-white ${p.points > 0 ? "bg-pm-orange" : "bg-pm-charcoal"}`}>
@@ -109,7 +117,12 @@ function FeedCard({ p, now, youId }: { p: GroupFeedPost; now: string; youId?: st
         </span>
       </div>
       <p className="font-display mt-1.5 text-[15px] font-semibold leading-tight text-zinc-900">
-        {p.restaurant}
+        <Link
+          href={restHref}
+          className={`relative rounded-sm after:absolute after:-inset-x-1 after:-inset-y-3 after:content-[''] hover:underline hover:underline-offset-[3px] ${FOCUS}`}
+        >
+          {p.restaurant}
+        </Link>
         {where && <small className="mt-px block font-mono text-[10px] font-normal text-pm-grey-text">{where}</small>}
       </p>
     </li>
@@ -310,11 +323,17 @@ export function PhoneGroupScreen({ id }: { id: string }) {
           <div className="text-[34px] leading-none" aria-hidden="true">&#127942;</div>
           {winner && (
             <div className="mt-1.5 flex justify-center">
-              <Bubble who={winner} size={68} ring={{ color: "#F7F4EC", width: 4 }} />
+              <BubbleLink who={winner} size={68} ring={{ color: "#F7F4EC", width: 4 }} />
             </div>
           )}
           <p className="font-display mt-1 text-[22px] font-extrabold tracking-tight">
-            {winner ? `${first(winner.name)} wins${winner.wins ? ` · ${ordinal(winner.wins)} win` : ""}` : "No winner this round"}
+            {winner ? (
+              <>
+                <PersonLink id={winner.id}>{first(winner.name)}</PersonLink> wins{winner.wins ? ` · ${ordinal(winner.wins)} win` : ""}
+              </>
+            ) : (
+              "No winner this round"
+            )}
           </p>
           <p className="mt-0.5 font-mono text-[10.5px] text-[#fbe6d6]">
             {winner ? `${winner.points} points` : "Nobody scored"}
@@ -329,12 +348,12 @@ export function PhoneGroupScreen({ id }: { id: string }) {
               {podium.map((m, i) => {
                 const me = m.id === youId;
                 return (
-                  <span key={m.id} className={`flex flex-1 flex-col items-center rounded-xl px-0.5 py-1.5 text-center font-mono text-[10px] font-semibold leading-snug ${me ? "bg-pm-charcoal text-[#cbc1b1]" : "bg-pm-grey-tint"}`}>
+                  <Link key={m.id} href={`/m/u/${m.id}`} className={`flex min-h-11 flex-1 flex-col items-center rounded-xl px-0.5 py-1.5 text-center font-mono text-[10px] font-semibold leading-snug ${FOCUS} ${me ? "bg-pm-charcoal text-[#cbc1b1]" : "bg-pm-grey-tint"}`}>
                     <Bubble who={m} size={34} you={me} />
                     <b className={`block text-[13px] ${me ? "text-[#ff9a62]" : "text-pm-charcoal"}`}>#{i + 1}</b>
                     {m.points} points
                     <span className="block max-w-full truncate">{me ? "You" : first(m.name)}</span>
-                  </span>
+                  </Link>
                 );
               })}
             </div>
@@ -346,9 +365,14 @@ export function PhoneGroupScreen({ id }: { id: string }) {
           <div className="mt-2 rounded-2xl bg-pm-charcoal px-3 py-2.5 text-[#F7F4EC]">
             <p className="font-display text-sm font-bold">Round {group.round} recap</p>
             <ul className="mt-1 font-mono text-[10.5px] leading-[1.55] text-[#cbc1b1]">
-              {group.recap.topSpots.length > 0 && <li><b className="text-[#F7F4EC]">Top spots:</b> {group.recap.topSpots.join(", ")}</li>}
+              {group.recap.topSpots.length > 0 && <li><b className="text-[#F7F4EC]">Top spots:</b> {group.recap.topSpots.map((s, i) => (
+                <span key={s.id}>
+                  {i > 0 && ", "}
+                  <Link href={`/m/restaurant/${s.id}`} className={`rounded-sm hover:underline hover:underline-offset-[3px] ${FOCUS}`}>{s.name}</Link>
+                </span>
+              ))}</li>}
               {group.recap.mostChallenges && (
-                <li><b className="text-[#F7F4EC]">Most challenges:</b> {first(group.recap.mostChallenges.name)}, {group.recap.mostChallenges.done} done</li>
+                <li><b className="text-[#F7F4EC]">Most challenges:</b> <PersonLink id={group.recap.mostChallenges.id}>{first(group.recap.mostChallenges.name)}</PersonLink>, {group.recap.mostChallenges.done} done</li>
               )}
               <li><b className="text-[#F7F4EC]">{group.recap.posts} posts</b> &middot; {group.recap.newToGroupSpots} new-to-the-group spots</li>
             </ul>
@@ -435,7 +459,7 @@ export function PhoneGroupScreen({ id }: { id: string }) {
             Start challenge
           </button>
         ) : (
-          <p className="mt-4 text-center text-sm text-pm-grey-text">Waiting for {leaderName ? first(leaderName) : "the leader"} to start.</p>
+          <p className="mt-4 text-center text-sm text-pm-grey-text">Waiting for {leaderName ? <PersonLink id={group.leaderId}>{first(leaderName)}</PersonLink> : "the leader"} to start.</p>
         )}
         {error && <p role="alert" className="mt-3 rounded-2xl bg-white px-4 py-3 text-sm text-zinc-700">{error}</p>}
         <p className="mono-label mb-1.5 mt-5 text-pm-grey-text">Chat</p>

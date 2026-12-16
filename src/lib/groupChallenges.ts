@@ -61,8 +61,8 @@ export type GroupMemberView = {
 };
 
 export type GroupRecap = {
-  topSpots: string[];
-  mostChallenges: { name: string; done: number } | null;
+  topSpots: { id: string; name: string }[];
+  mostChallenges: { id: string; name: string; done: number } | null;
   posts: number;
   newToGroupSpots: number;
 };
@@ -75,6 +75,9 @@ export type GroupFeedPost = {
   avatarUrl?: string;
   createdAt: string;
   dish: string | null;
+  /** The menu line the dish name matches, when one does. */
+  dishId?: string;
+  restaurantId: string;
   restaurant: string;
   neighborhood: string | null;
   cuisine: string | null;
@@ -170,6 +173,8 @@ export type ChatMessage = {
 export type ChatEvent = {
   id: string;
   at: string;
+  /** Whose line it is, when it starts with a person's name (the chat links that first word to their profile). */
+  userId?: string;
   /** Plain lead-in ("Maya finished"). */
   lead: string;
   /** The highlighted part ("New cuisine · +15"). May be empty. */

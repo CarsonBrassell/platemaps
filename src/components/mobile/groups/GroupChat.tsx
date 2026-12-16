@@ -7,7 +7,7 @@ import { formatMiles, milesBetween } from "@/lib/geo";
 import { useNearby } from "@/lib/nearby";
 import { MAX_CHAT_CHARS, type ChatEvent, type ChatMessage, type ChatResponse, type ChatSpot } from "@/lib/groupChallenges";
 import { GROUP_CHAT_READ_EVENT } from "@/lib/useGroupChatUnread";
-import { Bubble, BubbleStack } from "./GroupBubbles";
+import { BubbleLink, BubbleStack, PersonLink } from "./GroupBubbles";
 import { getJson, postJson } from "./groupsClient";
 import { SuggestSpotSheet } from "./SuggestSpotSheet";
 
@@ -130,7 +130,7 @@ function SpotCard({ spot, note, youId, onToggle }: { spot: ChatSpot; note: strin
           {spot.youIn ? "You’re in ✓" : "I’m in"}
         </button>
         <span className="flex items-center gap-1.5 font-mono text-[10px] font-bold text-pm-grey-text">
-          {spot.ins.length > 0 && <BubbleStack people={spot.ins} size={22} youId={youId} max={3} />}
+          {spot.ins.length > 0 && <BubbleStack people={spot.ins} size={22} youId={youId} max={3} link />}
           <span>{spot.ins.length} in</span>
         </span>
       </span>
@@ -440,7 +440,14 @@ export function GroupChat({ groupId, groupName, youId }: { groupId: string; grou
             if (it.t === "ev") {
               return (
                 <li key={it.e.id} className="mb-[3px] mt-[9px] text-center font-mono text-[10px] text-pm-grey-text">
-                  {it.e.lead}
+                  {it.e.userId ? (
+                    <>
+                      <PersonLink id={it.e.userId}>{it.e.lead.split(" ")[0]}</PersonLink>
+                      {it.e.lead.slice(it.e.lead.split(" ")[0].length)}
+                    </>
+                  ) : (
+                    it.e.lead
+                  )}
                   {it.e.em && <> <b className="font-bold text-pm-orange-text">{it.e.em}</b></>}
                 </li>
               );
@@ -467,11 +474,11 @@ export function GroupChat({ groupId, groupName, youId }: { groupId: string; grou
             };
             return (
               <li key={m.id} className={`flex items-start gap-1.5 ${run ? "mt-2.5" : "mt-[3px]"} ${mine && !isSpot ? "justify-end" : ""}`}>
-                {!mine && !isSpot && (run ? <Bubble who={{ name: m.name, avatarUrl: m.avatarUrl }} size={26} /> : <span className="w-[26px] shrink-0" />)}
+                {!mine && !isSpot && (run ? <BubbleLink who={{ id: m.userId, name: m.name, avatarUrl: m.avatarUrl }} size={26} /> : <span className="w-[26px] shrink-0" />)}
                 <div className={`min-w-0 select-none [-webkit-touch-callout:none] ${isSpot ? "w-full" : "max-w-[76%]"}`} {...press}>
                   {!mine && run && (
                     <p className="mb-0.5 ml-1 font-mono text-[10px] font-semibold text-pm-grey-text">
-                      {first(m.name)}
+                      <PersonLink id={m.userId}>{first(m.name)}</PersonLink>
                       {isSpot ? (m.spot?.dish ? " sent a dish" : " suggested a spot") : ""}
                     </p>
                   )}
