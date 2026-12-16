@@ -24,7 +24,10 @@ export async function GET(
   }
   // Whether the viewer voted rides on the row, so never shared; the ETag
   // still saves the body when nothing changed.
-  return cachedJson(req, { post }, { scope: "private" });
+  // `posts` is the same row as a one-item list, the shape `usePostFeed`
+  // reads, so the phone profile can open a plate as the feed's own card
+  // (PhoneProfilePostScreen) with the feed's own handlers.
+  return cachedJson(req, { post, posts: [post] }, { scope: "private" });
 }
 
 export async function DELETE(

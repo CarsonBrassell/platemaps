@@ -18,6 +18,7 @@ import {
   type DetailComment,
   type PostVotePatch,
 } from "@/components/PlateDetailSheet";
+import { PhoneProfilePostScreen } from "@/components/mobile/PhoneProfilePostScreen";
 
 /**
  * The profile's plates, shelved by what they mean right now — plus the
@@ -1159,7 +1160,17 @@ export function ProfileShelves({
         </>
       )}
 
-      {openPost && (
+      {/* Your own plates open as the feed's card on the phone too (Calvin,
+          2026-12-14, "yes, mine too"). The web profile keeps the sheet. */}
+      {openPost && mosaic && (
+        <PhoneProfilePostScreen
+          postId={openPost.id}
+          onClose={() => setOpenId(null)}
+          onDelete={onDelete}
+          onVoted={(patch) => onPostVoted?.(openPost.id, patch)}
+        />
+      )}
+      {openPost && !mosaic && (
         <PlateDetailSheet
           post={openPost}
           onClose={() => setOpenId(null)}
@@ -1335,7 +1346,16 @@ export function PublicProfilePlates({
           controls="profile-plates"
         />
       )}
-      {openPost && (
+      {/* The phone profile opens a plate as the feed's card, not the sheet
+          (Calvin, 2026-12-14). `/u/[id]` keeps the sheet. */}
+      {openPost && mosaic && (
+        <PhoneProfilePostScreen
+          postId={openPost.id}
+          onClose={() => setOpenId(null)}
+          onDeleted={(id) => setPosts((prev) => prev.filter((p) => p.id !== id))}
+        />
+      )}
+      {openPost && !mosaic && (
         <PlateDetailSheet
           post={openPost}
           onClose={() => setOpenId(null)}
