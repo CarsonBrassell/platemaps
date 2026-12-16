@@ -51,7 +51,7 @@ import { sql } from "@/lib/sqlClient";
 import { buildLiveWheel, MIN_PLATES, UNLOCK_POSTS, type WheelPlate } from "@/lib/flavorWheelLive";
 import { FLAVOR_WHEELS, type FlavorWheel } from "@/lib/flavorWheelSnapshots";
 import { isForMeUser } from "@/lib/forMeGate";
-import { AX as TN_AX, LABEL as TN_LABEL, norm as tnNorm, kindSql, prepTryNext, rankTryNext, ZCAP, TRY_NEXT_VERSION, wheelOf, type PoolRow, type TryNextFeedback, type TryNextPlate } from "@/lib/tryNext";
+import { AX as TN_AX, LABEL as TN_LABEL, norm as tnNorm, kindSql, prepTryNext, rankTryNext, shownScores, ZCAP, TRY_NEXT_VERSION, wheelOf, type PoolRow, type TryNextFeedback, type TryNextPlate } from "@/lib/tryNext";
 import { TRY_NEXT_DATA, WHEEL_CONSTS } from "@/lib/tryNextData";
 import { foldDishName as tnFoldName } from "@/lib/dishNameMatch";
 import { readDishName } from "@/lib/dishWords";
@@ -6551,7 +6551,8 @@ async function scoredWheelFor(
   const flavors: FlavorWheel["flavors"] = {};
   for (const m of plates) {
     const key = `${m.restaurant}|${m.dish}`;
-    const fl = TN_AX.map((x, a): [string, number] => [TN_LABEL[x], +m.s[a].toFixed(1)])
+    const shown = shownScores(m.s);
+    const fl = TN_AX.map((x, a): [string, number] => [TN_LABEL[x], +shown[a].toFixed(1)])
       .filter(([, v]) => v > 0)
       .sort((a, b) => b[1] - a[1])
       .slice(0, 6);
@@ -6833,7 +6834,8 @@ export async function getPostFlavors(postId: string): Promise<PostFlavors | null
     else if (m) x = { s: m.s, source: "menu", unknown: false };
     else x = (await tnResolve([r]))[0];
     if (!x.s) return { bars: [], unknown: false, source: "none" };
-    const bars = TN_AX.map((k, a) => ({ key: k, label: TN_LABEL[k], v: Math.min(10, Math.round(x.s![a])) }))
+    const shown = shownScores(x.s);
+    const bars = TN_AX.map((k, a) => ({ key: k, label: TN_LABEL[k], v: Math.min(10, Math.round(shown[a])) }))
       .filter((b) => b.v > 0)
       .sort((a, b) => b.v - a.v)
       .slice(0, 8);
@@ -6923,7 +6925,9 @@ export async function getTryNextFor(
       .filter(([, w]) => Number.isFinite(w) && w !== 0)
       .map(([k, w]) => `(${w})*LEAST(${ZCAP}, GREATEST(${-ZCAP}, t.z${Number(k)}))`);
     /* The best dishes of each kind the person gets cards for: about 3,600 rows, shared out by slots. */
-    const tnLimits = P.slots.map((n) => (n > 0 ? Math.max(600, Math.round((3600 * n) / 12)) : 0));
+    /* A filtered run already has a narrow pool, so it takes a third of the rows: the payload is most of its time. */
+    const [tnMin, tnTotal] = filtered ? [200, 1200] : [600, 3600];
+    const tnLimits = P.slots.map((n) => (n > 0 ? Math.max(tnMin, Math.round((tnTotal * n) / 12)) : 0));
     const where = [
       "t.eligible",
       "(t.restaurant_id IS NULL OR (r.id IS NOT NULL AND r.listed AND r.hold_reason IS NULL AND r.lat IS NOT NULL AND r.lng IS NOT NULL))",
@@ -6933,7 +6937,6 @@ export async function getTryNextFor(
     if (P.needMeat) where.push(`(${kindSql()}) <> 3`);
     for (const a of P.avoidAx) where.push(`t.s[${Number(a) + 1}] < 6`);
     if (fb.niche) where.push("NOT t.bigchain");
-    let priceJoin = "";
     if (filters.near) {
       const { lat, lng, miles } = filters.near;
       const la = bind(lat);
@@ -6946,25 +6949,39 @@ export async function getTryNextFor(
         `EXISTS (SELECT 1 FROM restaurant_kind rk WHERE rk.restaurant_id = t.restaurant_id AND rk.kind = ANY(${bind(filters.kind === "quick" ? ["q"] : ["t", "u"])}))`,
       );
     }
-    if (filters.price) {
-      /* One fold per menu dish, hash-joined to the pool: about 2s over the whole corpus, against 12s for a lookup per pool row. */
-      priceJoin = `JOIN (
-        SELECT d.restaurant_id, btrim(regexp_replace(lower(d.name), '[^a-z0-9]+', ' ', 'g')) AS k,
-               min(NULLIF(substring(d.price from '[0-9]+(?:\\.[0-9]+)?'), '')::numeric) AS price
-        FROM dishes d WHERE d.restaurant_id IN (SELECT DISTINCT restaurant_id FROM try_next_pool WHERE eligible) GROUP BY 1, 2
-      ) dp ON dp.restaurant_id = t.restaurant_id AND dp.k = t.dkey`;
-      where.push(filters.price === "lo" ? "dp.price < 15" : filters.price === "mid" ? "dp.price >= 15 AND dp.price <= 30" : "dp.price > 30");
-    }
+    /* Price is looked up only for the best 2,000 of each kind by raw fit, after every other filter, so a run reads
+       about 8,000 menu prices instead of folding the whole menu table. Most match dishes.name_folded on its index; the
+       fold is the fallback for the tenth that differ ("&" against "and"). A dish with no readable price drops out. */
+    const priceCond = !filters.price
+      ? ""
+      : filters.price === "lo"
+        ? "dp.price < 15"
+        : filters.price === "mid"
+          ? "dp.price >= 15 AND dp.price <= 30"
+          : "dp.price > 30";
     for (const a of (fb.avoid ?? []).map(tnNorm)) where.push(`position(${bind(a)} in t.rkey) = 0`);
+    /* Ranked on light rows (id, fit, kind) and only the rows that survive the per-kind limit are fetched whole:
+       windowing 100,000 rows that carry all 41 scores was most of the query's time. */
+    const light = `SELECT t.id, t.restaurant_id AS prid, t.dkey, (${terms.join(" + ") || "0"}) AS raw, (${kindSql()}) AS kind
+             FROM try_next_pool t LEFT JOIN restaurants r ON r.id = t.restaurant_id
+             WHERE ${where.join(" AND ")}`;
+    const ranked = priceCond
+      ? `SELECT w.id, w.raw, w.kind FROM (
+           SELECT v.*, row_number() OVER (PARTITION BY v.kind ORDER BY v.raw DESC, v.id) AS r0 FROM (${light}) v WHERE v.kind >= 0
+         ) w CROSS JOIN LATERAL (
+           SELECT COALESCE(
+             (SELECT min(NULLIF(substring(d.price from '[0-9]+(?:\\.[0-9]+)?'), '')::numeric) FROM dishes d WHERE d.name_folded = w.dkey AND d.restaurant_id = w.prid),
+             (SELECT min(NULLIF(substring(d.price from '[0-9]+(?:\\.[0-9]+)?'), '')::numeric) FROM dishes d
+              WHERE d.restaurant_id = w.prid AND btrim(regexp_replace(lower(d.name), '[^a-z0-9]+', ' ', 'g')) = w.dkey)
+           ) AS price
+         ) dp WHERE w.r0 <= 2000 AND ${priceCond}`
+      : `SELECT v.id, v.raw, v.kind FROM (${light}) v WHERE v.kind >= 0`;
     const cand = (
       await sql.query(
-        `SELECT x.* FROM (
-           SELECT y.*, row_number() OVER (PARTITION BY y.kind ORDER BY y.raw DESC, y.id) AS rn FROM (
-             SELECT ${TN_COLS}, (${terms.join(" + ") || "0"}) AS raw, (${kindSql()}) AS kind
-             FROM try_next_pool t LEFT JOIN restaurants r ON r.id = t.restaurant_id ${priceJoin}
-             WHERE ${where.join(" AND ")}
-           ) y WHERE y.kind >= 0
-         ) x WHERE x.rn <= (ARRAY[${tnLimits.join(", ")}])[x.kind + 1]
+        `SELECT ${TN_COLS}, x.raw, x.kind FROM (
+           SELECT y.*, row_number() OVER (PARTITION BY y.kind ORDER BY y.raw DESC, y.id) AS rn FROM (${ranked}) y
+         ) x JOIN try_next_pool t ON t.id = x.id
+         WHERE x.rn <= (ARRAY[${tnLimits.join(", ")}])[x.kind + 1]
          ORDER BY x.raw DESC, x.id`,
         params,
       )

@@ -458,6 +458,31 @@ export function PhoneDiscoverFunnel() {
   const [filtering, setFiltering] = useState(false);
   const filterReq = useRef(0);
   const pickFiltersOn = activePickFilters(pickFilters);
+  /* One request per filter combination and place: kept for the visit, and shared while it is still running, so the
+     sheet can start it the moment an option is tapped and Show picks usually finds it ready. */
+  const pickRequests = useRef(new Map<string, Promise<TryPick[]>>());
+  const picksFor = (f: PickFilters): Promise<TryPick[]> => {
+    const key = JSON.stringify([f, center.lat, center.lng]);
+    let p = pickRequests.current.get(key);
+    if (!p) {
+      p = fetch("/api/account/flavor-picks", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ lat: center.lat, lng: center.lng, miles: f.miles, price: f.price, kind: f.kind }),
+      })
+        .then((res) => (res.ok ? (res.json() as Promise<{ next?: TryPick[] }>) : { next: [] }))
+        .then((d) => d.next ?? [])
+        .catch(() => {
+          pickRequests.current.delete(key);
+          return [] as TryPick[];
+        });
+      pickRequests.current.set(key, p);
+    }
+    return p;
+  };
+  const prefetchPicks = (f: PickFilters) => {
+    if (activePickFilters(f).length > 0) void picksFor(f);
+  };
   const applyPickFilters = async (next: PickFilters) => {
     setPickFilters(next);
     setFiltersOpen(false);
@@ -468,17 +493,7 @@ export function PhoneDiscoverFunnel() {
       return;
     }
     setFiltering(true);
-    let picks: TryPick[] = [];
-    try {
-      const res = await fetch("/api/account/flavor-picks", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ lat: center.lat, lng: center.lng, miles: next.miles, price: next.price, kind: next.kind }),
-      });
-      if (res.ok) picks = ((await res.json()) as { next?: TryPick[] }).next ?? [];
-    } catch {
-      // An empty row with the filters still showing; the person can widen them.
-    }
+    const picks = await picksFor(next);
     if (req !== filterReq.current) return;
     setFilteredPicks(picks);
     setFiltering(false);
@@ -704,13 +719,15 @@ export function PhoneDiscoverFunnel() {
                 ))}
               </div>
             )}
-            {filtersOpen && <PickFiltersSheet initial={pickFilters} onApply={(next) => void applyPickFilters(next)} onClose={() => setFiltersOpen(false)} />}
-            {filtering ? (
+            {filtersOpen && (
+              <PickFiltersSheet initial={pickFilters} onDraft={prefetchPicks} onApply={(next) => void applyPickFilters(next)} onClose={() => setFiltersOpen(false)} />
+            )}
+            {filtering && tryRows.length === 0 ? (
               <p className="rounded-2xl bg-white p-4 text-sm text-zinc-600">Finding picks…</p>
             ) : tryRows.length === 0 ? (
               <p className="rounded-2xl bg-white p-4 text-sm text-zinc-600">No picks match these filters. Try a wider distance or another price.</p>
             ) : (
-            <ul className="-mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto overscroll-x-contain px-4 pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:mx-0 sm:px-0">
+            <ul aria-busy={filtering} className={`-mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto overscroll-x-contain px-4 pb-2 transition-opacity motion-reduce:transition-none [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:mx-0 sm:px-0 ${filtering ? "opacity-40" : ""}`}>
               {tryRows.map(({ r, mi, dish, photo, pick, bars }) => (
                 <li key={`${r.id}:${dish}`} className="flex w-72 shrink-0 snap-start scroll-ml-4 flex-col overflow-hidden rounded-2xl bg-white">
                   <Link href={`/m/restaurant/${r.id}`} className="block flex-1 overflow-hidden rounded-2xl bg-white [-webkit-tap-highlight-color:transparent] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pm-orange">

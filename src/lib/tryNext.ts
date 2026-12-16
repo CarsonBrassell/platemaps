@@ -27,6 +27,22 @@ const DSI = AX.indexOf("dessert");
    vectors keep their length. Pasta and Noodles were one flavor until 2026-12-11 (lib/noodleSplit.ts). */
 const DK = new Set(["drinks", "sweet", "bitter", "citrus", "fruity"]);
 export const isDr = (s: number[]) => s[DI] >= 7;
+
+/**
+ * A dish's scores as they are shown (flavor bars, top flavors), not as they are matched. The scorer rates the
+ * vessel above the flavor it carries: across the pool a dish that names garlic scores Garlic 5.5 against its
+ * base's 7.9, pesto Herbs 5.1 against 8.0, kimchi or miso Funky 2.4 against 7.7, and the base wins 80-94% of
+ * the time. So the defining flavors are lifted by half and the generic bases taken down a fifth, capped at 10
+ * (Calvin 2026-12-15). Matching keeps the raw scores: it already measures each flavor against its own norm.
+ */
+const ACCENT_UP = new Set(["allium", "herbs", "smoky", "funky", "pickled", "sour", "citrus", "spicy", "sweetheat", "bitter", "nutty", "buttery", "warmspice", "charred"]);
+const BASE_DOWN = new Set(["pasta", "noodles", "carbs", "bread", "meat"]);
+export const SHOWN_UP = 1.5;
+export const SHOWN_DOWN = 0.8;
+export function shownScores(s: readonly number[]): number[] {
+  return s.map((v, a) => (ACCENT_UP.has(AX[a]) ? Math.min(10, v * SHOWN_UP) : BASE_DOWN.has(AX[a]) ? v * SHOWN_DOWN : v));
+}
+
 /**
  * How much a drink counts toward Sweet, Bitter, Citrus and Fruity on the wheel. At full weight a few
  * matchas, a beer and a boba put Bitter second for someone with no bitter food at all (Calvin,
@@ -137,6 +153,34 @@ const VEC = 1, REP = 3, HISTL = 1, FMT = 1, KNOWNW = 0.75;
 type WheelRow = TryNextPlate & { e: number };
 
 /** The wheel: [label, score, how sure] per flavor (compute.mjs `res`, minus the World foods line, which never feeds the picks). */
+/**
+ * How much less a plate counts toward each flavor, by how rare the flavor is. The standardizing lifts a
+ * rare flavor (Premium, Offal, Funky) far above a common one at the same strength, so one burrata pizza
+ * read as a Premium habit. The rarest flavor keeps 75% of its pull, a flavor no rarer than the median
+ * keeps all of it, and the rest fall in between (Calvin 2026-12-15: lower the rarity curve by 25%).
+ */
+export const RARITY_CUT = 0.25;
+/** A plate backs a flavor when it scores at least this on it (0-10): clearly that flavor, not a trace of it. */
+const SUPPORT_MIN = 5;
+/** The share of its pull a flavor keeps when only 0, 1 or 2 plates back it. */
+const SUPPORT_KEEP: Record<number, number> = { 0: 0.75, 1: 0.75, 2: 0.9 };
+const rarityMemo = new WeakMap<WheelConsts, number[]>();
+function rarityCut(wc: WheelConsts, z2: (s: number[], a: number) => number): number[] {
+  const hit = rarityMemo.get(wc);
+  if (hit) return hit;
+  /* Each flavor's standardized pull at a middling strength (4 of 10), where the clip has not flattened them. */
+  const g = AX.map((_, a) => {
+    const s = new Array<number>(AX.length).fill(0);
+    s[a] = 4;
+    return z2(s, a) - wc.m2[a];
+  });
+  const med = [...g].sort((x, y) => x - y)[Math.floor(g.length / 2)];
+  const max = Math.max(...g);
+  const out = g.map((v) => 1 - RARITY_CUT * Math.max(0, Math.min(1, (v - med) / (max - med || 1))));
+  rarityMemo.set(wc, out);
+  return out;
+}
+
 export function wheelOf(plates: TryNextPlate[], wc: WheelConsts): { rows: WheelRow[]; res: [string, number, number][] } {
   const cv = (x: number, a: number) => (AX[a] === "drinks" ? x : 10 * Math.pow(Math.max(0, x) / 10, 1.3));
   const clip = (z: number) => Math.max(-2.5, Math.min(2.5, z)), c3 = (z: number) => Math.max(-3, Math.min(3, z));
@@ -144,7 +188,8 @@ export function wheelOf(plates: TryNextPlate[], wc: WheelConsts): { rows: WheelR
   const z2 = (s: number[], a: number) => c3((z1(s, a) - wc.m1[a]) / wc.s1[a]);
   /* A drink counts DRINK_W on the flavors it shares with food, and in full only on Drinks itself. */
   const dw = (s: number[], a: number) => (!isDr(s) || a === DI ? 1 : DK.has(AX[a]) ? DRINK_W : 0);
-  const ZF = (s: number[], a: number) => dw(s, a) * (z2(s, a) - wc.m2[a]);
+  const rf = rarityCut(wc, z2);
+  const ZF = (s: number[], a: number) => rf[a] * dw(s, a) * (z2(s, a) - wc.m2[a]);
   const rows: WheelRow[] = plates.map((m) => {
     const R = m.adj !== undefined && m.adj !== null ? m.adj : m.rating;
     const w = R == null ? 0.8 : R >= 94 ? Math.min(1.5, 1.3 + ((R - 94) / 2) * 0.2) : R >= 80 ? 1 + ((R - 80) / 14) * 0.3 : R >= 70 ? 0.7 + ((R - 70) / 10) * 0.3 : R >= 60 ? 0.4 + ((R - 60) / 10) * 0.3 : Math.max(-1, -(60 - R) / 20);
@@ -155,7 +200,11 @@ export function wheelOf(plates: TryNextPlate[], wc: WheelConsts): { rows: WheelR
     const k = AX.indexOf(id);
     const nu = rows.reduce((s, x) => s + x.e * ZF(x.s, k), 0) / den;
     const e2 = rows.reduce((s, x) => s + Math.pow(x.e * dw(x.s, k), 2), 0);
-    return [LABEL[id], +nu.toFixed(2), +((nu * den) / Math.sqrt(e2 * wc.v2[k])).toFixed(2)];
+    /* A flavor carried by one plate is a dish, not a habit: it keeps 75% of its pull, two plates keep 90%
+       (Calvin 2026-12-15, after one burrata pizza made Premium his #2). Only a positive lean is cut. */
+    const backing = rows.filter((x) => x.s[k] >= SUPPORT_MIN).length;
+    const sup = nu > 0 ? (SUPPORT_KEEP[backing] ?? 1) : 1;
+    return [LABEL[id], +(nu * sup).toFixed(2), +((nu * sup * den) / Math.sqrt(e2 * wc.v2[k])).toFixed(2)];
   });
   return { rows, res };
 }
@@ -327,7 +376,7 @@ export function rankTryNext(input: TryNextInput): FlavorWheel["next"] {
     dish: p.d.dish,
     spot: p.d.restaurant,
     ing: p.d.description.trim(),
-    fl: AX.map((x, a) => [LABEL[x], p.d.s[a]] as [string, number]).filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1]).slice(0, 6),
+    fl: ((sh) => AX.map((x, a) => [LABEL[x], +sh[a].toFixed(1)] as [string, number]))(shownScores(p.d.s)).filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1]).slice(0, 6),
     from,
   });
   return picks.map(card);

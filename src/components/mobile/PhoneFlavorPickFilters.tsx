@@ -64,8 +64,23 @@ function Track<T>({ label, options, value, onPick }: { label: string; options: {
   );
 }
 
-export function PickFiltersSheet({ initial, onApply, onClose }: { initial: PickFilters; onApply: (f: PickFilters) => void; onClose: () => void }) {
-  const [draft, setDraft] = useState<PickFilters>(initial);
+export function PickFiltersSheet({
+  initial,
+  onDraft,
+  onApply,
+  onClose,
+}: {
+  initial: PickFilters;
+  /** Called on every change so the parent can start fetching before Show picks is tapped. */
+  onDraft?: (f: PickFilters) => void;
+  onApply: (f: PickFilters) => void;
+  onClose: () => void;
+}) {
+  const [draft, setDraftState] = useState<PickFilters>(initial);
+  const setDraft = (next: PickFilters) => {
+    setDraftState(next);
+    onDraft?.(next);
+  };
   const headingId = useId();
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -91,9 +106,9 @@ export function PickFiltersSheet({ initial, onApply, onClose }: { initial: PickF
         <h2 id={headingId} className="mt-3 font-display text-[22px] font-semibold leading-tight text-zinc-900">
           Filters
         </h2>
-        <Track label="Distance" options={MILES} value={draft.miles} onPick={(miles) => setDraft((d) => ({ ...d, miles }))} />
-        <Track label="Price per dish" options={PRICES} value={draft.price} onPick={(price) => setDraft((d) => ({ ...d, price }))} />
-        <Track label="Kind of place" options={KINDS} value={draft.kind} onPick={(kind) => setDraft((d) => ({ ...d, kind }))} />
+        <Track label="Distance" options={MILES} value={draft.miles} onPick={(miles) => setDraft({ ...draft, miles })} />
+        <Track label="Price per dish" options={PRICES} value={draft.price} onPick={(price) => setDraft({ ...draft, price })} />
+        <Track label="Kind of place" options={KINDS} value={draft.kind} onPick={(kind) => setDraft({ ...draft, kind })} />
         <div className="mt-6 flex gap-2">
           <button
             type="button"
