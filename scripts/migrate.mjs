@@ -1675,6 +1675,19 @@ const statements = [
   // display_name is the free-form Name. Nullable on purpose - no backfill;
   // readers use COALESCE(display_name, name).
   `ALTER TABLE users ADD COLUMN IF NOT EXISTS display_name TEXT`,
+  // Refer-a-friend: one row per invited account (an account can be invited
+  // once), written at signup when the pm_ref cookie is present. rewarded_at is
+  // stamped when the invitee's first plate pays the inviter 15 points.
+  `CREATE TABLE IF NOT EXISTS referrals (
+    invitee_id TEXT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+    inviter_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+    rewarded_at TIMESTAMPTZ
+  )`,
+  `CREATE INDEX IF NOT EXISTS idx_referrals_inviter ON referrals(inviter_id)`,
+  // "referral:<inviteeId>" pays the inviter exactly once per invitee.
+  `CREATE UNIQUE INDEX IF NOT EXISTS idx_point_events_unique_referral
+     ON point_events(reason) WHERE reason LIKE 'referral:%'`,
 ];
 
 for (const statement of statements) {

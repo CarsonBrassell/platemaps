@@ -22,6 +22,7 @@ import { describeExisting, linkParkedIdentity, linkTargetFor, maskEmail } from "
 import { OAUTH_ERRORS } from "@/lib/oauth/errorCodes";
 import { PENDING_COOKIE, clearFlowCookie, readFlowCookie } from "@/lib/oauth/flowCookies";
 import { readiness } from "@/lib/oauth/providers";
+import { captureReferral } from "@/lib/referrals";
 
 const NO_STORE = { "Cache-Control": "no-store" };
 
@@ -201,6 +202,7 @@ export async function POST(req: NextRequest) {
   }
 
   let user: User;
+  let created = false;
   try {
     user = await createOAuthUser({
       id: randomUUID(),
@@ -219,6 +221,7 @@ export async function POST(req: NextRequest) {
         refreshTokenEnc: pending.refreshTokenEnc,
       },
     });
+    created = true;
   } catch (error) {
     /* Two finish screens open for one person (a double tap, two tabs): the
        second insert loses on the identity's unique index and the whole
@@ -246,6 +249,9 @@ export async function POST(req: NextRequest) {
   await createSession(token, user.id);
 
   await setSessionCookie(token);
+
+  // Only an account created just now can be a referral, never the race winner.
+  if (created) await captureReferral(user.id);
 
   return NextResponse.json(accountJson(user), { headers: NO_STORE });
 }

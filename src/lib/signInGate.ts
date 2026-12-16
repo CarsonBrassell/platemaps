@@ -37,7 +37,11 @@ const PUBLIC_EXACT_PATHS = new Set<string>([
 ]);
 
 /** Path prefixes that never require a session, matched by `startsWith`. */
-const PUBLIC_PREFIXES: readonly string[] = ["/api/auth/"];
+const PUBLIC_PREFIXES: readonly string[] = [
+  "/api/auth/",
+  // Referral links (app/i/[handle]): opened by someone with no account yet.
+  "/i/",
+];
 
 /**
  * Demo mode, Calvin 2026-10-24: "make it so you dont have to sign in when you

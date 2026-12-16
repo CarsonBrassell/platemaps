@@ -107,3 +107,19 @@ export const LEADERBOARD_NUDGE_USER_IDS: ReadonlySet<string> = new Set([
 export function isLeaderboardNudgeUser(id?: string | null): boolean {
   return typeof id === "string" && LEADERBOARD_NUDGE_USER_IDS.has(id);
 }
+
+/**
+ * Who sees the Invite card on Friends (components/ReferralCard.tsx) and gets an
+ * answer from GET /api/referrals. Calvin only. The gate is display-only: the
+ * pm_ref cookie capture, the referral rows and the 15-point award work for
+ * every account, so an invite that lands is paid whoever sent it.
+ */
+export const REFERRAL_USER_IDS: ReadonlySet<string> = new Set([
+  /* Calvin Lensink */
+  "940561ca-05c8-4010-b8a9-f397235378b9",
+]);
+
+/** Whether the account with this id sees the Invite card. Signed out is never. */
+export function isReferralUser(id?: string | null): boolean {
+  return typeof id === "string" && REFERRAL_USER_IDS.has(id);
+}

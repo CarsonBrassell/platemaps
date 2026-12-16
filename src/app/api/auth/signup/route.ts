@@ -13,6 +13,7 @@ import { issueEmailVerification } from "@/lib/emailVerification";
 import { contactsMatchEnabled } from "@/lib/contactsConfig";
 import { limitOrReject } from "@/lib/rateLimit";
 import { isSameOriginRequest } from "@/lib/originCheck";
+import { captureReferral } from "@/lib/referrals";
 
 export async function POST(req: NextRequest) {
   // Signup ends in setSessionCookie just like login does, so it needs the same
@@ -127,6 +128,9 @@ export async function POST(req: NextRequest) {
   await createSession(token, user.id);
 
   await setSessionCookie(token);
+
+  // A pm_ref cookie from a /i/<handle> link ties this new account to its inviter.
+  await captureReferral(user.id);
 
   /* The confirmation link, sent once, after the response. Until this existed
      almost no account had a confirmed address, because nothing ever mailed

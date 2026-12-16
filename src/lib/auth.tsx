@@ -52,6 +52,8 @@ export type Account = {
   discoverModes?: true;
   /** Set only for the accounts that get the weekly friends board and bubble. Mirrors AccountJson. */
   leaderboardNudges?: true;
+  /** Set only for the accounts that see the Invite card on Friends. Mirrors AccountJson. */
+  referrals?: true;
   profileV2?: true;
   /** Set only for admin accounts (lib/adminGate.ts). Mirrors AccountJson. */
   admin?: true;
@@ -625,6 +627,16 @@ export function useDiscoverModesAccess(): boolean {
  */
 export function useLeaderboardNudgeAccess(): boolean {
   const flagged = useAuth().account?.leaderboardNudges === true;
+  return useHydrated() && flagged;
+}
+
+/**
+ * Whether this viewer sees the Invite card on Friends (lib/forMeGate.ts,
+ * components/ReferralCard.tsx). Hydration-gated like the others. Display only:
+ * /api/referrals checks the session's id itself.
+ */
+export function useReferralAccess(): boolean {
+  const flagged = useAuth().account?.referrals === true;
   return useHydrated() && flagged;
 }
 

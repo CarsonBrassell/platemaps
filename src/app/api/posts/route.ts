@@ -1,4 +1,4 @@
-import { NextRequest, NextResponse } from "next/server";
+import { NextRequest, NextResponse, after } from "next/server";
 import { randomUUID } from "node:crypto";
 import {
   countPaidPostsToday,
@@ -19,6 +19,7 @@ import { storedPhotoOwner } from "@/lib/photos";
 import { resolvePostRefs } from "@/lib/discover";
 import { BLOCKED_MESSAGE, moderateText } from "@/lib/moderation";
 import { limitOrReject } from "@/lib/rateLimit";
+import { rewardReferralOnPost } from "@/lib/referrals";
 
 const MAX_MEDIA = 4;
 /* A blob URL and nothing like a payload. Media used to arrive as base64 data
@@ -349,6 +350,11 @@ export async function POST(req: NextRequest) {
   const { user: freshUser } = paysPoints
     ? await awardPoints(user.id, POINT_RULES.createPost, `post:${post.id}`)
     : { user: null };
+
+  /* The invitee's first plate pays whoever invited them (lib/referrals.ts).
+     Runs after the response and swallows its own errors, so it can neither
+     slow nor fail a post. */
+  after(() => rewardReferralOnPost(user.id));
 
   return NextResponse.json({
     post,

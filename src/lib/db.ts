@@ -291,6 +291,7 @@ export async function updateUserAvatar(id: string, avatarUrl: string): Promise<U
  *   one voter pays one author once per item. Without this, taking an upvote
  *   back and pressing it again paid out every single time, which turned the
  *   arrow into a coin press.
+ * - "referral:<inviteeId>" — an invite pays its inviter at most once.
  *
  * Each `ON CONFLICT` below names its index by repeating that index's own
  * predicate; the wording has to match the CREATE UNIQUE INDEX in
@@ -325,6 +326,13 @@ export async function awardPoints(
       ON CONFLICT (reason)
         WHERE reason LIKE 'upvote:%' OR reason LIKE 'comment-upvote:%'
         DO NOTHING
+      RETURNING id
+    `) as { id: string }[];
+  } else if (reason.startsWith("referral:")) {
+    inserted = (await sql`
+      INSERT INTO point_events (id, user_id, amount, reason)
+      VALUES (${randomUUID()}, ${userId}, ${amount}, ${reason})
+      ON CONFLICT (reason) WHERE reason LIKE 'referral:%' DO NOTHING
       RETURNING id
     `) as { id: string }[];
   } else {

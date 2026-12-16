@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { Header } from "@/components/Header";
+import { ReferralCard } from "@/components/ReferralCard";
 import { PointsBadge } from "@/components/feed/PointsBadge";
 import { useAuth } from "@/lib/auth";
 import { initials } from "@/lib/format";
@@ -258,6 +259,9 @@ export default function FriendsPage() {
           </div>
         ) : (
           <>
+            {/* Invite a friend, 15 points each: gated inside the card (lib/forMeGate.ts isReferralUser). */}
+            <ReferralCard tree="web" className="mb-6" />
+
             {hasRequests && (
               <section aria-labelledby="requests-heading" className="mb-6">
                 <p id="requests-heading" className="mono-label mb-2 text-zinc-500">

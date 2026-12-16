@@ -1,6 +1,6 @@
 import { phoneIsCurrent, type User } from "@/lib/db";
 import { contactsMatchEnabled, phoneVerifyAvailable } from "@/lib/contactsConfig";
-import { isDiscoverModesUser, isForMeUser, isLeaderboardNudgeUser, isProfileV2User } from "@/lib/forMeGate";
+import { isDiscoverModesUser, isForMeUser, isLeaderboardNudgeUser, isProfileV2User, isReferralUser } from "@/lib/forMeGate";
 import { isAdminUser } from "@/lib/adminGate";
 
 /**
@@ -101,6 +101,8 @@ export type AccountJson = {
   discoverModes?: true;
   /** Present, and `true`, only for lib/forMeGate.ts' leaderboard-nudge list: the weekly friends board and bubble. */
   leaderboardNudges?: true;
+  /** Present, and `true`, only for lib/forMeGate.ts' referral list: the Invite card on Friends. */
+  referrals?: true;
   /** Present, and `true`, only for lib/forMeGate.ts' profile-v2 list: the new phone profile. */
   profileV2?: true;
   /**
@@ -138,6 +140,7 @@ export function accountJson(user: User): AccountJson {
     ...(isForMeUser(user.id) ? { forMe: true as const } : {}),
     ...(isDiscoverModesUser(user.id) ? { discoverModes: true as const } : {}),
     ...(isLeaderboardNudgeUser(user.id) ? { leaderboardNudges: true as const } : {}),
+    ...(isReferralUser(user.id) ? { referrals: true as const } : {}),
     ...(isProfileV2User(user.id) ? { profileV2: true as const } : {}),
     ...(isAdminUser(user.id) ? { admin: true as const } : {}),
     ...(contactsMatchEnabled() ? { contactsAvailable: true as const } : {}),
