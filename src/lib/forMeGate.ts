@@ -27,9 +27,15 @@ export const FOR_ME_USER_IDS: ReadonlySet<string> = new Set([
   "55588429-b166-414b-8cea-c5ee2b019164",
 ]);
 
-/** Whether the account with this id is on the list. Signed out is never. */
+/**
+ * Whether the account with this id gets the dish picks. Signed out is never.
+ *
+ * Everyone, since 2026-12-16 (Calvin): the list above was the trial and is kept
+ * as the record of who had it first. The two narrower lists below (the Discover
+ * buttons and the 40-axis fit) are still Calvin only.
+ */
 export function isForMeUser(id?: string | null): boolean {
-  return typeof id === "string" && FOR_ME_USER_IDS.has(id);
+  return typeof id === "string" && id.length > 0;
 }
 
 /**
@@ -103,9 +109,14 @@ export const LEADERBOARD_NUDGE_USER_IDS: ReadonlySet<string> = new Set([
   "940561ca-05c8-4010-b8a9-f397235378b9",
 ]);
 
-/** Whether the account with this id gets the weekly board and bubble. Signed out is never. */
+/**
+ * Whether the account with this id gets the weekly board and bubble. Signed out is never.
+ *
+ * Everyone, since 2026-12-16 (Calvin). Group challenges read this same gate
+ * (lib/groups.ts), so they opened with it. The list above is the record of the trial.
+ */
 export function isLeaderboardNudgeUser(id?: string | null): boolean {
-  return typeof id === "string" && LEADERBOARD_NUDGE_USER_IDS.has(id);
+  return typeof id === "string" && id.length > 0;
 }
 
 /**
@@ -119,7 +130,7 @@ export const REFERRAL_USER_IDS: ReadonlySet<string> = new Set([
   "940561ca-05c8-4010-b8a9-f397235378b9",
 ]);
 
-/** Whether the account with this id sees the Invite card. Signed out is never. */
+/** Whether the account with this id sees the Invite card. Signed out is never. Everyone, since 2026-12-16 (Calvin). */
 export function isReferralUser(id?: string | null): boolean {
-  return typeof id === "string" && REFERRAL_USER_IDS.has(id);
+  return typeof id === "string" && id.length > 0;
 }
