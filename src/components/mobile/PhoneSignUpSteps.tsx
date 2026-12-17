@@ -207,7 +207,29 @@ export function PhoneSignUpSteps({
     }
     setBusy(true);
     setError("");
-    const result = await createAccount(username, email.trim(), password, true, name.trim());
+    /* A request that throws (connection dropped) or never answers used to leave
+       the button on "One moment…" for good: nothing caught it and nothing timed
+       it out. The server may still have made the account before the answer was
+       lost, so ask who we are before calling it a failure; a second Create
+       account would otherwise be told the email is taken by its own account. */
+    let result: Awaited<ReturnType<typeof createAccount>>;
+    try {
+      result = await Promise.race([
+        createAccount(username, email.trim(), password, true, name.trim()),
+        new Promise<never>((_, reject) => setTimeout(() => reject(new Error("timeout")), 20000)),
+      ]);
+    } catch {
+      result = { error: "Couldn't reach PlateMaps. Check your connection and try again." };
+      try {
+        const me = await fetch("/api/auth/me", { cache: "no-store" });
+        const data = (await me.json()) as { user?: Account | null };
+        if (data.user && data.user.name.toLowerCase() === username.toLowerCase()) {
+          result = { error: null, account: data.user };
+        }
+      } catch {
+        /* still offline: the message above stands */
+      }
+    }
     setBusy(false);
     if (result.error || !result.account) {
       const message = result.error ?? "Something went wrong. Try again.";
