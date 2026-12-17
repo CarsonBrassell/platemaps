@@ -96,7 +96,10 @@ export async function POST(req: NextRequest) {
   if (!parsed || typeof parsed !== "object") {
     return NextResponse.json({ error: "Bad request." }, { status: 400 });
   }
-  const { email, password } = parsed as Record<string, unknown>;
+  const { email: rawEmail, password } = parsed as Record<string, unknown>;
+  // Phone keyboards add a space after an autofilled address, and signup stores
+  // the address trimmed, so an untrimmed lookup refused the right password.
+  const email = typeof rawEmail === "string" ? rawEmail.trim() : rawEmail;
 
   if (!email || !password || typeof email !== "string" || typeof password !== "string") {
     return NextResponse.json({ error: "Fill in every field." }, { status: 400 });
