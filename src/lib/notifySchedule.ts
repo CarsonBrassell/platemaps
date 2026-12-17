@@ -101,6 +101,22 @@ async function release(userId: string, campaign: string): Promise<void> {
   await sql`DELETE FROM marketing_sends WHERE user_id = ${userId} AND campaign = ${campaign}`;
 }
 
+/**
+ * Most scheduled emails sent per daily run. Resend's free plan allows 100 a day,
+ * and that quota is shared with sign-up verification, password resets and the
+ * welcome email, so this leaves them about 20. NOTIFY_EMAIL_DAILY_CAP overrides it.
+ */
+const EMAIL_DAILY_CAP = Number(process.env.NOTIFY_EMAIL_DAILY_CAP) || 80;
+
+/** Scheduled (non-welcome) emails already sent in the last PUSH_DAY. */
+async function emailsSentRecently(): Promise<number> {
+  const rows = await sql.query(
+    `SELECT count(*)::int AS n FROM marketing_sends
+      WHERE provider_id = 'email' AND campaign <> 'welcome' AND sent_at > now() - interval '${PUSH_DAY}'`,
+  );
+  return Number(rows[0]?.n ?? 0);
+}
+
 /** People who already had a push in the last PUSH_DAY (any campaign, including the one-off nudge). */
 async function pushedRecently(): Promise<Set<string>> {
   const rows = await sql.query(
@@ -321,6 +337,7 @@ export async function runNotify(opts: { dry: boolean; now?: Date }): Promise<Not
     types: { inactivePush: blank(), inactiveEmail: blank(), friends: blank(), trending: blank(), digest: blank() },
   };
   const pushed = await pushedRecently();
+  let emailsLeft = EMAIL_DAILY_CAP - (await emailsSentRecently());
   const emailedThisWeek = new Set<string>(
     (
       await sql.query(
@@ -362,8 +379,15 @@ export async function runNotify(opts: { dry: boolean; now?: Date }): Promise<Not
     build: (f: { postalAddress: string; unsubscribeUrl: string }) => BuiltEmail,
   ) {
     t.due++;
-    emailedThisWeek.add(userId);
     if (!t.sample) t.sample = { subject: build(PLACEHOLDER_FOOTER).subject };
+    // Daily cap: the rest wait for tomorrow's run (they are not claimed, so nobody is lost).
+    if (emailsLeft <= 0) {
+      t.skipped++;
+      t.note = `daily email cap (${EMAIL_DAILY_CAP}) reached; the rest go out on the next run`;
+      return;
+    }
+    emailedThisWeek.add(userId);
+    if (mayReceive(userId)) emailsLeft--;
     if (opts.dry) return;
     if (!mayReceive(userId)) {
       t.gated++;

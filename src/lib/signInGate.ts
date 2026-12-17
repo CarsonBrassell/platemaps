@@ -39,6 +39,9 @@ const PUBLIC_EXACT_PATHS = new Set<string>([
 /** Path prefixes that never require a session, matched by `startsWith`. */
 const PUBLIC_PREFIXES: readonly string[] = [
   "/api/auth/",
+  // Vercel cron jobs: no session, each route checks the CRON_SECRET bearer
+  // itself. Gated here, the daily notify run was answered 401 and never ran.
+  "/api/cron/",
   // Referral links (app/i/[handle]): opened by someone with no account yet.
   "/i/",
 ];
