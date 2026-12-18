@@ -8,7 +8,7 @@ import { useState } from "react";
  */
 export type Deal = { name: string; offer: string };
 export const DEFAULT_OFFER = "Code PlateMaps at the register";
-export const DEALS: Deal[] = [];
+export const DEALS: Deal[] = [{ name: "Bahia PB Mexican Grill And Juice Bar", offer: "15% off the Cali burrito · Code PLATEMAPS at the register" }];
 
 export function Search({ value, onChange, placeholder = "Search restaurants, dishes, deals" }: { value?: string; onChange?: (v: string) => void; placeholder?: string }) {
   return (
