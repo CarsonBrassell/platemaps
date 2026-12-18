@@ -114,12 +114,20 @@ const cq = (v: number) => `${(v / 3).toFixed(3)}cqw`;
 /**
  * The hero first, then the rest as entered. Ties go to the earlier plate, so
  * two 90s put the first course up top rather than shuffling on every render.
+ *
+ * A plate with a photo always outranks one without, whatever the scores. The
+ * hero is the biggest tile on the card, and a photo-less plate there is a
+ * large pale block that reads as a blank screen — which is what a 92% taco
+ * with no photo did to a 90% burrito that had one (Teddy, 2026-12-17).
  */
+const hasPhoto = (p: CollagePlate) => p.media.some((m) => m.type === "image");
 export function orderForCollage(plates: CollagePlate[]): CollagePlate[] {
   if (plates.length < 2) return plates;
-  let best = 0;
+  const anyPhoto = plates.some(hasPhoto);
+  let best = -1;
   plates.forEach((p, i) => {
-    if ((p.rating ?? -1) > (plates[best].rating ?? -1)) best = i;
+    if (anyPhoto && !hasPhoto(p)) return;
+    if (best < 0 || (p.rating ?? -1) > (plates[best].rating ?? -1)) best = i;
   });
   return [plates[best], ...plates.filter((_, i) => i !== best)];
 }
@@ -165,12 +173,19 @@ function PlateTile({
             className="object-cover"
           />
         ) : (
-          <div className="absolute inset-0 bg-[var(--pm-tone-1)]" />
+          /* No photo: a warm tone block (DESIGN.md's missing-photo rule), and
+             the label below switches to dark ink without its shadow. White
+             type on the pale tone all but vanished, and the tile read as an
+             empty white panel. --pm-tone-2 is the deeper of the tones, so the
+             block still separates from the card's white around it. */
+          <div className="absolute inset-0 bg-[var(--pm-tone-2)]" />
         )}
         <div
-          className={`absolute inset-x-0 bottom-0 flex min-w-0 flex-col bg-[linear-gradient(to_top,rgba(18,12,8,.62),rgba(18,12,8,.25)_60%,transparent)] text-white ${
-            big ? "px-2.5 pb-2 pt-8" : "px-2 pb-[7px] pt-[26px]"
-          }`}
+          className={`absolute inset-x-0 bottom-0 flex min-w-0 flex-col ${
+            photo
+              ? "bg-[linear-gradient(to_top,rgba(18,12,8,.62),rgba(18,12,8,.25)_60%,transparent)] text-white"
+              : "text-zinc-900"
+          } ${big ? "px-2.5 pb-2 pt-8" : "px-2 pb-[7px] pt-[26px]"}`}
         >
           {plate.dishName && (
             <span
