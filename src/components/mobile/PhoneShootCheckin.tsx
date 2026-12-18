@@ -1,0 +1,292 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import { useAuth } from "@/lib/auth";
+import { MAX_SHOOT_REPLY, dayLabel } from "@/lib/shootSlots";
+
+/* Mirror of ShootCheckin in lib/db.ts (db.ts is server-only; see CLAUDE.md). */
+type Checkin = {
+  due: boolean;
+  shoots: { title: string; dueDate: string | null; lengthMin: number; crew: string[] }[];
+};
+
+const FOCUS = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pm-orange";
+const PRIMARY = `min-h-11 w-full rounded-full bg-pm-orange px-4 text-sm font-medium text-[#F7F4EC] transition-transform active:scale-[0.98] disabled:opacity-50 ${FOCUS}`;
+const NOT_FREE = "Not free this week";
+
+function Bubble({ from, children }: { from: "them" | "me"; children: React.ReactNode }) {
+  return (
+    <div className={`flex ${from === "me" ? "justify-end" : "justify-start"}`}>
+      <div
+        className={`max-w-[85%] whitespace-pre-wrap rounded-[20px] px-3.5 py-2.5 text-[15px] leading-snug ${
+          from === "me" ? "rounded-br-md bg-pm-orange text-[#F7F4EC]" : "rounded-bl-md bg-white text-zinc-800"
+        }`}
+      >
+        {children}
+      </div>
+    </div>
+  );
+}
+
+/** Null when offline or refused; the next foreground tries again. */
+async function fetchCheckin(): Promise<Checkin | null> {
+  try {
+    const res = await fetch("/api/shoots/checkin", { cache: "no-store" });
+    return res.ok ? ((await res.json()) as Checkin) : null;
+  } catch {
+    return null;
+  }
+}
+
+/** "@calvin and @carson", "@calvin, @carson and @teddy". */
+function crewList(crew: string[]): string {
+  const at = crew.map((c) => `@${c.toLowerCase()}`);
+  if (at.length <= 1) return at.join("");
+  return `${at.slice(0, -1).join(", ")} and ${at[at.length - 1]}`;
+}
+
+/**
+ * The daily shoot check-in, team only: it takes over the app until answered.
+ *
+ * Calvin's call (2026-12-18): a team member on an open shoot who has not
+ * answered today sees a pop-up over whatever screen they are on, then a chat
+ * where they say when they are free in their own words. There is no close
+ * button and no way past it — but "Not free this week" is always there, so
+ * nobody is locked out of the app for being busy.
+ *
+ * It asks `/api/shoots/checkin` on mount and whenever the app comes back to
+ * the foreground (tapping the daily push does that). For everyone who is not
+ * on the team the answer is `{ due: false }` and this renders nothing. The
+ * reply is stored as written; Claude reads it on Calvin's laptop and books.
+ */
+export function PhoneShootCheckin() {
+  const { isSignedIn, loading } = useAuth();
+  const [checkin, setCheckin] = useState<Checkin | null>(null);
+  const [step, setStep] = useState<"pop" | "chat" | "sent">("pop");
+  const [text, setText] = useState("");
+  const [sent, setSent] = useState("");
+  const [sending, setSending] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const rootRef = useRef<HTMLDivElement>(null);
+  const answerRef = useRef<HTMLButtonElement>(null);
+  const boxRef = useRef<HTMLTextAreaElement>(null);
+  const open = checkin?.due === true || step === "sent";
+
+  useEffect(() => {
+    if (loading || !isSignedIn) return;
+    let cancelled = false;
+    const check = () =>
+      fetchCheckin().then((next) => {
+        if (cancelled || !next) return;
+        setCheckin((prev) => {
+          /* A new day while the app sat open: start the takeover from the top. */
+          if (next.due && !prev?.due) setStep("pop");
+          return next;
+        });
+      });
+    void check();
+    const onVisible = () => {
+      if (document.visibilityState === "visible") void check();
+    };
+    document.addEventListener("visibilitychange", onVisible);
+    return () => {
+      cancelled = true;
+      document.removeEventListener("visibilitychange", onVisible);
+    };
+  }, [isSignedIn, loading]);
+
+  /* While it is up, the page behind does not scroll and cannot be reached at
+     all: everything that is not the takeover is made `inert`, walking up from
+     it to <body>, so VoiceOver and a keyboard cannot get past it either.
+     Covering the screen is not the same as blocking it. */
+  useEffect(() => {
+    if (!open) return;
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const madeInert: HTMLElement[] = [];
+    for (let node: HTMLElement | null = rootRef.current; node && node !== document.body; node = node.parentElement) {
+      for (const sibling of node.parentElement?.children ?? []) {
+        if (sibling !== node && sibling instanceof HTMLElement && !sibling.inert) {
+          sibling.inert = true;
+          madeInert.push(sibling);
+        }
+      }
+    }
+    return () => {
+      document.body.style.overflow = prev;
+      for (const el of madeInert) el.inert = false;
+    };
+  }, [open]);
+
+  useEffect(() => {
+    if (!open) return;
+    if (step === "pop") answerRef.current?.focus();
+    if (step === "chat") boxRef.current?.focus();
+  }, [open, step]);
+
+  async function send(message: string) {
+    const body = message.trim().slice(0, MAX_SHOOT_REPLY);
+    if (!body) return;
+    setSending(true);
+    setError(null);
+    try {
+      const res = await fetch("/api/shoots/checkin", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ body }),
+      });
+      if (!res.ok) throw new Error(String(res.status));
+      setSent(body);
+      setText("");
+      setStep("sent");
+      setCheckin((c) => (c ? { ...c, due: false } : c));
+    } catch {
+      setError("Didn't send. Check your connection and try again.");
+    } finally {
+      setSending(false);
+    }
+  }
+
+  if (!open || !checkin) return null;
+
+  const first = checkin.shoots[0];
+  const many = checkin.shoots.length > 1;
+  const titles = checkin.shoots.map((s) => s.title);
+
+  return (
+    <div ref={rootRef} className={`fixed inset-0 z-[200] ${step === "pop" ? "" : "bg-[#F7F4EC]"}`} role="dialog" aria-modal="true" aria-labelledby="shoot-checkin-title">
+      {step === "pop" ? (
+        <div className="flex h-full items-center bg-black/45 px-5 backdrop-blur-[2px]">
+          <div className="w-full rounded-[28px] bg-white px-5 pb-5 pt-4">
+            <p className="mono-label text-pm-orange-text">Shoot check-in</p>
+            <h2 id="shoot-checkin-title" className="font-display mt-1 text-[24px] font-semibold leading-tight text-zinc-900">
+              When are you free this week?
+            </h2>
+            <p className="mt-2 text-[15px] leading-snug text-zinc-600">
+              {many ? (
+                <>
+                  For <span className="font-medium text-zinc-800">{titles.join(", ")}</span>.
+                </>
+              ) : (
+                <>
+                  For the <span className="font-medium text-zinc-800">{first.title}</span>
+                  {first.dueDate ? (
+                    <>
+                      , due <span className="font-mono">{dayLabel(first.dueDate)}</span>
+                    </>
+                  ) : null}
+                  {first.crew.length ? (
+                    <>
+                      , with <span className="font-mono">{crewList(first.crew)}</span>
+                    </>
+                  ) : null}
+                  .
+                </>
+              )}
+            </p>
+            <button ref={answerRef} type="button" onClick={() => setStep("chat")} className={`${PRIMARY} mt-5`}>
+              Answer
+            </button>
+            <p className="mt-2 text-center text-[12px] text-zinc-500">Takes ten seconds. The app opens after.</p>
+          </div>
+        </div>
+      ) : (
+        <div className="flex h-full flex-col">
+          <div className="bg-white px-4 pb-3 pt-[max(1rem,env(safe-area-inset-top))]">
+            <p className="mono-label text-pm-orange-text">Shoot check-in</p>
+            <p id="shoot-checkin-title" className="font-display text-[20px] font-semibold leading-tight text-zinc-900">
+              {many ? `${checkin.shoots.length} shoots` : first.title}
+            </p>
+            {!many && (first.dueDate || first.crew.length > 0) && (
+              <p className="mt-0.5 text-[12px] text-zinc-500">
+                {first.dueDate && (
+                  <>
+                    Due <span className="font-mono">{dayLabel(first.dueDate)}</span>
+                  </>
+                )}
+                {first.dueDate && first.crew.length > 0 && " · "}
+                {first.crew.length > 0 && <span className="font-mono">{crewList(first.crew)}</span>}
+              </p>
+            )}
+          </div>
+
+          <div className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto px-3 py-3" aria-live="polite">
+            <Bubble from="them">
+              {many ? (
+                <>
+                  When are you free this week? It&apos;s for {titles.join(", ")}.
+                </>
+              ) : (
+                <>
+                  When are you free this week for the {first.title}? It runs about{" "}
+                  <span className="font-mono">{first.lengthMin}</span> min.
+                </>
+              )}
+            </Bubble>
+            {step === "sent" && (
+              <>
+                <Bubble from="me">{sent}</Bubble>
+                <Bubble from="them">
+                  {sent === NOT_FREE
+                    ? "No problem. We'll ask again tomorrow."
+                    : "Got it, thanks. You'll get a notification when the time is set."}
+                </Bubble>
+              </>
+            )}
+          </div>
+
+          {step === "chat" ? (
+            <div className="bg-white px-3 pb-[max(1rem,env(safe-area-inset-bottom))] pt-2">
+              {error && (
+                <p role="alert" className="mb-1.5 px-1 text-[13px] text-red-700">
+                  {error}
+                </p>
+              )}
+              <div className="flex items-end gap-2">
+                <label className="sr-only" htmlFor="shoot-checkin-reply">
+                  When you&apos;re free
+                </label>
+                <textarea
+                  ref={boxRef}
+                  id="shoot-checkin-reply"
+                  rows={1}
+                  value={text}
+                  maxLength={MAX_SHOOT_REPLY}
+                  onChange={(e) => setText(e.target.value)}
+                  placeholder="Sat after 2, Sun morning…"
+                  className={`max-h-32 min-h-11 flex-1 resize-none rounded-[22px] bg-[#F7F4EC] px-4 py-2.5 text-[15px] text-zinc-900 placeholder:text-zinc-500 ${FOCUS}`}
+                />
+                <button
+                  type="button"
+                  aria-label="Send"
+                  disabled={sending || !text.trim()}
+                  onClick={() => void send(text)}
+                  className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-pm-orange text-[#F7F4EC] transition-transform active:scale-95 disabled:opacity-40 ${FOCUS}`}
+                >
+                  <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth={2.4} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <path d="M12 19V5M5 12l7-7 7 7" />
+                  </svg>
+                </button>
+              </div>
+              <button
+                type="button"
+                disabled={sending}
+                onClick={() => void send(NOT_FREE)}
+                className={`mt-1.5 min-h-11 w-full text-[13px] font-medium text-zinc-500 ${FOCUS}`}
+              >
+                I&apos;m not free this week
+              </button>
+            </div>
+          ) : (
+            <div className="bg-white px-3 pb-[max(1rem,env(safe-area-inset-bottom))] pt-3">
+              {/* `due` is already false, so leaving "sent" closes the takeover. */}
+              <button type="button" onClick={() => setStep("pop")} className={PRIMARY}>
+                Back to PlateMaps
+              </button>
+            </div>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}

@@ -7,6 +7,14 @@
     {
       "path": "/api/cron/notify",
       "schedule": "0 17 * * *"
+    },
+    {
+      "path": "/api/cron/shoots?run=ask",
+      "schedule": "0 16 * * *"
+    },
+    {
+      "path": "/api/cron/shoots?run=remind",
+      "schedule": "0 1 * * *"
     }
   ]
 }

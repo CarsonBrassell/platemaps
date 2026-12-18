@@ -39,7 +39,8 @@
     "dishes:review": "node --env-file=.env.local scripts/dish-review.mjs",
     "dishes:apply": "node --env-file=.env.local scripts/apply-dish-review.mjs",
     "security:check": "node scripts/check-security.mjs",
-    "security:verify": "bash probe/verify-stage3.sh"
+    "security:verify": "bash probe/verify-stage3.sh",
+    "shoots": "node --env-file=.env.local --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/shoots.mjs"
   },
   "dependencies": {
     "@capacitor-community/contacts": "8.0.0",

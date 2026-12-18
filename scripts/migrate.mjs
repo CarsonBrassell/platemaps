@@ -1798,6 +1798,64 @@ const statements = [
   // "referral:<inviteeId>" pays the inviter exactly once per invitee.
   `CREATE UNIQUE INDEX IF NOT EXISTS idx_point_events_unique_referral
      ON point_events(reason) WHERE reason LIKE 'referral:%'`,
+
+  // --- Content-shoot scheduler (team only) -----------------------------------
+  //
+  // is_team is granted by hand (npm run shoots -- team <username> on), like
+  // is_creator. It is the whole gate: /m/shoots, /api/shoots/* and the daily
+  // push all join on it, so nobody else is ever asked or shown anything.
+  //
+  // Availability belongs to the person, not the shoot: one answer covers every
+  // shoot they are on. People answer in their own words (team_replies), and
+  // Claude reads them; team_checkins records when each was asked, reminded and
+  // last answered, which is what the daily push and the in-app check-in read.
+  // Bookings are written only by scripts/shoots.mjs (Claude on Calvin's
+  // laptop); shoot_events is each shoot's full history, and a row with
+  // push_pending waits for /api/cron/shoots to send it.
+  `ALTER TABLE users ADD COLUMN IF NOT EXISTS is_team BOOLEAN NOT NULL DEFAULT false`,
+  `CREATE TABLE IF NOT EXISTS shoots (
+    id TEXT PRIMARY KEY,
+    title TEXT NOT NULL,
+    idea_ref TEXT,
+    due_date DATE,
+    length_min INTEGER NOT NULL DEFAULT 90,
+    status TEXT NOT NULL DEFAULT 'open' CHECK (status IN ('open', 'booked', 'done', 'cancelled')),
+    booked_start TIMESTAMPTZ,
+    booked_end TIMESTAMPTZ,
+    created_by TEXT REFERENCES users(id) ON DELETE SET NULL,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
+  )`,
+  `CREATE TABLE IF NOT EXISTS shoot_people (
+    shoot_id TEXT NOT NULL REFERENCES shoots(id) ON DELETE CASCADE,
+    user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    PRIMARY KEY (shoot_id, user_id)
+  )`,
+  `CREATE INDEX IF NOT EXISTS idx_shoot_people_user ON shoot_people (user_id)`,
+  `CREATE TABLE IF NOT EXISTS team_replies (
+    id BIGSERIAL PRIMARY KEY,
+    user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    body TEXT NOT NULL,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+  )`,
+  `CREATE INDEX IF NOT EXISTS idx_team_replies_user ON team_replies (user_id, created_at)`,
+  `CREATE TABLE IF NOT EXISTS team_checkins (
+    user_id TEXT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+    answered_at TIMESTAMPTZ,
+    asked_at TIMESTAMPTZ,
+    reminded_at TIMESTAMPTZ
+  )`,
+  `CREATE TABLE IF NOT EXISTS shoot_events (
+    id BIGSERIAL PRIMARY KEY,
+    shoot_id TEXT NOT NULL REFERENCES shoots(id) ON DELETE CASCADE,
+    kind TEXT NOT NULL,
+    user_id TEXT REFERENCES users(id) ON DELETE SET NULL,
+    detail TEXT,
+    push_pending BOOLEAN NOT NULL DEFAULT false,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+  )`,
+  `CREATE INDEX IF NOT EXISTS idx_shoot_events_shoot ON shoot_events (shoot_id, created_at)`,
+  `CREATE INDEX IF NOT EXISTS idx_shoot_events_pending ON shoot_events (id) WHERE push_pending`,
 ];
 
 for (const statement of statements) {

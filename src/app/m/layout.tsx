@@ -4,6 +4,7 @@ import type { Metadata } from "next";
 import { PhoneShell } from "@/components/mobile/PhoneShell";
 import { PhoneSplash } from "@/components/mobile/PhoneSplash";
 import { PushRegistration } from "@/components/mobile/PushRegistration";
+import { PhoneShootCheckin } from "@/components/mobile/PhoneShootCheckin";
 import "./phone.css";
 
 /**
@@ -54,6 +55,9 @@ export default function PhoneLayout({ children }: { children: React.ReactNode })
       <Suspense fallback={<div className="pm-phone-shell" />}>
         <PhoneShell>{children}</PhoneShell>
       </Suspense>
+      {/* Team only: the daily content-shoot check-in, which covers the app
+          until answered. Renders nothing for everyone else. */}
+      <PhoneShootCheckin />
     </>
   );
 }

@@ -64,6 +64,7 @@ import {
   type TasteOp,
 } from "@/lib/taste";
 import type { FeedCursor } from "@/lib/feedCursor";
+import { laToday } from "@/lib/shootSlots";
 
 /**
  * Whether restaurant covers from other sites are shown at all.
@@ -7182,4 +7183,284 @@ export async function claimMarketingSend(userId: string, campaign: string): Prom
     RETURNING user_id
   `;
   return rows.length > 0;
+}
+
+/* ---------- content-shoot scheduler (team only) ---------- */
+
+/*
+ * The team says when they are free in their own words; Claude, run by Calvin
+ * on his laptop (scripts/shoots.mjs), reads the replies and books. These
+ * functions are everything the app side needs: whether someone owes an answer
+ * today (the in-app check-in), saving a reply, the board /m/shoots draws,
+ * adding a shoot, and the reads the daily cron makes. None of them books.
+ *
+ * `users.is_team` is the gate and it is applied here, in the queries, not only
+ * in the routes: the board lists team members only, a shoot can only be given
+ * team members, and the cron can only ever push to team members. A route that
+ * forgot its own check still could not reach anyone else.
+ */
+
+export type ShootStatus = "open" | "booked" | "done" | "cancelled";
+
+export type ShootReply = { body: string; at: string };
+
+export type ShootPerson = {
+  id: string;
+  name: string;
+  /** Answered at any point today, Los Angeles time. */
+  answeredToday: boolean;
+  lastReply: ShootReply | null;
+};
+
+export type ShootCard = {
+  id: string;
+  title: string;
+  dueDate: string | null;
+  lengthMin: number;
+  status: ShootStatus;
+  bookedStart: string | null;
+  bookedEnd: string | null;
+  people: ShootPerson[];
+};
+
+/** One line of a person's thread: something they sent, or a booking change on a shoot they are on. */
+export type ShootThreadItem =
+  | { kind: "reply"; body: string; at: string }
+  | { kind: "booked" | "reopened" | "cancelled"; title: string; detail: string | null; at: string };
+
+export type ShootBoard = {
+  me: { answeredToday: boolean; thread: ShootThreadItem[] };
+  team: { id: string; name: string }[];
+  shoots: ShootCard[];
+};
+
+/** What the in-app check-in needs to decide whether to take over the screen. */
+export type ShootCheckin = {
+  due: boolean;
+  shoots: { title: string; dueDate: string | null; lengthMin: number; crew: string[] }[];
+};
+
+export async function isTeamMember(userId: string): Promise<boolean> {
+  const rows = await sql`SELECT 1 FROM users WHERE id = ${userId} AND is_team`;
+  return rows.length > 0;
+}
+
+/**
+ * Whether this person owes an answer today: on the team, on at least one open
+ * shoot, and has not replied since midnight in Los Angeles. Anyone else gets
+ * `due: false` and nothing about any shoot.
+ */
+export async function getShootCheckin(userId: string, now: Date = new Date()): Promise<ShootCheckin> {
+  const today = laToday(now);
+  const rows = await sql`
+    SELECT s.id, s.title, to_char(s.due_date, 'YYYY-MM-DD') AS due_date, s.length_min,
+           (SELECT coalesce(array_agg(u2.name ORDER BY lower(u2.name)), '{}')
+              FROM shoot_people sp2 JOIN users u2 ON u2.id = sp2.user_id AND u2.is_team
+             WHERE sp2.shoot_id = s.id AND u2.id <> ${userId}) AS crew,
+           (c.answered_at IS NOT NULL
+            AND (c.answered_at AT TIME ZONE 'America/Los_Angeles')::date = ${today}::date) AS answered_today
+      FROM users u
+      JOIN shoot_people sp ON sp.user_id = u.id
+      JOIN shoots s ON s.id = sp.shoot_id AND s.status = 'open'
+      LEFT JOIN team_checkins c ON c.user_id = u.id
+     WHERE u.id = ${userId} AND u.is_team
+     ORDER BY s.due_date NULLS LAST, s.created_at
+  `;
+  if (rows.length === 0) return { due: false, shoots: [] };
+  return {
+    due: rows[0].answered_today !== true,
+    shoots: rows.map((r) => ({
+      title: r.title as string,
+      dueDate: (r.due_date as string | null) ?? null,
+      lengthMin: Number(r.length_min),
+      crew: r.crew as string[],
+    })),
+  };
+}
+
+/** Saves one reply and marks the person as having answered today. */
+export async function saveTeamReply(userId: string, body: string): Promise<void> {
+  await sql`INSERT INTO team_replies (user_id, body) VALUES (${userId}, ${body})`;
+  await sql`
+    INSERT INTO team_checkins (user_id, answered_at) VALUES (${userId}, now())
+    ON CONFLICT (user_id) DO UPDATE SET answered_at = now()
+  `;
+}
+
+/** Everything /m/shoots draws, for one team member. */
+export async function getShootBoard(userId: string, now: Date = new Date()): Promise<ShootBoard> {
+  const today = laToday(now);
+
+  const [team, latest, checkins, shoots, people, mine, events] = await Promise.all([
+    sql`SELECT id, name FROM users WHERE is_team ORDER BY lower(name)`,
+    sql`SELECT DISTINCT ON (r.user_id) r.user_id, r.body, r.created_at
+          FROM team_replies r JOIN users u ON u.id = r.user_id AND u.is_team
+         ORDER BY r.user_id, r.created_at DESC`,
+    sql`SELECT c.user_id,
+               (c.answered_at IS NOT NULL
+                AND (c.answered_at AT TIME ZONE 'America/Los_Angeles')::date = ${today}::date) AS answered_today
+          FROM team_checkins c JOIN users u ON u.id = c.user_id AND u.is_team`,
+    sql`SELECT id, title, to_char(due_date, 'YYYY-MM-DD') AS due_date, length_min, status,
+               booked_start, booked_end
+          FROM shoots
+         WHERE status IN ('open', 'booked')
+            OR (status = 'done' AND updated_at > now() - interval '14 days')
+         ORDER BY (status = 'done'), due_date NULLS LAST, created_at`,
+    sql`SELECT sp.shoot_id, u.id, u.name
+          FROM shoot_people sp JOIN users u ON u.id = sp.user_id AND u.is_team
+         ORDER BY lower(u.name)`,
+    sql`SELECT body, created_at FROM team_replies
+         WHERE user_id = ${userId} AND created_at > now() - interval '14 days'
+         ORDER BY created_at`,
+    sql`SELECT e.kind, e.detail, e.created_at, s.title
+          FROM shoot_events e
+          JOIN shoots s ON s.id = e.shoot_id
+          JOIN shoot_people sp ON sp.shoot_id = e.shoot_id AND sp.user_id = ${userId}
+         WHERE e.kind IN ('booked', 'reopened', 'cancelled') AND e.created_at > now() - interval '14 days'
+         ORDER BY e.created_at`,
+  ]);
+
+  const iso = (v: unknown) => new Date(v as string).toISOString();
+  const last = new Map(latest.map((r) => [r.user_id as string, { body: r.body as string, at: iso(r.created_at) }]));
+  const answered = new Set(checkins.filter((c) => c.answered_today === true).map((c) => c.user_id as string));
+
+  const cards: ShootCard[] = shoots.map((s) => ({
+    id: s.id as string,
+    title: s.title as string,
+    dueDate: (s.due_date as string | null) ?? null,
+    lengthMin: Number(s.length_min),
+    status: s.status as ShootStatus,
+    bookedStart: s.booked_start ? iso(s.booked_start) : null,
+    bookedEnd: s.booked_end ? iso(s.booked_end) : null,
+    people: people
+      .filter((p) => p.shoot_id === s.id)
+      .map((p) => ({
+        id: p.id as string,
+        name: p.name as string,
+        answeredToday: answered.has(p.id as string),
+        lastReply: last.get(p.id as string) ?? null,
+      })),
+  }));
+
+  const thread: ShootThreadItem[] = [
+    ...mine.map((r) => ({ kind: "reply" as const, body: r.body as string, at: iso(r.created_at) })),
+    ...events.map((e) => ({
+      kind: e.kind as "booked" | "reopened" | "cancelled",
+      title: e.title as string,
+      detail: (e.detail as string | null) ?? null,
+      at: iso(e.created_at),
+    })),
+  ].sort((a, b) => a.at.localeCompare(b.at));
+
+  return {
+    me: { answeredToday: answered.has(userId), thread },
+    team: team.map((t) => ({ id: t.id as string, name: t.name as string })),
+    shoots: cards,
+  };
+}
+
+/**
+ * Adds a shoot. People who are not on the team are dropped by the INSERT's
+ * own join, so a forged id in the request cannot put an outsider on a shoot.
+ * Returns how many people it was given.
+ */
+export async function createShoot(input: {
+  id: string;
+  title: string;
+  ideaRef: string | null;
+  dueDate: string | null;
+  lengthMin: number;
+  peopleIds: string[];
+  createdBy: string;
+}): Promise<number> {
+  await sql`
+    INSERT INTO shoots (id, title, idea_ref, due_date, length_min, created_by)
+    VALUES (${input.id}, ${input.title}, ${input.ideaRef}, ${input.dueDate}, ${input.lengthMin}, ${input.createdBy})
+  `;
+  const added = await sql.query(
+    `INSERT INTO shoot_people (shoot_id, user_id)
+     SELECT $1, u.id FROM users u WHERE u.id = ANY($2::text[]) AND u.is_team
+     ON CONFLICT DO NOTHING RETURNING user_id`,
+    [input.id, input.peopleIds],
+  );
+  await sql`
+    INSERT INTO shoot_events (shoot_id, kind, user_id, detail)
+    VALUES (${input.id}, 'created', ${input.createdBy}, ${`${added.length} people`})
+  `;
+  return added.length;
+}
+
+/**
+ * Team members on at least one open shoot, with what the cron needs to decide
+ * whether to ask or remind them today. Shoot titles come along for the words.
+ */
+export async function getTeamToAsk(now: Date = new Date()): Promise<
+  { userId: string; titles: string[]; answeredToday: boolean; askedToday: boolean; remindedToday: boolean }[]
+> {
+  const today = laToday(now);
+  const rows = await sql`
+    SELECT u.id,
+           array_agg(s.title ORDER BY s.due_date NULLS LAST, s.created_at) AS titles,
+           bool_or(c.answered_at IS NOT NULL AND (c.answered_at AT TIME ZONE 'America/Los_Angeles')::date = ${today}::date) AS answered_today,
+           bool_or(c.asked_at IS NOT NULL AND (c.asked_at AT TIME ZONE 'America/Los_Angeles')::date = ${today}::date) AS asked_today,
+           bool_or(c.reminded_at IS NOT NULL AND (c.reminded_at AT TIME ZONE 'America/Los_Angeles')::date = ${today}::date) AS reminded_today
+      FROM users u
+      JOIN shoot_people sp ON sp.user_id = u.id
+      JOIN shoots s ON s.id = sp.shoot_id AND s.status = 'open'
+      LEFT JOIN team_checkins c ON c.user_id = u.id
+     WHERE u.is_team
+     GROUP BY u.id
+  `;
+  return rows.map((r) => ({
+    userId: r.id as string,
+    titles: r.titles as string[],
+    answeredToday: r.answered_today === true,
+    askedToday: r.asked_today === true,
+    remindedToday: r.reminded_today === true,
+  }));
+}
+
+export async function markTeamPushed(userId: string, kind: "asked" | "reminded"): Promise<void> {
+  if (kind === "asked") {
+    await sql`
+      INSERT INTO team_checkins (user_id, asked_at) VALUES (${userId}, now())
+      ON CONFLICT (user_id) DO UPDATE SET asked_at = now()
+    `;
+  } else {
+    await sql`
+      INSERT INTO team_checkins (user_id, reminded_at) VALUES (${userId}, now())
+      ON CONFLICT (user_id) DO UPDATE SET reminded_at = now()
+    `;
+  }
+}
+
+/**
+ * Booking changes waiting to be pushed (written by scripts/shoots.mjs), each
+ * with the team members on that shoot. Claimed in the same statement that
+ * reads them, so two overlapping cron runs cannot push the same event twice.
+ */
+export async function claimPendingShootPushes(): Promise<
+  { kind: string; title: string; detail: string | null; userIds: string[] }[]
+> {
+  const rows = await sql`
+    WITH claimed AS (
+      UPDATE shoot_events SET push_pending = false
+       WHERE push_pending
+       RETURNING id, shoot_id, kind, detail
+    )
+    SELECT c.id, c.kind, c.detail, s.title,
+           coalesce(array_agg(u.id) FILTER (WHERE u.id IS NOT NULL), '{}') AS user_ids
+      FROM claimed c
+      JOIN shoots s ON s.id = c.shoot_id
+      LEFT JOIN shoot_people sp ON sp.shoot_id = c.shoot_id
+      LEFT JOIN users u ON u.id = sp.user_id AND u.is_team
+     GROUP BY c.id, c.kind, c.detail, s.title
+     ORDER BY c.id
+  `;
+  return rows.map((r) => ({
+    kind: r.kind as string,
+    title: r.title as string,
+    detail: (r.detail as string | null) ?? null,
+    userIds: r.user_ids as string[],
+  }));
 }

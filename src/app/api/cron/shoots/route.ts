@@ -1,0 +1,96 @@
+import { NextResponse } from "next/server";
+import { timingSafeEqual } from "node:crypto";
+import { claimPendingShootPushes, getTeamToAsk, markTeamPushed } from "@/lib/db";
+import { sendPushToUser } from "@/lib/push";
+
+/**
+ * The content-shoot scheduler's only automatic part: pushes. It never books.
+ *
+ *   ?run=ask     morning (vercel.json): ask everyone on an open shoot when
+ *                they are free, once a day.
+ *   ?run=remind  evening (vercel.json): one reminder to whoever was asked
+ *                today and has not answered.
+ *   ?run=notify  no asking; only send what scripts/shoots.mjs queued (booked,
+ *                needs a new time, cancelled). Every run also does this, so a
+ *                queued push goes out by the next cron at the latest.
+ *
+ * Who gets pushed comes only from the database, and every query behind it
+ * joins on `users.is_team` — a push can never reach anyone off the team.
+ *
+ * Authorized by `Authorization: Bearer $CRON_SECRET`, which Vercel Cron sends
+ * on its own once the variable is set. No secret configured means the route
+ * refuses everything, rather than running for anyone who finds the URL. It is
+ * on the public-path list in signInGate.ts because neither caller has a
+ * session; this check is what stands in for one.
+ */
+
+export const dynamic = "force-dynamic";
+
+function authorized(req: Request): boolean {
+  const secret = process.env.CRON_SECRET;
+  if (!secret) return false;
+  const given = Buffer.from(req.headers.get("authorization") ?? "");
+  const want = Buffer.from(`Bearer ${secret}`);
+  return given.length === want.length && timingSafeEqual(given, want);
+}
+
+/** "Tamale reel", "Tamale reel and Taco crawl", "Tamale reel and 2 more". */
+function titleList(titles: string[]): string {
+  if (titles.length === 1) return titles[0];
+  if (titles.length === 2) return `${titles[0]} and ${titles[1]}`;
+  return `${titles[0]} and ${titles.length - 1} more`;
+}
+
+const QUEUED_WORDS: Record<string, (title: string, detail: string | null) => { title: string; body: string }> = {
+  booked: (t, d) => ({ title: `${t} is booked`, body: d ?? "Open PlateMaps for the time." }),
+  reopened: (t) => ({ title: `${t} needs a new time`, body: "Text back when you're free this week." }),
+  cancelled: (t) => ({ title: `${t} is off`, body: "This shoot was cancelled." }),
+};
+
+export async function GET(req: Request) {
+  if (!authorized(req)) return NextResponse.json({ error: "Unauthorized." }, { status: 401 });
+
+  const run = new URL(req.url).searchParams.get("run") ?? "notify";
+  let asked = 0;
+  let reminded = 0;
+
+  if (run === "ask" || run === "remind") {
+    for (const person of await getTeamToAsk()) {
+      if (person.answeredToday) continue;
+      if (run === "ask" && !person.askedToday) {
+        await sendPushToUser(person.userId, {
+          title: "When are you free this week?",
+          body: `For ${titleList(person.titles)}. Text back when you're free.`,
+          url: "/m/shoots",
+          threadId: "shoots",
+          collapseId: "shoots-ask",
+        });
+        await markTeamPushed(person.userId, "asked");
+        asked++;
+      } else if (run === "remind" && person.askedToday && !person.remindedToday) {
+        await sendPushToUser(person.userId, {
+          title: "Still need to hear when you're free",
+          body: `For ${titleList(person.titles)}. Takes ten seconds.`,
+          url: "/m/shoots",
+          threadId: "shoots",
+          collapseId: "shoots-ask",
+        });
+        await markTeamPushed(person.userId, "reminded");
+        reminded++;
+      }
+    }
+  }
+
+  let queued = 0;
+  for (const event of await claimPendingShootPushes()) {
+    const words = QUEUED_WORDS[event.kind];
+    if (!words) continue;
+    const message = words(event.title, event.detail);
+    for (const userId of event.userIds) {
+      await sendPushToUser(userId, { ...message, url: "/m/shoots", threadId: "shoots" });
+    }
+    queued++;
+  }
+
+  return NextResponse.json({ ok: true, run, asked, reminded, queued });
+}
