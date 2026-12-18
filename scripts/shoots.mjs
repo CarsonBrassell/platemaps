@@ -192,8 +192,8 @@ switch (cmd) {
     if (due && !/^\d{4}-\d{2}-\d{2}$/.test(due)) fail("--due must be YYYY-MM-DD.");
     const length = Number(flag("--length") ?? 90);
     const names = users.split(",").map((n) => n.trim().replace(/^@/, "").toLowerCase()).filter(Boolean);
-    const found = await sql`SELECT id, name FROM users WHERE is_team AND lower(name) = ANY(${names})`;
-    const missing = names.filter((n) => !found.some((f) => f.name.toLowerCase() === n));
+    const found = await sql`SELECT id, name FROM users WHERE is_team AND lower(btrim(name)) = ANY(${names})`;
+    const missing = names.filter((n) => !found.some((f) => f.name.trim().toLowerCase() === n));
     if (missing.length) fail(`Not on the team: ${missing.map((n) => "@" + n).join(", ")}. Add them with: npm run shoots -- team <username> on`);
     const id = `s_${crypto.randomUUID().slice(0, 8)}`;
     await sql`INSERT INTO shoots (id, title, due_date, length_min) VALUES (${id}, ${title}, ${due}, ${length})`;
@@ -228,7 +228,7 @@ switch (cmd) {
     if (state !== "on" && state !== "off") fail("Usage: npm run shoots -- team <username> on|off");
     const rows = await sql`
       UPDATE users SET is_team = ${state === "on"}
-       WHERE lower(name) = lower(${username.replace(/^@/, "")}) RETURNING name
+       WHERE lower(btrim(name)) = lower(btrim(${username.replace(/^@/, "")})) RETURNING name
     `;
     if (!rows.length) fail(`No account named "${username}".`);
     console.log(`@${rows[0].name.toLowerCase()} is ${state === "on" ? "on" : "off"} the team.`);

@@ -38,6 +38,13 @@ async function fetchCheckin(): Promise<Checkin | null> {
   }
 }
 
+/** Undo whatever iOS scrolled to keep the keyboard's field in view. */
+function resetPageScroll() {
+  window.scrollTo(0, 0);
+  document.documentElement.scrollTop = 0;
+  document.body.scrollTop = 0;
+}
+
 /** "@calvin and @carson", "@calvin, @carson and @teddy". */
 function crewList(crew: string[]): string {
   const at = crew.map((c) => `@${c.toLowerCase()}`);
@@ -95,14 +102,19 @@ export function PhoneShootCheckin() {
     };
   }, [isSignedIn, loading]);
 
-  /* While it is up, the page behind does not scroll and cannot be reached at
-     all: everything that is not the takeover is made `inert`, walking up from
-     it to <body>, so VoiceOver and a keyboard cannot get past it either.
-     Covering the screen is not the same as blocking it. */
+  /* While it is up, the page behind cannot be reached at all: everything that
+     is not the takeover is made `inert`, walking up from it to <body>, so
+     touch, VoiceOver and a keyboard cannot get past it. Covering the screen is
+     not the same as blocking it.
+
+     It deliberately does not touch <body>'s overflow. In the installed app
+     phone.css lays the root out at exactly 100vh with `overflow: visible`;
+     an inline `overflow: hidden` overrode that, made <body> a scroll box iOS
+     could scroll to reveal the keyboard's field, and the app stayed shifted
+     after the check-in closed. Closing also puts the page back at the top,
+     for the same keyboard reason. */
   useEffect(() => {
     if (!open) return;
-    const prev = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
     const madeInert: HTMLElement[] = [];
     for (let node: HTMLElement | null = rootRef.current; node && node !== document.body; node = node.parentElement) {
       for (const sibling of node.parentElement?.children ?? []) {
@@ -113,15 +125,47 @@ export function PhoneShootCheckin() {
       }
     }
     return () => {
-      document.body.style.overflow = prev;
       for (const el of madeInert) el.inert = false;
+      resetPageScroll();
     };
   }, [open]);
 
+  /* iOS does not shrink a `fixed inset-0` box for the keyboard: it slides the
+     whole layout viewport up to keep the field in view, which threw the header
+     off the top and left a gap under the keyboard. Sizing the takeover to the
+     visual viewport (what is actually visible above the keyboard) keeps the
+     header pinned and the reply box sitting on the keyboard. */
+  const [frame, setFrame] = useState<{ top: number; height: number } | null>(null);
+  useEffect(() => {
+    const vv = window.visualViewport;
+    if (!open || !vv) return;
+    const sync = () => {
+      setFrame({ top: vv.offsetTop, height: vv.height });
+      /* The layout viewport may already have been scrolled; put it back. */
+      if (window.scrollY !== 0) window.scrollTo(0, 0);
+    };
+    sync();
+    vv.addEventListener("resize", sync);
+    vv.addEventListener("scroll", sync);
+    return () => {
+      vv.removeEventListener("resize", sync);
+      vv.removeEventListener("scroll", sync);
+    };
+  }, [open]);
+
+  /* The reply box grows with what is typed, up to its max height. */
+  useEffect(() => {
+    const box = boxRef.current;
+    if (!box) return;
+    box.style.height = "auto";
+    box.style.height = `${box.scrollHeight}px`;
+  }, [text, step]);
+
   useEffect(() => {
     if (!open) return;
-    if (step === "pop") answerRef.current?.focus();
-    if (step === "chat") boxRef.current?.focus();
+    /* preventScroll: focusing must not make iOS scroll the page under us. */
+    if (step === "pop") answerRef.current?.focus({ preventScroll: true });
+    if (step === "chat") boxRef.current?.focus({ preventScroll: true });
   }, [open, step]);
 
   async function send(message: string) {
@@ -136,6 +180,10 @@ export function PhoneShootCheckin() {
         body: JSON.stringify({ body }),
       });
       if (!res.ok) throw new Error(String(res.status));
+      /* Put the keyboard away before the field unmounts; removing a focused
+         field leaves iOS's keyboard scroll offset stuck on the page. */
+      boxRef.current?.blur();
+      resetPageScroll();
       setSent(body);
       setText("");
       setStep("sent");
@@ -154,10 +202,17 @@ export function PhoneShootCheckin() {
   const titles = checkin.shoots.map((s) => s.title);
 
   return (
-    <div ref={rootRef} className={`fixed inset-0 z-[200] ${step === "pop" ? "" : "bg-[#F7F4EC]"}`} role="dialog" aria-modal="true" aria-labelledby="shoot-checkin-title">
+    <div
+      ref={rootRef}
+      className={`fixed inset-x-0 top-0 z-[200] h-dvh overscroll-none ${step === "pop" ? "" : "bg-[#F7F4EC]"}`}
+      style={frame ? { top: frame.top, height: frame.height } : undefined}
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="shoot-checkin-title"
+    >
       {step === "pop" ? (
-        <div className="flex h-full items-center bg-black/45 px-5 backdrop-blur-[2px]">
-          <div className="w-full rounded-[28px] bg-white px-5 pb-5 pt-4">
+        <div className="pm-checkin-fade flex h-full touch-none items-center bg-black/45 px-5 backdrop-blur-[2px]">
+          <div className="pm-checkin-rise mx-auto w-full max-w-[400px] rounded-[28px] bg-white px-5 pb-5 pt-4">
             <p className="mono-label text-pm-orange-text">Shoot check-in</p>
             <h2 id="shoot-checkin-title" className="font-display mt-1 text-[24px] font-semibold leading-tight text-zinc-900">
               When are you free this week?
@@ -191,7 +246,7 @@ export function PhoneShootCheckin() {
           </div>
         </div>
       ) : (
-        <div className="flex h-full flex-col">
+        <div className="pm-checkin-fade mx-auto flex h-full w-full max-w-[480px] flex-col">
           <div className="bg-white px-4 pb-3 pt-[max(1rem,env(safe-area-inset-top))]">
             <p className="mono-label text-pm-orange-text">Shoot check-in</p>
             <p id="shoot-checkin-title" className="font-display text-[20px] font-semibold leading-tight text-zinc-900">
@@ -210,7 +265,7 @@ export function PhoneShootCheckin() {
             )}
           </div>
 
-          <div className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto px-3 py-3" aria-live="polite">
+          <div className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto overscroll-contain px-3 py-3" aria-live="polite">
             <Bubble from="them">
               {many ? (
                 <>
@@ -224,19 +279,19 @@ export function PhoneShootCheckin() {
               )}
             </Bubble>
             {step === "sent" && (
-              <>
+              <div className="pm-checkin-rise flex flex-col gap-2">
                 <Bubble from="me">{sent}</Bubble>
                 <Bubble from="them">
                   {sent === NOT_FREE
                     ? "No problem. We'll ask again tomorrow."
                     : "Got it, thanks. You'll get a notification when the time is set."}
                 </Bubble>
-              </>
+              </div>
             )}
           </div>
 
           {step === "chat" ? (
-            <div className="bg-white px-3 pb-[max(1rem,env(safe-area-inset-bottom))] pt-2">
+            <div className="bg-white px-3 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-2">
               {error && (
                 <p role="alert" className="mb-1.5 px-1 text-[13px] text-red-700">
                   {error}
@@ -254,7 +309,7 @@ export function PhoneShootCheckin() {
                   maxLength={MAX_SHOOT_REPLY}
                   onChange={(e) => setText(e.target.value)}
                   placeholder="Sat after 2, Sun morning…"
-                  className={`max-h-32 min-h-11 flex-1 resize-none rounded-[22px] bg-[#F7F4EC] px-4 py-2.5 text-[15px] text-zinc-900 placeholder:text-zinc-500 ${FOCUS}`}
+                  className={`max-h-32 min-h-11 flex-1 resize-none rounded-[22px] bg-[#F7F4EC] px-4 py-2.5 text-[16px] leading-snug text-zinc-900 placeholder:text-zinc-500 ${FOCUS}`}
                 />
                 <button
                   type="button"
