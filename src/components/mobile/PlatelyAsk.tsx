@@ -112,35 +112,19 @@ function FxCanvas({ fx, getMap }: { fx: RefObject<Fx>; getMap: () => MapLibreMap
       for (const fl of f.flares) {
         const u = (now - f.flareT0 - fl.at) / 900;
         if (u < 0 || u > 1) continue;
-        const p = pt(fl.lng, fl.lat); const r = 8 + ease(u) * 20;
-        const gr = g.createRadialGradient(p.x, p.y, 0, p.x, p.y, r); gr.addColorStop(0, `rgba(255,236,214,${0.7 * (1 - u)})`); gr.addColorStop(1, "rgba(255,150,80,0)");
+        const p = pt(fl.lng, fl.lat); const r = 6 + ease(u) * 7;
+        const gr = g.createRadialGradient(p.x, p.y, 0, p.x, p.y, r); gr.addColorStop(0, `rgba(255,236,214,${0.55 * (1 - u)})`); gr.addColorStop(1, "rgba(255,150,80,0)");
         g.fillStyle = gr; g.beginPath(); g.arc(p.x, p.y, r, 0, 6.2832); g.fill();
       }
-      // Places that drop out cool off and shrink away: the same ember, going dark. No bursts.
+      // Places that drop out: the same dot, one quick flash, gone.
       for (let i = f.ghosts.length - 1; i >= 0; i--) {
-        const gh = f.ghosts[i]; const u = (now - gh.t0) / 1000;
+        const gh = f.ghosts[i]; const u = (now - gh.t0) / 420;
         if (u >= 1) { f.ghosts.splice(i, 1); continue; }
-        const p = pt(gh.lng, gh.lat); const e = ease(u);
-        const zr = 5 + clamp01((map.getZoom() - 9) / 6) * 8; const r = zr * (1 - 0.65 * e), a = 1 - e;
-        const cr = Math.round(255 - e * 130), cg = Math.round(150 - e * 55), cb = Math.round(80 + e * 5);
-        const gr = g.createRadialGradient(p.x, p.y, 0, p.x, p.y, r); gr.addColorStop(0, `rgba(${cr},${cg},${cb},${0.9 * a})`); gr.addColorStop(1, `rgba(${cr},${cg},${cb},0)`);
-        g.fillStyle = gr; g.beginPath(); g.arc(p.x, p.y, r, 0, 6.2832); g.fill();
-        g.fillStyle = `rgba(255,190,140,${0.9 * a})`; g.beginPath(); g.arc(p.x, p.y, (1.6 + zr / 8) * (1 - e), 0, 6.2832); g.fill();
-      }
-      // Sparkle: every place still in glints now and then, like city lights, each on its own beat.
-      {
-        const pts = f.pts; const zr = 4 + clamp01((map.getZoom() - 9) / 6) * 9;
-        for (let i = 0; i < pts.length; i++) {
-          const seed = (i * 2654435761) % 1000 / 1000; const cyc = 1700 + seed * 1900;
-          const ph = ((now + seed * 9000) % cyc) / cyc; if (ph > 0.22) continue;
-          const k = Math.sin((ph / 0.22) * Math.PI); const p = pt(pts[i].lng, pts[i].lat);
-          if (p.x < -10 || p.y < -10 || p.x > W + 10 || p.y > H + 10) continue;
-          const L = zr * (0.8 + seed * 0.9) * k;
-          g.save(); g.globalAlpha = 0.95 * k; g.strokeStyle = "rgba(255,238,220,.95)"; g.lineWidth = 1.1; g.shadowColor = "#ffb07a"; g.shadowBlur = 8;
-          g.beginPath(); g.moveTo(p.x - L, p.y); g.lineTo(p.x + L, p.y); g.moveTo(p.x, p.y - L); g.lineTo(p.x, p.y + L); g.stroke();
-          const gl = g.createRadialGradient(p.x, p.y, 0, p.x, p.y, L * 0.7); gl.addColorStop(0, "rgba(255,244,230,.9)"); gl.addColorStop(1, "rgba(255,160,90,0)");
-          g.fillStyle = gl; g.beginPath(); g.arc(p.x, p.y, L * 0.7, 0, 6.2832); g.fill(); g.restore();
-        }
+        const p = pt(gh.lng, gh.lat);
+        const zr = 3 + clamp01((map.getZoom() - 9) / 6) * 4;
+        const k = u < 0.25 ? u / 0.25 : 1 - (u - 0.25) / 0.75;
+        g.save(); g.fillStyle = `rgba(255,244,230,${0.95 * k})`; g.shadowColor = "#ffb07a"; g.shadowBlur = 10 * k;
+        g.beginPath(); g.arc(p.x, p.y, zr * (1 + 0.5 * k), 0, 6.2832); g.fill(); g.restore();
       }
       // The final lines from the reader to each pick, drawn in as the pins land.
       f.pins.forEach((pin, i) => {
@@ -385,14 +369,11 @@ export function PlatelyAsk() {
         </div>
 
         {/* Floating card, Plately perched on its edge */}
-        <div className="absolute inset-x-2.5 bottom-3 flex flex-col rounded-[28px] bg-white shadow-[0_10px_40px_rgba(0,0,0,.35)]" style={{ height: phase === "done" ? "52%" : 300, transition: "height .8s cubic-bezier(.3,.8,.3,1)" }}>
-          <PlatelyChar mood={mood} className={`pointer-events-none absolute right-5 ${phase === "done" ? "-top-[112px] h-[126px] w-[112px]" : "-top-[150px] h-[168px] w-[150px]"}`} />
+        <div className="absolute inset-x-2.5 bottom-3 flex flex-col rounded-[28px] bg-white shadow-[0_10px_40px_rgba(0,0,0,.35)]" data-plcard={phase === "done" ? "done" : phase === "asking" ? "ask" : phase === "working" ? "work" : "idle"} style={{ height: phase === "done" ? "52%" : phase === "asking" ? 196 : phase === "working" ? 176 : 244, transition: "height .8s cubic-bezier(.3,.8,.3,1)" }}>
+          <PlatelyChar mood={mood} className={`pointer-events-none absolute right-5 ${phase === "done" ? "-top-[112px] h-[126px] w-[112px]" : "-top-[128px] h-[144px] w-[128px]"}`} />
           {phase !== "done" ? (
-            <div className="flex min-h-0 flex-1 flex-col px-3.5 pb-3.5 pt-4">
-              <div className="min-h-[44px]">
-                {asked && <div className="ml-auto w-fit max-w-[80%] rounded-2xl rounded-br-sm px-4 py-2 text-sm text-white" style={{ background: "#E8591A", animation: "plIn .35s both" }}>{asked}</div>}
-              </div>
-              <div key={line} className="mt-2 w-fit max-w-[92%] rounded-2xl rounded-bl-sm bg-[#F7F4EC] px-4 py-3 font-display text-base font-semibold leading-tight text-zinc-900" style={{ animation: "plIn .4s both" }}>{line}</div>
+            <div className="flex min-h-0 flex-1 flex-col px-3.5 pb-3.5 pt-3.5">
+              <div key={line} className="w-fit max-w-[92%] rounded-2xl rounded-bl-sm bg-[#F7F4EC] px-4 py-3 font-display text-base font-semibold leading-tight text-zinc-900" style={{ animation: "plIn .4s both" }}>{line}</div>
               {phase === "asking" && q && (
                 <div className="mt-2.5 grid grid-cols-2 gap-2">
                   {q.options.map((o, i) => (
@@ -404,7 +385,7 @@ export function PlatelyAsk() {
                   ))}
                 </div>
               )}
-              <div className="mt-auto">
+              <div className={`mt-auto ${phase === "asking" ? "hidden" : ""}`}>
                 {phase === "idle" && (
                   <div className="mb-2 flex gap-2 overflow-x-auto">
                     {["pasta, italian", "tacos near me", "ramen"].map((s) => <button key={s} type="button" onClick={() => setText(s)} className="mono-label min-h-9 shrink-0 rounded-full bg-[#F7F4EC] px-3 text-[10px] text-pm-orange-text">{s}</button>)}
@@ -412,7 +393,7 @@ export function PlatelyAsk() {
                 )}
                 <div className="flex h-[52px] items-center rounded-full bg-[#F7F4EC] pl-5 pr-1.5">
                   <input value={text} onChange={(e) => setText(e.target.value)} onKeyDown={(e) => e.key === "Enter" && send()} disabled={phase !== "idle"}
-                    placeholder={phase === "idle" ? "Type what you're craving…" : "Plately is on it…"} className="min-w-0 flex-1 bg-transparent text-base text-zinc-900 outline-none placeholder:text-zinc-500" autoComplete="off" />
+                    placeholder={phase === "idle" ? "Type what you're craving…" : asked ? `${asked} · on it…` : "Plately is on it…"} className="min-w-0 flex-1 bg-transparent text-base text-zinc-900 outline-none placeholder:text-zinc-500" autoComplete="off" />
                   <button type="button" onClick={send} className="min-h-11 rounded-full px-5 text-sm font-semibold text-white" style={{ background: "#E8591A", opacity: phase === "idle" && text.trim() ? 1 : 0.45 }}>Send</button>
                 </div>
               </div>
@@ -481,7 +462,10 @@ export function PlatelyAsk() {
 /** Bottom camera padding so the map frames what is visible above the floating card. */
 function cardPad(done: boolean) {
   const h = typeof window === "undefined" ? 780 : window.innerHeight;
-  return (done ? Math.round(h * 0.52) : 300) + 30;
+  const sizes: Record<string, number> = { idle: 244, work: 176, ask: 196 };
+  const el = typeof document === "undefined" ? null : document.querySelector("[data-plcard]");
+  const k = el?.getAttribute("data-plcard") ?? "idle";
+  return (done ? Math.round(h * 0.52) : sizes[k] ?? 244) + 40;
 }
 
 /** Inverse-ish easing so a sweep that is linear in space reads as a steady motion in time. */
