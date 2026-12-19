@@ -12,7 +12,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import type { Map as MapLibreMap } from "maplibre-gl";
 import type { MapRestaurant } from "@/components/RestaurantMap";
 import { PlatelyChar, type Mood } from "@/components/mobile/PlatelyChar";
-import { CENTER, DISTANCE_STOPS, MAX_QUESTIONS, PRICE_BANDS, TARGET, cravingPrice, dishMatches, fitPlace, parseCraving, pickQuestion, rankPlaces, samplePlaces, type Parsed, type Question, type SamplePlace } from "@/lib/platelySample";
+import { CENTER, DISTANCE_STOPS, MAX_QUESTIONS, PRICE_BANDS, TARGET, altLabel, balancedPick, cravingPrice, dishMatches, fitAny, parseCravings, pickQuestion, samplePlaces, type Parsed, type Question, type SamplePlace } from "@/lib/platelySample";
 
 const RestaurantMap = dynamic(() => import("@/components/RestaurantMap").then((m) => m.RestaurantMap), {
   ssr: false,
@@ -46,9 +46,10 @@ type Fx = {
   scanLat: { from: number; to: number; t0: number; ms: number } | null;
   pins: { lng: number; lat: number; n: number }[]; pinsT0: number;
   focus: { lng: number; lat: number } | null;
-  pts: { lng: number; lat: number }[]; // every place still in, for the ambient sparkle
+  pts: { lng: number; lat: number }[]; // every place still in, for the ambient glow
+  sweep: boolean;                       // radar sweep while Plately works
 };
-const newFx = (): Fx => ({ ghosts: [], ring: null, flares: [], flareT0: 0, range: null, scanLat: null, pins: [], pinsT0: 0, focus: null, pts: [] });
+const newFx = (): Fx => ({ ghosts: [], ring: null, flares: [], flareT0: 0, range: null, scanLat: null, pins: [], pinsT0: 0, focus: null, pts: [], sweep: false });
 
 function FxCanvas({ fx, getMap }: { fx: RefObject<Fx>; getMap: () => MapLibreMap | null }) {
   const ref = useRef<HTMLCanvasElement>(null);
@@ -69,13 +70,20 @@ function FxCanvas({ fx, getMap }: { fx: RefObject<Fx>; getMap: () => MapLibreMap
       const now = nowMs();
       const pt = (lng: number, lat: number) => map.project([lng, lat]);
       const c0 = pt(CENTER.lng, CENTER.lat);
-      const milesPx = (mi: number) => Math.abs(pt(CENTER.lng + mi * MI_LNG, CENTER.lat).x - c0.x);
+      const milesPx = (mi: number) => { const q = pt(CENTER.lng + mi * MI_LNG, CENTER.lat); return Math.hypot(q.x - c0.x, q.y - c0.y); };
 
       // The reader, softly breathing.
       const br = (now / 1400) % 1;
       g.save(); g.globalAlpha = 0.5 * (1 - br); g.strokeStyle = "#fff"; g.lineWidth = 1.5; g.beginPath(); g.arc(c0.x, c0.y, 7 + br * 16, 0, 6.2832); g.stroke(); g.restore();
       g.fillStyle = "#fff"; g.shadowColor = "#fff"; g.shadowBlur = 10; g.beginPath(); g.arc(c0.x, c0.y, 4.5, 0, 6.2832); g.fill(); g.shadowBlur = 0;
 
+      // Slow radar sweep around the reader while Plately is working.
+      if (f.sweep && typeof g.createConicGradient === "function") {
+        const a = (now / 1500) % 6.2832; const R = Math.hypot(W, H);
+        const cg = g.createConicGradient(a, c0.x, c0.y); cg.addColorStop(0, "rgba(255,170,110,.20)"); cg.addColorStop(0.16, "rgba(255,170,110,0)"); cg.addColorStop(1, "rgba(255,170,110,0)");
+        g.save(); g.fillStyle = cg; g.beginPath(); g.moveTo(c0.x, c0.y); g.arc(c0.x, c0.y, R, 0, 6.2832); g.fill();
+        g.strokeStyle = "rgba(255,214,184,.55)"; g.lineWidth = 1.2; g.beginPath(); g.moveTo(c0.x, c0.y); g.lineTo(c0.x + Math.cos(a) * R, c0.y + Math.sin(a) * R); g.stroke(); g.restore();
+      }
       // Distance circle.
       if (f.range) {
         const mi = f.range.from + (f.range.to - f.range.from) * easeIO((now - f.range.t0) / f.range.ms);
@@ -125,6 +133,17 @@ function FxCanvas({ fx, getMap }: { fx: RefObject<Fx>; getMap: () => MapLibreMap
         const k = u < 0.25 ? u / 0.25 : 1 - (u - 0.25) / 0.75;
         g.save(); g.fillStyle = `rgba(255,244,230,${0.95 * k})`; g.shadowColor = "#ffb07a"; g.shadowBlur = 10 * k;
         g.beginPath(); g.arc(p.x, p.y, zr * (1 + 0.5 * k), 0, 6.2832); g.fill(); g.restore();
+      }
+      // Every place still in breathes, the same ember with a soft halo that swells and settles.
+      {
+        const pts = f.pts; const zr = 3 + clamp01((map.getZoom() - 9) / 6) * 5;
+        for (let i = 0; i < pts.length; i++) {
+          const seed = (i * 2654435761) % 1000 / 1000; const k = 0.5 + 0.5 * Math.sin(now / (700 + seed * 600) + seed * 20);
+          const p = pt(pts[i].lng, pts[i].lat); if (p.x < -10 || p.y < -10 || p.x > W + 10 || p.y > H + 10) continue;
+          const r = zr * (1.6 + k * 1.4);
+          const gl = g.createRadialGradient(p.x, p.y, 0, p.x, p.y, r); gl.addColorStop(0, `rgba(255,170,110,${0.22 + 0.28 * k})`); gl.addColorStop(1, "rgba(255,150,80,0)");
+          g.fillStyle = gl; g.beginPath(); g.arc(p.x, p.y, r, 0, 6.2832); g.fill();
+        }
       }
       // The final lines from the reader to each pick, drawn in as the pins land.
       f.pins.forEach((pin, i) => {
@@ -180,7 +199,7 @@ function useRolling(target: number) {
 const zoomForMiles = (mi: number) => Math.log2((156543 * Math.cos((CENTER.lat * Math.PI) / 180) * 150) / (mi * 1609.34));
 const toMap = (p: SamplePlace): MapRestaurant => ({ id: p.id, name: p.name, lat: p.lat, lng: p.lng, rating: 0, hours: null });
 
-type Winner = { p: SamplePlace; dish: string; price: number | null; via?: "name" | "cuisine" | "menu" | null };
+type Winner = { p: SamplePlace; dish: string; price: number | null; via?: "name" | "cuisine" | "menu" | null; word: string | null; terms: string[]; tag?: string };
 
 export function PlatelyAsk() {
   const all = useMemo(() => samplePlaces(), []);
@@ -199,8 +218,10 @@ export function PlatelyAsk() {
   const [winners, setWinners] = useState<Winner[]>([]);
   const [pick, setPick] = useState<string | null>(null);
   const [menuOf, setMenuOf] = useState<Winner | null>(null);
-  const [dishWord, setDishWord] = useState<string | null>(null);
-  const [hl, setHl] = useState<string[]>([]);
+  const [sel, setSel] = useState<Winner | null>(null);
+  const selRef = useRef<Winner | null>(null);
+  const popRef = useRef<HTMLButtonElement>(null);
+  const bearIdx = useRef(0);
   const answer = useRef<((v: string) => void) | null>(null);
   const runId = useRef(0);
   const finalBounds = useRef<[[number, number], [number, number]] | null>(null);
@@ -220,8 +241,9 @@ export function PlatelyAsk() {
     const m = ctl.current?.map(); if (!m) return;
     const pts = [...aliveRef.current.map((p) => ({ lng: p.lng, lat: p.lat })), { lng: CENTER.lng, lat: CENTER.lat }, ...extra];
     const b: [[number, number], [number, number]] = [[Math.min(...pts.map((p) => p.lng)), Math.min(...pts.map((p) => p.lat))], [Math.max(...pts.map((p) => p.lng)), Math.max(...pts.map((p) => p.lat))]];
-    const cam = m.cameraForBounds(b, { padding: { top: 100, bottom: cardPad(false), left: 40, right: 40 }, maxZoom: 14 });
-    if (cam && cam.center) m.easeTo({ center: cam.center as [number, number], zoom: cam.zoom, duration: ms, easing: easeIO });
+    const bearing = [-5, 4, -3, 5][bearIdx.current++ % 4];
+    const cam = m.cameraForBounds(b, { padding: { top: 100, bottom: cardPad(false), left: 40, right: 40 }, maxZoom: 14, bearing });
+    if (cam && cam.center) m.easeTo({ center: cam.center as [number, number], zoom: cam.zoom, bearing, duration: ms, easing: easeIO });
   };
 
   /** Drops the places that fail `keep`. `at(p)` says when (ms from now) each one goes; it cools out as a ghost ember. */
@@ -241,19 +263,21 @@ export function PlatelyAsk() {
     }
   };
 
-  const ask = (qq: Question) => new Promise<string>((res) => { setQ(qq); setPick(null); say("ask", qq.ask, "Waiting on you"); setPhase("asking"); answer.current = res; });
+  const ask = (qq: Question) => new Promise<string>((res) => { setQ(qq); setPick(null); say("ask", qq.ask, "Waiting on you"); setPhase("asking"); answer.current = res; fx.current.sweep = false; });
 
   const run = async (query: string) => {
     const id = ++runId.current;
-    const parsed: Parsed = parseCraving(query);
-    setAsked(query); setPhase("working"); setQ(null); setDishWord(parsed.dish); setHl(parsed.terms);
-    setChips([parsed.cuisineLabel, parsed.dishLabel, ...parsed.terms, parsed.band ? "cheap" : null].filter(Boolean) as string[]);
+    const alts = parseCravings(query); const multi = alts.length > 1; const parsed: Parsed = alts[0];
+    const merged: Parsed = multi ? { ...parsed, cuisine: null, cuisineLabel: null, dish: null, dishLabel: null, terms: alts.map(altLabel), band: null } : parsed;
+    const priceOf = multi ? (p: SamplePlace) => { const a = fitAny(p, alts).alt; return cravingPrice(p, a >= 0 ? alts[a].dish : null); } : undefined;
+    setAsked(query); setPhase("working"); setQ(null); setSel(null); selRef.current = null; fx.current.sweep = true;
+    setChips(multi ? alts.map(altLabel) : [parsed.cuisineLabel, parsed.dishLabel, ...parsed.terms, parsed.band ? "cheap" : null].filter(Boolean) as string[]);
     const what = parsed.dishLabel ?? parsed.terms.join(" ");
     say("think", "Hmm, let me think about that…", "Reading your craving");
-    ctl.current?.map()?.easeTo({ center: [CENTER.lng, CENTER.lat], zoom: zoomForMiles(6.6), duration: 900, easing: easeIO });
+    ctl.current?.map()?.easeTo({ center: [CENTER.lng, CENTER.lat], zoom: zoomForMiles(6.6), bearing: 0, duration: 900, easing: easeIO });
     await sleep(1500);
-    if (parsed.cuisine) {
-      say("run", `Only ${parsed.cuisineLabel} kitchens. Everything else goes.`, `Keeping ${parsed.cuisineLabel} only`);
+    if (!multi && parsed.cuisine) {
+      say("drive", `Only ${parsed.cuisineLabel} kitchens. Everything else goes.`, `Keeping ${parsed.cuisineLabel} only`);
       const MS = 2200, MAXMI = 8;
       fx.current.ring = { t0: nowMs(), ms: MS, maxMi: MAXMI };
       const stay = aliveRef.current.filter((p) => p.group === parsed.cuisine);
@@ -261,57 +285,81 @@ export function PlatelyAsk() {
       await eliminate((p) => p.group === parsed.cuisine, (p) => Math.min(1, Math.sqrt(p.mi / MAXMI)) * MS * 0.82, MS);
       frameLeft(1300); await sleep(700);
     }
-    if (parsed.dish || parsed.terms.length) {
-      say("search", `Looking for ${what} in names, cuisines and every menu…`, `Searching ${what}: name, cuisine, menu`);
+    if (!multi && (parsed.dish || parsed.terms.length)) {
+      say("drive", `Looking for ${what} in names, cuisines and every menu…`, `Searching ${what}: name, cuisine, menu`);
       const lats = aliveRef.current.map((p) => p.lat); const top = Math.max(...lats) + 0.004, bot = Math.min(...lats) - 0.004; const MS = 2400;
       fx.current.scanLat = { from: top, to: bot, t0: nowMs(), ms: MS };
-      const stay = aliveRef.current.filter((p) => fitPlace(p, parsed).ok);
+      const stay = aliveRef.current.filter((p) => fitAny(p, alts).ok);
       const at = (p: SamplePlace) => easeInv((top - p.lat) / (top - bot)) * MS;
       fx.current.flares = stay.map((p) => ({ lng: p.lng, lat: p.lat, at: at(p) })); fx.current.flareT0 = nowMs();
-      await eliminate((p) => fitPlace(p, parsed).ok, at, MS);
+      await eliminate((p) => fitAny(p, alts).ok, at, MS);
       fx.current.scanLat = null; frameLeft(1300); await sleep(700);
     }
-    if (parsed.band) { say("run", "Keeping the cheap ones.", "Cheap only"); await eliminate((p) => p.band === "$" || p.band === "$$", (p) => p.mi * 160, 1000); }
+    if (multi) {
+      const names = alts.map(altLabel).join(" or ");
+      say("drive", `Looking for ${names}, either one counts…`, `Searching ${names}`);
+      const lats = aliveRef.current.map((p) => p.lat); const top = Math.max(...lats) + 0.004, bot = Math.min(...lats) - 0.004; const MS = 2800;
+      fx.current.scanLat = { from: top, to: bot, t0: nowMs(), ms: MS };
+      const stay = aliveRef.current.filter((p) => fitAny(p, alts).ok);
+      const at = (p: SamplePlace) => easeInv((top - p.lat) / (top - bot)) * MS;
+      fx.current.flares = stay.map((p) => ({ lng: p.lng, lat: p.lat, at: at(p) })); fx.current.flareT0 = nowMs();
+      await eliminate((p) => fitAny(p, alts).ok, at, MS);
+      fx.current.scanLat = null; frameLeft(1300); await sleep(700);
+    }
+    if (parsed.band) { say("drive", "Keeping the cheap ones.", "Cheap only"); await eliminate((p) => p.band === "$" || p.band === "$$", (p) => p.mi * 160, 1000); }
+    /** With two cravings, a distance or price cut must not wipe out one of them: that craving keeps its two nearest. */
+    const guard = (keep: (p: SamplePlace) => boolean) => {
+      if (!multi) return keep;
+      const extra = new Set<string>();
+      alts.forEach((_, i) => {
+        const mine = aliveRef.current.filter((x) => fitAny(x, alts).alt === i);
+        if (mine.length && !mine.some(keep)) [...mine].sort((a, b) => a.mi - b.mi).slice(0, 2).forEach((x) => extra.add(x.id));
+      });
+      return (x: SamplePlace) => keep(x) || extra.has(x.id);
+    };
     const asks: string[] = [];
     while (aliveRef.current.length > TARGET && asks.length < MAX_QUESTIONS) {
-      const qq = pickQuestion(aliveRef.current, asks, parsed);
+      const qq = pickQuestion(aliveRef.current, asks, merged, priceOf);
       if (!qq) break;
       asks.push(qq.id);
       const v = await ask(qq);
       if (id !== runId.current) return;
-      setPhase("working"); setQ(null);
+      setPhase("working"); setQ(null); fx.current.sweep = true;
       if (qq.id === "distance") {
         const stop = DISTANCE_STOPS.find((d) => d.value === v)!;
         const farthest = Math.max(...aliveRef.current.map((p) => p.mi), stop.miles === 99 ? 0 : stop.miles);
         const to = stop.miles === 99 ? farthest + 0.5 : stop.miles;
-        say("run", stop.miles === 99 ? "No limit. Keeping all of them." : `${stop.label}. Closing in…`, stop.miles === 99 ? "Any distance" : `Within ${stop.miles} mi`);
+        say("drive", stop.miles === 99 ? "No limit. Keeping all of them." : `${stop.label}. Closing in…`, stop.miles === 99 ? "Any distance" : `Within ${stop.miles} mi`);
         const MS = 1500; const from = farthest + 0.4;
         fx.current.range = { from, to, t0: nowMs(), ms: MS };
-        await eliminate((p) => p.mi <= stop.miles, (p) => easeInv((from - p.mi) / Math.max(0.01, from - to)) * MS, MS);
+        await eliminate(guard((p) => p.mi <= stop.miles), (p) => easeInv((from - p.mi) / Math.max(0.01, from - to)) * MS, MS);
         frameLeft(1300); await sleep(900);
         if (stop.miles !== 99) fx.current.range = { from: to, to: to * 0.0 + to, t0: nowMs(), ms: 1 };
       } else if (qq.id === "price") {
         const band = PRICE_BANDS.find((b) => b.value === v)!;
-        say("think", `${band.label}. Trimming the rest…`, `${band.label} for ${parsed.dishLabel ?? "a meal"}`);
+        say("drive", `${band.label}. Trimming the rest…`, `${band.label} for ${merged.dishLabel ?? "a meal"}`);
         fx.current.range = null;
-        await eliminate((p) => band.test(cravingPrice(p, parsed.dish)), (p) => ((p.lat * 977 + p.lng * 463) % 1 + 1) % 1 * 1100, 1300);
+        await eliminate(guard((p) => band.test(priceOf ? priceOf(p) : cravingPrice(p, parsed.dish))), (p) => ((p.lat * 977 + p.lng * 463) % 1 + 1) % 1 * 1100, 1300);
         frameLeft(1200); await sleep(500);
       } else {
-        say("run", "Narrowing to that…");
+        say("drive", "Narrowing to that…");
         await eliminate((p) => p.group === v, (p) => p.mi * 220, 1300); frameLeft(1200);
       }
     }
     fx.current.range = null;
     if (aliveRef.current.length === 0) { say("think", "I couldn't find that exactly nearby. Try a different dish or cuisine.", "0 exact matches"); setPhase("done"); return; }
-    const ranked = rankPlaces(aliveRef.current);
+    const ranked = balancedPick(aliveRef.current, alts, aliveRef.current.length);
     if (ranked.length > TARGET) {
       say("snap", `Picking your best ${TARGET}…`, "Ranking by plate score and distance");
-      const keep = new Set(ranked.slice(0, TARGET).map((p) => p.id));
+      const keep = new Set(balancedPick(aliveRef.current, alts, TARGET).map((p) => p.id));
       await eliminate((p) => keep.has(p.id), (p) => ranked.findIndex((x) => x.id === p.id) * 120, ranked.length * 120);
       frameLeft(1100); await sleep(500);
     }
-    const final = rankPlaces(aliveRef.current);
-    const rows = final.map((p) => { const f = fitPlace(p, parsed); const d = parsed.dish || parsed.terms.length ? f.best : p.menu[0]; return { p, dish: d?.name ?? p.menu[0].name, price: d?.price ?? null, via: f.via }; });
+    const final = balancedPick(aliveRef.current, alts, TARGET);
+    const rows: Winner[] = final.map((p) => {
+      const f = fitAny(p, alts); const a = alts[f.alt >= 0 ? f.alt : 0]; const d = a.dish || a.terms.length ? f.best : p.menu[0];
+      return { p, dish: d?.name ?? p.menu[0].name, price: d?.price ?? null, via: f.via, word: a.dish, terms: a.terms, tag: multi ? altLabel(a) : undefined };
+    });
     setWinners(rows);
     setPhase("done"); await sleep(120);
     const m = ctl.current?.map();
@@ -319,9 +367,10 @@ export function PlatelyAsk() {
       const pad = { top: 110, bottom: cardPad(true), left: 55, right: 55 };
       const b: [[number, number], [number, number]] = [[Math.min(...final.map((p) => p.lng), CENTER.lng), Math.min(...final.map((p) => p.lat), CENTER.lat)], [Math.max(...final.map((p) => p.lng), CENTER.lng), Math.max(...final.map((p) => p.lat), CENTER.lat)]];
       finalBounds.current = b; m.resize();
-      const cam = m.cameraForBounds(b, { padding: pad, maxZoom: 14 });
-      if (cam?.center) m.easeTo({ center: cam.center as [number, number], zoom: cam.zoom, duration: 1300, easing: easeIO });
+      const cam = m.cameraForBounds(b, { padding: pad, maxZoom: 14, bearing: 0 });
+      if (cam?.center) m.easeTo({ center: cam.center as [number, number], zoom: cam.zoom, bearing: 0, duration: 1300, easing: easeIO });
     }
+    fx.current.sweep = false;
     await sleep(500);
     fx.current.pins = final.map((p, i) => ({ lng: p.lng, lat: p.lat, n: i + 1 })); fx.current.pinsT0 = nowMs();
     say("cheer", final.length === TARGET ? "Found your 5. Every one is exactly that!" : `That's every exact match: ${final.length}.`, `${final.length} exact matches`);
@@ -335,9 +384,27 @@ export function PlatelyAsk() {
   const focusOn = (p: SamplePlace | null) => {
     fx.current.focus = p ? { lng: p.lng, lat: p.lat } : null;
     const m = ctl.current?.map(); if (!m) return;
-    if (p) m.easeTo({ center: [p.lng, p.lat], zoom: Math.max(m.getZoom(), 13), duration: 450, easing: easeIO });
+    if (p) m.easeTo({ center: [p.lng, p.lat], zoom: Math.max(m.getZoom(), 13), bearing: 0, offset: [0, -Math.round(cardPad(true) / 2) + 20], duration: 450, easing: easeIO });
     else if (finalBounds.current) { const cam = m.cameraForBounds(finalBounds.current, { padding: { top: 110, bottom: cardPad(true), left: 55, right: 55 }, maxZoom: 14 }); if (cam?.center) m.easeTo({ center: cam.center as [number, number], zoom: cam.zoom, duration: 500, easing: easeIO }); }
   };
+
+  /** First tap lights the dot and shows where it is; the little "Open menu" tag then goes to its page. */
+  const choose = (w: Winner) => {
+    if (selRef.current?.p.id === w.p.id) { setMenuOf(w); return; }
+    selRef.current = w; setSel(w); focusOn(w.p);
+  };
+  useEffect(() => {
+    if (!sel) return;
+    let raf = 0;
+    const tick = () => {
+      raf = requestAnimationFrame(tick);
+      const m = ctl.current?.map(); const el = popRef.current; if (!m || !el) return;
+      const pt = m.project([sel.p.lng, sel.p.lat]);
+      el.style.transform = `translate(${Math.round(pt.x)}px, ${Math.round(pt.y - 16)}px) translate(-50%, -100%)`;
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [sel]);
 
   return (
     <CtlCtx.Provider value={ctxValue}>
@@ -350,6 +417,11 @@ export function PlatelyAsk() {
           </div>
           <FxCanvas fx={fx} getMap={getMap} />
           <div className="absolute inset-0" style={{ touchAction: "pan-y" }} />
+          {sel && phase === "done" && !menuOf && (
+            <button ref={popRef} type="button" onClick={() => setMenuOf(sel)} className="absolute left-0 top-0 z-10 flex h-11 items-end pb-1" style={{ animation: "plIn .3s both" }}>
+              <span className="mono-label whitespace-nowrap rounded-full bg-white px-3 py-1 text-[10px] text-pm-orange-text">Open menu →</span>
+            </button>
+          )}
           <div className="pointer-events-none absolute left-3 top-3 text-white">
             <div className="font-mono text-4xl leading-none tabular-nums">{count}</div>
             <div className="mono-label mt-1 text-[10px] text-[#f3b894]">{phase === "done" ? "exact matches" : "places left"}</div>
@@ -401,21 +473,21 @@ export function PlatelyAsk() {
           ) : (
             <div className="flex h-full flex-col px-3.5 pb-3 pt-3.5">
               <div className="w-fit max-w-[62%] rounded-2xl rounded-bl-sm bg-[#F7F4EC] px-3 py-2 font-display text-sm font-semibold text-zinc-900" style={{ animation: "plIn .4s both" }}>{line}</div>
-              <ul className="mt-2 flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto" onMouseLeave={() => focusOn(null)}>
-                {winners.map(({ p, dish, price, via }, i) => (
+              <ul className="mt-2 flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto" onMouseLeave={() => focusOn(selRef.current?.p ?? null)}>
+                {winners.map((w, i) => { const { p, dish, price, via, tag } = w; return (
                   <li key={p.id} style={{ animation: `plIn .5s ${1.2 + i * 0.12}s both` }}>
-                    <button type="button" onClick={() => setMenuOf({ p, dish, price, via })}
-                      onMouseEnter={() => focusOn(p)} onFocus={() => focusOn(p)} onBlur={() => focusOn(null)} onTouchStart={() => focusOn(p)}
-                      className="flex w-full items-center gap-3 rounded-2xl bg-[#F7F4EC] px-3 py-2.5 text-left transition-colors hover:bg-[#d9ffd0] focus-visible:bg-[#d9ffd0] focus-visible:outline-2 focus-visible:outline-pm-orange">
+                    <button type="button" onClick={() => choose(w)}
+                      onMouseEnter={() => focusOn(p)} onFocus={() => focusOn(p)} onBlur={() => focusOn(selRef.current?.p ?? null)}
+                      className={`flex w-full items-center gap-3 rounded-2xl px-3 py-2.5 text-left transition-colors hover:bg-[#d9ffd0] focus-visible:bg-[#d9ffd0] focus-visible:outline-2 focus-visible:outline-pm-orange ${sel?.p.id === p.id ? "bg-[#d9ffd0]" : "bg-[#F7F4EC]"}`}>
                       <span className="mono-label flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[11px] text-white" style={{ background: "#E8591A" }}>{i + 1}</span>
                       <span className="min-w-0 flex-1">
                         <span className="block truncate font-display text-base font-semibold text-zinc-900">{p.name}</span>
-                        <span className="block truncate text-xs text-pm-grey-text">{dish}{price ? ` · $${price.toFixed(0)}` : ""} · {p.cuisine} · {p.hood}{via === "name" ? " · named for it" : ""}</span>
+                        <span className="block truncate text-xs text-pm-grey-text">{dish}{price ? ` · $${price.toFixed(0)}` : ""} · {p.cuisine} · {p.hood}{via === "name" ? " · named for it" : ""}{tag ? ` · for ${tag}` : ""}</span>
                       </span>
-                      <span className="mono-label shrink-0 text-right text-[10px] text-pm-orange-text">{p.plate != null ? `${p.plate}% · ` : ""}{p.mi.toFixed(1)} mi<br /><span className="text-pm-grey-text">Menu →</span></span>
+                      <span className="mono-label shrink-0 text-right text-[10px] text-pm-orange-text">{p.plate != null ? `${p.plate}% · ` : ""}{p.mi.toFixed(1)} mi<br /><span className="text-pm-grey-text">{sel?.p.id === p.id ? "Open menu →" : "Show on map"}</span></span>
                     </button>
                   </li>
-                ))}
+                ); })}
                 {winners.length === 0 && <li className="text-sm text-pm-grey-text">Nothing matched exactly. Nothing approximate is shown.</li>}
               </ul>
               <button type="button" onClick={reset} className="mono-label mt-2 min-h-11 self-center rounded-full bg-zinc-900 px-5 text-[11px] text-white">Ask again</button>
@@ -440,7 +512,7 @@ export function PlatelyAsk() {
                   <h3 className="mono-label mb-2 text-[10px] text-pm-grey-text">{sec}</h3>
                   <ul className="overflow-hidden rounded-2xl bg-white">
                     {menuOf.p.menu.filter((m) => m.section === sec).map((m) => {
-                      const hit = dishWord ? dishMatches(m.name, m.section, dishWord) : hl.some((t) => m.name.toLowerCase().includes(t));
+                      const hit = menuOf.word ? dishMatches(m.name, m.section, menuOf.word) : menuOf.terms.some((t) => m.name.toLowerCase().includes(t));
                       return (
                         <li key={m.name} className="flex items-center justify-between gap-3 border-b border-[#F7F4EC] px-4 py-3 last:border-b-0" style={hit ? { background: "#fff6ef" } : undefined}>
                           <span className="min-w-0 text-sm text-zinc-900">{hit && <span className="mr-2 inline-block h-2 w-2 rounded-full bg-pm-orange align-middle" />}{m.name}</span>

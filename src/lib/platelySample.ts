@@ -27,7 +27,7 @@ const MENUS: Record<string, { sections: Record<string, string[]>; pasta?: boolea
   Italian: { sections: { Antipasti: ["Burrata", "Caprese Salad", "Arancini", "Calamari Fritti"], Pasta: ["Spaghetti Carbonara", "Fettuccine Alfredo", "Penne Arrabbiata", "Lasagna Bolognese", "Rigatoni alla Vodka", "Ravioli di Ricotta", "Linguine alle Vongole", "Gnocchi Pesto"], Secondi: ["Chicken Parmigiana", "Veal Marsala", "Branzino"], Dolci: ["Tiramisu", "Cannoli"] } },
   Pizza: { sections: { Starters: ["Garlic Knots", "Caesar Salad", "Mozzarella Sticks"], Pizza: ["Margherita Pizza", "Pepperoni Pizza", "Margherita Pizza Slice", "Sausage and Peppers Pizza", "White Pie Pizza", "Hawaiian Pizza", "Supreme Pizza"], Extras: ["Baked Ziti", "Meatball Sub"] } },
   Mexican: { sections: { Tacos: ["Carne Asada Taco", "Al Pastor Taco", "Fish Taco", "Carnitas Taco", "Birria Taco"], Burritos: ["California Burrito", "Bean and Cheese Burrito", "Carne Asada Burrito"], Plates: ["Enchiladas Rojas", "Chile Relleno", "Fajitas"], Sides: ["Chips and Guac", "Elote"] } },
-  American: { sections: { Burgers: ["Classic Cheeseburger", "Bacon Burger", "Mushroom Swiss Burger", "Veggie Burger"], Sandwiches: ["Club Sandwich", "Reuben", "Grilled Cheese"], Sides: ["Fries", "Onion Rings", "Mac and Cheese"], Mains: ["Fried Chicken", "Ribeye Steak", "Meatloaf"] } },
+  American: { sections: { Burgers: ["Classic Cheeseburger", "Bacon Burger", "Mushroom Swiss Burger", "Veggie Burger"], Sandwiches: ["Club Sandwich", "Reuben", "Grilled Cheese"], Sides: ["Fries", "Onion Rings", "Mac and Cheese"], Mains: ["Fried Chicken", "Ribeye Steak", "Meatloaf", "Baby Back Ribs", "BBQ Rib Plate"] } },
   Japanese: { sections: { Ramen: ["Tonkotsu Ramen", "Spicy Miso Ramen", "Shoyu Ramen"], Sushi: ["Salmon Nigiri", "Spicy Tuna Roll", "Dragon Roll", "Rainbow Roll"], Bowls: ["Chicken Katsu Curry", "Teriyaki Bowl"] } },
   Thai: { sections: { Noodles: ["Pad Thai", "Drunken Noodles", "Pad See Ew"], Curries: ["Green Curry", "Red Curry", "Panang Curry"], Rice: ["Basil Fried Rice", "Pineapple Fried Rice"] } },
   Chinese: { sections: { Noodles: ["Chow Mein", "Dan Dan Noodles", "Beef Chow Fun"], Mains: ["Kung Pao Chicken", "Orange Chicken", "Mapo Tofu"], Dumplings: ["Pork Dumplings", "Soup Dumplings"] } },
@@ -107,6 +107,7 @@ const DISHES: { word: string; re: RegExp; label: string }[] = [
   { word: "burger", re: /\bburgers?\b/i, label: "burgers" },
   { word: "ramen", re: /\bramen\b/i, label: "ramen" },
   { word: "sushi", re: /\b(sushi|nigiri|roll)\b/i, label: "sushi" },
+  { word: "ribs", re: /\bribs?\b/i, label: "ribs" },
   { word: "pho", re: /\b(pho|phở)\b/i, label: "pho" },
   { word: "curry", re: /\bcurry|curries\b/i, label: "curry" },
   { word: "noodle", re: /\b(noodles?|pad thai|chow mein|ramen|pho)\b/i, label: "noodles" },
@@ -124,7 +125,15 @@ export function parseCraving(q: string): Parsed {
   return { terms, cuisine, cuisineLabel, dish: dish?.word ?? null, dishLabel: dish?.label ?? null, spicy: /\bspicy\b/.test(s), band: /\b(cheap|budget|inexpensive)\b/.test(s) ? "$" : null };
 }
 
-const DISH_CUISINES: Record<string, string[]> = { pasta: ["Italian"], pizza: ["Pizza", "Italian"], taco: ["Mexican"], burrito: ["Mexican"], burger: ["American"], ramen: ["Japanese"], sushi: ["Japanese"], pho: ["Vietnamese"], curry: ["Indian", "Thai", "Japanese"], noodle: ["Thai", "Chinese", "Vietnamese", "Japanese", "Korean"] };
+/** "pho or some ribs" is two cravings, and either one is a hit. Splits on "or" and keeps what each side asks for. */
+export function parseCravings(q: string): Parsed[] {
+  const parts = q.split(/\s+or\s+|\s*\/\s*/i).map((x) => x.trim()).filter(Boolean);
+  const alts = parts.map(parseCraving).filter((a) => a.cuisine || a.dish || a.terms.length);
+  return alts.length ? alts : [parseCraving(q)];
+}
+export const altLabel = (a: Parsed) => a.dishLabel ?? (a.terms.join(" ") || a.cuisineLabel || "that");
+
+const DISH_CUISINES: Record<string, string[]> = { pasta: ["Italian"], pizza: ["Pizza", "Italian"], taco: ["Mexican"], burrito: ["Mexican"], burger: ["American"], ribs: ["American", "Korean"], ramen: ["Japanese"], sushi: ["Japanese"], pho: ["Vietnamese"], curry: ["Indian", "Thai", "Japanese"], noodle: ["Thai", "Chinese", "Vietnamese", "Japanese", "Korean"] };
 
 /**
  * Does this place really serve the craving? Three independent signals, any one is enough, because each fails alone
@@ -172,7 +181,7 @@ export const DISTANCE_STOPS = [
 ];
 
 export type Question = { id: "distance" | "price" | "cuisine"; ask: string; options: { label: string; value: string; count: number }[] };
-export const pickQuestion = (left: SamplePlace[], asked: string[], parsed: Parsed): Question | null => {
+export const pickQuestion = (left: SamplePlace[], asked: string[], parsed: Parsed, priceOf?: (p: SamplePlace) => number): Question | null => {
   if (!parsed.cuisine && !parsed.dish && parsed.terms.length === 0 && !asked.includes("cuisine")) {
     const by = new Map<string, number>();
     for (const p of left) by.set(p.group, (by.get(p.group) ?? 0) + 1);
@@ -185,9 +194,29 @@ export const pickQuestion = (left: SamplePlace[], asked: string[], parsed: Parse
     if (opts.length >= 2) return { id: "distance", ask: "How far will you go?", options: opts };
   }
   if (!asked.includes("price")) {
-    const opts = PRICE_BANDS.map((b) => ({ label: b.label, value: b.value, count: left.filter((p) => b.test(cravingPrice(p, parsed.dish))).length })).filter((o) => o.count > 0);
+    const opts = PRICE_BANDS.map((b) => ({ label: b.label, value: b.value, count: left.filter((p) => b.test(priceOf ? priceOf(p) : cravingPrice(p, parsed.dish))).length })).filter((o) => o.count > 0);
     if (opts.length >= 2) return { id: "price", ask: parsed.dishLabel ? `What do you want to spend on ${parsed.dishLabel}?` : "What do you want to spend?", options: opts };
   }
   return null;
 };
 export const rankPlaces = (rows: SamplePlace[]) => [...rows].sort((a, b) => (b.plate ?? 55) - b.mi * 2 - ((a.plate ?? 55) - a.mi * 2));
+
+/** Does the place satisfy this one craving (its cuisine, if named, AND its dish or words, if named)? */
+export function fitAlt(p: SamplePlace, a: Parsed): { ok: boolean; best: SampleItem | null; via: "name" | "cuisine" | "menu" | null } {
+  if (a.cuisine && p.group !== a.cuisine) return { ok: false, best: null, via: null };
+  if (!a.dish && !a.terms.length) return { ok: !!a.cuisine, best: null, via: null };
+  return fitPlace(p, a);
+}
+/** Does the place satisfy ANY of the cravings? Names which one, so the result can say what it is for. */
+export function fitAny(p: SamplePlace, alts: Parsed[]): { ok: boolean; alt: number; best: SampleItem | null; via: "name" | "cuisine" | "menu" | null } {
+  for (let i = 0; i < alts.length; i++) { const f = fitAlt(p, alts[i]); if (f.ok) return { ok: true, alt: i, best: f.best, via: f.via }; }
+  return { ok: false, alt: -1, best: null, via: null };
+}
+/** Best N across several cravings, taking turns so each craving the person named is represented. */
+export function balancedPick(rows: SamplePlace[], alts: Parsed[], n: number): SamplePlace[] {
+  if (alts.length < 2) return rankPlaces(rows).slice(0, n);
+  const lists = alts.map((_, i) => rankPlaces(rows.filter((p) => fitAny(p, alts).alt === i)));
+  const out: SamplePlace[] = [];
+  for (let k = 0; out.length < n && k < n; k++) for (const l of lists) if (l[k] && out.length < n) out.push(l[k]);
+  return out;
+}
