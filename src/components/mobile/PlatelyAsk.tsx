@@ -12,7 +12,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import type { Map as MapLibreMap } from "maplibre-gl";
 import type { MapRestaurant } from "@/components/RestaurantMap";
 import { PlatelyChar, type Mood } from "@/components/mobile/PlatelyChar";
-import { CENTER, DISTANCE_STOPS, MAX_QUESTIONS, PRICE_BANDS, TARGET, cravingPrice, dishCentral, dishMatches, parseCraving, pickQuestion, rankPlaces, samplePlaces, type Parsed, type Question, type SamplePlace } from "@/lib/platelySample";
+import { CENTER, DISTANCE_STOPS, MAX_QUESTIONS, PRICE_BANDS, TARGET, cravingPrice, dishMatches, fitPlace, parseCraving, pickQuestion, rankPlaces, samplePlaces, type Parsed, type Question, type SamplePlace } from "@/lib/platelySample";
 
 const RestaurantMap = dynamic(() => import("@/components/RestaurantMap").then((m) => m.RestaurantMap), {
   ssr: false,
@@ -46,8 +46,9 @@ type Fx = {
   scanLat: { from: number; to: number; t0: number; ms: number } | null;
   pins: { lng: number; lat: number; n: number }[]; pinsT0: number;
   focus: { lng: number; lat: number } | null;
+  pts: { lng: number; lat: number }[]; // every place still in, for the ambient sparkle
 };
-const newFx = (): Fx => ({ ghosts: [], ring: null, flares: [], flareT0: 0, range: null, scanLat: null, pins: [], pinsT0: 0, focus: null });
+const newFx = (): Fx => ({ ghosts: [], ring: null, flares: [], flareT0: 0, range: null, scanLat: null, pins: [], pinsT0: 0, focus: null, pts: [] });
 
 function FxCanvas({ fx, getMap }: { fx: RefObject<Fx>; getMap: () => MapLibreMap | null }) {
   const ref = useRef<HTMLCanvasElement>(null);
@@ -126,6 +127,21 @@ function FxCanvas({ fx, getMap }: { fx: RefObject<Fx>; getMap: () => MapLibreMap
         g.fillStyle = gr; g.beginPath(); g.arc(p.x, p.y, r, 0, 6.2832); g.fill();
         g.fillStyle = `rgba(255,190,140,${0.9 * a})`; g.beginPath(); g.arc(p.x, p.y, (1.6 + zr / 8) * (1 - e), 0, 6.2832); g.fill();
       }
+      // Sparkle: every place still in glints now and then, like city lights, each on its own beat.
+      {
+        const pts = f.pts; const zr = 4 + clamp01((map.getZoom() - 9) / 6) * 9;
+        for (let i = 0; i < pts.length; i++) {
+          const seed = (i * 2654435761) % 1000 / 1000; const cyc = 1700 + seed * 1900;
+          const ph = ((now + seed * 9000) % cyc) / cyc; if (ph > 0.22) continue;
+          const k = Math.sin((ph / 0.22) * Math.PI); const p = pt(pts[i].lng, pts[i].lat);
+          if (p.x < -10 || p.y < -10 || p.x > W + 10 || p.y > H + 10) continue;
+          const L = zr * (0.8 + seed * 0.9) * k;
+          g.save(); g.globalAlpha = 0.95 * k; g.strokeStyle = "rgba(255,238,220,.95)"; g.lineWidth = 1.1; g.shadowColor = "#ffb07a"; g.shadowBlur = 8;
+          g.beginPath(); g.moveTo(p.x - L, p.y); g.lineTo(p.x + L, p.y); g.moveTo(p.x, p.y - L); g.lineTo(p.x, p.y + L); g.stroke();
+          const gl = g.createRadialGradient(p.x, p.y, 0, p.x, p.y, L * 0.7); gl.addColorStop(0, "rgba(255,244,230,.9)"); gl.addColorStop(1, "rgba(255,160,90,0)");
+          g.fillStyle = gl; g.beginPath(); g.arc(p.x, p.y, L * 0.7, 0, 6.2832); g.fill(); g.restore();
+        }
+      }
       // The final lines from the reader to each pick, drawn in as the pins land.
       f.pins.forEach((pin, i) => {
         const t = (now - f.pinsT0 - i * 160) / 900; if (t <= 0) return;
@@ -180,7 +196,7 @@ function useRolling(target: number) {
 const zoomForMiles = (mi: number) => Math.log2((156543 * Math.cos((CENTER.lat * Math.PI) / 180) * 150) / (mi * 1609.34));
 const toMap = (p: SamplePlace): MapRestaurant => ({ id: p.id, name: p.name, lat: p.lat, lng: p.lng, rating: 0, hours: null });
 
-type Winner = { p: SamplePlace; dish: string; price: number | null };
+type Winner = { p: SamplePlace; dish: string; price: number | null; via?: "name" | "cuisine" | "menu" | null };
 
 export function PlatelyAsk() {
   const all = useMemo(() => samplePlaces(), []);
@@ -200,6 +216,7 @@ export function PlatelyAsk() {
   const [pick, setPick] = useState<string | null>(null);
   const [menuOf, setMenuOf] = useState<Winner | null>(null);
   const [dishWord, setDishWord] = useState<string | null>(null);
+  const [hl, setHl] = useState<string[]>([]);
   const answer = useRef<((v: string) => void) | null>(null);
   const runId = useRef(0);
   const finalBounds = useRef<[[number, number], [number, number]] | null>(null);
@@ -210,7 +227,8 @@ export function PlatelyAsk() {
   const getMap = useCallback(() => ctl.current?.map() ?? null, []);
   const frame = useMemo(() => ({ lat: CENTER.lat, lng: CENTER.lng, zoom: zoomForMiles(6.6) }), []);
 
-  const setAliveBoth = (rows: SamplePlace[]) => { aliveRef.current = rows; setAlive(rows); };
+  const setAliveBoth = (rows: SamplePlace[]) => { aliveRef.current = rows; fx.current.pts = rows.map((p) => ({ lng: p.lng, lat: p.lat })); setAlive(rows); };
+  useEffect(() => { fx.current.pts = all.map((p) => ({ lng: p.lng, lat: p.lat })); }, [all]);
   const say = (m: Mood, l: string, s?: string) => { setMood(m); setLine(l); if (s) setStatus(s); };
 
   /** Eases the camera to frame what is left (plus the reader), so the map keeps moving in as the field narrows. */
@@ -244,8 +262,9 @@ export function PlatelyAsk() {
   const run = async (query: string) => {
     const id = ++runId.current;
     const parsed: Parsed = parseCraving(query);
-    setAsked(query); setPhase("working"); setQ(null); setDishWord(parsed.dish);
-    setChips([parsed.cuisineLabel, parsed.dishLabel, parsed.band ? "cheap" : null].filter(Boolean) as string[]);
+    setAsked(query); setPhase("working"); setQ(null); setDishWord(parsed.dish); setHl(parsed.terms);
+    setChips([parsed.cuisineLabel, parsed.dishLabel, ...parsed.terms, parsed.band ? "cheap" : null].filter(Boolean) as string[]);
+    const what = parsed.dishLabel ?? parsed.terms.join(" ");
     say("think", "Hmm, let me think about that…", "Reading your craving");
     ctl.current?.map()?.easeTo({ center: [CENTER.lng, CENTER.lat], zoom: zoomForMiles(6.6), duration: 900, easing: easeIO });
     await sleep(1500);
@@ -258,14 +277,14 @@ export function PlatelyAsk() {
       await eliminate((p) => p.group === parsed.cuisine, (p) => Math.min(1, Math.sqrt(p.mi / MAXMI)) * MS * 0.82, MS);
       frameLeft(1300); await sleep(700);
     }
-    if (parsed.dish) {
-      say("search", `Checking every menu for ${parsed.dishLabel}…`, `Menus: ${parsed.dishLabel} as a main thing`);
+    if (parsed.dish || parsed.terms.length) {
+      say("search", `Looking for ${what} in names, cuisines and every menu…`, `Searching ${what}: name, cuisine, menu`);
       const lats = aliveRef.current.map((p) => p.lat); const top = Math.max(...lats) + 0.004, bot = Math.min(...lats) - 0.004; const MS = 2400;
       fx.current.scanLat = { from: top, to: bot, t0: nowMs(), ms: MS };
-      const stay = aliveRef.current.filter((p) => dishCentral(p, parsed.dish!).ok);
+      const stay = aliveRef.current.filter((p) => fitPlace(p, parsed).ok);
       const at = (p: SamplePlace) => easeInv((top - p.lat) / (top - bot)) * MS;
       fx.current.flares = stay.map((p) => ({ lng: p.lng, lat: p.lat, at: at(p) })); fx.current.flareT0 = nowMs();
-      await eliminate((p) => dishCentral(p, parsed.dish!).ok, at, MS);
+      await eliminate((p) => fitPlace(p, parsed).ok, at, MS);
       fx.current.scanLat = null; frameLeft(1300); await sleep(700);
     }
     if (parsed.band) { say("run", "Keeping the cheap ones.", "Cheap only"); await eliminate((p) => p.band === "$" || p.band === "$$", (p) => p.mi * 160, 1000); }
@@ -308,7 +327,7 @@ export function PlatelyAsk() {
       frameLeft(1100); await sleep(500);
     }
     const final = rankPlaces(aliveRef.current);
-    const rows = final.map((p) => { const d = parsed.dish ? dishCentral(p, parsed.dish).best : p.menu[0]; return { p, dish: d?.name ?? p.menu[0].name, price: d?.price ?? null }; });
+    const rows = final.map((p) => { const f = fitPlace(p, parsed); const d = parsed.dish || parsed.terms.length ? f.best : p.menu[0]; return { p, dish: d?.name ?? p.menu[0].name, price: d?.price ?? null, via: f.via }; });
     setWinners(rows);
     setPhase("done"); await sleep(120);
     const m = ctl.current?.map();
@@ -401,15 +420,15 @@ export function PlatelyAsk() {
                 <div className="rounded-2xl rounded-bl-sm bg-white px-3 py-2 font-display text-sm font-semibold text-zinc-900" style={{ animation: "plIn .4s both" }}>{line}</div>
               </div>
               <ul className="mt-1 flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto pb-3" onMouseLeave={() => focusOn(null)}>
-                {winners.map(({ p, dish, price }, i) => (
+                {winners.map(({ p, dish, price, via }, i) => (
                   <li key={p.id} style={{ animation: `plIn .5s ${1.2 + i * 0.12}s both` }}>
-                    <button type="button" onClick={() => setMenuOf({ p, dish, price })}
+                    <button type="button" onClick={() => setMenuOf({ p, dish, price, via })}
                       onMouseEnter={() => focusOn(p)} onFocus={() => focusOn(p)} onBlur={() => focusOn(null)} onTouchStart={() => focusOn(p)}
                       className="flex w-full items-center gap-3 rounded-2xl bg-white px-3 py-2.5 text-left transition-colors hover:bg-[#d9ffd0] focus-visible:bg-[#d9ffd0] focus-visible:outline-2 focus-visible:outline-pm-orange">
                       <span className="mono-label flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[11px] text-white" style={{ background: "#E8591A" }}>{i + 1}</span>
                       <span className="min-w-0 flex-1">
                         <span className="block truncate font-display text-base font-semibold text-zinc-900">{p.name}</span>
-                        <span className="block truncate text-xs text-zinc-500">{dish}{price ? ` · $${price.toFixed(0)}` : ""} · {p.cuisine} · {p.hood}</span>
+                        <span className="block truncate text-xs text-zinc-500">{dish}{price ? ` · $${price.toFixed(0)}` : ""} · {p.cuisine} · {p.hood}{via === "name" ? " · named for it" : ""}</span>
                       </span>
                       <span className="mono-label shrink-0 text-right text-[10px] text-pm-orange-text">{p.plate != null ? `${p.plate}% · ` : ""}{p.mi.toFixed(1)} mi<br /><span className="text-zinc-500">Menu →</span></span>
                     </button>
@@ -439,7 +458,7 @@ export function PlatelyAsk() {
                   <h3 className="mono-label mb-2 text-[10px] text-pm-grey-text">{sec}</h3>
                   <ul className="overflow-hidden rounded-2xl bg-white">
                     {menuOf.p.menu.filter((m) => m.section === sec).map((m) => {
-                      const hit = !!dishWord && dishMatches(m.name, m.section, dishWord);
+                      const hit = dishWord ? dishMatches(m.name, m.section, dishWord) : hl.some((t) => m.name.toLowerCase().includes(t));
                       return (
                         <li key={m.name} className="flex items-center justify-between gap-3 border-b border-[#F7F4EC] px-4 py-3 last:border-b-0" style={hit ? { background: "#fff6ef" } : undefined}>
                           <span className="min-w-0 text-sm text-zinc-900">{hit && <span className="mr-2 inline-block h-2 w-2 rounded-full bg-pm-orange align-middle" />}{m.name}</span>

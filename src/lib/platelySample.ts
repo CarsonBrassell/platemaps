@@ -47,13 +47,13 @@ const FIRST: Record<string, string[]> = {
   Japanese: ["Tokyo", "Sakura", "Koi", "Blue Fin", "Zen", "Kyoto"],
   Thai: ["Siam", "Lotus", "Bangkok", "Jasmine", "Basil"],
   Chinese: ["Golden", "Lucky", "Dragon", "Jade", "Little Wok"],
-  Vietnamese: ["Saigon", "Hanoi", "Lotus", "Pho Real", "Hue"],
+  Vietnamese: ["Pho Hoa", "Pho Real", "Saigon", "Hanoi", "Lotus", "Pho 79", "Hue"],
   Korean: ["Seoul", "Gangnam", "Kimchi", "Hanok", "Ssam"],
   Indian: ["Taj", "Spice Route", "Mumbai", "Delhi", "Saffron"],
   Mediterranean: ["Olive", "Aegean", "Cedar", "Santorini", "Falafel"],
   Seafood: ["Harbor", "Blue Crab", "Pacific", "Salty", "Captain's"],
 };
-const LAST: Record<string, string[]> = { Italian: ["Trattoria", "Osteria", "Kitchen", "Cucina"], Pizza: ["Pizzeria", "Slice House", "Pie Co."], Mexican: ["Taqueria", "Cantina", "Cocina"], American: ["Grill", "Diner", "Burger Co.", "Tavern"], Japanese: ["Ramen", "Sushi", "Izakaya"], Thai: ["Thai", "Noodle House"], Chinese: ["Wok", "Kitchen", "Garden"], Vietnamese: ["Pho", "Noodle Bar"], Korean: ["BBQ", "Kitchen"], Indian: ["Tandoor", "Curry House"], Mediterranean: ["Grill", "Cafe"], Seafood: ["Fish House", "Oyster Bar"] };
+const LAST: Record<string, string[]> = { Italian: ["Trattoria", "Osteria", "Kitchen", "Cucina"], Pizza: ["Pizzeria", "Slice House", "Pie Co."], Mexican: ["Taqueria", "Cantina", "Cocina"], American: ["Grill", "Diner", "Burger Co.", "Tavern"], Japanese: ["Ramen", "Sushi", "Izakaya"], Thai: ["Thai", "Noodle House"], Chinese: ["Wok", "Kitchen", "Garden"], Vietnamese: ["Pho", "Noodle Bar", "Kitchen"], Korean: ["BBQ", "Kitchen"], Indian: ["Tandoor", "Curry House"], Mediterranean: ["Grill", "Cafe"], Seafood: ["Fish House", "Oyster Bar"] };
 const HOODS = ["North Park", "Hillcrest", "University Heights", "South Park", "Normal Heights", "Golden Hill", "Little Italy", "Kensington", "Mission Hills", "East Village"];
 
 /** The sample corpus: 214 places around North Park, the same every load. */
@@ -92,6 +92,8 @@ export function samplePlaces(): SamplePlace[] {
   }
   const seen = new Map<string, number>();
   for (const pl of out) { const k = pl.name; const n = (seen.get(k) ?? 0) + 1; seen.set(k, n); if (n > 1) pl.name = `${k} ${pl.hood}`; }
+  const seen2 = new Set<string>();
+  for (const pl of out) { let nm = pl.name, i = 2; while (seen2.has(nm)) nm = `${pl.name} #${i++}`; pl.name = nm; seen2.add(nm); }
   return out;
 }
 
@@ -105,28 +107,50 @@ const DISHES: { word: string; re: RegExp; label: string }[] = [
   { word: "burger", re: /\bburgers?\b/i, label: "burgers" },
   { word: "ramen", re: /\bramen\b/i, label: "ramen" },
   { word: "sushi", re: /\b(sushi|nigiri|roll)\b/i, label: "sushi" },
-  { word: "pho", re: /\bpho\b/i, label: "pho" },
+  { word: "pho", re: /\b(pho|phở)\b/i, label: "pho" },
   { word: "curry", re: /\bcurry|curries\b/i, label: "curry" },
   { word: "noodle", re: /\b(noodles?|pad thai|chow mein|ramen|pho)\b/i, label: "noodles" },
 ];
 export const dishMatches = (name: string, section: string, word: string) => { const d = DISHES.find((x) => x.word === word); return !!d && (d.re.test(name) || d.re.test(section)); };
-export type Parsed = { cuisine: string | null; cuisineLabel: string | null; dish: string | null; dishLabel: string | null; spicy: boolean; band: string | null };
+export type Parsed = { terms: string[]; cuisine: string | null; cuisineLabel: string | null; dish: string | null; dishLabel: string | null; spicy: boolean; band: string | null };
+const STOP = new Set(["i","want","some","the","a","an","near","me","in","at","for","find","get","good","best","food","place","places","to","eat","of","and","with","open","late","cheap","spicy","nearby","around","my","craving","something","restaurant","restaurants"]);
 export function parseCraving(q: string): Parsed {
-  const s = q.toLowerCase();
+  const s = q.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/\u0111/g, "d").toLowerCase();
   let cuisine: string | null = null, cuisineLabel: string | null = null;
   for (const [w, g] of Object.entries(CUISINE_WORDS)) if (new RegExp(`\\b${w}\\b`).test(s)) { cuisine = g; cuisineLabel = w[0].toUpperCase() + w.slice(1); break; }
   const dish = DISHES.find((d) => d.re.test(s)) ?? null;
-  return { cuisine, cuisineLabel, dish: dish?.word ?? null, dishLabel: dish?.label ?? null, spicy: /\bspicy\b/.test(s), band: /\b(cheap|budget|inexpensive)\b/.test(s) ? "$" : null };
+  const known = new Set([...Object.keys(CUISINE_WORDS)]);
+  const terms = dish ? [] : s.split(/[^a-z0-9']+/).filter((w) => w.length > 2 && !STOP.has(w) && !known.has(w));
+  return { terms, cuisine, cuisineLabel, dish: dish?.word ?? null, dishLabel: dish?.label ?? null, spicy: /\bspicy\b/.test(s), band: /\b(cheap|budget|inexpensive)\b/.test(s) ? "$" : null };
 }
 
-/** How central a dish is to a place: the share of its menu that is the dish, or a whole section named for it. */
-export function dishCentral(p: SamplePlace, word: string): { ok: boolean; best: SampleItem | null } {
-  const d = DISHES.find((x) => x.word === word)!;
-  const hit = p.menu.filter((m) => d.re.test(m.name) || d.re.test(m.section));
-  const sectionNamed = p.menu.some((m) => d.re.test(m.section) && m.section.toLowerCase().includes(word) && p.menu.filter((x) => x.section === m.section).length >= 3);
-  const ok = hit.length >= 3 && (sectionNamed || hit.length / p.menu.length >= 0.25);
-  return { ok, best: hit.sort((a, b) => b.price - a.price)[0] ?? null };
+const DISH_CUISINES: Record<string, string[]> = { pasta: ["Italian"], pizza: ["Pizza", "Italian"], taco: ["Mexican"], burrito: ["Mexican"], burger: ["American"], ramen: ["Japanese"], sushi: ["Japanese"], pho: ["Vietnamese"], curry: ["Indian", "Thai", "Japanese"], noodle: ["Thai", "Chinese", "Vietnamese", "Japanese", "Korean"] };
+
+/**
+ * Does this place really serve the craving? Three independent signals, any one is enough, because each fails alone
+ * (a place can be NAMED for the dish and list it under "Noodles"; a Vietnamese kitchen's pho can be two lines of a
+ * short menu; a long menu with one stray item should still NOT count):
+ *   name     the dish is in the restaurant's name ("Pho Hoa")
+ *   cuisine  the cuisine IS the dish's home and the menu has at least one
+ *   menu     two or more dishes of it making up a real share of the menu, or a section named for it
+ * Free words we don't know ("birria", "dumplings") are searched the same way across name, cuisine and every dish.
+ */
+export function fitPlace(p: SamplePlace, parsed: Parsed): { ok: boolean; best: SampleItem | null; via: "name" | "cuisine" | "menu" | null } {
+  const d = parsed.dish ? DISHES.find((x) => x.word === parsed.dish)! : null;
+  const termRes = parsed.terms.map((t) => new RegExp(`\\b${t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}`, "i"));
+  const matches = (m: SampleItem) => (d ? d.re.test(m.name) || d.re.test(m.section) : termRes.some((r) => r.test(m.name) || r.test(m.section)));
+  const hit = p.menu.filter(matches);
+  const best = [...hit].sort((a, b) => b.price - a.price)[0] ?? null;
+  const share = hit.length / Math.max(1, p.menu.length);
+  const nameHit = d ? d.re.test(p.name) : termRes.some((r) => r.test(p.name));
+  const cuisineHit = d ? (DISH_CUISINES[d.word] ?? []).includes(p.cuisine) : termRes.some((r) => r.test(p.cuisine));
+  const sectionNamed = d ? p.menu.some((m) => d.re.test(m.section) && p.menu.filter((x) => x.section === m.section).length >= 3) : false;
+  if (nameHit) return { ok: true, best, via: "name" };
+  if (cuisineHit && (hit.length >= 1 || !d)) return { ok: true, best, via: "cuisine" };
+  if (hit.length >= 2 && (sectionNamed || share >= 0.15)) return { ok: true, best, via: "menu" };
+  return { ok: false, best, via: null };
 }
+export const dishCentral = (p: SamplePlace, word: string) => fitPlace(p, { terms: [], cuisine: null, cuisineLabel: null, dish: word, dishLabel: null, spicy: false, band: null });
 
 /** What the craving costs here: the average price of the dishes that matched it (or of the whole menu). */
 export function cravingPrice(p: SamplePlace, word: string | null): number {
@@ -149,7 +173,7 @@ export const DISTANCE_STOPS = [
 
 export type Question = { id: "distance" | "price" | "cuisine"; ask: string; options: { label: string; value: string; count: number }[] };
 export const pickQuestion = (left: SamplePlace[], asked: string[], parsed: Parsed): Question | null => {
-  if (!parsed.cuisine && !parsed.dish && !asked.includes("cuisine")) {
+  if (!parsed.cuisine && !parsed.dish && parsed.terms.length === 0 && !asked.includes("cuisine")) {
     const by = new Map<string, number>();
     for (const p of left) by.set(p.group, (by.get(p.group) ?? 0) + 1);
     const names: Record<string, string> = { italian: "Italian", mexican: "Mexican", american: "American", asian: "Asian", med: "Mediterranean", seafood: "Seafood" };
