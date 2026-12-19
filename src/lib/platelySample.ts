@@ -67,16 +67,20 @@ export function samplePlaces(): SamplePlace[] {
       // Italian: most are pasta kitchens; a few are pizza-first places with a single pasta item.
       const pastaKitchen = cuisine === "Italian" ? i % 26 < 20 : false;
       const menu: SampleItem[] = [];
+      const pm = 0.55 + r() * 1.05; // some kitchens are cheap, some are not
       for (const [section, items] of Object.entries(spec.sections)) {
         let pool = [...items];
         if (cuisine === "Italian" && !pastaKitchen && section === "Pasta") pool = pool.slice(0, 1);
         if (cuisine === "Italian" && !pastaKitchen && section === "Antipasti") pool = ["Margherita Pizza", "Pepperoni Pizza", "Garlic Knots", ...pool];
         if (cuisine === "Pizza" && section === "Extras" && r() < 0.5) pool = ["Spaghetti and Meatballs"];
         const take = Math.max(1, Math.round(pool.length * (0.6 + r() * 0.4)));
-        pool.sort(() => r() - 0.5).slice(0, take).forEach((name) => menu.push({ name, section, price: Math.round((8 + r() * 14) * 2) / 2 + (cuisine === "Italian" ? 4 : 0) }));
+        pool.sort(() => r() - 0.5).slice(0, take).forEach((name) => menu.push({ name, section, price: Math.max(4, Math.round(((8 + r() * 12) * pm + (cuisine === "Italian" ? 5 : 0)) * 2) / 2) }));
       }
-      const a = r() * 6.283, d = Math.sqrt(r()) * 0.052;
-      const lat = CENTER.lat + Math.sin(a) * d * 0.85, lng = CENTER.lng + Math.cos(a) * d * 1.1;
+      let lat = 0, lng = 0;
+      do { // rejection sampling keeps invented places on land: not in the bay, the ocean or Mission Bay
+        const a = r() * 6.283, d = Math.sqrt(r());
+        lat = CENTER.lat + Math.sin(a) * d * 0.085; lng = CENTER.lng + Math.cos(a) * d * 0.115;
+      } while ((lat < 32.714 && lng < -117.143) || lng < -117.236 || (lat > 32.755 && lng < -117.20) || lat < 32.665);
       const priceAvg = menu.reduce((s, m) => s + m.price, 0) / menu.length;
       out.push({
         id: `s${n++}`, name: `${FIRST[cuisine][Math.floor(r() * FIRST[cuisine].length)]} ${LAST[cuisine][Math.floor(r() * LAST[cuisine].length)]}`,
@@ -86,6 +90,8 @@ export function samplePlaces(): SamplePlace[] {
       });
     }
   }
+  const seen = new Map<string, number>();
+  for (const pl of out) { const k = pl.name; const n = (seen.get(k) ?? 0) + 1; seen.set(k, n); if (n > 1) pl.name = `${k} ${pl.hood}`; }
   return out;
 }
 
@@ -103,6 +109,7 @@ const DISHES: { word: string; re: RegExp; label: string }[] = [
   { word: "curry", re: /\bcurry|curries\b/i, label: "curry" },
   { word: "noodle", re: /\b(noodles?|pad thai|chow mein|ramen|pho)\b/i, label: "noodles" },
 ];
+export const dishMatches = (name: string, section: string, word: string) => { const d = DISHES.find((x) => x.word === word); return !!d && (d.re.test(name) || d.re.test(section)); };
 export type Parsed = { cuisine: string | null; cuisineLabel: string | null; dish: string | null; dishLabel: string | null; spicy: boolean; band: string | null };
 export function parseCraving(q: string): Parsed {
   const s = q.toLowerCase();
@@ -121,6 +128,25 @@ export function dishCentral(p: SamplePlace, word: string): { ok: boolean; best: 
   return { ok, best: hit.sort((a, b) => b.price - a.price)[0] ?? null };
 }
 
+/** What the craving costs here: the average price of the dishes that matched it (or of the whole menu). */
+export function cravingPrice(p: SamplePlace, word: string | null): number {
+  const d = word ? DISHES.find((x) => x.word === word) : null;
+  const items = d ? p.menu.filter((m) => d.re.test(m.name) || d.re.test(m.section)) : p.menu;
+  const use = items.length ? items : p.menu;
+  return use.reduce((s, m) => s + m.price, 0) / use.length;
+}
+export const PRICE_BANDS = [
+  { value: "1", label: "$1-10", test: (x: number) => x < 10 },
+  { value: "2", label: "$10-20", test: (x: number) => x >= 10 && x < 20 },
+  { value: "3", label: "$20+", test: (x: number) => x >= 20 },
+];
+export const DISTANCE_STOPS = [
+  { value: "1", label: "Near me", miles: 1 },
+  { value: "3", label: "2-3 mi", miles: 3 },
+  { value: "5", label: "3-5 mi", miles: 5 },
+  { value: "99", label: "5+ mi", miles: 99 },
+];
+
 export type Question = { id: "distance" | "price" | "cuisine"; ask: string; options: { label: string; value: string; count: number }[] };
 export const pickQuestion = (left: SamplePlace[], asked: string[], parsed: Parsed): Question | null => {
   if (!parsed.cuisine && !parsed.dish && !asked.includes("cuisine")) {
@@ -130,12 +156,13 @@ export const pickQuestion = (left: SamplePlace[], asked: string[], parsed: Parse
     return { id: "cuisine", ask: "What kind of food are you feeling?", options: [...by.entries()].sort((a, b) => b[1] - a[1]).slice(0, 4).map(([g, c]) => ({ label: names[g] ?? g, value: g, count: c })) };
   }
   if (!asked.includes("distance")) {
-    const opts = [1, 2, 3].map((m) => ({ label: `${m} mi`, value: String(m), count: left.filter((p) => p.mi <= m).length })).filter((o) => o.count > 0 && o.count < left.length);
+    // "Near me" is about a mile, then up to 3, up to 5, and anywhere. Each shows how many places that leaves.
+    const opts = DISTANCE_STOPS.map((d) => ({ label: d.label, value: d.value, count: left.filter((p) => p.mi <= d.miles).length })).filter((o) => o.count > 0);
     if (opts.length >= 2) return { id: "distance", ask: "How far will you go?", options: opts };
   }
   if (!asked.includes("price")) {
-    const opts = (["$", "$$", "$$$"] as const).map((b) => ({ label: b, value: b, count: left.filter((p) => p.band === b).length })).filter((o) => o.count > 0 && o.count < left.length);
-    if (opts.length >= 2) return { id: "price", ask: "What are you spending?", options: opts };
+    const opts = PRICE_BANDS.map((b) => ({ label: b.label, value: b.value, count: left.filter((p) => b.test(cravingPrice(p, parsed.dish))).length })).filter((o) => o.count > 0);
+    if (opts.length >= 2) return { id: "price", ask: parsed.dishLabel ? `What do you want to spend on ${parsed.dishLabel}?` : "What do you want to spend?", options: opts };
   }
   return null;
 };
