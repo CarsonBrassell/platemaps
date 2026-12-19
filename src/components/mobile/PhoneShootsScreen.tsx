@@ -39,7 +39,7 @@ const CHIP_OFF = "bg-pm-grey-tint text-zinc-700";
 function threadText(item: ShootThreadItem): string {
   if (item.kind === "reply") return item.body;
   if (item.kind === "booked") return `${item.title} is booked${item.detail ? `: ${item.detail}` : "."}`;
-  if (item.kind === "reopened") return `${item.title} needs a new time. When are you free?`;
+  if (item.kind === "reopened") return `${item.title} needs a new time. You'll get a notification when it's set.`;
   return `${item.title} is off.`;
 }
 
@@ -87,13 +87,13 @@ export function PhoneShootsScreen({ initial, meId }: { initial: ShootBoard; meId
           Shoots
         </h1>
         <p className="mb-4 text-[13px] leading-snug text-zinc-500">
-          Say when you&apos;re free in your own words. Calvin books a time that works for everyone, and you&apos;ll get a notification.
+          Tell us your usual week, like classes and work, and anything that changes. Calvin plans the week from it. On a shoot day you&apos;ll get a check-in to confirm.
         </p>
 
         <PhoneSectionLabel>Your messages</PhoneSectionLabel>
         <div className="mb-3 flex flex-col gap-2 rounded-[16px] bg-[#F7F4EC] p-2.5" aria-live="polite">
           {board.me.thread.length === 0 ? (
-            <p className="px-1 py-2 text-[13px] text-pm-grey-text">Nothing yet. Tell us when you&apos;re free this week.</p>
+            <p className="px-1 py-2 text-[13px] text-pm-grey-text">Nothing yet. Tell us your usual week.</p>
           ) : (
             board.me.thread.map((item, i) => {
               const mine = item.kind === "reply";
@@ -120,7 +120,7 @@ export function PhoneShootsScreen({ initial, meId }: { initial: ShootBoard; meId
         )}
         <div className="flex items-end gap-2">
           <label className="sr-only" htmlFor="shoot-reply">
-            When you&apos;re free
+            Your schedule
           </label>
           <textarea
             id="shoot-reply"
@@ -128,7 +128,7 @@ export function PhoneShootsScreen({ initial, meId }: { initial: ShootBoard; meId
             value={text}
             maxLength={MAX_SHOOT_REPLY}
             onChange={(e) => setText(e.target.value)}
-            placeholder="Sat after 2, Sun morning…"
+            placeholder="Free MWF after 2, most weekends…"
             className={`max-h-32 min-h-11 flex-1 resize-none rounded-[22px] bg-[#F7F4EC] px-4 py-2.5 text-[15px] text-zinc-900 placeholder:text-zinc-500 ${FOCUS}`}
           />
           <button

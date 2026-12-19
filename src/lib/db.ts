@@ -64,7 +64,7 @@ import {
   type TasteOp,
 } from "@/lib/taste";
 import type { FeedCursor } from "@/lib/feedCursor";
-import { laToday } from "@/lib/shootSlots";
+import { formatTimeRange, laToday } from "@/lib/shootSlots";
 
 /**
  * Whether restaurant covers from other sites are shown at all.
@@ -7237,7 +7237,8 @@ export type ShootBoard = {
 /** What the in-app check-in needs to decide whether to take over the screen. */
 export type ShootCheckin = {
   due: boolean;
-  shoots: { title: string; dueDate: string | null; lengthMin: number; crew: string[] }[];
+  /** Only shoots booked for today: the check-in confirms the day, it never asks about the week. */
+  shoots: { title: string; time: string; lengthMin: number; crew: string[] }[];
 };
 
 export async function isTeamMember(userId: string): Promise<boolean> {
@@ -7246,14 +7247,17 @@ export async function isTeamMember(userId: string): Promise<boolean> {
 }
 
 /**
- * Whether this person owes an answer today: on the team, on at least one open
- * shoot, and has not replied since midnight in Los Angeles. Anyone else gets
- * `due: false` and nothing about any shoot.
+ * Whether this person owes a day-of confirmation: on the team, on a shoot
+ * booked for today (Los Angeles), and has not replied since midnight there.
+ * Calvin's call (2026-12-19): the week is planned from everyone's general
+ * schedules, so nobody is asked "when are you free this week" any more; the
+ * check-in only confirms today's shoot and takes changes for today. Anyone
+ * else gets `due: false` and nothing about any shoot.
  */
 export async function getShootCheckin(userId: string, now: Date = new Date()): Promise<ShootCheckin> {
   const today = laToday(now);
   const rows = await sql`
-    SELECT s.id, s.title, to_char(s.due_date, 'YYYY-MM-DD') AS due_date, s.length_min,
+    SELECT s.id, s.title, s.booked_start, s.booked_end, s.length_min,
            (SELECT coalesce(array_agg(u2.name ORDER BY lower(u2.name)), '{}')
               FROM shoot_people sp2 JOIN users u2 ON u2.id = sp2.user_id AND u2.is_team
              WHERE sp2.shoot_id = s.id AND u2.id <> ${userId}) AS crew,
@@ -7261,17 +7265,18 @@ export async function getShootCheckin(userId: string, now: Date = new Date()): P
             AND (c.answered_at AT TIME ZONE 'America/Los_Angeles')::date = ${today}::date) AS answered_today
       FROM users u
       JOIN shoot_people sp ON sp.user_id = u.id
-      JOIN shoots s ON s.id = sp.shoot_id AND s.status = 'open'
+      JOIN shoots s ON s.id = sp.shoot_id AND s.status = 'booked'
+       AND (s.booked_start AT TIME ZONE 'America/Los_Angeles')::date = ${today}::date
       LEFT JOIN team_checkins c ON c.user_id = u.id
      WHERE u.id = ${userId} AND u.is_team
-     ORDER BY s.due_date NULLS LAST, s.created_at
+     ORDER BY s.booked_start
   `;
   if (rows.length === 0) return { due: false, shoots: [] };
   return {
     due: rows[0].answered_today !== true,
     shoots: rows.map((r) => ({
       title: r.title as string,
-      dueDate: (r.due_date as string | null) ?? null,
+      time: formatTimeRange(new Date(r.booked_start as string), new Date(r.booked_end as string)),
       lengthMin: Number(r.length_min),
       crew: r.crew as string[],
     })),
@@ -7391,22 +7396,25 @@ export async function createShoot(input: {
 }
 
 /**
- * Team members on at least one open shoot, with what the cron needs to decide
- * whether to ask or remind them today. Shoot titles come along for the words.
+ * Team members on a shoot booked for today (Los Angeles), with what the cron
+ * needs to decide whether to ask them to confirm or remind them. Shoot titles
+ * and the first start time come along for the words.
  */
 export async function getTeamToAsk(now: Date = new Date()): Promise<
-  { userId: string; titles: string[]; answeredToday: boolean; askedToday: boolean; remindedToday: boolean }[]
+  { userId: string; titles: string[]; firstStart: string; answeredToday: boolean; askedToday: boolean; remindedToday: boolean }[]
 > {
   const today = laToday(now);
   const rows = await sql`
     SELECT u.id,
-           array_agg(s.title ORDER BY s.due_date NULLS LAST, s.created_at) AS titles,
+           array_agg(s.title ORDER BY s.booked_start) AS titles,
+           min(s.booked_start) AS first_start,
            bool_or(c.answered_at IS NOT NULL AND (c.answered_at AT TIME ZONE 'America/Los_Angeles')::date = ${today}::date) AS answered_today,
            bool_or(c.asked_at IS NOT NULL AND (c.asked_at AT TIME ZONE 'America/Los_Angeles')::date = ${today}::date) AS asked_today,
            bool_or(c.reminded_at IS NOT NULL AND (c.reminded_at AT TIME ZONE 'America/Los_Angeles')::date = ${today}::date) AS reminded_today
       FROM users u
       JOIN shoot_people sp ON sp.user_id = u.id
-      JOIN shoots s ON s.id = sp.shoot_id AND s.status = 'open'
+      JOIN shoots s ON s.id = sp.shoot_id AND s.status = 'booked'
+       AND (s.booked_start AT TIME ZONE 'America/Los_Angeles')::date = ${today}::date
       LEFT JOIN team_checkins c ON c.user_id = u.id
      WHERE u.is_team
      GROUP BY u.id
@@ -7414,6 +7422,7 @@ export async function getTeamToAsk(now: Date = new Date()): Promise<
   return rows.map((r) => ({
     userId: r.id as string,
     titles: r.titles as string[],
+    firstStart: new Date(r.first_start as string).toISOString(),
     answeredToday: r.answered_today === true,
     askedToday: r.asked_today === true,
     remindedToday: r.reminded_today === true,
@@ -7442,11 +7451,15 @@ export async function markTeamPushed(userId: string, kind: "asked" | "reminded")
 export async function claimPendingShootPushes(): Promise<
   { kind: string; title: string; detail: string | null; userIds: string[] }[]
 > {
+  // Every pending push is claimed, but only today's are returned: a change
+  // queued on an earlier day is stale news, and Calvin's rule (2026-12-19) is
+  // that nobody is messaged except about a shoot on that day.
+  const today = laToday();
   const rows = await sql`
     WITH claimed AS (
       UPDATE shoot_events SET push_pending = false
        WHERE push_pending
-       RETURNING id, shoot_id, kind, detail
+       RETURNING id, shoot_id, kind, detail, created_at
     )
     SELECT c.id, c.kind, c.detail, s.title,
            coalesce(array_agg(u.id) FILTER (WHERE u.id IS NOT NULL), '{}') AS user_ids
@@ -7454,6 +7467,7 @@ export async function claimPendingShootPushes(): Promise<
       JOIN shoots s ON s.id = c.shoot_id
       LEFT JOIN shoot_people sp ON sp.shoot_id = c.shoot_id
       LEFT JOIN users u ON u.id = sp.user_id AND u.is_team
+     WHERE (c.created_at AT TIME ZONE 'America/Los_Angeles')::date = ${today}::date
      GROUP BY c.id, c.kind, c.detail, s.title
      ORDER BY c.id
   `;
