@@ -29,9 +29,19 @@ export function Search({ value, onChange, placeholder = "Search restaurants, dis
   );
 }
 
+const redeemKey = (d: Deal) => {
+  const day = new Date().toLocaleDateString("en-CA", { timeZone: "America/Los_Angeles" });
+  return `pm-deal-redeemed:${d.id ?? d.name}:${day}`;
+};
+/** When this deal was redeemed on this device today, as an ISO time, or null. Device-only, no server write. */
+function readRedeemed(d: Deal): string | null {
+  try { return localStorage.getItem(redeemKey(d)); } catch { return null; }
+}
+
 /** Popup for one deal: the screen a customer shows the cashier. The clock runs live so a screenshot cannot pass for it. */
-function DealPopup({ deal, onClose }: { deal: Deal; onClose: () => void }) {
+function DealPopup({ deal, onClose, onRedeemed }: { deal: Deal; onClose: () => void; onRedeemed: () => void }) {
   const [now, setNow] = useState<Date | null>(null);
+  const [redeemedAt, setRedeemedAt] = useState<string | null>(() => readRedeemed(deal));
   const [copied, setCopied] = useState(false);
   const closeRef = useRef<HTMLButtonElement>(null);
   const code = deal.code || DEFAULT_CODE;
@@ -49,6 +59,12 @@ function DealPopup({ deal, onClose }: { deal: Deal; onClose: () => void }) {
     window.addEventListener("keydown", onKey);
     return () => { document.body.style.overflow = prev; window.removeEventListener("keydown", onKey); };
   }, [onClose]);
+  function redeem() {
+    const at = new Date().toISOString();
+    try { localStorage.setItem(redeemKey(deal), at); } catch { /* still shows redeemed for this open */ }
+    setRedeemedAt(at);
+    onRedeemed();
+  }
   async function copy() {
     try { await navigator.clipboard.writeText(code); setCopied(true); setTimeout(() => setCopied(false), 1500); } catch { /* copy is a convenience */ }
   }
@@ -56,8 +72,12 @@ function DealPopup({ deal, onClose }: { deal: Deal; onClose: () => void }) {
     <div className="fixed inset-0 z-[80] flex items-center justify-center bg-black/50 px-4" onClick={onClose}>
       <div role="dialog" aria-modal="true" aria-label={`${deal.name} discount`} onClick={(e) => e.stopPropagation()} className="w-full max-w-sm rounded-2xl bg-white p-5">
         <div className="flex items-center gap-2">
-          <span aria-hidden className="h-2.5 w-2.5 rounded-full bg-[#2fb344]" />
-          <span className="mono-label text-[11px] text-zinc-500">Active now</span>
+          {redeemedAt ? (
+            <svg aria-hidden viewBox="0 0 16 16" className="h-4 w-4 text-[#2fb344]"><path d="M3 8.5l3.2 3.2L13 4.8" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" /></svg>
+          ) : (
+            <span aria-hidden className="h-2.5 w-2.5 rounded-full bg-[#2fb344]" />
+          )}
+          <span className="mono-label text-[11px] text-zinc-500">{redeemedAt ? "Redeemed" : "Active now"}</span>
         </div>
         <h4 className="mt-2 font-display text-xl font-semibold text-zinc-900">{deal.name}</h4>
         <p className="mt-1 text-base text-zinc-900">{deal.offer}</p>
@@ -70,7 +90,16 @@ function DealPopup({ deal, onClose }: { deal: Deal; onClose: () => void }) {
           {now ? `${now.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric", year: "numeric", timeZone: "America/Los_Angeles" })} · ${now.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit", second: "2-digit", timeZone: "America/Los_Angeles" })}` : "\u00a0"}
         </p>
         <div className="mt-4 flex flex-col gap-2">
-          {deal.id && <Link href={`/m/restaurant/${deal.id}`} className="flex min-h-12 items-center justify-center rounded-full bg-pm-orange text-sm font-semibold text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pm-orange">View menu</Link>}
+          {redeemedAt ? (
+            <div role="status" className="flex min-h-14 items-center justify-center gap-3 rounded-full bg-[#2fb344]/10 px-4 py-2">
+              <span aria-hidden className="flex h-10 w-10 items-center justify-center rounded-full bg-[#2fb344]">
+                <svg viewBox="0 0 16 16" className="h-6 w-6 text-white"><path d="M3 8.5l3.2 3.2L13 4.8" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" /></svg>
+              </span>
+              <span className="text-base font-semibold text-zinc-900">Redeemed<span className="mono-label ml-2 text-[12px] font-normal text-zinc-500">{new Date(redeemedAt).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit", timeZone: "America/Los_Angeles" })}</span></span>
+            </div>
+          ) : (
+            <button type="button" onClick={redeem} className="min-h-14 rounded-full bg-pm-orange text-base font-semibold text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pm-orange">Redeem</button>
+          )}
           <button ref={closeRef} type="button" onClick={onClose} className="min-h-12 rounded-full bg-[#EFE9DA] text-sm font-semibold text-zinc-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pm-orange">Close</button>
         </div>
       </div>
@@ -82,6 +111,7 @@ function DealPopup({ deal, onClose }: { deal: Deal; onClose: () => void }) {
 export function CodesPage({ onBack, overlay = false }: { onBack: () => void; overlay?: boolean }) {
   const [q, setQ] = useState("");
   const [open, setOpen] = useState<Deal | null>(null);
+  const [, bump] = useState(0);
   const shown = DEALS.filter((d) => d.name.toLowerCase().includes(q.trim().toLowerCase()));
   return (
     <div className={`${overlay ? "fixed" : "absolute"} inset-0 z-[60] overflow-y-auto bg-[#F7F4EC] px-3 pb-6 pt-[calc(4.25rem+env(safe-area-inset-top))]`}>
@@ -102,13 +132,17 @@ export function CodesPage({ onBack, overlay = false }: { onBack: () => void; ove
                   <span className="block font-display text-base font-semibold text-zinc-900">{d.name}</span>
                   <span className="mono-label block text-[11px] text-pm-grey-text">{d.offer || DEFAULT_OFFER}</span>
                 </span>
-                <span aria-hidden className="mt-1 text-pm-orange-text">→</span>
+                {readRedeemed(d) ? (
+                  <svg aria-label="Redeemed" role="img" viewBox="0 0 16 16" className="mt-1 h-5 w-5 shrink-0 text-[#2fb344]"><path d="M3 8.5l3.2 3.2L13 4.8" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" /></svg>
+                ) : (
+                  <span aria-hidden className="mt-1 text-pm-orange-text">→</span>
+                )}
               </button>
             </li>
           ))}
         </ul>
       )}
-      {open && <DealPopup deal={open} onClose={() => setOpen(null)} />}
+      {open && <DealPopup deal={open} onClose={() => setOpen(null)} onRedeemed={() => bump((n) => n + 1)} />}
     </div>
   );
 }
