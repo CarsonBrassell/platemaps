@@ -236,7 +236,7 @@ export function PlatelyAsk() {
     const m = ctl.current?.map(); if (!m) return;
     const pts = [...aliveRef.current.map((p) => ({ lng: p.lng, lat: p.lat })), { lng: CENTER.lng, lat: CENTER.lat }, ...extra];
     const b: [[number, number], [number, number]] = [[Math.min(...pts.map((p) => p.lng)), Math.min(...pts.map((p) => p.lat))], [Math.max(...pts.map((p) => p.lng)), Math.max(...pts.map((p) => p.lat))]];
-    const cam = m.cameraForBounds(b, { padding: { top: 90, bottom: 60, left: 40, right: 40 }, maxZoom: 14 });
+    const cam = m.cameraForBounds(b, { padding: { top: 100, bottom: cardPad(false), left: 40, right: 40 }, maxZoom: 14 });
     if (cam && cam.center) m.easeTo({ center: cam.center as [number, number], zoom: cam.zoom, duration: ms, easing: easeIO });
   };
 
@@ -332,7 +332,7 @@ export function PlatelyAsk() {
     setPhase("done"); await sleep(120);
     const m = ctl.current?.map();
     if (m && final.length) {
-      const pad = { top: 100, bottom: 95, left: 55, right: 55 };
+      const pad = { top: 110, bottom: cardPad(true), left: 55, right: 55 };
       const b: [[number, number], [number, number]] = [[Math.min(...final.map((p) => p.lng), CENTER.lng), Math.min(...final.map((p) => p.lat), CENTER.lat)], [Math.max(...final.map((p) => p.lng), CENTER.lng), Math.max(...final.map((p) => p.lat), CENTER.lat)]];
       finalBounds.current = b; m.resize();
       const cam = m.cameraForBounds(b, { padding: pad, maxZoom: 14 });
@@ -352,15 +352,15 @@ export function PlatelyAsk() {
     fx.current.focus = p ? { lng: p.lng, lat: p.lat } : null;
     const m = ctl.current?.map(); if (!m) return;
     if (p) m.easeTo({ center: [p.lng, p.lat], zoom: Math.max(m.getZoom(), 13), duration: 450, easing: easeIO });
-    else if (finalBounds.current) { const cam = m.cameraForBounds(finalBounds.current, { padding: { top: 100, bottom: 95, left: 55, right: 55 }, maxZoom: 14 }); if (cam?.center) m.easeTo({ center: cam.center as [number, number], zoom: cam.zoom, duration: 500, easing: easeIO }); }
+    else if (finalBounds.current) { const cam = m.cameraForBounds(finalBounds.current, { padding: { top: 110, bottom: cardPad(true), left: 55, right: 55 }, maxZoom: 14 }); if (cam?.center) m.easeTo({ center: cam.center as [number, number], zoom: cam.zoom, duration: 500, easing: easeIO }); }
   };
 
   return (
     <CtlCtx.Provider value={ctxValue}>
       <style>{`@keyframes plIn{from{opacity:0;transform:translateY(10px) scale(.97)}}@keyframes plUp{from{transform:translateY(100%)}}@keyframes plPulse{0%,100%{opacity:1}50%{opacity:.35}}`}</style>
       <div className="fixed inset-0 z-[70] flex flex-col" style={{ background: "#F7F4EC" }}>
-        {/* The real map */}
-        <div className="relative min-h-0 overflow-hidden bg-[#191c22]" style={{ flex: phase === "done" ? "0 0 44%" : "1 1 0%", transition: "flex-basis .8s cubic-bezier(.3,.8,.3,1)" }}>
+        {/* The real map, full-bleed behind everything */}
+        <div className="absolute inset-0 overflow-hidden bg-[#191c22]">
           <div className="h-full [&>div]:h-full [&_.map-fun-tiles]:h-full [&_.map-fun-tiles]:rounded-none [&_.maplibregl-ctrl]:hidden" aria-hidden="true">
             <RestaurantMap restaurants={alive.map(toMap)} commentsByRestaurant={{}} mode="discover" searchField={Field} openingView={frame} />
           </div>
@@ -370,73 +370,74 @@ export function PlatelyAsk() {
             <div className="font-mono text-4xl leading-none tabular-nums">{count}</div>
             <div className="mono-label mt-1 text-[10px] text-[#f3b894]">{phase === "done" ? "exact matches" : "places left"}</div>
           </div>
-          <div className="pointer-events-none absolute bottom-3 left-3 flex items-center gap-2 rounded-full bg-[#191c22]/85 px-3 py-1.5">
+          <div className="pointer-events-none absolute left-3 top-[84px] flex flex-col items-start">
+          <div className="pointer-events-none flex w-fit max-w-[calc(100vw-84px)] items-center gap-2 rounded-full bg-[#191c22]/85 px-3 py-1.5">
             <span className="h-2 w-2 rounded-full bg-pm-orange" style={{ boxShadow: "0 0 8px #E8591A", animation: phase === "working" ? "plPulse .9s infinite" : undefined }} />
-            <span className="mono-label text-[10px] text-[#f3d9c8]">{status}</span>
+            <span className="mono-label truncate text-[10px] text-[#f3d9c8]">{status}</span>
           </div>
-          <button type="button" onClick={reset} aria-label="Start over" className="absolute right-3 top-3 flex h-11 w-11 items-center justify-center rounded-full bg-white/15 text-lg text-white">×</button>
-          {chips.length > 0 && (
-            <div className="pointer-events-none absolute right-3 top-16 flex flex-col items-end gap-1.5">
+            {chips.length > 0 && (
+            <div className="mt-1.5 flex flex-wrap gap-1.5">
               {chips.map((c, i) => <span key={c} className="mono-label rounded-full bg-white px-3 py-1 text-[10px] text-pm-orange-text" style={{ animation: `plIn .45s ${i * 0.15}s both` }}>{c}</span>)}
             </div>
-          )}
+            )}
+          </div>
+          <button type="button" onClick={reset} aria-label="Start over" className="absolute right-3 top-3 flex h-11 w-11 items-center justify-center rounded-full bg-white/15 text-lg text-white">×</button>
         </div>
 
-        {/* Plately and the chat */}
-        <div className="relative shrink-0" style={{ height: phase === "done" ? "56%" : 372, transition: "height .8s cubic-bezier(.3,.8,.3,1)" }}>
+        {/* Floating card, Plately perched on its edge */}
+        <div className="absolute inset-x-2.5 bottom-3 flex flex-col rounded-[28px] bg-white shadow-[0_10px_40px_rgba(0,0,0,.35)]" style={{ height: phase === "done" ? "52%" : 300, transition: "height .8s cubic-bezier(.3,.8,.3,1)" }}>
+          <PlatelyChar mood={mood} className={`pointer-events-none absolute right-5 ${phase === "done" ? "-top-[112px] h-[126px] w-[112px]" : "-top-[150px] h-[168px] w-[150px]"}`} />
           {phase !== "done" ? (
-            <>
-              {asked && <div className="absolute right-4 top-3 max-w-[70%] rounded-2xl rounded-br-sm px-4 py-2 text-sm text-white" style={{ background: "#E8591A", animation: "plIn .35s both" }}>{asked}</div>}
-              <PlatelyChar mood={mood} className="absolute bottom-[78px] left-0 h-[196px] w-[180px]" />
-              <div key={line} className="absolute left-[150px] right-4 top-[60px] rounded-2xl rounded-bl-sm bg-white px-4 py-3 font-display text-base font-semibold leading-tight text-zinc-900" style={{ animation: "plIn .4s both" }}>{line}</div>
+            <div className="flex min-h-0 flex-1 flex-col px-3.5 pb-3.5 pt-4">
+              <div className="min-h-[44px]">
+                {asked && <div className="ml-auto w-fit max-w-[80%] rounded-2xl rounded-br-sm px-4 py-2 text-sm text-white" style={{ background: "#E8591A", animation: "plIn .35s both" }}>{asked}</div>}
+              </div>
+              <div key={line} className="mt-2 w-fit max-w-[92%] rounded-2xl rounded-bl-sm bg-[#F7F4EC] px-4 py-3 font-display text-base font-semibold leading-tight text-zinc-900" style={{ animation: "plIn .4s both" }}>{line}</div>
               {phase === "asking" && q && (
-                <div className="absolute left-[150px] right-3 top-[128px] grid grid-cols-2 gap-2">
+                <div className="mt-2.5 grid grid-cols-2 gap-2">
                   {q.options.map((o, i) => (
                     <button key={o.value} type="button" onClick={() => { setPick(o.value); setTimeout(() => answer.current?.(o.value), 280); }}
-                      className={`mono-label min-h-11 whitespace-nowrap rounded-full px-3 text-[11px] transition-all duration-200 ${pick === o.value ? "scale-105 text-white" : "bg-white text-zinc-900"}`}
+                      className={`mono-label min-h-11 whitespace-nowrap rounded-full px-3 text-[11px] transition-all duration-200 ${pick === o.value ? "scale-105 text-white" : "bg-[#F7F4EC] text-zinc-900"}`}
                       style={{ animation: `plIn .35s ${i * 0.07}s both`, ...(pick === o.value ? { background: "#E8591A" } : {}) }}>
                       {o.label} <span className={pick === o.value ? "text-white/80" : "text-pm-orange-text"}>· {o.count}</span>
                     </button>
                   ))}
                 </div>
               )}
-              <div className="absolute inset-x-3 bottom-4">
+              <div className="mt-auto">
                 {phase === "idle" && (
                   <div className="mb-2 flex gap-2 overflow-x-auto">
-                    {["pasta, italian", "tacos near me", "ramen"].map((s) => <button key={s} type="button" onClick={() => setText(s)} className="mono-label min-h-9 shrink-0 rounded-full bg-white px-3 text-[10px] text-pm-orange-text">{s}</button>)}
+                    {["pasta, italian", "tacos near me", "ramen"].map((s) => <button key={s} type="button" onClick={() => setText(s)} className="mono-label min-h-9 shrink-0 rounded-full bg-[#F7F4EC] px-3 text-[10px] text-pm-orange-text">{s}</button>)}
                   </div>
                 )}
-                <div className="flex h-[52px] items-center rounded-full bg-white pl-5 pr-1.5">
+                <div className="flex h-[52px] items-center rounded-full bg-[#F7F4EC] pl-5 pr-1.5">
                   <input value={text} onChange={(e) => setText(e.target.value)} onKeyDown={(e) => e.key === "Enter" && send()} disabled={phase !== "idle"}
                     placeholder={phase === "idle" ? "Type what you're craving…" : "Plately is on it…"} className="min-w-0 flex-1 bg-transparent text-base text-zinc-900 outline-none placeholder:text-zinc-500" autoComplete="off" />
                   <button type="button" onClick={send} className="min-h-11 rounded-full px-5 text-sm font-semibold text-white" style={{ background: "#E8591A", opacity: phase === "idle" && text.trim() ? 1 : 0.45 }}>Send</button>
                 </div>
               </div>
-            </>
+            </div>
           ) : (
-            <div className="flex h-full flex-col px-3 pt-2">
-              <div className="flex items-center gap-1">
-                <PlatelyChar mood={mood} className="h-[84px] w-[78px] shrink-0" />
-                <div className="rounded-2xl rounded-bl-sm bg-white px-3 py-2 font-display text-sm font-semibold text-zinc-900" style={{ animation: "plIn .4s both" }}>{line}</div>
-              </div>
-              <ul className="mt-1 flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto pb-3" onMouseLeave={() => focusOn(null)}>
+            <div className="flex h-full flex-col px-3.5 pb-3 pt-3.5">
+              <div className="w-fit max-w-[62%] rounded-2xl rounded-bl-sm bg-[#F7F4EC] px-3 py-2 font-display text-sm font-semibold text-zinc-900" style={{ animation: "plIn .4s both" }}>{line}</div>
+              <ul className="mt-2 flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto" onMouseLeave={() => focusOn(null)}>
                 {winners.map(({ p, dish, price, via }, i) => (
                   <li key={p.id} style={{ animation: `plIn .5s ${1.2 + i * 0.12}s both` }}>
                     <button type="button" onClick={() => setMenuOf({ p, dish, price, via })}
                       onMouseEnter={() => focusOn(p)} onFocus={() => focusOn(p)} onBlur={() => focusOn(null)} onTouchStart={() => focusOn(p)}
-                      className="flex w-full items-center gap-3 rounded-2xl bg-white px-3 py-2.5 text-left transition-colors hover:bg-[#d9ffd0] focus-visible:bg-[#d9ffd0] focus-visible:outline-2 focus-visible:outline-pm-orange">
+                      className="flex w-full items-center gap-3 rounded-2xl bg-[#F7F4EC] px-3 py-2.5 text-left transition-colors hover:bg-[#d9ffd0] focus-visible:bg-[#d9ffd0] focus-visible:outline-2 focus-visible:outline-pm-orange">
                       <span className="mono-label flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[11px] text-white" style={{ background: "#E8591A" }}>{i + 1}</span>
                       <span className="min-w-0 flex-1">
                         <span className="block truncate font-display text-base font-semibold text-zinc-900">{p.name}</span>
-                        <span className="block truncate text-xs text-zinc-500">{dish}{price ? ` · $${price.toFixed(0)}` : ""} · {p.cuisine} · {p.hood}{via === "name" ? " · named for it" : ""}</span>
+                        <span className="block truncate text-xs text-pm-grey-text">{dish}{price ? ` · $${price.toFixed(0)}` : ""} · {p.cuisine} · {p.hood}{via === "name" ? " · named for it" : ""}</span>
                       </span>
-                      <span className="mono-label shrink-0 text-right text-[10px] text-pm-orange-text">{p.plate != null ? `${p.plate}% · ` : ""}{p.mi.toFixed(1)} mi<br /><span className="text-zinc-500">Menu →</span></span>
+                      <span className="mono-label shrink-0 text-right text-[10px] text-pm-orange-text">{p.plate != null ? `${p.plate}% · ` : ""}{p.mi.toFixed(1)} mi<br /><span className="text-pm-grey-text">Menu →</span></span>
                     </button>
                   </li>
                 ))}
                 {winners.length === 0 && <li className="text-sm text-pm-grey-text">Nothing matched exactly. Nothing approximate is shown.</li>}
               </ul>
-              <button type="button" onClick={reset} className="mono-label mb-3 min-h-11 self-center rounded-full bg-zinc-900 px-5 text-[11px] text-white">Ask again</button>
+              <button type="button" onClick={reset} className="mono-label mt-2 min-h-11 self-center rounded-full bg-zinc-900 px-5 text-[11px] text-white">Ask again</button>
             </div>
           )}
         </div>
@@ -475,6 +476,12 @@ export function PlatelyAsk() {
       </div>
     </CtlCtx.Provider>
   );
+}
+
+/** Bottom camera padding so the map frames what is visible above the floating card. */
+function cardPad(done: boolean) {
+  const h = typeof window === "undefined" ? 780 : window.innerHeight;
+  return (done ? Math.round(h * 0.52) : 300) + 30;
 }
 
 /** Inverse-ish easing so a sweep that is linear in space reads as a steady motion in time. */
