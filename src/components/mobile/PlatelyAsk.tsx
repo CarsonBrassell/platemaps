@@ -84,31 +84,6 @@ function FxCanvas({ fx, getMap }: { fx: RefObject<Fx>; getMap: () => MapLibreMap
         g.save(); g.fillStyle = cg; g.beginPath(); g.moveTo(c0.x, c0.y); g.arc(c0.x, c0.y, R, 0, 6.2832); g.fill();
         g.strokeStyle = "rgba(255,214,184,.55)"; g.lineWidth = 1.2; g.beginPath(); g.moveTo(c0.x, c0.y); g.lineTo(c0.x + Math.cos(a) * R, c0.y + Math.sin(a) * R); g.stroke(); g.restore();
       }
-      // Plately drives the map: glowing threads run from his hands to the scanner, and beads travel along them.
-      if (f.sweep) {
-        const pl = document.querySelector(".plately"); const cr = cv.getBoundingClientRect();
-        if (pl) {
-          const r = pl.getBoundingClientRect(); const sw = Math.sin(now / 230);
-          const hand = (vx: number, vy: number) => ({ x: r.left - cr.left + ((vx + 20) / 240) * r.width, y: r.top - cr.top + ((vy + 10) / 270) * r.height });
-          const hands = [hand(205 + sw * 6, 62 - sw * 10), hand(-5 - sw * 6, 62 + sw * 10)];
-          let tx = c0.x, ty = c0.y;
-          if (f.ring) {
-            const u0 = (now - f.ring.t0) / f.ring.ms; const rf = milesPx(f.ring.maxMi * ease(Math.min(1, u0)));
-            const dx = hands[0].x - c0.x, dy = hands[0].y - c0.y, dl = Math.hypot(dx, dy) || 1; tx = c0.x + (dx / dl) * rf; ty = c0.y + (dy / dl) * rf;
-          }
-          hands.forEach((h, i) => {
-            const cx = (h.x + tx) / 2 + (i ? -1 : 1) * sw * 26, cy = Math.min(h.y, ty) - 70 - sw * 12 * (i ? -1 : 1);
-            g.save(); g.strokeStyle = "rgba(255,170,110,.55)"; g.lineWidth = 1.6; g.setLineDash([2, 6]); g.lineDashOffset = -now / 40; g.shadowColor = "#ff9a5a"; g.shadowBlur = 8;
-            g.beginPath(); g.moveTo(h.x, h.y); g.quadraticCurveTo(cx, cy, tx, ty); g.stroke(); g.setLineDash([]);
-            for (let k = 0; k < 4; k++) {
-              const t = ((now / 800) + k / 4 + i * 0.12) % 1; const bx = (1 - t) * (1 - t) * h.x + 2 * (1 - t) * t * cx + t * t * tx, by = (1 - t) * (1 - t) * h.y + 2 * (1 - t) * t * cy + t * t * ty;
-              g.fillStyle = `rgba(255,236,214,${0.95 * Math.sin(t * 3.1416)})`; g.beginPath(); g.arc(bx, by, 2.8, 0, 6.2832); g.fill();
-            }
-            g.fillStyle = "rgba(255,200,150,.75)"; g.beginPath(); g.arc(h.x, h.y, 5 + sw * 1.2, 0, 6.2832); g.fill(); g.restore();
-          });
-          g.save(); g.strokeStyle = "rgba(255,236,214,.9)"; g.lineWidth = 1.8; g.beginPath(); g.arc(tx, ty, 6 + (now / 90) % 8, 0, 6.2832); g.globalAlpha = 0.6; g.stroke(); g.restore();
-        }
-      }
       // Distance circle.
       if (f.range) {
         const mi = f.range.from + (f.range.to - f.range.from) * easeIO((now - f.range.t0) / f.range.ms);
@@ -130,11 +105,6 @@ function FxCanvas({ fx, getMap }: { fx: RefObject<Fx>; getMap: () => MapLibreMap
           tail.addColorStop(0, "rgba(255,150,80,0)"); tail.addColorStop(1, `rgba(255,150,80,${0.22 * (1 - clamp01(u - 0.7) * 3)})`);
           g.fillStyle = tail; g.beginPath(); g.arc(c0.x, c0.y, r, 0, 6.2832); g.fill();
           g.fillStyle = "rgba(255,170,110,.07)"; g.beginPath(); g.arc(c0.x, c0.y, r, 0, 6.2832); g.fill();
-          for (const q of f.pts) { // places the scanner has already reached stay lit while it grows
-            const qp = pt(q.lng, q.lat); if (Math.hypot(qp.x - c0.x, qp.y - c0.y) > r) continue;
-            const hg = g.createRadialGradient(qp.x, qp.y, 0, qp.x, qp.y, 10); hg.addColorStop(0, "rgba(255,200,150,.42)"); hg.addColorStop(1, "rgba(255,150,80,0)");
-            g.fillStyle = hg; g.beginPath(); g.arc(qp.x, qp.y, 10, 0, 6.2832); g.fill();
-          }
           g.save(); g.strokeStyle = "rgba(255,226,204,.98)"; g.lineWidth = 2.6; g.shadowColor = "#ffb07a"; g.shadowBlur = 18; g.globalAlpha = 1 - clamp01(u - 0.8) * 4;
           g.beginPath(); g.arc(c0.x, c0.y, r, 0, 6.2832); g.stroke(); g.restore();
         }
@@ -147,34 +117,23 @@ function FxCanvas({ fx, getMap }: { fx: RefObject<Fx>; getMap: () => MapLibreMap
         g.fillStyle = gr; g.fillRect(0, y - 110, W, 110);
         g.save(); g.fillStyle = "rgba(255,226,204,.95)"; g.shadowColor = "#ffb07a"; g.shadowBlur = 16; g.fillRect(0, y - 1, W, 2); g.restore();
       }
-      // Places inside the scanner blink as it passes: two clear flashes and a ring, so you can see they are still in.
+      // Places inside the scanner blink and glow once as it passes, then go back to normal.
       for (const fl of f.flares) {
-        const u = (now - f.flareT0 - fl.at) / 1100;
+        const u = (now - f.flareT0 - fl.at) / 700;
         if (u < 0 || u > 1) continue;
-        const p = pt(fl.lng, fl.lat); const blink = Math.max(0, Math.sin(u * 6.2832 * 2)) * (1 - u * 0.4);
-        const r = 7 + ease(u) * 9;
+        const p = pt(fl.lng, fl.lat); const k = Math.sin(u * Math.PI);
         g.save();
-        g.strokeStyle = `rgba(255,236,214,${0.8 * (1 - u)})`; g.lineWidth = 1.6; g.beginPath(); g.arc(p.x, p.y, r, 0, 6.2832); g.stroke();
-        const gr = g.createRadialGradient(p.x, p.y, 0, p.x, p.y, 13); gr.addColorStop(0, `rgba(255,248,238,${0.95 * blink})`); gr.addColorStop(1, "rgba(255,150,80,0)");
-        g.fillStyle = gr; g.beginPath(); g.arc(p.x, p.y, 13, 0, 6.2832); g.fill();
-        g.fillStyle = `rgba(255,255,255,${blink})`; g.shadowColor = "#ffb07a"; g.shadowBlur = 12; g.beginPath(); g.arc(p.x, p.y, 3.4, 0, 6.2832); g.fill();
+        const gr = g.createRadialGradient(p.x, p.y, 0, p.x, p.y, 8 + 12 * k); gr.addColorStop(0, `rgba(255,236,210,${0.9 * k})`); gr.addColorStop(1, "rgba(255,150,80,0)");
+        g.fillStyle = gr; g.beginPath(); g.arc(p.x, p.y, 8 + 12 * k, 0, 6.2832); g.fill();
+        g.fillStyle = `rgba(255,255,255,${k})`; g.shadowColor = "#ffb07a"; g.shadowBlur = 14 * k; g.beginPath(); g.arc(p.x, p.y, 3.2, 0, 6.2832); g.fill();
         g.restore();
       }
-      // Places that fall outside the scanner dissolve: the dot brightens, shrinks and breaks into specks that drift off.
+      // Places outside the scanner just disappear: the dot shrinks and fades out.
       for (let i = f.ghosts.length - 1; i >= 0; i--) {
-        const gh = f.ghosts[i]; const u = (now - gh.t0) / 750;
+        const gh = f.ghosts[i]; const u = (now - gh.t0) / 320;
         if (u >= 1) { f.ghosts.splice(i, 1); continue; }
         const p = pt(gh.lng, gh.lat); const zr = 3 + clamp01((map.getZoom() - 9) / 6) * 4;
-        const core = u < 0.2 ? u / 0.2 : 1 - (u - 0.2) / 0.8;
-        g.save();
-        g.fillStyle = `rgba(255,240,224,${0.95 * core})`; g.shadowColor = "#ffb07a"; g.shadowBlur = 10 * core;
-        g.beginPath(); g.arc(p.x, p.y, zr * (0.6 + 0.9 * core), 0, 6.2832); g.fill(); g.shadowBlur = 0;
-        const seed = (gh.lng * 9301 + gh.lat * 49297) % 1;
-        for (let k = 0; k < 7; k++) {
-          const ang = (k / 7) * 6.2832 + seed * 6; const dist = ease(u) * (14 + ((k * 37 + Math.abs(seed) * 50) % 10));
-          g.fillStyle = `rgba(255,190,140,${0.9 * (1 - u)})`; g.beginPath(); g.arc(p.x + Math.cos(ang) * dist, p.y + Math.sin(ang) * dist, 1.5 * (1 - u * 0.6), 0, 6.2832); g.fill();
-        }
-        g.restore();
+        g.save(); g.fillStyle = `rgba(255,170,110,${0.9 * (1 - u)})`; g.beginPath(); g.arc(p.x, p.y, zr * (1 - u * 0.8), 0, 6.2832); g.fill(); g.restore();
       }
       // Every place still in breathes, the same ember with a soft halo that swells and settles.
       {
