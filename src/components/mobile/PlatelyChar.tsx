@@ -22,7 +22,7 @@ const POSES: Record<Mood, { armR: number; armL: number; legR: number; legL: numb
   snap: { armR: -108, armL: 8, legR: 0, legL: 0, tilt: -3, eyes: "open", mouth: "smile" },
 };
 
-export function PlatelyChar({ mood, className = "", style }: { mood: Mood; className?: string; style?: React.CSSProperties }) {
+export function PlatelyChar({ mood, className = "", style, halo }: { mood: Mood; className?: string; style?: React.CSSProperties; halo?: boolean }) {
   const p = POSES[mood];
   const rot = (deg: number, x: number, y: number): React.CSSProperties => ({ transform: `rotate(${deg}deg)`, transformOrigin: `${x}px ${y}px`, transition: "transform .55s cubic-bezier(.3,1.4,.5,1)" });
   const mouth = p.mouth === "o" ? <ellipse cx="100" cy="109" rx="4.5" ry="5.5" fill={INK} /> : p.mouth === "grin" ? <path d="M88 103 Q100 120 112 103 Z" fill={INK} stroke={INK} strokeWidth="3" strokeLinejoin="round" /> : <path d="M90 105 Q100 114 110 105" fill="none" stroke={INK} strokeWidth="3.2" strokeLinecap="round" />;
@@ -61,6 +61,7 @@ export function PlatelyChar({ mood, className = "", style }: { mood: Mood; class
         .plately .sp{animation:pl-spark 1.1s infinite;transform-origin:center;transform-box:fill-box}
         @media (prefers-reduced-motion:reduce){.plately *{animation:none!important}}
       `}</style>
+      {halo && <circle cx="100" cy="124" r="112" fill="#F7F4EC" fillOpacity=".94" stroke="#fff" strokeWidth="4" />}
       {/* ground shadow */}
       <ellipse cx="100" cy="226" rx={mood === "cheer" ? 36 : 52} ry="7" fill="#000" opacity={mood === "cheer" ? 0.07 : 0.12} style={{ transition: "all .4s" }} />
       {mood === "run" && [92, 106, 120].map((y, i) => <rect key={y} x={-14 - i * 4} y={y} width={26 - i * 3} height="4" rx="2" fill={INK} opacity={0.75} />)}

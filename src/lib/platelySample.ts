@@ -115,8 +115,36 @@ const DISHES: { word: string; re: RegExp; label: string }[] = [
 export const dishMatches = (name: string, section: string, word: string) => { const d = DISHES.find((x) => x.word === word); return !!d && (d.re.test(name) || d.re.test(section)); };
 export type Parsed = { terms: string[]; cuisine: string | null; cuisineLabel: string | null; dish: string | null; dishLabel: string | null; spicy: boolean; band: string | null };
 const STOP = new Set(["i","want","some","the","a","an","near","me","in","at","for","find","get","good","best","food","place","places","to","eat","of","and","with","open","late","cheap","spicy","nearby","around","my","craving","something","restaurant","restaurants"]);
+let VOCAB: string[] | null = null;
+const vocab = () => VOCAB ??= [...new Set([
+  ...Object.keys(CUISINE_WORDS), ...DISHES.flatMap((d) => [d.word, d.label]),
+  ...Object.values(MENUS).flatMap((m) => Object.values(m.sections).flat()).flatMap((n) => n.toLowerCase().split(/[^a-z]+/)),
+].filter((w) => w.length >= 3 && !STOP.has(w)))];
+function editDistance(a: string, b: string) {
+  const d = Array.from({ length: a.length + 1 }, (_, i) => [i, ...Array(b.length).fill(0)]);
+  for (let j = 1; j <= b.length; j++) d[0][j] = j;
+  for (let i = 1; i <= a.length; i++) {
+    for (let j = 1; j <= b.length; j++) {
+      d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+      if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) d[i][j] = Math.min(d[i][j], d[i - 2][j - 2] + 1);
+    }
+  }
+  return d[a.length][b.length];
+}
+/** "phoo", "pasat", "italain": a word we don't know, one or two letters off a word we do, is read as that word. */
+function fixSpelling(s: string) {
+  const V = vocab();
+  return s.split(/([^a-z']+)/).map((tok) => {
+    if (tok.length < 4 || !/^[a-z']+$/.test(tok) || STOP.has(tok) || V.includes(tok) || V.includes(tok.replace(/s$/, ""))) return tok;
+    const lim = tok.length >= 7 ? 2 : 1; let best: string | null = null, bd = 9;
+    for (const w of V) { if (w[0] !== tok[0] || Math.abs(w.length - tok.length) > lim) continue; const e = editDistance(tok, w); if (e <= lim && e < bd) { best = w; bd = e; } }
+    return best ?? tok;
+  }).join("");
+}
+const fold = (q: string) => q.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/\u0111/g, "d").toLowerCase();
+
 export function parseCraving(q: string): Parsed {
-  const s = q.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/\u0111/g, "d").toLowerCase();
+  const s = fixSpelling(fold(q));
   let cuisine: string | null = null, cuisineLabel: string | null = null;
   for (const [w, g] of Object.entries(CUISINE_WORDS)) if (new RegExp(`\\b${w}\\b`).test(s)) { cuisine = g; cuisineLabel = w[0].toUpperCase() + w.slice(1); break; }
   const dish = DISHES.find((d) => d.re.test(s)) ?? null;
@@ -127,9 +155,26 @@ export function parseCraving(q: string): Parsed {
 
 /** "pho or some ribs" is two cravings, and either one is a hit. Splits on "or" and keeps what each side asks for. */
 export function parseCravings(q: string): Parsed[] {
-  const parts = q.split(/\s+or\s+|\s*\/\s*/i).map((x) => x.trim()).filter(Boolean);
-  const alts = parts.map(parseCraving).filter((a) => a.cuisine || a.dish || a.terms.length);
-  return alts.length ? alts : [parseCraving(q)];
+  const clean = q.replace(/\s+/g, " ").trim().slice(0, 120);
+  const parts = clean.split(/\s+or\s+|\s*[\/|]\s*/i).map((x) => x.trim()).filter(Boolean);
+  const alts: Parsed[] = [];
+  for (const part of parts) alts.push(...splitPart(part));
+  const seen = new Set<string>();
+  const out = alts.filter((a) => (a.cuisine || a.dish || a.terms.length) && !seen.has(altLabel(a)) && seen.add(altLabel(a)));
+  return out.length ? out.slice(0, 4) : [parseCraving(clean)];
+}
+/** "pho and ribs", "tacos, pizza", "italian and thai": two different dishes or cuisines in one breath are two cravings. */
+function splitPart(part: string): Parsed[] {
+  const s = fixSpelling(fold(part));
+  let hit = DISHES.filter((d) => d.re.test(s));
+  if (hit.length > 1) hit = hit.filter((d) => d.word !== "noodle");
+  if (hit.length >= 2) return hit.map((d) => parseCraving(hit.filter((o) => o !== d).reduce((t, o) => t.replace(new RegExp(o.re.source, "gi"), " "), s)));
+  if (hit.length === 0) {
+    const groups = new Map<string, string[]>();
+    for (const [w, g] of Object.entries(CUISINE_WORDS)) if (new RegExp(`\\b${w}\\b`).test(s)) groups.set(g, [...(groups.get(g) ?? []), w]);
+    if (groups.size >= 2) return [...groups.entries()].map(([g]) => parseCraving([...groups.entries()].filter(([o]) => o !== g).flatMap(([, ws]) => ws).reduce((t, w) => t.replace(new RegExp(`\\b${w}\\b`, "g"), " "), s)));
+  }
+  return [parseCraving(part)];
 }
 export const altLabel = (a: Parsed) => a.dishLabel ?? (a.terms.join(" ") || a.cuisineLabel || "that");
 
@@ -156,6 +201,7 @@ export function fitPlace(p: SamplePlace, parsed: Parsed): { ok: boolean; best: S
   const sectionNamed = d ? p.menu.some((m) => d.re.test(m.section) && p.menu.filter((x) => x.section === m.section).length >= 3) : false;
   if (nameHit) return { ok: true, best, via: "name" };
   if (cuisineHit && (hit.length >= 1 || !d)) return { ok: true, best, via: "cuisine" };
+  if (!d && hit.length >= 1) return { ok: true, best, via: "menu" }; // a named dish we have no rule for ("birria"): one real menu item is a real hit
   if (hit.length >= 2 && (sectionNamed || share >= 0.15)) return { ok: true, best, via: "menu" };
   return { ok: false, best, via: null };
 }
@@ -186,7 +232,7 @@ export const pickQuestion = (left: SamplePlace[], asked: string[], parsed: Parse
     const by = new Map<string, number>();
     for (const p of left) by.set(p.group, (by.get(p.group) ?? 0) + 1);
     const names: Record<string, string> = { italian: "Italian", mexican: "Mexican", american: "American", asian: "Asian", med: "Mediterranean", seafood: "Seafood" };
-    return { id: "cuisine", ask: "What kind of food are you feeling?", options: [...by.entries()].sort((a, b) => b[1] - a[1]).slice(0, 4).map(([g, c]) => ({ label: names[g] ?? g, value: g, count: c })) };
+    return { id: "cuisine", ask: parsed.terms.length === 0 ? "I didn't catch a dish. What kind of food are you feeling?" : "What kind of food are you feeling?", options: [...by.entries()].sort((a, b) => b[1] - a[1]).slice(0, 4).map(([g, c]) => ({ label: names[g] ?? g, value: g, count: c })) };
   }
   if (!asked.includes("distance")) {
     // "Near me" is about a mile, then up to 3, up to 5, and anywhere. Each shows how many places that leaves.
