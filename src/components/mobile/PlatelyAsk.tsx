@@ -45,7 +45,7 @@ type Fx = {
   range: { from: number; to: number; t0: number; ms: number } | null; // the dashed distance circle
   scanLat: { from: number; to: number; t0: number; ms: number } | null;
   pins: { lng: number; lat: number; n: number; t0?: number }[]; pinsT0: number;
-  dim: { t0: number; step: number; fadeAt: number } | null; // finale 1: the screen goes dark, a spotlight opens on each pick
+  dim: { t0: number; step: number; fadeAt: number; in0?: number } | null; // finale 1: the screen goes dark, a spotlight opens on each pick
   shock: { t0: number; lng: number; lat: number } | null;   // finale 4: rings roll out from the picks
   focus: { lng: number; lat: number } | null;
   pts: { lng: number; lat: number }[]; // every place still in, for the ambient glow
@@ -143,7 +143,7 @@ function FxCanvas({ fx, getMap }: { fx: RefObject<Fx>; getMap: () => MapLibreMap
           if (!dimCv) dimCv = document.createElement("canvas");
           if (dimCv.width !== cv.width || dimCv.height !== cv.height) { dimCv.width = cv.width; dimCv.height = cv.height; }
           const o = dimCv.getContext("2d")!; o.setTransform(dpr, 0, 0, dpr, 0, 0); o.globalCompositeOperation = "source-over"; o.clearRect(0, 0, W, H);
-          o.fillStyle = "rgba(4,6,10,.9)"; o.fillRect(0, 0, W, H); o.globalCompositeOperation = "destination-out";
+          o.fillStyle = `rgba(4,6,10,${0.9 * (d.in0 ? ease((now - d.in0) / 2600) : 1)})`; o.fillRect(0, 0, W, H); o.globalCompositeOperation = "destination-out";
           f.pins.forEach((pin, i) => {
             const u = ease((now - d.t0 - i * d.step) / 600); if (u <= 0) return; const q = pt(pin.lng, pin.lat);
             const r = 78 * u; const gr = o.createRadialGradient(q.x, q.y - 22, r * 0.55, q.x, q.y - 22, r); gr.addColorStop(0, "rgba(0,0,0,1)"); gr.addColorStop(1, "rgba(0,0,0,0)");
@@ -431,6 +431,19 @@ export function PlatelyAsk({ finale = 0, demo = false }: { finale?: number; demo
       await sleep(3300); if (!live()) return;
       f.pins = final.map((p, i) => dot(p, i)); f.pinsT0 = nowMs();
       await sleep(2000);
+    } else if (finale === 6) {
+      // Lights out and fly-in together. The camera dives from far out and tilted while the lights go down;
+      // as it lands, a spotlight opens on each pick, one by one, and the dark lifts.
+      const t0 = nowMs(); f.dim = { t0: t0 + 1e9, step: 650, fadeAt: final.length * 650 + 500, in0: t0 };
+      if (m && b) {
+        const cam = m.cameraForBounds(b, { padding: { top: 110, bottom: cardPad(true), left: 55, right: 55 }, maxZoom: 14, bearing: 0 });
+        if (cam?.center) { m.jumpTo({ center: cam.center as [number, number], zoom: Math.max(4, (cam.zoom ?? 12) - 3.4), bearing: -60 }); reachFor(4400); m.flyTo({ center: cam.center as [number, number], zoom: cam.zoom, bearing: 0, duration: 4400, curve: 1.9, essential: true, easing: easeIO }); }
+      }
+      setAnim("plDrop 1.1s cubic-bezier(.3,.9,.4,1) .6s both");
+      await sleep(3700); if (!live()) return;
+      const t = nowMs(); f.dim = { t0: t, step: 650, fadeAt: final.length * 650 + 500, in0: t0 };
+      f.pins = final.map((p, i) => dot(p, i, t + i * 650 - 200));
+      await sleep(final.length * 650 + 1900);
     } else if (finale === 3) {
       // Countdown. Plately takes you to #5, then #4, down to #1, and pulls back to show all five.
       f.pins = [];
