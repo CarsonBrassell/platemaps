@@ -24,9 +24,9 @@ function Face({ size, mood = "hello" as const }: { size: number; mood?: "hello" 
 
 function Bubble({ children, className = "", tail = "right" }: { children: React.ReactNode; className?: string; tail?: "right" | "bottom" | "left" }) {
   return (
-    <span className={`mono-label pointer-events-none relative block whitespace-nowrap rounded-2xl bg-white px-3 py-2 text-[11px] leading-none text-zinc-900 ${className}`}>
+    <span className={`mono-label pointer-events-none relative block whitespace-nowrap rounded-2xl bg-zinc-900 px-3 py-2 text-[11px] leading-none text-white ${className}`}>
       {children}
-      <span aria-hidden className={`absolute h-2.5 w-2.5 rotate-45 bg-white ${tail === "right" ? "-right-1 top-1/2 -mt-[5px]" : tail === "left" ? "-left-1 top-1/2 -mt-[5px]" : "-bottom-1 right-5"}`} />
+      <span aria-hidden className={`absolute h-2.5 w-2.5 rotate-45 bg-zinc-900 ${tail === "right" ? "-right-1 top-1/2 -mt-[5px]" : tail === "left" ? "-left-1 top-1/2 -mt-[5px]" : "-bottom-1 right-5"}`} />
     </span>
   );
 }
@@ -119,8 +119,8 @@ export function PlatelyDiscoverSample({ variant }: { variant: number }) {
     <>
       <style>{KEYFRAMES}</style>
       <PhoneDiscoverFunnel slots={slots} />
-      <nav aria-label="Sample entry points" className="fixed left-1/2 top-2 z-30 flex -translate-x-1/2 items-center gap-1 rounded-full bg-black/80 px-2 py-1 text-white">
-        <span className="mono-label px-1 text-[9px] opacity-70">Sample</span>
+      <nav aria-label="Sample entry points" className="fixed right-2 top-3 z-30 flex items-center gap-1 rounded-full bg-black/80 px-1.5 py-1 text-white">
+        
         {[1, 2, 3, 4, 5].map((n) => (
           <a key={n} href={`?v=${n}`} aria-label={`Sample ${n}: ${ENTRY_NAMES[n]}`} className={`flex h-7 w-7 items-center justify-center rounded-full font-mono text-xs ${n === variant ? "bg-pm-orange" : "bg-white/15"}`}>{n}</a>
         ))}
