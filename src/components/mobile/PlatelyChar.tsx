@@ -64,12 +64,13 @@ export function PlatelyChar({ mood, className = "", style, halo, food }: { mood:
           {mood === "idea" && food && <Food kind={food} key={food} />}
         </Arm>
         <Arm side="R" pose={p.R} rot={rot}>
-          {(mood === "snap" || mood === "cheer") && <Camera raised />}
+          {(mood === "snap" || (mood === "cheer" && !food)) && <Camera raised />}
+          {(mood === "cheer" || mood === "found") && food && <Food kind={food} key={food} />}
           {mood === "food" && food && <Food kind={food} key={food} />}
           {mood === "phone" && <Phone />}
           {mood === "look" && <Magnifier />}
           {mood === "coin" && <Coin />}
-          {mood === "found" && <Flag />}
+          {mood === "found" && !food && <Flag />}
         </Arm>
   </>);
   return (

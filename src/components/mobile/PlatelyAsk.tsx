@@ -285,6 +285,7 @@ export function PlatelyAsk({ finale = 0, demo = false, onClose, autoQ }: { final
   const [line, setLine] = useState("Hi! I'm Plately. What are you craving?");
   const [mood, setMood] = useState<Mood>("hello");
   const [food, setFood] = useState<FoodKind | null>(null);
+  const foodRef = useRef<FoodKind | null>(null); // the dish he pulled out, so he can cheer with it at the end
   const [status, setStatus] = useState("Ready");
   const [text, setText] = useState("");
   const [asked, setAsked] = useState<string | null>(null);
@@ -362,7 +363,7 @@ export function PlatelyAsk({ finale = 0, demo = false, onClose, autoQ }: { final
     setAsked(query); setPhase("working"); setQ(null); setSel(null); selRef.current = null; fx.current.sweep = true;
     setChips(multi ? alts.map(altLabel) : [parsed.cuisineLabel, parsed.dishLabel, ...parsed.terms, parsed.band ? "cheap" : null].filter(Boolean) as string[]);
     const what = parsed.dishLabel ?? parsed.terms.join(" ");
-    const fk = !multi ? (foodFor(parsed.dish) ?? foodFromText(query)) : null; // a dish he can draw: he pulls it out of his hand
+    const fk = !multi ? (foodFor(parsed.dish) ?? foodFromText(query)) : null; foodRef.current = fk; // a dish he can draw: he pulls it out of his hand
     if (parsed.spicy || /\b(spicy|hot sauce|fire|heat)\b/i.test(query)) { say("hot", sayLine("hot"), "Reading your craving"); await sleep(1700); if (id !== runId.current) return; }
     if (fk) say("food", sayLine("food", { x: parsed.dishLabel ?? query.trim().toLowerCase().slice(0, 24) }), "Reading your craving", fk); else say("think", sayLine("think"), "Reading your craving");
     if (!fk) reachFor(1200);
@@ -482,7 +483,7 @@ export function PlatelyAsk({ finale = 0, demo = false, onClose, autoQ }: { final
   const reveal = async (final: SamplePlace[], rows: Winner[], note: string, id: number) => {
     dir.stop(); fx.current.sweep = false; fx.current.range = null;
     setWinners(rows); setPhase("done");
-    say("cheer", note, `${final.length} exact matches`);
+    say("cheer", note, `${final.length} exact matches`, foodRef.current);
     await sleep(120);
     const m = ctl.current?.map();
     const f = fx.current; const live = () => id === runId.current;
