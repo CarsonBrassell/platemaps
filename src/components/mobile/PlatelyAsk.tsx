@@ -272,7 +272,7 @@ const toMap = (p: SamplePlace): MapRestaurant => ({ id: p.id, name: p.name, lat:
 
 type Winner = { p: SamplePlace; dish: string; price: number | null; via?: "name" | "cuisine" | "menu" | null; word: string | null; terms: string[]; tag?: string };
 
-export function PlatelyAsk({ finale = 0, demo = false, autoQ }: { finale?: number; demo?: boolean; autoQ?: string }) {
+export function PlatelyAsk({ finale = 0, demo = false, onClose, autoQ }: { finale?: number; demo?: boolean; onClose?: () => void; autoQ?: string }) {
   const all = useMemo(() => samplePlaces(), []);
   const [alive, setAlive] = useState<SamplePlace[]>(all);
   const aliveRef = useRef<SamplePlace[]>(all);
@@ -637,6 +637,9 @@ export function PlatelyAsk({ finale = 0, demo = false, autoQ }: { finale?: numbe
           </div>
           <FxCanvas fx={fx} getMap={getMap} />
           <div className="absolute inset-0" style={{ touchAction: "pan-y" }} />
+          {onClose && (
+            <button type="button" onClick={onClose} aria-label="Close Ask Plately" className="absolute right-3 top-[max(0.75rem,env(safe-area-inset-top))] z-20 flex h-11 w-11 items-center justify-center rounded-full bg-black/70 text-white focus-visible:outline-2 focus-visible:outline-pm-orange">✕</button>
+          )}
           {sel && phase === "done" && !menuOf && (
             <button ref={popRef} type="button" onClick={() => setMenuOf(sel)} className="absolute left-0 top-0 z-10 flex h-11 items-end pb-1" style={{ animation: "plIn .3s both" }}>
               <span className="mono-label whitespace-nowrap rounded-full bg-white px-3 py-1 text-[10px] text-pm-orange-text">Open menu →</span>
