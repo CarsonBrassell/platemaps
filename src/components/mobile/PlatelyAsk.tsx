@@ -206,7 +206,7 @@ async function aiParse(text: string): Promise<{ alts: Parsed[]; reply: string; r
   try {
     const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), 6000);
     const r = await fetch("/api/plately/parse", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text }), signal: ctl.signal });
-    clearTimeout(t); if (r.status === 429) return { limited: true }; if (!r.ok) return null;
+    clearTimeout(t); if (r.status === 429) { const j429 = await r.json().catch(() => null) as { code?: string } | null; return j429?.code === "limit" ? { limited: true } : null; } if (!r.ok) return null;
     const j = await r.json() as { alts?: Parsed[]; reply?: string; remaining?: number };
     return Array.isArray(j.alts) ? { alts: j.alts, reply: j.reply ?? "", remaining: typeof j.remaining === "number" ? j.remaining : null } : null;
   } catch { return null; }
