@@ -218,7 +218,10 @@ function DualRange({ min, max, lo, hi, onChange }: { min: number; max: number; l
   );
 }
 
-export function PhoneDiscoverFunnel() {
+/** Optional places for an "Ask Plately" entry point (sample pages only; the real page passes none). */
+export type DiscoverSlots = { searchRight?: React.ReactNode; afterSearch?: React.ReactNode; cravingsTop?: React.ReactNode; mapOverlay?: React.ReactNode };
+
+export function PhoneDiscoverFunnel({ slots = {} }: { slots?: DiscoverSlots }) {
   const [all, setAll] = useState<Row[]>([]);
   const [miles, setMiles] = useState(15);
   const [shown, setShown] = useState(12);
@@ -645,7 +648,8 @@ export function PhoneDiscoverFunnel() {
       </header>
       <div className="px-4">
         {/* Search, then the pulsing deals button (opens the live codes page) */}
-        <label className="flex min-h-11 items-center gap-2 rounded-full bg-white px-4">
+        <div className="flex items-center gap-2">
+        <label className="flex min-h-11 min-w-0 flex-1 items-center gap-2 rounded-full bg-white px-4">
           <span aria-hidden className="text-pm-grey-text">⌕</span>
           <input
             type="search"
@@ -661,6 +665,9 @@ export function PhoneDiscoverFunnel() {
             <button type="button" onClick={() => setTerm("")} aria-label="Clear search" className="-mr-2 flex h-11 w-9 shrink-0 items-center justify-center text-pm-grey-text focus-visible:outline-2 focus-visible:outline-pm-orange">✕</button>
           )}
         </label>
+        {slots.searchRight}
+        </div>
+        {slots.afterSearch}
         <div className="mt-2 mb-4"><DealsButton onClick={() => setDealsOpen(true)} /></div>
         {dealsOpen && <CodesPage overlay onBack={() => setDealsOpen(false)} />}
         {searching ? (
@@ -824,6 +831,7 @@ export function PhoneDiscoverFunnel() {
 
         {/* 3. Map on top, the funnel below it */}
         <div className="mt-8">
+          {slots.cravingsTop}
           <Title sub="Answer 4 quick questions and we will find you a place to eat.">Find your cravings</Title>
         </div>
         <div className="rounded-3xl bg-white p-2 sm:p-3">
@@ -837,6 +845,7 @@ export function PhoneDiscoverFunnel() {
             <button type="button" onClick={() => setExpanded(true)} aria-label="Open the map" className="absolute inset-0 focus-visible:outline-2 focus-visible:outline-pm-orange" style={{ touchAction: "pan-y" }} />
             <span className="mono-label pointer-events-none absolute left-2 top-2 rounded-full bg-[#191c22]/85 px-3 py-1 text-[11px] text-white">{mapRows.length} places</span>
             <span className="mono-label pointer-events-none absolute right-2 top-2 rounded-full bg-[#191c22]/85 px-3 py-1 text-[11px] text-white">Tap to open map</span>
+            {slots.mapOverlay}
           </div>
           {expanded && (
             <div className="fixed inset-0 z-[60] bg-[#191c22]" style={{ ["--phone-nav-space" as string]: "1rem" }}>
