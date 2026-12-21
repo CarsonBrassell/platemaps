@@ -154,10 +154,10 @@ function FxCanvas({ fx, getMap }: { fx: RefObject<Fx>; getMap: () => MapLibreMap
       if (f.flares.length) {
         for (const fl of f.flares) {
           const u = (now - f.flareT0 - fl.at) / 700; if (u <= 0) continue;
-          const p = pt(fl.lng, fl.lat); const pop = u < 1 ? Math.sin(u * 3.1416) : 0;
-          const r = 11 + pop * 14; const hg = g.createRadialGradient(p.x, p.y, 0, p.x, p.y, r);
-          hg.addColorStop(0, `rgba(255,222,184,${0.42 + pop * 0.5})`); hg.addColorStop(1, "rgba(255,150,80,0)");
-          g.fillStyle = hg; g.beginPath(); g.arc(p.x, p.y, r, 0, 6.2832); g.fill();
+          const p = pt(fl.lng, fl.lat); const k = ease(u); // fades up once and holds: no flash, no pulse
+          const hg = g.createRadialGradient(p.x, p.y, 0, p.x, p.y, 11);
+          hg.addColorStop(0, `rgba(255,214,170,${0.4 * k})`); hg.addColorStop(1, "rgba(255,150,80,0)");
+          g.fillStyle = hg; g.beginPath(); g.arc(p.x, p.y, 11, 0, 6.2832); g.fill();
         }
       }
       // Horizontal scan for the menu check.
