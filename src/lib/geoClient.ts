@@ -119,7 +119,17 @@ export async function ensureLocationPermission(): Promise<GeoPermission> {
       return "prompt";
     }
   }
-  return geoPermission();
+  const now = await geoPermission();
+  if (now !== "prompt" || typeof navigator === "undefined" || !navigator.geolocation) return now;
+  // A browser that would still ask: take one cheap fix so the prompt actually
+  // appears, and report what the person answered.
+  return new Promise<GeoPermission>((resolve) => {
+    navigator.geolocation.getCurrentPosition(
+      () => resolve("granted"),
+      (e) => resolve(e.code === e.PERMISSION_DENIED ? "denied" : "prompt"),
+      { enableHighAccuracy: false, timeout: 10_000, maximumAge: 300_000 },
+    );
+  });
 }
 
 const looksDenied = (e: unknown) => /denied|permission/i.test(String((e as Error)?.message ?? e));
