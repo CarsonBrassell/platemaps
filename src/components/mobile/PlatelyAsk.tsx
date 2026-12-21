@@ -48,10 +48,8 @@ type Fx = {
   focus: { lng: number; lat: number } | null;
   pts: { lng: number; lat: number }[]; // every place still in, for the ambient glow
   sweep: boolean;                       // radar sweep while Plately works
-  reach: boolean;                       // Plately has a hand out on the map
-  pc: { x: number; y: number } | null;  // where the reader was last frame, to see which way the map is moving
 };
-const newFx = (): Fx => ({ ghosts: [], ring: null, flares: [], flareT0: 0, range: null, scanLat: null, pins: [], pinsT0: 0, focus: null, pts: [], sweep: false, reach: false, pc: null });
+const newFx = (): Fx => ({ ghosts: [], ring: null, flares: [], flareT0: 0, range: null, scanLat: null, pins: [], pinsT0: 0, focus: null, pts: [], sweep: false });
 
 function FxCanvas({ fx, getMap }: { fx: RefObject<Fx>; getMap: () => MapLibreMap | null }) {
   const ref = useRef<HTMLCanvasElement>(null);
@@ -85,19 +83,6 @@ function FxCanvas({ fx, getMap }: { fx: RefObject<Fx>; getMap: () => MapLibreMap
         const cg = g.createConicGradient(a, c0.x, c0.y); cg.addColorStop(0, "rgba(255,170,110,.20)"); cg.addColorStop(0.16, "rgba(255,170,110,0)"); cg.addColorStop(1, "rgba(255,170,110,0)");
         g.save(); g.fillStyle = cg; g.beginPath(); g.moveTo(c0.x, c0.y); g.arc(c0.x, c0.y, R, 0, 6.2832); g.fill();
         g.strokeStyle = "rgba(255,214,184,.55)"; g.lineWidth = 1.2; g.beginPath(); g.moveTo(c0.x, c0.y); g.lineTo(c0.x + Math.cos(a) * R, c0.y + Math.sin(a) * R); g.stroke(); g.restore();
-      }
-      // Plately's hand on the map: a grab ring at his fingertips, with streaks showing which way the map is being pulled.
-      {
-        const mv = f.pc ? { x: c0.x - f.pc.x, y: c0.y - f.pc.y } : { x: 0, y: 0 }; const sp = Math.hypot(mv.x, mv.y);
-        const tip = f.reach ? document.querySelector(".plately .handTip") : null;
-        if (tip) {
-          const r = tip.getBoundingClientRect(); const cr = cv.getBoundingClientRect();
-          const hx = r.left - cr.left + r.width / 2, hy = r.top - cr.top + r.height / 2;
-          g.save(); g.strokeStyle = "rgba(255,255,255,.9)"; g.lineWidth = 2;
-          if (sp > 0.4) { const nx = mv.x / sp, ny = mv.y / sp; g.lineCap = "round"; for (let k = -1; k <= 1; k++) { const ox = -ny * k * 8, oy = nx * k * 8; g.globalAlpha = 0.7; g.beginPath(); g.moveTo(hx + ox - nx * 14, hy + oy - ny * 14); g.lineTo(hx + ox - nx * (30 + Math.min(40, sp * 2)), hy + oy - ny * (30 + Math.min(40, sp * 2))); g.stroke(); } }
-          g.restore();
-        }
-        f.pc = { x: c0.x, y: c0.y };
       }
       // Distance circle.
       if (f.range) {
@@ -243,7 +228,7 @@ export function PlatelyAsk() {
   const say = (m: Mood, l: string, s?: string) => { setMood(m); setLine(l); if (s) setStatus(s); };
 
   /** Plately sticks a hand out and moves the map: his arm reaches over it for as long as the camera is moving. */
-  const reachFor = (ms: number) => { setReaching(true); fx.current.reach = true; setTimeout(() => { setReaching(false); fx.current.reach = false; }, ms + 200); };
+  const reachFor = (ms: number) => { setReaching(true); setTimeout(() => setReaching(false), ms + 200); };
 
   /** Eases the camera to frame what is left (plus the reader), so the map keeps moving in as the field narrows. */
   const frameLeft = (ms = 1200, extra: { lng: number; lat: number }[] = []) => {

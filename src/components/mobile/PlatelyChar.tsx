@@ -10,19 +10,22 @@ export type Mood = "hello" | "think" | "search" | "run" | "ask" | "cheer" | "fou
 
 const INK = "#241f1b";
 const ORANGE = "#E8591A";
-const POSES: Record<Mood, { armR: number; armL: number; legR: number; legL: number; tilt: number; eyes: "open" | "happy"; mouth: "smile" | "o" | "grin" | "hm" }> = {
-  hello: { armR: -118, armL: 0, legR: 0, legL: 0, tilt: 0, eyes: "open", mouth: "smile" },
-  think: { armR: -100, armL: 0, legR: 0, legL: 0, tilt: -7, eyes: "open", mouth: "hm" },
-  idea: { armR: -118, armL: 0, legR: 0, legL: 0, tilt: 3, eyes: "open", mouth: "grin" },
-  search: { armR: -104, armL: 12, legR: 0, legL: 0, tilt: 4, eyes: "open", mouth: "smile" },
-  run: { armR: -38, armL: 48, legR: -26, legL: 26, tilt: 5, eyes: "open", mouth: "grin" },
-  ask: { armR: -70, armL: 70, legR: 0, legL: 0, tilt: 6, eyes: "open", mouth: "smile" },
-  cheer: { armR: -122, armL: 122, legR: 10, legL: -10, tilt: 0, eyes: "happy", mouth: "grin" },
-  found: { armR: -112, armL: 0, legR: 0, legL: 0, tilt: 0, eyes: "happy", mouth: "grin" },
-  drive: { armR: -92, armL: 92, legR: -6, legL: 6, tilt: 5, eyes: "open", mouth: "grin" },
-  reach: { armR: 24, armL: 138, legR: 6, legL: -6, tilt: -7, eyes: "open", mouth: "grin" },
-  circle: { armR: -114, armL: 114, legR: 0, legL: 0, tilt: 0, eyes: "open", mouth: "grin" },
-  snap: { armR: -108, armL: 8, legR: 0, legL: 0, tilt: -3, eyes: "open", mouth: "smile" },
+/** An arm is [shoulder angle, elbow bend] in degrees. Written for the right arm: 0 hangs straight down, negative swings out
+ *  and up (-90 is level, -180 is straight up). The left arm is the mirror image, so the two always match. */
+type ArmPose = [number, number];
+const POSES: Record<Mood, { R: ArmPose; L: ArmPose; legR: number; legL: number; tilt: number; eyes: "open" | "happy"; mouth: "smile" | "o" | "grin" | "hm" }> = {
+  hello: { R: [-108, -55], L: [-14, 30], legR: 0, legL: 0, tilt: 0, eyes: "open", mouth: "smile" },
+  think: { R: [-120, -70], L: [-14, 30], legR: 0, legL: 0, tilt: -7, eyes: "open", mouth: "hm" },
+  idea: { R: [-120, -50], L: [-14, 25], legR: 0, legL: 0, tilt: 3, eyes: "open", mouth: "grin" },
+  search: { R: [-100, -30], L: [-14, 30], legR: 0, legL: 0, tilt: 4, eyes: "open", mouth: "smile" },
+  run: { R: [-40, -70], L: [-30, 60], legR: -26, legL: 26, tilt: 5, eyes: "open", mouth: "grin" },
+  ask: { R: [-72, -35], L: [-72, -35], legR: 0, legL: 0, tilt: 6, eyes: "open", mouth: "smile" },
+  cheer: { R: [-135, -35], L: [-135, -35], legR: 10, legL: -10, tilt: 0, eyes: "happy", mouth: "grin" },
+  found: { R: [-120, -45], L: [-14, 25], legR: 0, legL: 0, tilt: 0, eyes: "happy", mouth: "grin" },
+  drive: { R: [-95, -45], L: [-95, -45], legR: -6, legL: 6, tilt: 5, eyes: "open", mouth: "grin" },
+  reach: { R: [-14, 25], L: [-125, 0], legR: 6, legL: -6, tilt: -7, eyes: "open", mouth: "grin" },
+  circle: { R: [-100, -50], L: [-100, -50], legR: 0, legL: 0, tilt: 0, eyes: "open", mouth: "grin" },
+  snap: { R: [-110, -60], L: [-14, 25], legR: 0, legL: 0, tilt: -3, eyes: "open", mouth: "smile" },
 };
 
 export function PlatelyChar({ mood, className = "", style, halo }: { mood: Mood; className?: string; style?: React.CSSProperties; halo?: boolean }) {
@@ -30,7 +33,7 @@ export function PlatelyChar({ mood, className = "", style, halo }: { mood: Mood;
   const rot = (deg: number, x: number, y: number): React.CSSProperties => ({ transform: `rotate(${deg}deg)`, transformOrigin: `${x}px ${y}px`, transition: "transform .6s cubic-bezier(.34,1.12,.5,1)" });
   const mouth = p.mouth === "hm" ? <path className="hmm" d="M89 108 Q94 104 99 108 T111 108" fill="none" stroke={INK} strokeWidth="3.2" strokeLinecap="round" /> : p.mouth === "o" ? <ellipse cx="100" cy="109" rx="4.5" ry="5.5" fill={INK} /> : p.mouth === "grin" ? <path d="M88 103 Q100 120 112 103 Z" fill={INK} stroke={INK} strokeWidth="3" strokeLinejoin="round" /> : <path d="M90 105 Q100 114 110 105" fill="none" stroke={INK} strokeWidth="3.2" strokeLinecap="round" />;
   return (
-    <svg viewBox="-20 -10 240 270" className={`plately ${className}`} data-mood={mood} style={style} role="img" aria-label="Plately, the PlateMaps plate mascot">
+    <svg viewBox="-20 -10 240 270" className={`plately ${className}`} data-mood={mood} style={{ overflow: "visible", ...style }} role="img" aria-label="Plately, the PlateMaps plate mascot">
       <style>{`
         .plately .loop{transform-box:view-box}
         @keyframes pl-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
@@ -90,18 +93,10 @@ export function PlatelyChar({ mood, className = "", style, halo }: { mood: Mood;
           <path d="M88 150 L87 205" stroke={INK} strokeWidth="7" strokeLinecap="round" fill="none" />
           <ellipse cx="78" cy="213" rx="14" ry="7.5" fill={ORANGE} stroke={INK} strokeWidth="3.2" />
         </g></g>
-        {/* left arm (holds the camera at rest) */}
-        <g style={rot(p.armL, 40, 100)}><g className="waveL" style={{ transformOrigin: "40px 100px" }}>
-          {mood === "reach" ? (<>
-            <path d="M40 100 Q10 118 6 190" stroke={INK} strokeWidth="7" strokeLinecap="round" fill="none" />
-            <circle className="handTip" cx="6" cy="195" r="8" fill={INK} />
-          </>) : (<>
-            <path d="M40 100 Q10 108 8 142" stroke={INK} strokeWidth="7" strokeLinecap="round" fill="none" />
-            <circle cx="8" cy="143" r="7" fill={INK} />
-          </>)}
-          {(mood === "hello" || mood === "search" || mood === "think") && <Camera x={-8} y={140} />}
+        <Arm side="L" pose={p.L} rot={rot}>
+          {(mood === "hello" || mood === "search" || mood === "think") && <Camera />}
           {mood === "ask" && <Fork />}
-        </g></g>
+        </Arm>
         {/* head: the plate and its face */}
         <g style={rot(p.tilt, 100, 95)}>
           <circle cx="100" cy="95" r="64" fill="#fff" stroke={INK} strokeWidth="7.5" />
@@ -114,16 +109,11 @@ export function PlatelyChar({ mood, className = "", style, halo }: { mood: Mood;
           <ellipse cx="73" cy="102" rx="9" ry="5.5" fill="#F4B5A0" opacity=".85" /><ellipse cx="127" cy="102" rx="9" ry="5.5" fill="#F4B5A0" opacity=".85" />
           {mouth}
         </g>
-        {/* right arm: waves, searches, holds the camera or the flag */}
-        <g style={rot(p.armR, 160, 100)}><g className="wave" style={{ transformOrigin: "160px 100px" }}>
-          <path d="M160 100 Q190 108 192 142" stroke={INK} strokeWidth="7" strokeLinecap="round" fill="none" />
-          <circle cx="192" cy="143" r="7" fill={INK} />
-          {(mood === "snap" || mood === "cheer") && <Camera x={176} y={118} flip />}
-          {mood === "search" && <Lens />}
+        <Arm side="R" pose={p.R} rot={rot}>
+          {(mood === "snap" || mood === "cheer") && <Camera raised />}
           {mood === "found" && <Flag />}
-        </g></g>
+        </Arm>
       </g>
-      {mood === "drive" && [[192, 70, 0], [206, 84, 0.35], [180, 60, 0.7], [8, 70, 0.15], [-6, 84, 0.5], [20, 60, 0.85]].map(([x, y, d], i) => <circle key={i} className="mote" style={{ animationDelay: `${d}s` }} cx={x} cy={y} r="4" fill={ORANGE} />)}
       {mood === "think" && (
         <g transform="translate(122 -6)"><circle cx="-8" cy="54" r="3" fill="#fff" stroke={INK} strokeWidth="1.5" /><circle cx="4" cy="42" r="4.5" fill="#fff" stroke={INK} strokeWidth="1.5" />
           <rect x="8" y="2" width="82" height="40" rx="20" fill="#fff" stroke={INK} strokeWidth="2" />
@@ -145,20 +135,34 @@ export function PlatelyChar({ mood, className = "", style, halo }: { mood: Mood;
   );
 }
 
-function Camera({ x, y, flip }: { x: number; y: number; flip?: boolean }) {
+/** One arm: an upper arm and a forearm, both straight, meeting at an elbow. Every angle is a plain rotation, so the
+ *  arm can only ever bend at the joints, in every pose and in between them. Props ride in the hand and stay upright. */
+function Arm({ side, pose, rot, children }: { side: "L" | "R"; pose: ArmPose; rot: (deg: number, x: number, y: number) => React.CSSProperties; children?: React.ReactNode }) {
+  const sx = side === "R" ? 160 : 40, sy = 100, sg = side === "R" ? 1 : -1;
+  const A = pose[0] * sg, B = pose[1] * sg;
+  const ey = sy + 30, hy = sy + 64;
   return (
-    <g transform={`translate(${x} ${y}) ${flip ? "rotate(-12 18 12)" : ""}`}>
+    <g style={rot(A, sx, sy)}><g className={side === "R" ? "wave" : "waveL"} style={{ transformOrigin: `${sx}px ${sy}px` }}>
+      <path d={`M${sx} ${sy} L${sx} ${ey}`} stroke={INK} strokeWidth="7" strokeLinecap="round" fill="none" />
+      <g style={rot(B, sx, ey)}>
+        <path d={`M${sx} ${ey} L${sx} ${hy}`} stroke={INK} strokeWidth="7" strokeLinecap="round" fill="none" />
+        <circle cx={sx} cy={hy} r="7" fill={INK} />
+        <g style={rot(-(A + B), sx, hy)}><g transform={`translate(${sx} ${hy})`}>{children}</g></g>
+      </g>
+    </g></g>
+  );
+}
+function Camera({ raised }: { raised?: boolean }) {
+  return (
+    <g transform={raised ? "translate(-18 -30)" : "translate(-18 2)"}>
       <rect x="0" y="4" width="36" height="24" rx="6" fill={INK} /><rect x="6" y="0" width="12" height="7" rx="2" fill={INK} />
       <circle cx="18" cy="16" r="8.5" fill="#fff" /><circle cx="18" cy="16" r="5" fill={INK} /><circle cx="20" cy="14" r="1.6" fill="#fff" /><rect x="26" y="7" width="6" height="4" rx="1.5" fill={ORANGE} />
     </g>
   );
 }
-function Lens() {
-  return (<g><path d="M192 143 L212 118" stroke={INK} strokeWidth="6" strokeLinecap="round" /><circle cx="219" cy="107" r="17" fill="#fff" fillOpacity=".55" stroke={INK} strokeWidth="5" /><path d="M210 102 Q214 95 222 95" stroke="#fff" strokeWidth="3" fill="none" strokeLinecap="round" /></g>);
-}
 function Flag() {
-  return (<g><path d="M192 143 L192 104" stroke={INK} strokeWidth="5" strokeLinecap="round" /><path d="M192 106 L216 98 L192 90 Z" fill={ORANGE} stroke={INK} strokeWidth="2.5" strokeLinejoin="round" /></g>);
+  return (<g><path d="M0 -2 L0 -42" stroke={INK} strokeWidth="5" strokeLinecap="round" /><path d="M0 -40 L24 -48 L0 -56 Z" fill={ORANGE} stroke={INK} strokeWidth="2.5" strokeLinejoin="round" /></g>);
 }
 function Fork() {
-  return (<g><path d="M8 143 L8 112" stroke={INK} strokeWidth="4.5" strokeLinecap="round" /><path d="M0 98 L0 112 Q8 118 16 112 L16 98 M8 98 L8 112" stroke={INK} strokeWidth="3.4" strokeLinecap="round" fill="none" /></g>);
+  return (<g><path d="M0 -2 L0 -30" stroke={INK} strokeWidth="4.5" strokeLinecap="round" /><path d="M-8 -44 L-8 -30 Q0 -24 8 -30 L8 -44 M0 -44 L0 -30" stroke={INK} strokeWidth="3.4" strokeLinecap="round" fill="none" /></g>);
 }
