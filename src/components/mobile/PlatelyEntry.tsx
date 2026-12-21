@@ -22,6 +22,17 @@ function Face({ size, mood = "hello" as const }: { size: number; mood?: "hello" 
   );
 }
 
+const LINES = ["type what you're craving", "hungry? ask me", "tacos? ramen? tell me", "I'll find your top 5", "what sounds good tonight?"];
+/** Cycles Plately's line each time the bubble fades out, so he does not repeat himself. */
+function useLine() {
+  const [i, setI] = useState(0);
+  return { text: LINES[i], onEnd: () => setI((n) => (n + 1) % LINES.length) };
+}
+function Talk({ tail = "right", className = "" }: { tail?: "right" | "bottom" | "left"; className?: string }) {
+  const { text, onEnd } = useLine();
+  return <span className={`pe-anim ${className}`} style={{ animation: "peBubble 9s ease-in-out infinite" }} onAnimationIteration={onEnd}><Bubble tail={tail}>{text}</Bubble></span>;
+}
+
 function Bubble({ children, className = "", tail = "right" }: { children: React.ReactNode; className?: string; tail?: "right" | "bottom" | "left" }) {
   return (
     <span className={`mono-label pointer-events-none relative block whitespace-nowrap rounded-2xl bg-zinc-900 px-3 py-2 text-[11px] leading-none text-white ${className}`}>
@@ -56,7 +67,7 @@ function CardEntry({ open }: { open: () => void }) {
 function FloatEntry({ open }: { open: () => void }) {
   return (
     <div className="pointer-events-none fixed right-4 z-40 flex items-center gap-3" style={{ bottom: "calc(var(--phone-nav-space, 5rem) + 12px)" }}>
-      <span className="pe-anim" style={{ animation: "peBubble 9s ease-in-out infinite" }}><Bubble>type what you&apos;re craving</Bubble></span>
+      <Talk />
       <button type="button" onClick={open} aria-label="Ask Plately what to eat" className="pointer-events-auto relative flex h-[68px] w-[68px] items-center justify-center rounded-full bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pm-orange">
         <span aria-hidden className="pe-anim absolute inset-0 rounded-full border-2 border-pm-orange" style={{ animation: "peRing 2.4s ease-out infinite" }} />
         <span className="absolute inset-0 rounded-full border-2 border-pm-orange" aria-hidden />
@@ -70,7 +81,7 @@ function FloatEntry({ open }: { open: () => void }) {
 function MapEntry({ open }: { open: () => void }) {
   return (
     <div className="pointer-events-none absolute bottom-2 right-2 z-10 flex items-center gap-2.5">
-      <span className="pe-anim" style={{ animation: "peBubble 9s ease-in-out infinite" }}><Bubble>type what you&apos;re craving</Bubble></span>
+      <Talk />
       <button type="button" onClick={open} aria-label="Ask Plately what to eat" className="pointer-events-auto relative flex h-16 w-16 items-center justify-center rounded-full bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pm-orange">
         <span className="absolute inset-0 rounded-full border-2 border-pm-orange" aria-hidden />
         <Face size={54} />
@@ -93,7 +104,7 @@ function PillEntry({ open }: { open: () => void }) {
 function PeekEntry({ open }: { open: () => void }) {
   return (
     <div className="relative -mb-1 flex h-[92px] items-end justify-end pr-4">
-      <span className="pe-anim absolute bottom-[34px] right-[112px]" style={{ animation: "peBubble 9s ease-in-out infinite" }}><Bubble>hungry? type what you&apos;re craving</Bubble></span>
+      <Talk className="absolute bottom-[34px] right-[112px]" />
       <button type="button" onClick={open} aria-label="Ask Plately what to eat" className="relative h-[92px] w-24 focus-visible:outline-2 focus-visible:outline-pm-orange">
         <span className="pe-anim absolute inset-x-0 bottom-0" style={{ animation: "peWave 2.4s ease-in-out infinite", transformOrigin: "50% 100%" }}>
           <PlatelyChar mood="hello" className="h-[150px] w-24 translate-y-[58px]" />
