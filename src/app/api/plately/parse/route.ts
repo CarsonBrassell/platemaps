@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/session";
-import { countHits, limitOrReject } from "@/lib/rateLimit";
+import { countHits, limitOrReject, recordHits } from "@/lib/rateLimit";
 import { clientIpBucket } from "@/lib/loginThrottle";
 import { isCrossSiteRequest } from "@/lib/originCheck";
 import { contactsTier } from "@/lib/contactIdentifiers";
@@ -21,7 +21,10 @@ import { parseWithHaiku } from "@/lib/platelyAi";
  *  - Input: at most 120 characters, 1 KB body, must contain a letter. Output: tokens capped, and nothing the model
  *    says is used except words that pass our own allow-lists, so a prompt injection can only ever pick a dish we sell.
  *  - Failed model calls still count, and there are no retries, so an outage cannot multiply spend.
- *  - The owner gets an email at 50%, 80% and 100% of the daily ceiling.
+ *  - A breaker trips by itself on an abnormal spike (an hour running at 60% of the hourly ceiling, or the new-account
+ *    pool 80% gone) and stops every model call until the owner re-arms it. It also trips if its own state cannot be
+ *    read. The owner is emailed when it trips.
+ *  - The owner also gets an email at 50%, 80% and 100% of the daily ceiling.
  * The only hard guarantee is a monthly spend limit on the key itself, set in the Anthropic Console.
  */
 const PER_PERSON_DAILY = 10;
@@ -30,6 +33,19 @@ const HOURLY_LIMIT = Math.max(1, Math.ceil(DAILY_LIMIT / 6));
 const STARTER_POOL = Math.max(1, Math.round(DAILY_LIMIT / 10));
 const PER_NETWORK_DAILY = 30;
 const MAX_BODY = 1024;
+const TRIP_HOUR_SHARE = 0.6;     // an hour this full is not a normal hour
+const TRIP_STARTER_SHARE = 0.8;  // the new-account pool this full looks like mass signup
+const TRIP_SCOPE = "plately:tripped";
+const TRIP_WINDOW = 29 * 1440;   // minutes; the limiter sweeps rows at 30 days
+
+/** True while the breaker is tripped. If its state cannot be read it counts as tripped: no spend on a guess. */
+async function tripped(): Promise<boolean> {
+  try {
+    return (await countHits(TRIP_SCOPE, "all", TRIP_WINDOW)) > 0;
+  } catch {
+    return true;
+  }
+}
 
 const unavailable = (status: number) => NextResponse.json({ code: "unavailable" }, { status });
 const enabled = () => !!process.env.ANTHROPIC_API_KEY && process.env.PLATELY_AI_DISABLED !== "1";
@@ -44,14 +60,14 @@ async function remainingFor(userId: string): Promise<number> {
 
 /** How many prompts the signed-in person has left today (no spend, nothing recorded). */
 export async function GET() {
-  if (!enabled()) return unavailable(404);
+  if (!enabled() || (await tripped())) return unavailable(404);
   const user = await getCurrentUser();
   if (!user) return unavailable(401);
   return NextResponse.json({ remaining: await remainingFor(user.id) });
 }
 
 export async function POST(req: Request) {
-  if (!enabled()) return unavailable(404);
+  if (!enabled() || (await tripped())) return unavailable(404);
   if (isCrossSiteRequest(req)) return NextResponse.json({ error: "Forbidden." }, { status: 403 });
   const user = await getCurrentUser();
   if (!user) return unavailable(401);
@@ -91,10 +107,37 @@ export async function POST(req: Request) {
   const text = typeof t === "string" ? t.replace(/[\u0000-\u001f\u007f]/g, " ").replace(/\s+/g, " ").trim() : "";
   if (text.length < 2 || text.length > 120 || !/\p{L}/u.test(text)) return NextResponse.json({ error: "Bad request." }, { status: 400 });
 
+  if (await checkBreaker(starter)) return unavailable(503);
   void alertIfNearCap();
   const out = await parseWithHaiku(text);
   if (!out) return unavailable(503);
   return NextResponse.json({ alts: out.alts, reply: "", remaining: await remainingFor(user.id) });
+}
+
+/**
+ * Looks at the counters this request just fed. On an abnormal spike it trips the breaker (one row in the limiter
+ * table, so it survives restarts and covers every instance), emails the owner once, and refuses this request.
+ * Re-arm: delete the `plately:tripped` rows from `rate_limit_hits`.
+ */
+async function checkBreaker(starter: boolean): Promise<boolean> {
+  try {
+    const hour = await countHits("plately:global:hour", "all", 60);
+    const pool = starter ? await countHits("plately:starter:day", "all", 1440) : 0;
+    const why = hour >= Math.ceil(HOURLY_LIMIT * TRIP_HOUR_SHARE) ? `${hour} questions in the last hour (normal is a handful)`
+      : starter && pool >= Math.ceil(STARTER_POOL * TRIP_STARTER_SHARE) ? `${pool} questions from brand-new accounts today (looks like mass signups)` : null;
+    if (!why) return false;
+    const already = await tripped();
+    await recordHits(TRIP_SCOPE, "all", 1);
+    if (!already) {
+      await sendOwnerAlert(
+        "PlateMaps: Ask Plately switched itself OFF",
+        `Ask Plately stopped taking questions automatically: ${why}. No model calls are being made. Nothing else on PlateMaps is affected (the chat falls back to the built-in search). To turn it back on, tell Claude "re-arm Ask Plately", or delete the plately:tripped rows from rate_limit_hits. If you think this is an attack, also revoke the key in the Anthropic Console.`,
+      );
+    }
+    return true;
+  } catch {
+    return true; // cannot read the counters: do not spend
+  }
 }
 
 /** Emails the owner once per threshold per day as the app-wide ceiling fills. Never blocks or fails the request. */
