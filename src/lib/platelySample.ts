@@ -68,13 +68,14 @@ export function samplePlaces(): SamplePlace[] {
       const pastaKitchen = cuisine === "Italian" ? i % 26 < 20 : false;
       const menu: SampleItem[] = [];
       const pm = 0.55 + r() * 1.05; // some kitchens are cheap, some are not
+      const nicer = r() < 0.15; // a few are a nicer sit-down dinner
       for (const [section, items] of Object.entries(spec.sections)) {
         let pool = [...items];
         if (cuisine === "Italian" && !pastaKitchen && section === "Pasta") pool = pool.slice(0, 1);
         if (cuisine === "Italian" && !pastaKitchen && section === "Antipasti") pool = ["Margherita Pizza", "Pepperoni Pizza", "Garlic Knots", ...pool];
         if (cuisine === "Pizza" && section === "Extras" && r() < 0.5) pool = ["Spaghetti and Meatballs"];
         const take = Math.max(1, Math.round(pool.length * (0.6 + r() * 0.4)));
-        pool.sort(() => r() - 0.5).slice(0, take).forEach((name) => menu.push({ name, section, price: Math.max(4, Math.round(((8 + r() * 12) * pm + (cuisine === "Italian" ? 5 : 0)) * 2) / 2) }));
+        pool.sort(() => r() - 0.5).slice(0, take).forEach((name) => menu.push({ name, section, price: Math.max(4, Math.round((((8 + r() * 12) * pm + (cuisine === "Italian" ? 5 : 0)) * (nicer ? 1.5 : 1) + (nicer ? 8 : 0)) * 2) / 2) }));
       }
       let lat = 0, lng = 0;
       do { // rejection sampling keeps invented places on land: not in the bay, the ocean or Mission Bay
@@ -217,7 +218,8 @@ export function cravingPrice(p: SamplePlace, word: string | null): number {
 export const PRICE_BANDS = [
   { value: "1", label: "$1-10", test: (x: number) => x < 10 },
   { value: "2", label: "$10-20", test: (x: number) => x >= 10 && x < 20 },
-  { value: "3", label: "$20+", test: (x: number) => x >= 20 },
+  { value: "3", label: "$20-30", test: (x: number) => x >= 20 && x < 30 },
+  { value: "4", label: "$30+", test: (x: number) => x >= 30 },
 ];
 export const DISTANCE_STOPS = [
   { value: "1", label: "Near me", miles: 1 },

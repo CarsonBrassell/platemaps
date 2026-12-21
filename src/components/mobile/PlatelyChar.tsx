@@ -6,7 +6,7 @@
  * face can move between poses instead of swapping pictures. `mood` picks the pose; every limb is a group whose
  * angle is eased by CSS, so a pose change is a motion, not a cut.
  */
-export type Mood = "hello" | "think" | "search" | "run" | "ask" | "cheer" | "found" | "snap" | "drive";
+export type Mood = "hello" | "think" | "search" | "run" | "ask" | "cheer" | "found" | "snap" | "drive" | "reach";
 
 const INK = "#241f1b";
 const ORANGE = "#E8591A";
@@ -19,6 +19,7 @@ const POSES: Record<Mood, { armR: number; armL: number; legR: number; legL: numb
   cheer: { armR: -122, armL: 122, legR: 10, legL: -10, tilt: 0, eyes: "happy", mouth: "grin" },
   found: { armR: -112, armL: 0, legR: 0, legL: 0, tilt: 0, eyes: "happy", mouth: "grin" },
   drive: { armR: -92, armL: 92, legR: -6, legL: 6, tilt: 5, eyes: "open", mouth: "grin" },
+  reach: { armR: 24, armL: 138, legR: 6, legL: -6, tilt: -7, eyes: "open", mouth: "grin" },
   snap: { armR: -108, armL: 8, legR: 0, legL: 0, tilt: -3, eyes: "open", mouth: "smile" },
 };
 
@@ -43,6 +44,7 @@ export function PlatelyChar({ mood, className = "", style, halo }: { mood: Mood;
         @keyframes pl-waveL{0%,100%{transform:rotate(14deg)}50%{transform:rotate(-14deg)}}
         @keyframes pl-drive{0%,100%{transform:translateY(0) rotate(-2deg)}25%{transform:translateY(-6px) rotate(2deg)}50%{transform:translateY(0) rotate(3deg)}75%{transform:translateY(-6px) rotate(-3deg)}}
         @keyframes pl-mote{0%{transform:translateY(0) scale(.4);opacity:0}25%{opacity:1}100%{transform:translateY(-52px) scale(1);opacity:0}}
+        @keyframes pl-push{0%,100%{transform:rotate(-7deg)}50%{transform:rotate(9deg)}}
         @keyframes pl-scan{0%,100%{transform:rotate(-12deg)}50%{transform:rotate(12deg)}}
         .plately .body{animation:pl-bob 2.6s ease-in-out infinite}
         .plately[data-mood=cheer] .body{animation:pl-jump .7s ease-in-out infinite}
@@ -56,6 +58,8 @@ export function PlatelyChar({ mood, className = "", style, halo }: { mood: Mood;
         .plately[data-mood=drive] .waveL{animation:pl-waveL .45s ease-in-out infinite}
         .plately[data-mood=drive] .legA{animation:pl-leg 1.2s ease-in-out infinite}.plately[data-mood=drive] .legB{animation:pl-leg2 1.2s ease-in-out infinite}
         .plately .mote{animation:pl-mote 1.1s ease-out infinite;transform-box:fill-box;transform-origin:center}
+        .plately[data-mood=reach] .waveL{animation:pl-push .7s ease-in-out infinite}
+        .plately[data-mood=reach] .body{animation:pl-bob 1.2s ease-in-out infinite}
         .plately .eyes{animation:pl-blink 4.2s infinite;transform-origin:100px 88px}
         .plately .dot{animation:pl-dots 1.2s infinite}.plately .dot:nth-child(2){animation-delay:.2s}.plately .dot:nth-child(3){animation-delay:.4s}
         .plately .sp{animation:pl-spark 1.1s infinite;transform-origin:center;transform-box:fill-box}
@@ -77,8 +81,14 @@ export function PlatelyChar({ mood, className = "", style, halo }: { mood: Mood;
         </g></g>
         {/* left arm (holds the camera at rest) */}
         <g style={rot(p.armL, 40, 100)}><g className="waveL" style={{ transformOrigin: "40px 100px" }}>
-          <path d="M40 100 Q10 108 8 142" stroke={INK} strokeWidth="7" strokeLinecap="round" fill="none" />
-          <circle cx="8" cy="143" r="7" fill={INK} />
+          {mood === "reach" ? (<>
+            <path d="M40 100 Q10 118 6 190" stroke={INK} strokeWidth="7" strokeLinecap="round" fill="none" />
+            <g><circle className="handTip" cx="6" cy="196" r="11" fill="#fff" stroke={INK} strokeWidth="4" />
+              <path d="M-1 189 L-3 182 M6 187 L6 179 M13 189 L15 182" stroke={INK} strokeWidth="3.4" strokeLinecap="round" /></g>
+          </>) : (<>
+            <path d="M40 100 Q10 108 8 142" stroke={INK} strokeWidth="7" strokeLinecap="round" fill="none" />
+            <circle cx="8" cy="143" r="7" fill={INK} />
+          </>)}
           {(mood === "hello" || mood === "search" || mood === "think") && <Camera x={-8} y={140} />}
           {mood === "ask" && <Fork />}
         </g></g>

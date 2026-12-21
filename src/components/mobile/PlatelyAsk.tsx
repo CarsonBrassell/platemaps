@@ -31,6 +31,7 @@ function Grab({ mapRef }: { mapRef: RefObject<MapLibreMap | null> }) {
 const nowMs = () => performance.now();
 const clamp01 = (u: number) => Math.min(1, Math.max(0, u));
 const ease = (u: number) => 1 - Math.pow(1 - clamp01(u), 3);
+const invIO = (x: number) => { x = clamp01(x); return x < 0.5 ? Math.cbrt(x / 4) : 1 - Math.cbrt(2 * (1 - x)) / 2; };
 const easeIO = (u: number) => { u = clamp01(u); return u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2; };
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 const MI_LNG = 1 / (69 * Math.cos((CENTER.lat * Math.PI) / 180));
@@ -48,8 +49,10 @@ type Fx = {
   focus: { lng: number; lat: number } | null;
   pts: { lng: number; lat: number }[]; // every place still in, for the ambient glow
   sweep: boolean;                       // radar sweep while Plately works
+  reach: boolean;                       // Plately has a hand out on the map
+  pc: { x: number; y: number } | null;  // where the reader was last frame, to see which way the map is moving
 };
-const newFx = (): Fx => ({ ghosts: [], ring: null, flares: [], flareT0: 0, range: null, scanLat: null, pins: [], pinsT0: 0, focus: null, pts: [], sweep: false });
+const newFx = (): Fx => ({ ghosts: [], ring: null, flares: [], flareT0: 0, range: null, scanLat: null, pins: [], pinsT0: 0, focus: null, pts: [], sweep: false, reach: false, pc: null });
 
 function FxCanvas({ fx, getMap }: { fx: RefObject<Fx>; getMap: () => MapLibreMap | null }) {
   const ref = useRef<HTMLCanvasElement>(null);
@@ -84,6 +87,20 @@ function FxCanvas({ fx, getMap }: { fx: RefObject<Fx>; getMap: () => MapLibreMap
         g.save(); g.fillStyle = cg; g.beginPath(); g.moveTo(c0.x, c0.y); g.arc(c0.x, c0.y, R, 0, 6.2832); g.fill();
         g.strokeStyle = "rgba(255,214,184,.55)"; g.lineWidth = 1.2; g.beginPath(); g.moveTo(c0.x, c0.y); g.lineTo(c0.x + Math.cos(a) * R, c0.y + Math.sin(a) * R); g.stroke(); g.restore();
       }
+      // Plately's hand on the map: a grab ring at his fingertips, with streaks showing which way the map is being pulled.
+      {
+        const mv = f.pc ? { x: c0.x - f.pc.x, y: c0.y - f.pc.y } : { x: 0, y: 0 }; const sp = Math.hypot(mv.x, mv.y);
+        const tip = f.reach ? document.querySelector(".plately .handTip") : null;
+        if (tip) {
+          const r = tip.getBoundingClientRect(); const cr = cv.getBoundingClientRect();
+          const hx = r.left - cr.left + r.width / 2, hy = r.top - cr.top + r.height / 2;
+          g.save(); g.strokeStyle = "rgba(255,255,255,.9)"; g.fillStyle = "rgba(255,255,255,.16)"; g.lineWidth = 2; g.shadowColor = "#fff"; g.shadowBlur = 10;
+          g.beginPath(); g.arc(hx, hy, 17 + Math.sin(now / 160) * 1.5, 0, 6.2832); g.fill(); g.stroke(); g.shadowBlur = 0;
+          if (sp > 0.4) { const nx = mv.x / sp, ny = mv.y / sp; g.lineCap = "round"; for (let k = -1; k <= 1; k++) { const ox = -ny * k * 8, oy = nx * k * 8; g.globalAlpha = 0.7; g.beginPath(); g.moveTo(hx + ox - nx * 14, hy + oy - ny * 14); g.lineTo(hx + ox - nx * (30 + Math.min(40, sp * 2)), hy + oy - ny * (30 + Math.min(40, sp * 2))); g.stroke(); } }
+          g.restore();
+        }
+        f.pc = { x: c0.x, y: c0.y };
+      }
       // Distance circle.
       if (f.range) {
         const mi = f.range.from + (f.range.to - f.range.from) * easeIO((now - f.range.t0) / f.range.ms);
@@ -94,6 +111,13 @@ function FxCanvas({ fx, getMap }: { fx: RefObject<Fx>; getMap: () => MapLibreMap
         g.strokeStyle = "rgba(255,176,122,.9)"; g.lineWidth = 1.5; g.setLineDash([3, 7]); g.lineDashOffset = -now / 60; g.lineCap = "round";
         g.shadowColor = "#ff9a5a"; g.shadowBlur = 8; g.beginPath(); g.arc(c0.x, c0.y, r, 0, 6.2832); g.stroke();
         g.restore();
+        if (now - f.range.t0 > f.range.ms) { // once the circle has settled, every place inside it stays lit
+          for (const q of f.pts) {
+            const qp = pt(q.lng, q.lat); if (Math.hypot(qp.x - c0.x, qp.y - c0.y) > r) continue;
+            const hg = g.createRadialGradient(qp.x, qp.y, 0, qp.x, qp.y, 11); hg.addColorStop(0, "rgba(255,214,170,.55)"); hg.addColorStop(1, "rgba(255,150,80,0)");
+            g.fillStyle = hg; g.beginPath(); g.arc(qp.x, qp.y, 11, 0, 6.2832); g.fill();
+          }
+        }
       }
       // Expanding pulse: a soft shock ring with a long glowing tail.
       if (f.ring) {
@@ -220,6 +244,9 @@ export function PlatelyAsk() {
   const [pick, setPick] = useState<string | null>(null);
   const [menuOf, setMenuOf] = useState<Winner | null>(null);
   const [sel, setSel] = useState<Winner | null>(null);
+  const [reaching, setReaching] = useState(false);
+  const [curtain, setCurtain] = useState<"off" | "in" | "hold" | "out">("off");
+  const [finalLine, setFinalLine] = useState("");
   const selRef = useRef<Winner | null>(null);
   const popRef = useRef<HTMLButtonElement>(null);
   const bearIdx = useRef(0);
@@ -237,12 +264,15 @@ export function PlatelyAsk() {
   useEffect(() => { fx.current.pts = all.map((p) => ({ lng: p.lng, lat: p.lat })); }, [all]);
   const say = (m: Mood, l: string, s?: string) => { setMood(m); setLine(l); if (s) setStatus(s); };
 
+  /** Plately sticks a hand out and moves the map: his arm reaches over it for as long as the camera is moving. */
+  const reachFor = (ms: number) => { setReaching(true); fx.current.reach = true; setTimeout(() => { setReaching(false); fx.current.reach = false; }, ms + 200); };
+
   /** Eases the camera to frame what is left (plus the reader), so the map keeps moving in as the field narrows. */
   const frameLeft = (ms = 1200, extra: { lng: number; lat: number }[] = []) => {
     const m = ctl.current?.map(); if (!m) return;
     const pts = [...aliveRef.current.map((p) => ({ lng: p.lng, lat: p.lat })), { lng: CENTER.lng, lat: CENTER.lat }, ...extra];
     const b: [[number, number], [number, number]] = [[Math.min(...pts.map((p) => p.lng)), Math.min(...pts.map((p) => p.lat))], [Math.max(...pts.map((p) => p.lng)), Math.max(...pts.map((p) => p.lat))]];
-    const bearing = [-5, 4, -3, 5][bearIdx.current++ % 4];
+    const bearing = [-5, 4, -3, 5][bearIdx.current++ % 4]; reachFor(ms);
     const cam = m.cameraForBounds(b, { padding: { top: 100, bottom: cardPad(false), left: 40, right: 40 }, maxZoom: 14, bearing });
     if (cam && cam.center) m.easeTo({ center: cam.center as [number, number], zoom: cam.zoom, bearing, duration: ms, easing: easeIO });
   };
@@ -276,7 +306,7 @@ export function PlatelyAsk() {
     setChips(multi ? alts.map(altLabel) : [parsed.cuisineLabel, parsed.dishLabel, ...parsed.terms, parsed.band ? "cheap" : null].filter(Boolean) as string[]);
     const what = parsed.dishLabel ?? parsed.terms.join(" ");
     say("think", "Hmm, let me think about that…", "Reading your craving");
-    ctl.current?.map()?.easeTo({ center: [CENTER.lng, CENTER.lat], zoom: zoomForMiles(6.6), bearing: 0, duration: 900, easing: easeIO });
+    reachFor(900); ctl.current?.map()?.easeTo({ center: [CENTER.lng, CENTER.lat], zoom: zoomForMiles(6.6), bearing: 0, duration: 900, easing: easeIO });
     await sleep(1500);
     if (!multi && parsed.cuisine) {
       say("drive", `Only ${parsed.cuisineLabel} kitchens. Everything else goes.`, `Keeping ${parsed.cuisineLabel} only`);
@@ -333,9 +363,11 @@ export function PlatelyAsk() {
         const farthest = Math.max(...aliveRef.current.map((p) => p.mi), stop.miles === 99 ? 0 : stop.miles);
         const to = stop.miles === 99 ? farthest + 0.5 : stop.miles;
         say("drive", stop.miles === 99 ? "No limit. Keeping all of them." : `${stop.label}. Closing in…`, stop.miles === 99 ? "Any distance" : `Within ${stop.miles} mi`);
-        const MS = 1500; const from = farthest + 0.4;
+        const MS = 1900; const from = farthest + 0.4;
         fx.current.range = { from, to, t0: nowMs(), ms: MS };
-        await eliminate(guard((p) => p.mi <= stop.miles), (p) => easeInv((from - p.mi) / Math.max(0.01, from - to)) * MS, MS);
+        const inside = guard((p) => p.mi <= stop.miles);
+        fx.current.flares = aliveRef.current.filter(inside).map((p) => ({ lng: p.lng, lat: p.lat, at: MS + 80 })); fx.current.flareT0 = nowMs();
+        await eliminate(inside, (p) => invIO((p.mi - from) / (to - from)) * MS, MS + 500);
         frameLeft(1300); await sleep(900);
         if (stop.miles !== 99) fx.current.range = { from: to, to: to * 0.0 + to, t0: nowMs(), ms: 1 };
       } else if (qq.id === "price") {
@@ -363,20 +395,26 @@ export function PlatelyAsk() {
       const f = fitAny(p, alts); const a = alts[f.alt >= 0 ? f.alt : 0]; const d = a.dish || a.terms.length ? f.best : p.menu[0];
       return { p, dish: d?.name ?? p.menu[0].name, price: d?.price ?? null, via: f.via, word: a.dish, terms: a.terms, tag: multi ? altLabel(a) : undefined };
     });
-    setWinners(rows);
-    setPhase("done"); await sleep(120);
+    const note = (missing.length ? `Nothing for ${missing.join(" or ")}, so these are all ${alts.map(altLabel).filter((l) => !missing.includes(l)).join(" or ")}. ` : "") + (final.length === TARGET ? "Found your 5. Every one is exactly that!" : `That's every exact match: ${final.length}.`);
+    // The big finish: curtains close, Plately spins, the curtains open on the finished screen.
+    fx.current.sweep = false; fx.current.range = null;
+    setFinalLine(final.length === TARGET ? "Found your 5!" : `${final.length} exact ${final.length === 1 ? "match" : "matches"}!`);
+    setCurtain("in"); await sleep(700); if (id !== runId.current) return;
+    setCurtain("hold");
+    setWinners(rows); setPhase("done"); await sleep(150);
     const m = ctl.current?.map();
     if (m && final.length) {
       const pad = { top: 110, bottom: cardPad(true), left: 55, right: 55 };
       const b: [[number, number], [number, number]] = [[Math.min(...final.map((p) => p.lng), CENTER.lng), Math.min(...final.map((p) => p.lat), CENTER.lat)], [Math.max(...final.map((p) => p.lng), CENTER.lng), Math.max(...final.map((p) => p.lat), CENTER.lat)]];
       finalBounds.current = b; m.resize();
       const cam = m.cameraForBounds(b, { padding: pad, maxZoom: 14, bearing: 0 });
-      if (cam?.center) m.easeTo({ center: cam.center as [number, number], zoom: cam.zoom, bearing: 0, duration: 1300, easing: easeIO });
+      if (cam?.center) m.jumpTo({ center: cam.center as [number, number], zoom: cam.zoom, bearing: 0 });
     }
-    fx.current.sweep = false;
-    await sleep(500);
+    await sleep(1900); if (id !== runId.current) return;
+    setCurtain("out"); say("cheer", note, `${final.length} exact matches`);
+    await sleep(650);
     fx.current.pins = final.map((p, i) => ({ lng: p.lng, lat: p.lat, n: i + 1 })); fx.current.pinsT0 = nowMs();
-    say("cheer", (missing.length ? `Nothing for ${missing.join(" or ")}, so these are all ${alts.map(altLabel).filter((l) => !missing.includes(l)).join(" or ")}. ` : "") + (final.length === TARGET ? "Found your 5. Every one is exactly that!" : `That's every exact match: ${final.length}.`), `${final.length} exact matches`);
+    await sleep(500); setCurtain("off");
     await sleep(2200); setMood("found");
   };
 
@@ -411,7 +449,7 @@ export function PlatelyAsk() {
 
   return (
     <CtlCtx.Provider value={ctxValue}>
-      <style>{`@keyframes plIn{from{opacity:0;transform:translateY(10px) scale(.97)}}@keyframes plUp{from{transform:translateY(100%)}}@keyframes plPulse{0%,100%{opacity:1}50%{opacity:.35}}`}</style>
+      <style>{`@keyframes plIn{from{opacity:0;transform:translateY(10px) scale(.97)}}@keyframes plUp{from{transform:translateY(100%)}}@keyframes plCurL{from{transform:translateX(-101%)}}@keyframes plCurR{from{transform:translateX(101%)}}@keyframes plSpin{0%{transform:translateY(0) rotateY(0) scale(.7)}35%{transform:translateY(-46px) rotateY(360deg) scale(1.12)}72%{transform:translateY(0) rotateY(720deg) scale(1.06)}100%{transform:translateY(0) rotateY(720deg) scale(1)}}@keyframes plPulse{0%,100%{opacity:1}50%{opacity:.35}}`}</style>
       <div className="fixed inset-0 z-[70] flex flex-col" style={{ background: "#F7F4EC" }}>
         {/* The real map, full-bleed behind everything */}
         <div className="absolute inset-0 overflow-hidden bg-[#191c22]">
@@ -445,7 +483,7 @@ export function PlatelyAsk() {
 
         {/* Floating card, Plately perched on its edge */}
         <div className="absolute inset-x-2.5 bottom-3 flex flex-col rounded-[28px] bg-white shadow-[0_10px_40px_rgba(0,0,0,.35)]" data-plcard={phase === "done" ? "done" : phase === "asking" ? "ask" : phase === "working" ? "work" : "idle"} style={{ height: phase === "done" ? "52%" : phase === "asking" ? 196 : phase === "working" ? 176 : 244, transition: "height .8s cubic-bezier(.3,.8,.3,1)" }}>
-          <PlatelyChar halo mood={mood} className={`pointer-events-none absolute right-5 ${phase === "done" ? "-top-[112px] h-[126px] w-[112px]" : "-top-[128px] h-[144px] w-[128px]"}`} />
+          <PlatelyChar halo mood={reaching && phase === "working" ? "reach" : mood} className={`pointer-events-none absolute right-5 ${phase === "done" ? "-top-[112px] h-[126px] w-[112px]" : "-top-[128px] h-[144px] w-[128px]"}`} />
           {phase !== "done" ? (
             <div className="flex min-h-0 flex-1 flex-col px-3.5 pb-3.5 pt-3.5">
               <div key={line} className="w-fit max-w-[92%] rounded-2xl rounded-bl-sm bg-[#F7F4EC] px-4 py-3 font-display text-base font-semibold leading-tight text-zinc-900" style={{ animation: "plIn .4s both" }}>{line}</div>
@@ -498,6 +536,20 @@ export function PlatelyAsk() {
           )}
         </div>
 
+        {/* The reveal: curtains close, Plately spins, the curtains open on the finished screen */}
+        {curtain !== "off" && (
+          <div className="pointer-events-none absolute inset-0 z-30 overflow-hidden" aria-hidden="true">
+            <div className="absolute inset-y-0 left-0 w-1/2 bg-[#191c22]" style={{ transform: curtain === "out" ? "translateX(-101%)" : "translateX(0)", animation: curtain === "in" ? "plCurL .65s cubic-bezier(.3,.8,.3,1) both" : undefined, transition: "transform .8s cubic-bezier(.6,0,.2,1)" }} />
+            <div className="absolute inset-y-0 right-0 w-1/2 bg-[#191c22]" style={{ transform: curtain === "out" ? "translateX(101%)" : "translateX(0)", animation: curtain === "in" ? "plCurR .65s cubic-bezier(.3,.8,.3,1) both" : undefined, transition: "transform .8s cubic-bezier(.6,0,.2,1)" }} />
+            <div className="absolute left-1/2 top-1/2 flex w-[260px] -translate-x-1/2 -translate-y-1/2 flex-col items-center" style={{ perspective: 900, opacity: curtain === "hold" ? 1 : 0, transition: "opacity .3s" }}>
+              <div style={{ animation: curtain === "hold" ? "plSpin 1.7s cubic-bezier(.4,0,.2,1) both" : undefined }}>
+                <PlatelyChar halo mood="cheer" className="h-[250px] w-[222px]" />
+              </div>
+              <div className="mt-3 font-display text-2xl font-semibold text-white" style={{ animation: curtain === "hold" ? "plIn .5s 1.2s both" : undefined }}>{finalLine}</div>
+            </div>
+          </div>
+        )}
+
         {/* Their menu */}
         {menuOf && (
           <div className="absolute inset-0 z-10 flex flex-col" style={{ background: "#F7F4EC", animation: "plUp .45s cubic-bezier(.3,.8,.3,1) both" }}>
@@ -543,7 +595,5 @@ function cardPad(done: boolean) {
   return (done ? Math.round(h * 0.52) : sizes[k] ?? 244) + 40;
 }
 
-/** Inverse-ish easing so a sweep that is linear in space reads as a steady motion in time. */
-function easeInv(u: number) { return clamp01(u); }
 /** When the expanding scanner (radius = maxMi * ease(u)) reaches a place that is `mi` away, in ms. */
 const ringAt = (mi: number, maxMi: number, ms: number) => (1 - Math.cbrt(1 - clamp01(mi / maxMi))) * ms;
