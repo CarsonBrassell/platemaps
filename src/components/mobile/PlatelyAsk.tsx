@@ -301,7 +301,7 @@ export function PlatelyAsk({ finale = 0, demo = false }: { finale?: number; demo
     }
   };
 
-  const ask = (qq: Question, dishLabel?: string | null) => new Promise<string>((res) => { setQ(qq); setPick(null); say("ask", qq.id === "distance" ? sayLine("askDistance") : qq.id === "cuisine" && qq.ask.startsWith("What kind") ? sayLine("askCuisine") : qq.id === "price" ? (dishLabel ? sayLine("askPriceDish", { x: dishLabel }) : sayLine("askPrice")) : qq.ask, "Waiting on you"); setPhase("asking"); answer.current = res; fx.current.sweep = false; });
+  const ask = (qq: Question, dishLabel?: string | null) => new Promise<string>((res) => { setQ(qq); setPick(null); say(qq.id === "distance" ? "measure" : qq.id === "price" ? "coin" : "ask", qq.id === "distance" ? sayLine("askDistance") : qq.id === "cuisine" && qq.ask.startsWith("What kind") ? sayLine("askCuisine") : qq.id === "price" ? (dishLabel ? sayLine("askPriceDish", { x: dishLabel }) : sayLine("askPrice")) : qq.ask, "Waiting on you"); setPhase("asking"); answer.current = res; fx.current.sweep = false; });
 
   const run = async (query: string) => {
     const id = ++runId.current;
@@ -323,7 +323,7 @@ export function PlatelyAsk({ finale = 0, demo = false }: { finale?: number; demo
     ctl.current?.map()?.flyTo({ center: [CENTER.lng, CENTER.lat], zoom: zoomForMiles(6.6), bearing: 0, duration: 1300, curve: 1.4, essential: true, easing: easeIO });
     await sleep(fk ? 2100 : 1500);
     if (!multi && parsed.cuisine) {
-      say("circle", sayLine("cuisine", { x: parsed.cuisineLabel ?? "" }), `Keeping ${parsed.cuisineLabel} only`);
+      say("sweep", sayLine("cuisine", { x: parsed.cuisineLabel ?? "" }), `Keeping ${parsed.cuisineLabel} only`);
       const MS = 2600, MAXMI = Math.max(...aliveRef.current.map((p) => p.mi)) + 0.3;
       fx.current.ring = { t0: nowMs(), ms: MS, maxMi: MAXMI };
       const stay = aliveRef.current.filter((p) => p.group === parsed.cuisine);
@@ -333,7 +333,7 @@ export function PlatelyAsk({ finale = 0, demo = false }: { finale?: number; demo
       frameLeft(1300); await sleep(700);
     }
     if (!multi && (parsed.dish || parsed.terms.length)) {
-      say("circle", sayLine("search", { x: what }), `Searching ${what}: name, cuisine, menu`);
+      say("menu", sayLine("search", { x: what }), `Searching ${what}: name, cuisine, menu`);
       const MS = 2800, MAXMI = Math.max(...aliveRef.current.map((p) => p.mi)) + 0.3;
       fx.current.ring = { t0: nowMs(), ms: MS, maxMi: MAXMI };
       const stay = aliveRef.current.filter((p) => fitAny(p, alts).ok);
@@ -345,7 +345,7 @@ export function PlatelyAsk({ finale = 0, demo = false }: { finale?: number; demo
     }
     if (multi) {
       const names = alts.map(altLabel).join(" or ");
-      say("circle", sayLine("searchMulti", { x: names }), `Searching ${names}`);
+      say("look", sayLine("searchMulti", { x: names }), `Searching ${names}`);
       const MS = 3000, MAXMI = Math.max(...aliveRef.current.map((p) => p.mi)) + 0.3;
       fx.current.ring = { t0: nowMs(), ms: MS, maxMi: MAXMI };
       const stay = aliveRef.current.filter((p) => fitAny(p, alts).ok);
@@ -390,7 +390,7 @@ export function PlatelyAsk({ finale = 0, demo = false }: { finale?: number; demo
         frameLeft(1500); await sleep(1500);
       } else if (qq.id === "price") {
         const band = PRICE_BANDS.find((b) => b.value === v)!;
-        say("drive", sayLine("price", { x: band.label }), `${band.label} for ${merged.dishLabel ?? "a meal"}`);
+        say("coin", sayLine("price", { x: band.label }), `${band.label} for ${merged.dishLabel ?? "a meal"}`);
         fx.current.range = null;
         await eliminate(guard((p) => band.test(priceOf ? priceOf(p) : cravingPrice(p, parsed.dish))), (p) => ((p.lat * 977 + p.lng * 463) % 1 + 1) % 1 * 1100, 1300);
         frameLeft(1200); await sleep(500);
@@ -400,7 +400,7 @@ export function PlatelyAsk({ finale = 0, demo = false }: { finale?: number; demo
       }
     }
     fx.current.range = null;
-    if (aliveRef.current.length === 0) { say("think", sayLine("none"), "0 exact matches"); setPhase("done"); return; }
+    if (aliveRef.current.length === 0) { say("shrug", sayLine("none"), "0 exact matches"); setPhase("done"); return; }
     const ranked = balancedPick(aliveRef.current, alts, aliveRef.current.length);
     if (ranked.length > TARGET) {
       say("phone", sayLine("rank", { n: TARGET }), "Ranking by plate score and distance");

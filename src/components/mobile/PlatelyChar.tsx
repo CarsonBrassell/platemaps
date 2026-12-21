@@ -6,7 +6,7 @@
  * face can move between poses instead of swapping pictures. `mood` picks the pose; every limb is a group whose
  * angle is eased by CSS, so a pose change is a motion, not a cut.
  */
-export type Mood = "hello" | "think" | "search" | "run" | "ask" | "cheer" | "found" | "snap" | "drive" | "reach" | "circle" | "idea" | "food" | "phone" | "nod";
+export type Mood = "hello" | "think" | "search" | "run" | "ask" | "cheer" | "found" | "snap" | "drive" | "reach" | "circle" | "idea" | "food" | "phone" | "nod" | "look" | "menu" | "coin" | "measure" | "sweep" | "shrug";
 /** What he can pull out of his hand when the craving is a dish. Anything else he never holds. */
 export type FoodKind = "taco" | "pizza" | "burrito" | "burger" | "bowl" | "sushi" | "ribs" | "pasta";
 const FOOD_OF: Record<string, FoodKind> = { taco: "taco", pizza: "pizza", burrito: "burrito", burger: "burger", ramen: "bowl", pho: "bowl", noodle: "bowl", curry: "bowl", sushi: "sushi", ribs: "ribs", pasta: "pasta" };
@@ -32,6 +32,12 @@ const POSES: Record<Mood, { R: ArmPose; L: ArmPose; legR: number; legL: number; 
   food: { R: [-78, -82], L: [-14, 25], legR: 0, legL: 0, tilt: 3, eyes: "open", mouth: "o" },
   phone: { R: [-38, -112], L: [-14, 25], legR: 0, legL: 0, tilt: 5, eyes: "open", mouth: "smile" },
   nod: { R: [-20, 20], L: [-20, 20], legR: 0, legL: 0, tilt: 0, eyes: "happy", mouth: "grin" },
+  look: { R: [-112, -42], L: [-14, 25], legR: 0, legL: 0, tilt: 4, eyes: "open", mouth: "smile" },
+  menu: { R: [-92, -22], L: [-76, -88], legR: 0, legL: 0, tilt: 3, eyes: "open", mouth: "hm" },
+  coin: { R: [-96, -66], L: [-14, 25], legR: 0, legL: 0, tilt: -3, eyes: "open", mouth: "grin" },
+  measure: { R: [-92, 0], L: [-92, 0], legR: 0, legL: 0, tilt: 0, eyes: "open", mouth: "smile" },
+  sweep: { R: [-70, -8], L: [-14, 30], legR: 0, legL: 0, tilt: -6, eyes: "open", mouth: "grin" },
+  shrug: { R: [-58, -66], L: [-58, -66], legR: 0, legL: 0, tilt: -8, eyes: "open", mouth: "hm" },
   snap: { R: [-110, -60], L: [-14, 25], legR: 0, legL: 0, tilt: -3, eyes: "open", mouth: "smile" },
 };
 
@@ -64,6 +70,12 @@ export function PlatelyChar({ mood, className = "", style, halo, food }: { mood:
         @keyframes pl-pull{0%{transform:translateY(34px) scale(0) rotate(-40deg);opacity:0}45%{transform:translateY(-6px) scale(1.25) rotate(8deg);opacity:1}70%{transform:translateY(2px) scale(.94) rotate(-3deg)}100%{transform:translateY(0) scale(1) rotate(0)}}
         @keyframes pl-steam{0%{transform:translateY(0);opacity:0}30%{opacity:.8}100%{transform:translateY(-14px);opacity:0}}
         @keyframes pl-nod{0%,100%{transform:translateY(0)}35%{transform:translateY(7px) rotate(3deg)}}
+        @keyframes pl-sweep{0%,100%{transform:rotate(-38deg)}50%{transform:rotate(38deg)}}
+        @keyframes pl-meas{0%,100%{transform:rotate(-12deg)}50%{transform:rotate(9deg)}}
+        @keyframes pl-measL{0%,100%{transform:rotate(12deg)}50%{transform:rotate(-9deg)}}
+        @keyframes pl-flip{0%{transform:translateY(0) scaleX(1)}25%{transform:translateY(-12px) scaleX(.1)}50%{transform:translateY(-18px) scaleX(-1)}75%{transform:translateY(-8px) scaleX(.1)}100%{transform:translateY(0) scaleX(1)}}
+        @keyframes pl-read{0%,100%{transform:translateX(-3.5px)}50%{transform:translateX(3.5px)}}
+        @keyframes pl-shrug{0%,100%{transform:translateY(0)}40%{transform:translateY(-5px)}}
         @keyframes pl-glow{0%,100%{opacity:.55}50%{opacity:1}}
         @keyframes pl-bite{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
         @keyframes pl-scan{0%,100%{transform:rotate(-12deg)}50%{transform:rotate(12deg)}}
@@ -73,6 +85,12 @@ export function PlatelyChar({ mood, className = "", style, halo, food }: { mood:
         .plately .pull{animation:pl-pull .75s cubic-bezier(.3,1.4,.5,1) both,pl-bite 1.2s ease-in-out .9s infinite;transform-box:fill-box;transform-origin:50% 100%}
         .plately .steam{animation:pl-steam 1.4s ease-out infinite}.plately .steam:nth-child(2){animation-delay:.45s}
         .plately[data-mood=nod] .nodh{animation:pl-nod .5s ease-in-out 2}
+        .plately[data-mood=sweep] .wave{animation:pl-sweep .55s ease-in-out infinite}
+        .plately[data-mood=look] .wave{animation:pl-scan 1.1s ease-in-out infinite}
+        .plately[data-mood=measure] .wave{animation:pl-meas 1.2s ease-in-out infinite}.plately[data-mood=measure] .waveL{animation:pl-measL 1.2s ease-in-out infinite}
+        .plately[data-mood=coin] .flip{animation:pl-flip 1.1s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+        .plately[data-mood=menu] .rd{animation:pl-read 1.3s ease-in-out infinite}
+        .plately[data-mood=shrug] .body{animation:pl-shrug 1.2s ease-in-out infinite}
         .plately .scr{animation:pl-glow 1s ease-in-out infinite}
         .plately .mote{animation:pl-mote 1.1s ease-out infinite;transform-box:fill-box;transform-origin:center}
         .plately .hmw{animation:pl-hm 1.1s ease-in-out infinite;transform-box:fill-box}.plately .hmw:nth-child(2){animation-delay:.18s}.plately .hmw:nth-child(3){animation-delay:.36s}.plately .hmw:nth-child(4){animation-delay:.54s}
@@ -102,18 +120,21 @@ export function PlatelyChar({ mood, className = "", style, halo, food }: { mood:
         <Arm side="L" pose={p.L} rot={rot}>
           {(mood === "hello" || mood === "search" || mood === "think") && <Camera />}
           {mood === "ask" && <Fork />}
+          {mood === "menu" && <Menu />}
           {mood === "idea" && food && <Food kind={food} key={food} />}
         </Arm>
         <Arm side="R" pose={p.R} rot={rot}>
           {(mood === "snap" || mood === "cheer") && <Camera raised />}
           {mood === "food" && food && <Food kind={food} key={food} />}
           {mood === "phone" && <Phone />}
+          {mood === "look" && <Magnifier />}
+          {mood === "coin" && <Coin />}
           {mood === "found" && <Flag />}
         </Arm>
           <circle cx="100" cy="95" r="64" fill="#fff" stroke={INK} strokeWidth="7.5" />
           <circle cx="100" cy="95" r="47" fill="#fff" stroke={INK} strokeWidth="2.6" />
           <path d="M142 56 Q158 74 154 100" fill="none" stroke="#bdb6ae" strokeWidth="3" strokeLinecap="round" />
-          <g className="eyes"><g transform={mood === "think" ? "translate(-3 -3.5)" : mood === "phone" ? "translate(5 2)" : mood === "food" ? "translate(4 -2)" : undefined}>
+          <g className="eyes"><g className="rd" transform={mood === "think" ? "translate(-3 -3.5)" : mood === "phone" ? "translate(5 2)" : mood === "food" ? "translate(4 -2)" : undefined}>
             {p.eyes === "open" ? (<><ellipse cx="85" cy="86" rx="4.6" ry="6.4" fill={INK} /><ellipse cx="115" cy="86" rx="4.6" ry="6.4" fill={INK} /><circle cx="86.4" cy="83.5" r="1.5" fill="#fff" /><circle cx="116.4" cy="83.5" r="1.5" fill="#fff" /></>)
               : (<><path d="M78 88 Q85 80 92 88" fill="none" stroke={INK} strokeWidth="3.4" strokeLinecap="round" /><path d="M108 88 Q115 80 122 88" fill="none" stroke={INK} strokeWidth="3.4" strokeLinecap="round" /></>)}
           </g></g>
@@ -136,6 +157,7 @@ export function PlatelyChar({ mood, className = "", style, halo, food }: { mood:
           </g>
         </g>
       )}
+      {mood === "shrug" && <text x="150" y="26" fontSize="40" fontWeight="700" fill={ORANGE} fontFamily="Fraunces, serif" className="sp">?</text>}
       {mood === "ask" && <text x="168" y="30" fontSize="44" fontWeight="700" fill={ORANGE} fontFamily="Fraunces, serif" className="sp">?</text>}
       {(mood === "cheer" || mood === "found") && [[10, 20], [186, 14], [196, 70], [0, 76]].map(([x, y], i) => <path key={i} className="sp" style={{ animationDelay: `${i * 0.25}s` }} d={`M${x} ${y - 9} L${x + 2.6} ${y - 2.6} L${x + 9} ${y} L${x + 2.6} ${y + 2.6} L${x} ${y + 9} L${x - 2.6} ${y + 2.6} L${x - 9} ${y} L${x - 2.6} ${y - 2.6} Z`} fill={ORANGE} />)}
     </svg>
@@ -235,4 +257,14 @@ function Phone() {
       <rect x="6" y="9" width="14" height="4" rx="2" fill={ORANGE} /><rect x="6" y="17" width="10" height="3" rx="1.5" fill="#bdb6ae" /><rect x="6" y="23" width="12" height="3" rx="1.5" fill="#bdb6ae" /><circle cx="13" cy="33" r="2.4" fill={ORANGE} />
     </g>
   );
+}
+
+function Magnifier() {
+  return (<g transform="translate(0 -4) scale(1.5)"><path d="M0 0 L-10 -18" stroke={INK} strokeWidth="5" strokeLinecap="round" /><circle cx="-18" cy="-30" r="14" fill="#fff" fillOpacity=".7" stroke={INK} strokeWidth="4.5" /><path d="M-26 -34 Q-22 -42 -14 -40" fill="none" stroke={ORANGE} strokeWidth="2.6" strokeLinecap="round" /></g>);
+}
+function Coin() {
+  return (<g className="flip" transform="translate(0 -30) scale(1.5)"><circle r="15" fill="#FFD54A" stroke={INK} strokeWidth="3" /><circle r="10" fill="none" stroke="#E8A41A" strokeWidth="1.8" /><text y="5.5" textAnchor="middle" fontSize="16" fontWeight="700" fill={INK} fontFamily="Spline Sans Mono, monospace">$</text></g>);
+}
+function Menu() {
+  return (<g transform="translate(0 -4) rotate(-8) scale(1.4)"><rect x="-17" y="-46" width="34" height="46" rx="4" fill="#fff" stroke={INK} strokeWidth="3" /><rect x="-12" y="-40" width="24" height="6" rx="2" fill={ORANGE} />{[-28, -21, -14, -7].map((y) => <rect key={y} x="-12" y={y} width={y % 2 ? 16 : 20} height="3" rx="1.5" fill="#bdb6ae" />)}</g>);
 }
