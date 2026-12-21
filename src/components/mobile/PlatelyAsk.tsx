@@ -35,6 +35,36 @@ const easeIO = (u: number) => { u = clamp01(u); return u < 0.5 ? 4 * u * u * u :
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 const MI_LNG = 1 / (69 * Math.cos((CENTER.lat * Math.PI) / 180));
 
+/* ---- The camera director ----
+ * One loop owns the map camera. Every move is a new TARGET, and a critically damped spring chases it, so a retarget
+ * mid-move bends the motion instead of stopping and restarting it (which is what chained flyTo calls did). While
+ * nobody is working the target gently breathes, so the map is never frozen and never jerks. */
+type Cam = { lng: number; lat: number; z: number; b: number };
+function makeDirector(getMap: () => MapLibreMap | null) {
+  let cur: Cam | null = null, tgt: Cam | null = null, w = 2.6, idle = false, raf = 0, last = 0, t0 = 0;
+  const v = { lng: 0, lat: 0, z: 0, b: 0 };
+  const read = (m: MapLibreMap): Cam => ({ lng: m.getCenter().lng, lat: m.getCenter().lat, z: m.getZoom(), b: m.getBearing() });
+  const tick = (ts: number) => {
+    raf = requestAnimationFrame(tick);
+    const m = getMap(); if (!m || !tgt || !cur) return;
+    const dt = Math.min(0.05, (ts - last) / 1000 || 0.016); last = ts;
+    let T = tgt;
+    if (idle) { const s = (ts - t0) / 1000; T = { ...tgt, b: tgt.b + 4 * Math.sin(s * 0.9), z: tgt.z + 0.07 * Math.sin(s * 0.6) }; }
+    for (const k of ["lng", "lat", "z", "b"] as const) { const x = cur[k] - T[k]; v[k] += (-w * w * x - 2 * w * v[k]) * dt; cur[k] += v[k] * dt; }
+    m.jumpTo({ center: [cur.lng, cur.lat], zoom: cur.z, bearing: cur.b });
+  };
+  const start = () => { const m = getMap(); if (!m) return false; if (!raf) { cur = read(m); v.lng = v.lat = v.z = v.b = 0; tgt = tgt ?? { ...cur }; last = performance.now(); t0 = last; raf = requestAnimationFrame(tick); } return true; };
+  return {
+    /** Chase a new target. `omega` is the stiffness: about 4 / seconds-to-settle. */
+    go(t: Partial<Cam>, omega = 2.6) { if (!start()) return; tgt = { ...(tgt ?? cur!), ...t }; w = omega; },
+    /** Move the target by a relative amount (a slow push in while a scan runs). */
+    nudge(d: Partial<Cam>, omega = 1.2) { if (!start()) return; const b = tgt ?? cur!; tgt = { lng: b.lng + (d.lng ?? 0), lat: b.lat + (d.lat ?? 0), z: b.z + (d.z ?? 0), b: b.b + (d.b ?? 0) }; w = omega; },
+    breathe(on: boolean) { if (on && !start()) return; idle = on; if (on) { tgt = tgt ?? cur; w = 2; } },
+    stop() { cancelAnimationFrame(raf); raf = 0; tgt = null; idle = false; },
+    target: () => tgt,
+  };
+}
+
 /* ---- The animation layer ---- */
 type Ghost = { lng: number; lat: number; t0: number };
 type Flare = { lng: number; lat: number; at: number };
@@ -73,7 +103,9 @@ function FxCanvas({ fx, getMap }: { fx: RefObject<Fx>; getMap: () => MapLibreMap
       const now = nowMs();
       const pt = (lng: number, lat: number) => map.project([lng, lat]);
       const c0 = pt(CENTER.lng, CENTER.lat);
-      const milesPx = (mi: number) => { const q = pt(CENTER.lng + mi * MI_LNG, CENTER.lat); return Math.hypot(q.x - c0.x, q.y - c0.y); };
+      // A circle on the ground is an ellipse on a tilted, turned map, so every ring is projected point by point.
+      const ringPts = (mi: number, n = 90) => { const o: { x: number; y: number }[] = []; for (let k = 0; k <= n; k++) { const a = Math.PI / 2 - (6.2832 * k) / n; o.push(pt(CENTER.lng + Math.cos(a) * mi * MI_LNG, CENTER.lat + (Math.sin(a) * mi) / 69)); } return o; };
+      const trace = (poly: { x: number; y: number }[], prog = 1) => { const last = Math.max(1, Math.floor((poly.length - 1) * prog)); g.beginPath(); g.moveTo(poly[0].x, poly[0].y); for (let k = 1; k <= last; k++) g.lineTo(poly[k].x, poly[k].y); };
 
       // The reader, softly breathing.
       const br = (now / 1400) % 1;
@@ -83,41 +115,49 @@ function FxCanvas({ fx, getMap }: { fx: RefObject<Fx>; getMap: () => MapLibreMap
       // Slow radar sweep around the reader while Plately is working.
       if (f.sweep && typeof g.createConicGradient === "function") {
         const a = (now / 1500) % 6.2832; const R = Math.hypot(W, H);
-        const cg = g.createConicGradient(a, c0.x, c0.y); cg.addColorStop(0, "rgba(255,170,110,.20)"); cg.addColorStop(0.16, "rgba(255,170,110,0)"); cg.addColorStop(1, "rgba(255,170,110,0)");
+        const cg = g.createConicGradient(a, c0.x, c0.y); cg.addColorStop(0, "rgba(255,170,110,.11)"); cg.addColorStop(0.09, "rgba(255,170,110,0)"); cg.addColorStop(1, "rgba(255,170,110,0)");
         g.save(); g.fillStyle = cg; g.beginPath(); g.moveTo(c0.x, c0.y); g.arc(c0.x, c0.y, R, 0, 6.2832); g.fill();
         g.strokeStyle = "rgba(255,214,184,.55)"; g.lineWidth = 1.2; g.beginPath(); g.moveTo(c0.x, c0.y); g.lineTo(c0.x + Math.cos(a) * R, c0.y + Math.sin(a) * R); g.stroke(); g.restore();
       }
-      // Distance circle.
+      // Distance circle: drawn round stroke by stroke, then every place inside it stays lit.
       if (f.range) {
         const mi = f.range.from + (f.range.to - f.range.from) * easeIO((now - f.range.t0) / f.range.ms);
-        const r = milesPx(mi);
-        const prog = f.range.from === f.range.to ? ease((now - f.range.t0) / f.range.ms) : 1; // a fixed circle is drawn round, stroke by stroke
+        const poly = ringPts(mi);
+        const prog = f.range.from === f.range.to ? ease((now - f.range.t0) / f.range.ms) : 1;
         g.save();
-        const gr = g.createRadialGradient(c0.x, c0.y, r * 0.55, c0.x, c0.y, r); gr.addColorStop(0, "rgba(232,135,90,0)"); gr.addColorStop(1, `rgba(232,135,90,${0.10 * prog})`);
-        g.fillStyle = gr; g.beginPath(); g.arc(c0.x, c0.y, r, 0, 6.2832); g.fill();
-        g.strokeStyle = "rgba(255,176,122,.9)"; g.lineWidth = 1.5; g.setLineDash([3, 7]); g.lineDashOffset = -now / 60; g.lineCap = "round";
-        g.shadowColor = "#ff9a5a"; g.shadowBlur = 8; g.beginPath(); g.arc(c0.x, c0.y, r, -1.5708, -1.5708 + 6.2832 * prog); g.stroke();
+        trace(poly, prog); if (prog >= 1) g.closePath(); g.fillStyle = `rgba(232,135,90,${0.07 * prog})`; if (prog >= 1) g.fill();
+        g.strokeStyle = "rgba(255,176,122,.92)"; g.lineWidth = 1.6; g.setLineDash([3, 7]); g.lineDashOffset = -now / 60; g.lineCap = "round";
+        g.shadowColor = "#ff9a5a"; g.shadowBlur = 8; trace(poly, prog); g.stroke();
         g.restore();
-        if (now - f.range.t0 > f.range.ms) { // once the circle has settled, every place inside it stays lit
+        if (now - f.range.t0 > f.range.ms) {
           for (const q of f.pts) {
-            const qp = pt(q.lng, q.lat); if (Math.hypot(qp.x - c0.x, qp.y - c0.y) > r) continue;
+            if (Math.hypot((q.lng - CENTER.lng) / MI_LNG, (q.lat - CENTER.lat) * 69) > mi) continue;
+            const qp = pt(q.lng, q.lat);
             const hg = g.createRadialGradient(qp.x, qp.y, 0, qp.x, qp.y, 11); hg.addColorStop(0, "rgba(255,214,170,.4)"); hg.addColorStop(1, "rgba(255,150,80,0)");
             g.fillStyle = hg; g.beginPath(); g.arc(qp.x, qp.y, 11, 0, 6.2832); g.fill();
           }
         }
       }
-      // Expanding pulse: a soft shock ring with a long glowing tail.
+      // Expanding pulse: a shock ring with a glowing tail of nested rings.
       if (f.ring) {
         const u = (now - f.ring.t0) / f.ring.ms;
         if (u > 1.15) f.ring = null;
         else {
-          const mi = f.ring.maxMi * ease(Math.min(1, u)); const r = milesPx(mi);
-          const tail = g.createRadialGradient(c0.x, c0.y, Math.max(0, r - 90), c0.x, c0.y, r);
-          tail.addColorStop(0, "rgba(255,150,80,0)"); tail.addColorStop(1, `rgba(255,150,80,${0.22 * (1 - clamp01(u - 0.7) * 3)})`);
-          g.fillStyle = tail; g.beginPath(); g.arc(c0.x, c0.y, r, 0, 6.2832); g.fill();
-          g.fillStyle = "rgba(255,170,110,.07)"; g.beginPath(); g.arc(c0.x, c0.y, r, 0, 6.2832); g.fill();
-          g.save(); g.strokeStyle = "rgba(255,226,204,.98)"; g.lineWidth = 2.6; g.shadowColor = "#ffb07a"; g.shadowBlur = 18; g.globalAlpha = 1 - clamp01(u - 0.8) * 4;
-          g.beginPath(); g.arc(c0.x, c0.y, r, 0, 6.2832); g.stroke(); g.restore();
+          const mi = f.ring.maxMi * ease(Math.min(1, u)); const fade = 1 - clamp01(u - 0.8) * 4;
+          g.save(); g.lineJoin = "round";
+          for (let k = 5; k >= 1; k--) { trace(ringPts(mi * (1 - k * 0.035), 72)); g.closePath(); g.fillStyle = `rgba(255,150,80,${0.05 * fade})`; g.fill(); }
+          g.strokeStyle = "rgba(255,226,204,.98)"; g.lineWidth = 2.6; g.shadowColor = "#ffb07a"; g.shadowBlur = 18; g.globalAlpha = fade;
+          trace(ringPts(mi)); g.closePath(); g.stroke(); g.restore();
+        }
+      }
+      // Places that survive a scan flash as the ring reaches them and then stay softly lit.
+      if (f.flares.length) {
+        for (const fl of f.flares) {
+          const u = (now - f.flareT0 - fl.at) / 700; if (u <= 0) continue;
+          const p = pt(fl.lng, fl.lat); const pop = u < 1 ? Math.sin(u * 3.1416) : 0;
+          const r = 11 + pop * 14; const hg = g.createRadialGradient(p.x, p.y, 0, p.x, p.y, r);
+          hg.addColorStop(0, `rgba(255,222,184,${0.42 + pop * 0.5})`); hg.addColorStop(1, "rgba(255,150,80,0)");
+          g.fillStyle = hg; g.beginPath(); g.arc(p.x, p.y, r, 0, 6.2832); g.fill();
         }
       }
       // Horizontal scan for the menu check.
@@ -235,7 +275,11 @@ export function PlatelyAsk({ finale = 0, demo = false }: { finale?: number; demo
   const [alive, setAlive] = useState<SamplePlace[]>(all);
   const aliveRef = useRef<SamplePlace[]>(all);
   const ctl = useRef<Ctl | null>(null);
+  // The director only reads the ref inside its frame loop, never during render.
+  // eslint-disable-next-line react-hooks/refs
+  const [dir] = useState(() => makeDirector(() => ctl.current?.map() ?? null));
   const fx = useRef<Fx>(newFx());
+  useEffect(() => () => dir.stop(), [dir]);
   const [line, setLine] = useState("Hi! I'm Plately. What are you craving?");
   const [mood, setMood] = useState<Mood>("hello");
   const [status, setStatus] = useState("Ready");
@@ -277,9 +321,9 @@ export function PlatelyAsk({ finale = 0, demo = false }: { finale?: number; demo
     const m = ctl.current?.map(); if (!m) return;
     const pts = [...aliveRef.current.map((p) => ({ lng: p.lng, lat: p.lat })), { lng: CENTER.lng, lat: CENTER.lat }, ...extra];
     const b: [[number, number], [number, number]] = [[Math.min(...pts.map((p) => p.lng)), Math.min(...pts.map((p) => p.lat))], [Math.max(...pts.map((p) => p.lng)), Math.max(...pts.map((p) => p.lat))]];
-    const bearing = [-9, 7, -6, 9][bearIdx.current++ % 4]; reachFor(ms + 300);
+    const bearing = [-5, 4, -3, 5][bearIdx.current++ % 4]; reachFor(ms + 300);
     const cam = m.cameraForBounds(b, { padding: { top: 100, bottom: cardPad(false), left: 40, right: 40 }, maxZoom: 14, bearing });
-    if (cam && cam.center) m.flyTo({ center: cam.center as [number, number], zoom: cam.zoom, bearing, duration: ms + 500, curve: 1.5, essential: true, easing: easeIO });
+    if (cam && cam.center) { const c = cam.center as unknown as { lng: number; lat: number }; dir.go({ lng: c.lng, lat: c.lat, z: cam.zoom ?? 12, b: bearing }, 4.4 / (ms / 1000 + 0.5)); }
   };
 
   /** Drops the places that fail `keep`. `at(p)` says when (ms from now) each one goes; it cools out as a ghost ember. */
@@ -316,12 +360,12 @@ export function PlatelyAsk({ finale = 0, demo = false }: { finale?: number; demo
     setChips(multi ? alts.map(altLabel) : [parsed.cuisineLabel, parsed.dishLabel, ...parsed.terms, parsed.band ? "cheap" : null].filter(Boolean) as string[]);
     const what = parsed.dishLabel ?? parsed.terms.join(" ");
     say("think", "Hmm, let me think about that…", "Reading your craving");
-    reachFor(1200); ctl.current?.map()?.flyTo({ center: [CENTER.lng, CENTER.lat], zoom: zoomForMiles(6.6), bearing: 0, duration: 1300, curve: 1.4, essential: true, easing: easeIO });
+    reachFor(1200); dir.go({ lng: CENTER.lng, lat: CENTER.lat, z: zoomForMiles(6.6), b: 0 }, 3.2);
     await sleep(1500);
     if (!multi && parsed.cuisine) {
       say("circle", `Only ${parsed.cuisineLabel} kitchens. Everything else goes.`, `Keeping ${parsed.cuisineLabel} only`);
       const MS = 2600, MAXMI = Math.max(...aliveRef.current.map((p) => p.mi)) + 0.3;
-      fx.current.ring = { t0: nowMs(), ms: MS, maxMi: MAXMI };
+      fx.current.ring = { t0: nowMs(), ms: MS, maxMi: MAXMI }; dir.nudge({ z: 0.3, b: 5 }, 1.1);
       const stay = aliveRef.current.filter((p) => p.group === parsed.cuisine);
       fx.current.flares = stay.map((p) => ({ lng: p.lng, lat: p.lat, at: ringAt(p.mi, MAXMI, MS) })); fx.current.flareT0 = nowMs();
       await eliminate((p) => p.group === parsed.cuisine, (p) => ringAt(p.mi, MAXMI, MS), MS);
@@ -331,7 +375,7 @@ export function PlatelyAsk({ finale = 0, demo = false }: { finale?: number; demo
     if (!multi && (parsed.dish || parsed.terms.length)) {
       say("circle", `Looking for ${what} in names, cuisines and every menu…`, `Searching ${what}: name, cuisine, menu`);
       const MS = 2800, MAXMI = Math.max(...aliveRef.current.map((p) => p.mi)) + 0.3;
-      fx.current.ring = { t0: nowMs(), ms: MS, maxMi: MAXMI };
+      fx.current.ring = { t0: nowMs(), ms: MS, maxMi: MAXMI }; dir.nudge({ z: 0.3, b: 5 }, 1.1);
       const stay = aliveRef.current.filter((p) => fitAny(p, alts).ok);
       const at = (p: SamplePlace) => ringAt(p.mi, MAXMI, MS);
       fx.current.flares = stay.map((p) => ({ lng: p.lng, lat: p.lat, at: at(p) })); fx.current.flareT0 = nowMs();
@@ -343,7 +387,7 @@ export function PlatelyAsk({ finale = 0, demo = false }: { finale?: number; demo
       const names = alts.map(altLabel).join(" or ");
       say("circle", `Looking for ${names}, either one counts…`, `Searching ${names}`);
       const MS = 3000, MAXMI = Math.max(...aliveRef.current.map((p) => p.mi)) + 0.3;
-      fx.current.ring = { t0: nowMs(), ms: MS, maxMi: MAXMI };
+      fx.current.ring = { t0: nowMs(), ms: MS, maxMi: MAXMI }; dir.nudge({ z: 0.3, b: 5 }, 1.1);
       const stay = aliveRef.current.filter((p) => fitAny(p, alts).ok);
       const at = (p: SamplePlace) => ringAt(p.mi, MAXMI, MS);
       fx.current.flares = stay.map((p) => ({ lng: p.lng, lat: p.lat, at: at(p) })); fx.current.flareT0 = nowMs();
@@ -370,7 +414,7 @@ export function PlatelyAsk({ finale = 0, demo = false }: { finale?: number; demo
       asks.push(qq.id);
       const v = await ask(qq);
       if (id !== runId.current) return;
-      setPhase("working"); setQ(null); fx.current.sweep = true;
+      setPhase("working"); setQ(null); fx.current.sweep = true; fx.current.flares = [];
       if (qq.id === "distance") {
         const stop = DISTANCE_STOPS.find((d) => d.value === v)!;
         say("circle", stop.miles === 99 ? "No limit. Keeping all of them." : `${stop.label}. Drawing the circle…`, stop.miles === 99 ? "Any distance" : `Within ${stop.miles} mi`);
@@ -416,7 +460,7 @@ export function PlatelyAsk({ finale = 0, demo = false }: { finale?: number; demo
 
   /** The big finish. Which one plays is `finale`: 0 is the original spin, 1 to 5 are the new grand reveals. */
   const reveal = async (final: SamplePlace[], rows: Winner[], note: string, id: number) => {
-    fx.current.sweep = false; fx.current.range = null;
+    dir.stop(); fx.current.sweep = false; fx.current.range = null;
     setWinners(rows); setPhase("done");
     say("cheer", note, `${final.length} exact matches`);
     await sleep(120);
@@ -514,14 +558,13 @@ export function PlatelyAsk({ finale = 0, demo = false }: { finale?: number; demo
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [demo]);
 
-  // While nobody is typing or tapping, the map keeps drifting: a slow sway and breath.
+  // While nobody is typing or tapping, the camera breathes on its own: a slow sway, never a restart.
   useEffect(() => {
-    if (phase !== "idle" && phase !== "asking") return;
-    let k = 0;
-    const tick = () => { const m = ctl.current?.map(); if (!m || m.isMoving()) return; k++; m.easeTo({ bearing: k % 2 ? 5 : -5, zoom: m.getZoom() + (k % 2 ? 0.14 : -0.14), duration: 4200, easing: (u) => u }); };
-    const t0 = setTimeout(tick, 500); const iv = setInterval(tick, 4300);
-    return () => { clearTimeout(t0); clearInterval(iv); };
-  }, [phase]);
+    if (phase === "done") { dir.stop(); return; }
+    if (phase !== "idle" && phase !== "asking") { dir.breathe(false); return; }
+    const t = setTimeout(() => dir.breathe(true), 500);
+    return () => clearTimeout(t);
+  }, [phase, dir]);
 
   const send = () => { const v = text.replace(/\s+/g, " ").trim(); if (v.length < 2 || !/[a-z0-9\u00c0-\u024f]/i.test(v) || phase !== "idle") return; if (left === 0) { say("hello", "That's your 10 prompts for today. Come back tomorrow and I'll find you more!", "Daily limit reached"); return; } setText(""); void run(v); };
   const reset = () => { runId.current++; location.reload(); };
