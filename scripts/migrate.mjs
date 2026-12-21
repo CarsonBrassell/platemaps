@@ -1856,6 +1856,21 @@ const statements = [
   )`,
   `CREATE INDEX IF NOT EXISTS idx_shoot_events_shoot ON shoot_events (shoot_id, created_at)`,
   `CREATE INDEX IF NOT EXISTS idx_shoot_events_pending ON shoot_events (id) WHERE push_pending`,
+  // Cost guard (2026-12-21): every paid call is counted here, and a breaker row
+  // switches a service off when its count is abnormal. See lib/spendGuard.ts.
+  `CREATE TABLE IF NOT EXISTS spend_events (
+    id BIGSERIAL PRIMARY KEY,
+    service TEXT NOT NULL,
+    units BIGINT NOT NULL DEFAULT 1,
+    at TIMESTAMPTZ NOT NULL DEFAULT now()
+  )`,
+  `CREATE INDEX IF NOT EXISTS idx_spend_events_service_at ON spend_events (service, at)`,
+  `CREATE TABLE IF NOT EXISTS spend_breakers (
+    service TEXT PRIMARY KEY,
+    tripped_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+    resets_at TIMESTAMPTZ NOT NULL,
+    reason TEXT NOT NULL
+  )`,
 ];
 
 for (const statement of statements) {

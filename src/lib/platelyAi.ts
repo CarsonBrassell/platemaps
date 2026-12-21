@@ -1,4 +1,5 @@
 import Anthropic from "@anthropic-ai/sdk";
+import { spendOk } from "@/lib/spendGuard";
 import { CUISINE_WORDS, DISHES, type Parsed } from "@/lib/platelySample";
 
 /**
@@ -28,6 +29,8 @@ type Raw = { alts?: { dish?: unknown; cuisine?: unknown; terms?: unknown }[] };
 
 export async function parseWithHaiku(text: string): Promise<{ alts: Parsed[]; reply: string } | null> {
   if (!process.env.ANTHROPIC_API_KEY) return null;
+  // The app-wide cost guard counts every paid call and trips by itself on an abnormal spike. Refused, never waved through.
+  if (!(await spendOk("anthropic"))) return null;
   try {
     const client = new Anthropic({ timeout: 8_000, maxRetries: 0 });
     const res = await client.messages.create({
