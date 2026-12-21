@@ -1,0 +1,270 @@
+/**
+ * SAMPLE ONLY. The matching behind "Ask Plately", run on invented restaurants so the interaction can be reviewed
+ * before it is wired to the real tables. The rules are the ones the real version must keep:
+ *  - EXACT: a named cuisine keeps only that cuisine's group, a named dish keeps only places where that dish is
+ *    central to the menu (the same idea as `centrality` in discoverFunnel.ts), never a place with one stray item.
+ *  - Questions only when more than TARGET places are left, at most MAX_QUESTIONS, each one picked because it
+ *    actually splits what is left (options that remove nobody are not offered).
+ *  - Unknown is not a match.
+ */
+import { milesBetween } from "@/lib/geo";
+
+export const TARGET = 5;
+export const MAX_QUESTIONS = 2;
+export const CENTER = { lat: 32.7415, lng: -117.1297 };
+
+export type SampleItem = { name: string; section: string; price: number };
+export type SamplePlace = {
+  id: string; name: string; lat: number; lng: number; cuisine: string; group: string; band: "$" | "$$" | "$$$";
+  plate: number | null; hood: string; menu: SampleItem[]; mi: number;
+};
+
+function rng(seed: number) {
+  return () => { seed |= 0; seed = (seed + 0x6d2b79f5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+}
+
+const MENUS: Record<string, { sections: Record<string, string[]>; pasta?: boolean }> = {
+  Italian: { sections: { Antipasti: ["Burrata", "Caprese Salad", "Arancini", "Calamari Fritti"], Pasta: ["Spaghetti Carbonara", "Fettuccine Alfredo", "Penne Arrabbiata", "Lasagna Bolognese", "Rigatoni alla Vodka", "Ravioli di Ricotta", "Linguine alle Vongole", "Gnocchi Pesto"], Secondi: ["Chicken Parmigiana", "Veal Marsala", "Branzino"], Dolci: ["Tiramisu", "Cannoli"] } },
+  Pizza: { sections: { Starters: ["Garlic Knots", "Caesar Salad", "Mozzarella Sticks"], Pizza: ["Margherita Pizza", "Pepperoni Pizza", "Margherita Pizza Slice", "Sausage and Peppers Pizza", "White Pie Pizza", "Hawaiian Pizza", "Supreme Pizza"], Extras: ["Baked Ziti", "Meatball Sub"] } },
+  Mexican: { sections: { Tacos: ["Carne Asada Taco", "Al Pastor Taco", "Fish Taco", "Carnitas Taco", "Birria Taco"], Burritos: ["California Burrito", "Bean and Cheese Burrito", "Carne Asada Burrito"], Plates: ["Enchiladas Rojas", "Chile Relleno", "Fajitas"], Sides: ["Chips and Guac", "Elote"] } },
+  American: { sections: { Burgers: ["Classic Cheeseburger", "Bacon Burger", "Mushroom Swiss Burger", "Veggie Burger"], Sandwiches: ["Club Sandwich", "Reuben", "Grilled Cheese"], Sides: ["Fries", "Onion Rings", "Mac and Cheese"], Mains: ["Fried Chicken", "Ribeye Steak", "Meatloaf", "Baby Back Ribs", "BBQ Rib Plate"] } },
+  Japanese: { sections: { Ramen: ["Tonkotsu Ramen", "Spicy Miso Ramen", "Shoyu Ramen"], Sushi: ["Salmon Nigiri", "Spicy Tuna Roll", "Dragon Roll", "Rainbow Roll"], Bowls: ["Chicken Katsu Curry", "Teriyaki Bowl"] } },
+  Thai: { sections: { Noodles: ["Pad Thai", "Drunken Noodles", "Pad See Ew"], Curries: ["Green Curry", "Red Curry", "Panang Curry"], Rice: ["Basil Fried Rice", "Pineapple Fried Rice"] } },
+  Chinese: { sections: { Noodles: ["Chow Mein", "Dan Dan Noodles", "Beef Chow Fun"], Mains: ["Kung Pao Chicken", "Orange Chicken", "Mapo Tofu"], Dumplings: ["Pork Dumplings", "Soup Dumplings"] } },
+  Vietnamese: { sections: { Noodle: ["Pho Tai", "Pho Ga", "Bun Bo Hue", "Bun Cha"], Banh: ["Banh Mi Dac Biet", "Banh Mi Chicken"], Rolls: ["Spring Rolls", "Summer Rolls"] } },
+  Korean: { sections: { BBQ: ["Bulgogi", "Galbi", "Spicy Pork"], Stews: ["Kimchi Jjigae", "Soondubu"], Rice: ["Bibimbap", "Japchae"] } },
+  Indian: { sections: { Curries: ["Chicken Tikka Masala", "Saag Paneer", "Lamb Vindaloo"], Breads: ["Garlic Naan", "Roti"], Rice: ["Chicken Biryani"] } },
+  Mediterranean: { sections: { Plates: ["Chicken Shawarma Plate", "Falafel Plate", "Lamb Gyro"], Mezze: ["Hummus", "Baba Ganoush", "Tabbouleh"] } },
+  Seafood: { sections: { Raw: ["Oysters", "Ceviche", "Poke Bowl"], Mains: ["Grilled Salmon", "Fish and Chips", "Shrimp Scampi Linguine", "Lobster Roll"] } },
+};
+const GROUP: Record<string, string> = { Italian: "italian", Pizza: "italian", Mexican: "mexican", American: "american", Japanese: "asian", Thai: "asian", Chinese: "asian", Vietnamese: "asian", Korean: "asian", Indian: "asian", Mediterranean: "med", Seafood: "seafood" };
+const COUNTS: [string, number][] = [["Italian", 26], ["Pizza", 14], ["Mexican", 40], ["American", 34], ["Japanese", 18], ["Thai", 12], ["Chinese", 14], ["Vietnamese", 8], ["Korean", 8], ["Indian", 8], ["Mediterranean", 12], ["Seafood", 10]];
+const FIRST: Record<string, string[]> = {
+  Italian: ["Luca's", "Nonna's", "Casa", "Bella", "Rosa's", "Vinny's", "Little Italy", "Piazza"],
+  Pizza: ["Vinny's", "Lucky", "Corner", "Slice of", "Big Tony's", "Mama's", "Brooklyn"],
+  Mexican: ["El", "Don", "Casa", "Tio's", "La", "Los Primos", "Rosa's"],
+  American: ["Harbor", "Corner", "Old Town", "Sunset", "Big Sam's", "Pacific", "Main Street"],
+  Japanese: ["Tokyo", "Sakura", "Koi", "Blue Fin", "Zen", "Kyoto"],
+  Thai: ["Siam", "Lotus", "Bangkok", "Jasmine", "Basil"],
+  Chinese: ["Golden", "Lucky", "Dragon", "Jade", "Little Wok"],
+  Vietnamese: ["Pho Hoa", "Pho Real", "Saigon", "Hanoi", "Lotus", "Pho 79", "Hue"],
+  Korean: ["Seoul", "Gangnam", "Kimchi", "Hanok", "Ssam"],
+  Indian: ["Taj", "Spice Route", "Mumbai", "Delhi", "Saffron"],
+  Mediterranean: ["Olive", "Aegean", "Cedar", "Santorini", "Falafel"],
+  Seafood: ["Harbor", "Blue Crab", "Pacific", "Salty", "Captain's"],
+};
+const LAST: Record<string, string[]> = { Italian: ["Trattoria", "Osteria", "Kitchen", "Cucina"], Pizza: ["Pizzeria", "Slice House", "Pie Co."], Mexican: ["Taqueria", "Cantina", "Cocina"], American: ["Grill", "Diner", "Burger Co.", "Tavern"], Japanese: ["Ramen", "Sushi", "Izakaya"], Thai: ["Thai", "Noodle House"], Chinese: ["Wok", "Kitchen", "Garden"], Vietnamese: ["Pho", "Noodle Bar", "Kitchen"], Korean: ["BBQ", "Kitchen"], Indian: ["Tandoor", "Curry House"], Mediterranean: ["Grill", "Cafe"], Seafood: ["Fish House", "Oyster Bar"] };
+const HOODS = ["North Park", "Hillcrest", "University Heights", "South Park", "Normal Heights", "Golden Hill", "Little Italy", "Kensington", "Mission Hills", "East Village"];
+
+/** The sample corpus: 214 places around North Park, the same every load. */
+export function samplePlaces(): SamplePlace[] {
+  const r = rng(42);
+  const out: SamplePlace[] = [];
+  let n = 0;
+  for (const [cuisine, count] of COUNTS) {
+    for (let i = 0; i < count; i++) {
+      const spec = MENUS[cuisine];
+      // Italian: most are pasta kitchens; a few are pizza-first places with a single pasta item.
+      const pastaKitchen = cuisine === "Italian" ? i % 26 < 20 : false;
+      const menu: SampleItem[] = [];
+      const pm = 0.55 + r() * 1.05; // some kitchens are cheap, some are not
+      const nicer = r() < 0.15; // a few are a nicer sit-down dinner
+      for (const [section, items] of Object.entries(spec.sections)) {
+        let pool = [...items];
+        if (cuisine === "Italian" && !pastaKitchen && section === "Pasta") pool = pool.slice(0, 1);
+        if (cuisine === "Italian" && !pastaKitchen && section === "Antipasti") pool = ["Margherita Pizza", "Pepperoni Pizza", "Garlic Knots", ...pool];
+        if (cuisine === "Pizza" && section === "Extras" && r() < 0.5) pool = ["Spaghetti and Meatballs"];
+        const take = Math.max(1, Math.round(pool.length * (0.6 + r() * 0.4)));
+        pool.sort(() => r() - 0.5).slice(0, take).forEach((name) => menu.push({ name, section, price: Math.max(4, Math.round((((8 + r() * 12) * pm + (cuisine === "Italian" ? 5 : 0)) * (nicer ? 1.5 : 1) + (nicer ? 8 : 0)) * 2) / 2) }));
+      }
+      let lat = 0, lng = 0;
+      do { // rejection sampling keeps invented places on land: not in the bay, the ocean or Mission Bay
+        const a = r() * 6.283, d = Math.sqrt(r());
+        lat = CENTER.lat + Math.sin(a) * d * 0.085; lng = CENTER.lng + Math.cos(a) * d * 0.115;
+      } while ((lat < 32.714 && lng < -117.143) || lng < -117.236 || (lat > 32.755 && lng < -117.20) || lat < 32.665);
+      const priceAvg = menu.reduce((s, m) => s + m.price, 0) / menu.length;
+      out.push({
+        id: `s${n++}`, name: `${FIRST[cuisine][Math.floor(r() * FIRST[cuisine].length)]} ${LAST[cuisine][Math.floor(r() * LAST[cuisine].length)]}`,
+        lat, lng, cuisine, group: GROUP[cuisine], band: priceAvg < 14 ? "$" : priceAvg < 20 ? "$$" : "$$$",
+        plate: r() < 0.55 ? Math.round(62 + r() * 32) : null, hood: HOODS[Math.floor(r() * HOODS.length)], menu,
+        mi: milesBetween(CENTER, { lat, lng }),
+      });
+    }
+  }
+  const seen = new Map<string, number>();
+  for (const pl of out) { const k = pl.name; const n = (seen.get(k) ?? 0) + 1; seen.set(k, n); if (n > 1) pl.name = `${k} ${pl.hood}`; }
+  const seen2 = new Set<string>();
+  for (const pl of out) { let nm = pl.name, i = 2; while (seen2.has(nm)) nm = `${pl.name} #${i++}`; pl.name = nm; seen2.add(nm); }
+  return out;
+}
+
+/* ---- Reading the sentence ---- */
+export const CUISINE_WORDS: Record<string, string> = { italian: "italian", mexican: "mexican", american: "american", asian: "asian", thai: "asian", chinese: "asian", japanese: "asian", korean: "asian", vietnamese: "asian", indian: "asian", mediterranean: "med", greek: "med", seafood: "seafood", pizza: "italian" };
+export const DISHES: { word: string; re: RegExp; label: string }[] = [
+  { word: "pasta", re: /\b(pasta|spaghetti|fettuccine|penne|lasagna|ravioli|rigatoni|linguine|gnocchi|carbonara)\b/i, label: "pasta" },
+  { word: "pizza", re: /\bpizza\b/i, label: "pizza" },
+  { word: "taco", re: /\btacos?\b/i, label: "tacos" },
+  { word: "burrito", re: /\bburritos?\b/i, label: "burritos" },
+  { word: "burger", re: /\bburgers?\b/i, label: "burgers" },
+  { word: "ramen", re: /\bramen\b/i, label: "ramen" },
+  { word: "sushi", re: /\b(sushi|nigiri|roll)\b/i, label: "sushi" },
+  { word: "ribs", re: /\bribs?\b/i, label: "ribs" },
+  { word: "pho", re: /\b(pho|phở)\b/i, label: "pho" },
+  { word: "curry", re: /\bcurry|curries\b/i, label: "curry" },
+  { word: "noodle", re: /\b(noodles?|pad thai|chow mein|ramen|pho)\b/i, label: "noodles" },
+];
+export const dishMatches = (name: string, section: string, word: string) => { const d = DISHES.find((x) => x.word === word); return !!d && (d.re.test(name) || d.re.test(section)); };
+export type Parsed = { terms: string[]; cuisine: string | null; cuisineLabel: string | null; dish: string | null; dishLabel: string | null; spicy: boolean; band: string | null };
+const STOP = new Set(["i","want","some","the","a","an","near","me","in","at","for","find","get","good","best","food","place","places","to","eat","of","and","with","open","late","cheap","spicy","nearby","around","my","craving","something","restaurant","restaurants"]);
+let VOCAB: string[] | null = null;
+const vocab = () => VOCAB ??= [...new Set([
+  ...Object.keys(CUISINE_WORDS), ...DISHES.flatMap((d) => [d.word, d.label]),
+  ...Object.values(MENUS).flatMap((m) => Object.values(m.sections).flat()).flatMap((n) => n.toLowerCase().split(/[^a-z]+/)),
+].filter((w) => w.length >= 3 && !STOP.has(w)))];
+function editDistance(a: string, b: string) {
+  const d = Array.from({ length: a.length + 1 }, (_, i) => [i, ...Array(b.length).fill(0)]);
+  for (let j = 1; j <= b.length; j++) d[0][j] = j;
+  for (let i = 1; i <= a.length; i++) {
+    for (let j = 1; j <= b.length; j++) {
+      d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+      if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) d[i][j] = Math.min(d[i][j], d[i - 2][j - 2] + 1);
+    }
+  }
+  return d[a.length][b.length];
+}
+/** "phoo", "pasat", "italain": a word we don't know, one or two letters off a word we do, is read as that word. */
+function fixSpelling(s: string) {
+  const V = vocab();
+  return s.split(/([^a-z']+)/).map((tok) => {
+    if (tok.length < 4 || !/^[a-z']+$/.test(tok) || STOP.has(tok) || V.includes(tok) || V.includes(tok.replace(/s$/, ""))) return tok;
+    const lim = tok.length >= 7 ? 2 : 1; let best: string | null = null, bd = 9;
+    for (const w of V) { if (w[0] !== tok[0] || Math.abs(w.length - tok.length) > lim) continue; const e = editDistance(tok, w); if (e <= lim && e < bd) { best = w; bd = e; } }
+    return best ?? tok;
+  }).join("");
+}
+const fold = (q: string) => q.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/\u0111/g, "d").toLowerCase();
+
+export function parseCraving(q: string): Parsed {
+  const s = fixSpelling(fold(q));
+  let cuisine: string | null = null, cuisineLabel: string | null = null;
+  for (const [w, g] of Object.entries(CUISINE_WORDS)) if (new RegExp(`\\b${w}\\b`).test(s)) { cuisine = g; cuisineLabel = w[0].toUpperCase() + w.slice(1); break; }
+  const dish = DISHES.find((d) => d.re.test(s)) ?? null;
+  const known = new Set([...Object.keys(CUISINE_WORDS)]);
+  const terms = dish ? [] : s.split(/[^a-z0-9']+/).filter((w) => w.length > 2 && !STOP.has(w) && !known.has(w));
+  return { terms, cuisine, cuisineLabel, dish: dish?.word ?? null, dishLabel: dish?.label ?? null, spicy: /\bspicy\b/.test(s), band: /\b(cheap|budget|inexpensive)\b/.test(s) ? "$" : null };
+}
+
+/** "pho or some ribs" is two cravings, and either one is a hit. Splits on "or" and keeps what each side asks for. */
+export function parseCravings(q: string): Parsed[] {
+  const clean = q.replace(/\s+/g, " ").trim().slice(0, 120);
+  const parts = clean.split(/\s+or\s+|\s*[\/|]\s*/i).map((x) => x.trim()).filter(Boolean);
+  const alts: Parsed[] = [];
+  for (const part of parts) alts.push(...splitPart(part));
+  const seen = new Set<string>();
+  const out = alts.filter((a) => (a.cuisine || a.dish || a.terms.length) && !seen.has(altLabel(a)) && seen.add(altLabel(a)));
+  return out.length ? out.slice(0, 4) : [parseCraving(clean)];
+}
+/** "pho and ribs", "tacos, pizza", "italian and thai": two different dishes or cuisines in one breath are two cravings. */
+function splitPart(part: string): Parsed[] {
+  const s = fixSpelling(fold(part));
+  let hit = DISHES.filter((d) => d.re.test(s));
+  if (hit.length > 1) hit = hit.filter((d) => d.word !== "noodle");
+  if (hit.length >= 2) return hit.map((d) => parseCraving(hit.filter((o) => o !== d).reduce((t, o) => t.replace(new RegExp(o.re.source, "gi"), " "), s)));
+  if (hit.length === 0) {
+    const groups = new Map<string, string[]>();
+    for (const [w, g] of Object.entries(CUISINE_WORDS)) if (new RegExp(`\\b${w}\\b`).test(s)) groups.set(g, [...(groups.get(g) ?? []), w]);
+    if (groups.size >= 2) return [...groups.entries()].map(([g]) => parseCraving([...groups.entries()].filter(([o]) => o !== g).flatMap(([, ws]) => ws).reduce((t, w) => t.replace(new RegExp(`\\b${w}\\b`, "g"), " "), s)));
+  }
+  return [parseCraving(part)];
+}
+export const altLabel = (a: Parsed) => a.dishLabel ?? (a.terms.join(" ") || a.cuisineLabel || "that");
+
+const DISH_CUISINES: Record<string, string[]> = { pasta: ["Italian"], pizza: ["Pizza", "Italian"], taco: ["Mexican"], burrito: ["Mexican"], burger: ["American"], ribs: ["American", "Korean"], ramen: ["Japanese"], sushi: ["Japanese"], pho: ["Vietnamese"], curry: ["Indian", "Thai", "Japanese"], noodle: ["Thai", "Chinese", "Vietnamese", "Japanese", "Korean"] };
+
+/**
+ * Does this place really serve the craving? Three independent signals, any one is enough, because each fails alone
+ * (a place can be NAMED for the dish and list it under "Noodles"; a Vietnamese kitchen's pho can be two lines of a
+ * short menu; a long menu with one stray item should still NOT count):
+ *   name     the dish is in the restaurant's name ("Pho Hoa")
+ *   cuisine  the cuisine IS the dish's home and the menu has at least one
+ *   menu     two or more dishes of it making up a real share of the menu, or a section named for it
+ * Free words we don't know ("birria", "dumplings") are searched the same way across name, cuisine and every dish.
+ */
+export function fitPlace(p: SamplePlace, parsed: Parsed): { ok: boolean; best: SampleItem | null; via: "name" | "cuisine" | "menu" | null } {
+  const d = parsed.dish ? DISHES.find((x) => x.word === parsed.dish)! : null;
+  const termRes = parsed.terms.map((t) => new RegExp(`\\b${t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}`, "i"));
+  const matches = (m: SampleItem) => (d ? d.re.test(m.name) || d.re.test(m.section) : termRes.some((r) => r.test(m.name) || r.test(m.section)));
+  const hit = p.menu.filter(matches);
+  const best = [...hit].sort((a, b) => b.price - a.price)[0] ?? null;
+  const share = hit.length / Math.max(1, p.menu.length);
+  const nameHit = d ? d.re.test(p.name) : termRes.some((r) => r.test(p.name));
+  const cuisineHit = d ? (DISH_CUISINES[d.word] ?? []).includes(p.cuisine) : termRes.some((r) => r.test(p.cuisine));
+  const sectionNamed = d ? p.menu.some((m) => d.re.test(m.section) && p.menu.filter((x) => x.section === m.section).length >= 3) : false;
+  if (nameHit) return { ok: true, best, via: "name" };
+  if (cuisineHit && (hit.length >= 1 || !d)) return { ok: true, best, via: "cuisine" };
+  if (!d && hit.length >= 1) return { ok: true, best, via: "menu" }; // a named dish we have no rule for ("birria"): one real menu item is a real hit
+  if (hit.length >= 2 && (sectionNamed || share >= 0.15)) return { ok: true, best, via: "menu" };
+  return { ok: false, best, via: null };
+}
+export const dishCentral = (p: SamplePlace, word: string) => fitPlace(p, { terms: [], cuisine: null, cuisineLabel: null, dish: word, dishLabel: null, spicy: false, band: null });
+
+/** What the craving costs here: the average price of the dishes that matched it (or of the whole menu). */
+export function cravingPrice(p: SamplePlace, word: string | null): number {
+  const d = word ? DISHES.find((x) => x.word === word) : null;
+  const items = d ? p.menu.filter((m) => d.re.test(m.name) || d.re.test(m.section)) : p.menu;
+  const use = items.length ? items : p.menu;
+  return use.reduce((s, m) => s + m.price, 0) / use.length;
+}
+export const PRICE_BANDS = [
+  { value: "1", label: "$1-10", test: (x: number) => x < 10 },
+  { value: "2", label: "$10-20", test: (x: number) => x >= 10 && x < 20 },
+  { value: "3", label: "$20-30", test: (x: number) => x >= 20 && x < 30 },
+  { value: "4", label: "$30+", test: (x: number) => x >= 30 },
+];
+export const DISTANCE_STOPS = [
+  { value: "1", label: "Near me", miles: 1 },
+  { value: "3", label: "2-3 mi", miles: 3 },
+  { value: "5", label: "3-5 mi", miles: 5 },
+  { value: "99", label: "5+ mi", miles: 99 },
+];
+
+export type Question = { id: "distance" | "price" | "cuisine"; ask: string; options: { label: string; value: string; count: number }[] };
+export const pickQuestion = (left: SamplePlace[], asked: string[], parsed: Parsed, priceOf?: (p: SamplePlace) => number): Question | null => {
+  if (!parsed.cuisine && !parsed.dish && parsed.terms.length === 0 && !asked.includes("cuisine")) {
+    const by = new Map<string, number>();
+    for (const p of left) by.set(p.group, (by.get(p.group) ?? 0) + 1);
+    const names: Record<string, string> = { italian: "Italian", mexican: "Mexican", american: "American", asian: "Asian", med: "Mediterranean", seafood: "Seafood" };
+    return { id: "cuisine", ask: parsed.terms.length === 0 ? "I didn't catch a dish. What kind of food are you feeling?" : "What kind of food are you feeling?", options: [...by.entries()].sort((a, b) => b[1] - a[1]).slice(0, 4).map(([g, c]) => ({ label: names[g] ?? g, value: g, count: c })) };
+  }
+  if (!asked.includes("distance")) {
+    // "Near me" is about a mile, then up to 3, up to 5, and anywhere. Each shows how many places that leaves.
+    const opts = DISTANCE_STOPS.map((d) => ({ label: d.label, value: d.value, count: left.filter((p) => p.mi <= d.miles).length })).filter((o) => o.count > 0);
+    if (opts.length >= 2) return { id: "distance", ask: "How far will you go?", options: opts };
+  }
+  if (!asked.includes("price")) {
+    const opts = PRICE_BANDS.map((b) => ({ label: b.label, value: b.value, count: left.filter((p) => b.test(priceOf ? priceOf(p) : cravingPrice(p, parsed.dish))).length })).filter((o) => o.count > 0);
+    if (opts.length >= 2) return { id: "price", ask: parsed.dishLabel ? `What do you want to spend on ${parsed.dishLabel}?` : "What do you want to spend?", options: opts };
+  }
+  return null;
+};
+export const rankPlaces = (rows: SamplePlace[]) => [...rows].sort((a, b) => (b.plate ?? 55) - b.mi * 2 - ((a.plate ?? 55) - a.mi * 2));
+
+/** Does the place satisfy this one craving (its cuisine, if named, AND its dish or words, if named)? */
+export function fitAlt(p: SamplePlace, a: Parsed): { ok: boolean; best: SampleItem | null; via: "name" | "cuisine" | "menu" | null } {
+  if (a.cuisine && p.group !== a.cuisine) return { ok: false, best: null, via: null };
+  if (!a.dish && !a.terms.length) return { ok: !!a.cuisine, best: null, via: null };
+  return fitPlace(p, a);
+}
+/** Does the place satisfy ANY of the cravings? Names which one, so the result can say what it is for. */
+export function fitAny(p: SamplePlace, alts: Parsed[]): { ok: boolean; alt: number; best: SampleItem | null; via: "name" | "cuisine" | "menu" | null } {
+  for (let i = 0; i < alts.length; i++) { const f = fitAlt(p, alts[i]); if (f.ok) return { ok: true, alt: i, best: f.best, via: f.via }; }
+  return { ok: false, alt: -1, best: null, via: null };
+}
+/** Best N across several cravings, taking turns so each craving the person named is represented. */
+export function balancedPick(rows: SamplePlace[], alts: Parsed[], n: number): SamplePlace[] {
+  if (alts.length < 2) return rankPlaces(rows).slice(0, n);
+  const lists = alts.map((_, i) => rankPlaces(rows.filter((p) => fitAny(p, alts).alt === i)));
+  const out: SamplePlace[] = [];
+  for (let k = 0; out.length < n && k < n; k++) for (const l of lists) if (l[k] && out.length < n) out.push(l[k]);
+  return out;
+}
