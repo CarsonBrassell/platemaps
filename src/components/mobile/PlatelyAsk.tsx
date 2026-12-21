@@ -498,7 +498,7 @@ export function PlatelyAsk({ finale = 0, demo = false }: { finale?: number; demo
       // Lights out and fly-in together. The lights sink while the camera dives from far out and tilted, settling with a
       // spring (no hard stop). Then one spotlight opens per pick with the camera gliding to lean toward each, and
       // finally the lights rise slowly as the camera pulls back to hold all five.
-      const STEP = 1100; const t0 = nowMs(); f.dim = { t0: t0 + 1e9, step: STEP, fadeAt: final.length * STEP + 700, in0: t0 };
+      const STEP = 950; const t0 = nowMs(); f.dim = { t0: t0 + 1e9, step: STEP, fadeAt: final.length * STEP + 700, in0: t0 };
       let home: Cam | null = null;
       if (m && b) {
         const cam = m.cameraForBounds(b, { padding: { top: 110, bottom: cardPad(true), left: 55, right: 55 }, maxZoom: 14, bearing: 0 });
@@ -509,7 +509,7 @@ export function PlatelyAsk({ finale = 0, demo = false }: { finale?: number; demo
         }
       }
       setAnim("plDrop 1.1s cubic-bezier(.3,.9,.4,1) .6s both");
-      await sleep(3600); if (!live()) return;
+      await sleep(3300); if (!live()) return;
       const t = nowMs(); f.dim = { t0: t, step: STEP, fadeAt: final.length * STEP + 700, in0: t0 };
       f.pins = final.map((p, i) => dot(p, i, t + i * STEP - 200));
       for (let i = 0; i < final.length; i++) {
