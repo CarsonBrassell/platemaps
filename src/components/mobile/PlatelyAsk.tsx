@@ -340,7 +340,7 @@ export function PlatelyAsk({ finale = 0, demo = false }: { finale?: number; demo
       const at = (p: SamplePlace) => ringAt(p.mi, MAXMI, MS);
       fx.current.flares = stay.map((p) => ({ lng: p.lng, lat: p.lat, at: at(p) })); fx.current.flareT0 = nowMs();
       await eliminate((p) => fitAny(p, alts).ok, at, MS);
-      if (aliveRef.current.length) { say(fk ? "food" : "idea", sayLine("found", { n: aliveRef.current.length, x: what }), `${aliveRef.current.length} places with ${what}`, fk); await sleep(1300); }
+      if (aliveRef.current.length) { say("idea", sayLine("found", { n: aliveRef.current.length, x: what }), `${aliveRef.current.length} places with ${what}`, fk); await sleep(1300); }
       frameLeft(1300); await sleep(700);
     }
     if (multi) {

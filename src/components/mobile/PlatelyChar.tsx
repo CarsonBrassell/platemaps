@@ -36,7 +36,7 @@ const POSES: Record<Mood, { R: ArmPose; L: ArmPose; legR: number; legL: number; 
 };
 
 export function PlatelyChar({ mood, className = "", style, halo, food }: { mood: Mood; className?: string; style?: React.CSSProperties; halo?: boolean; food?: FoodKind | null }) {
-  const p = POSES[mood];
+  const p = mood === "idea" && food ? { ...POSES.idea, L: [-78, -82] as ArmPose } : POSES[mood]; // with a dish in mind he lifts it in his free hand while the bulb lights
   const rot = (deg: number, x: number, y: number): React.CSSProperties => ({ transform: `rotate(${deg}deg)`, transformOrigin: `${x}px ${y}px`, transition: "transform .6s cubic-bezier(.34,1.12,.5,1)" });
   const mouth = p.mouth === "hm" ? <path className="hmm" d="M89 108 Q94 104 99 108 T111 108" fill="none" stroke={INK} strokeWidth="3.2" strokeLinecap="round" /> : p.mouth === "o" ? <ellipse cx="100" cy="109" rx="4.5" ry="5.5" fill={INK} /> : p.mouth === "grin" ? <path d="M88 103 Q100 120 112 103 Z" fill={INK} stroke={INK} strokeWidth="3" strokeLinejoin="round" /> : <path d="M90 105 Q100 114 110 105" fill="none" stroke={INK} strokeWidth="3.2" strokeLinecap="round" />;
   return (
@@ -102,6 +102,7 @@ export function PlatelyChar({ mood, className = "", style, halo, food }: { mood:
         <Arm side="L" pose={p.L} rot={rot}>
           {(mood === "hello" || mood === "search" || mood === "think") && <Camera />}
           {mood === "ask" && <Fork />}
+          {mood === "idea" && food && <Food kind={food} key={food} />}
         </Arm>
         <Arm side="R" pose={p.R} rot={rot}>
           {(mood === "snap" || mood === "cheer") && <Camera raised />}

@@ -13,6 +13,7 @@ export default async function PlatelySample({ searchParams }: { searchParams: Pr
         {moods.map((m) => (
           <div key={m} className="text-center"><PlatelyChar mood={m} className="h-40 w-full" /><div className="mono-label text-[10px]">{m}</div></div>
         ))}
+        <div className="text-center"><PlatelyChar mood="idea" food="taco" className="h-40 w-full" /><div className="mono-label text-[10px]">idea + taco</div></div>
         {foods.map((f) => (
           <div key={f} className="text-center"><PlatelyChar mood="food" food={f} className="h-40 w-full" /><div className="mono-label text-[10px]">food: {f}</div></div>
         ))}
