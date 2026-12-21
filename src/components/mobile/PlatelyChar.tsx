@@ -6,7 +6,7 @@
  * face can move between poses instead of swapping pictures. `mood` picks the pose; every limb is a group whose
  * angle is eased by CSS, so a pose change is a motion, not a cut.
  */
-export type Mood = "hello" | "think" | "search" | "run" | "ask" | "cheer" | "found" | "snap" | "drive" | "reach";
+export type Mood = "hello" | "think" | "search" | "run" | "ask" | "cheer" | "found" | "snap" | "drive" | "reach" | "circle";
 
 const INK = "#241f1b";
 const ORANGE = "#E8591A";
@@ -20,6 +20,7 @@ const POSES: Record<Mood, { armR: number; armL: number; legR: number; legL: numb
   found: { armR: -112, armL: 0, legR: 0, legL: 0, tilt: 0, eyes: "happy", mouth: "grin" },
   drive: { armR: -92, armL: 92, legR: -6, legL: 6, tilt: 5, eyes: "open", mouth: "grin" },
   reach: { armR: 24, armL: 138, legR: 6, legL: -6, tilt: -7, eyes: "open", mouth: "grin" },
+  circle: { armR: -114, armL: 114, legR: 0, legL: 0, tilt: 0, eyes: "open", mouth: "grin" },
   snap: { armR: -108, armL: 8, legR: 0, legL: 0, tilt: -3, eyes: "open", mouth: "smile" },
 };
 
@@ -45,6 +46,7 @@ export function PlatelyChar({ mood, className = "", style, halo }: { mood: Mood;
         @keyframes pl-drive{0%,100%{transform:translateY(0) rotate(-2deg)}25%{transform:translateY(-6px) rotate(2deg)}50%{transform:translateY(0) rotate(3deg)}75%{transform:translateY(-6px) rotate(-3deg)}}
         @keyframes pl-mote{0%{transform:translateY(0) scale(.4);opacity:0}25%{opacity:1}100%{transform:translateY(-52px) scale(1);opacity:0}}
         @keyframes pl-push{0%,100%{transform:rotate(-7deg)}50%{transform:rotate(9deg)}}
+        @keyframes pl-orbit{0%,100%{transform:translate(0,-14px)}12.5%{transform:translate(10px,-10px)}25%{transform:translate(14px,0)}37.5%{transform:translate(10px,10px)}50%{transform:translate(0,14px)}62.5%{transform:translate(-10px,10px)}75%{transform:translate(-14px,0)}87.5%{transform:translate(-10px,-10px)}}
         @keyframes pl-scan{0%,100%{transform:rotate(-12deg)}50%{transform:rotate(12deg)}}
         .plately .body{animation:pl-bob 2.6s ease-in-out infinite}
         .plately[data-mood=cheer] .body{animation:pl-jump .7s ease-in-out infinite}
@@ -60,6 +62,8 @@ export function PlatelyChar({ mood, className = "", style, halo }: { mood: Mood;
         .plately .mote{animation:pl-mote 1.1s ease-out infinite;transform-box:fill-box;transform-origin:center}
         .plately[data-mood=reach] .waveL{animation:pl-push .7s ease-in-out infinite}
         .plately[data-mood=reach] .body{animation:pl-bob 1.2s ease-in-out infinite}
+        .plately[data-mood=circle] .wave{animation:pl-orbit .8s linear infinite}
+        .plately[data-mood=circle] .waveL{animation:pl-orbit .8s linear infinite reverse}
         .plately .eyes{animation:pl-blink 4.2s infinite;transform-origin:100px 88px}
         .plately .dot{animation:pl-dots 1.2s infinite}.plately .dot:nth-child(2){animation-delay:.2s}.plately .dot:nth-child(3){animation-delay:.4s}
         .plately .sp{animation:pl-spark 1.1s infinite;transform-origin:center;transform-box:fill-box}

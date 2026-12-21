@@ -31,7 +31,6 @@ function Grab({ mapRef }: { mapRef: RefObject<MapLibreMap | null> }) {
 const nowMs = () => performance.now();
 const clamp01 = (u: number) => Math.min(1, Math.max(0, u));
 const ease = (u: number) => 1 - Math.pow(1 - clamp01(u), 3);
-const invIO = (x: number) => { x = clamp01(x); return x < 0.5 ? Math.cbrt(x / 4) : 1 - Math.cbrt(2 * (1 - x)) / 2; };
 const easeIO = (u: number) => { u = clamp01(u); return u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2; };
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 const MI_LNG = 1 / (69 * Math.cos((CENTER.lat * Math.PI) / 180));
@@ -49,10 +48,12 @@ type Fx = {
   focus: { lng: number; lat: number } | null;
   pts: { lng: number; lat: number }[]; // every place still in, for the ambient glow
   sweep: boolean;                       // radar sweep while Plately works
+  conf: { x: number; y: number; vx: number; vy: number; r: number; vr: number; s: number; c: string; k: number; t0: number }[];
+  bursts: { at: number; kind: "plately" | "left" | "right" }[];
   reach: boolean;                       // Plately has a hand out on the map
   pc: { x: number; y: number } | null;  // where the reader was last frame, to see which way the map is moving
 };
-const newFx = (): Fx => ({ ghosts: [], ring: null, flares: [], flareT0: 0, range: null, scanLat: null, pins: [], pinsT0: 0, focus: null, pts: [], sweep: false, reach: false, pc: null });
+const newFx = (): Fx => ({ ghosts: [], ring: null, flares: [], flareT0: 0, range: null, scanLat: null, pins: [], pinsT0: 0, focus: null, pts: [], sweep: false, conf: [], bursts: [], reach: false, pc: null });
 
 function FxCanvas({ fx, getMap }: { fx: RefObject<Fx>; getMap: () => MapLibreMap | null }) {
   const ref = useRef<HTMLCanvasElement>(null);
@@ -105,16 +106,17 @@ function FxCanvas({ fx, getMap }: { fx: RefObject<Fx>; getMap: () => MapLibreMap
       if (f.range) {
         const mi = f.range.from + (f.range.to - f.range.from) * easeIO((now - f.range.t0) / f.range.ms);
         const r = milesPx(mi);
+        const prog = f.range.from === f.range.to ? ease((now - f.range.t0) / f.range.ms) : 1; // a fixed circle is drawn round, stroke by stroke
         g.save();
-        const gr = g.createRadialGradient(c0.x, c0.y, r * 0.55, c0.x, c0.y, r); gr.addColorStop(0, "rgba(232,135,90,0)"); gr.addColorStop(1, "rgba(232,135,90,.10)");
+        const gr = g.createRadialGradient(c0.x, c0.y, r * 0.55, c0.x, c0.y, r); gr.addColorStop(0, "rgba(232,135,90,0)"); gr.addColorStop(1, `rgba(232,135,90,${0.10 * prog})`);
         g.fillStyle = gr; g.beginPath(); g.arc(c0.x, c0.y, r, 0, 6.2832); g.fill();
         g.strokeStyle = "rgba(255,176,122,.9)"; g.lineWidth = 1.5; g.setLineDash([3, 7]); g.lineDashOffset = -now / 60; g.lineCap = "round";
-        g.shadowColor = "#ff9a5a"; g.shadowBlur = 8; g.beginPath(); g.arc(c0.x, c0.y, r, 0, 6.2832); g.stroke();
+        g.shadowColor = "#ff9a5a"; g.shadowBlur = 8; g.beginPath(); g.arc(c0.x, c0.y, r, -1.5708, -1.5708 + 6.2832 * prog); g.stroke();
         g.restore();
         if (now - f.range.t0 > f.range.ms) { // once the circle has settled, every place inside it stays lit
           for (const q of f.pts) {
             const qp = pt(q.lng, q.lat); if (Math.hypot(qp.x - c0.x, qp.y - c0.y) > r) continue;
-            const hg = g.createRadialGradient(qp.x, qp.y, 0, qp.x, qp.y, 11); hg.addColorStop(0, "rgba(255,214,170,.55)"); hg.addColorStop(1, "rgba(255,150,80,0)");
+            const hg = g.createRadialGradient(qp.x, qp.y, 0, qp.x, qp.y, 11); hg.addColorStop(0, "rgba(255,214,170,.4)"); hg.addColorStop(1, "rgba(255,150,80,0)");
             g.fillStyle = hg; g.beginPath(); g.arc(qp.x, qp.y, 11, 0, 6.2832); g.fill();
           }
         }
@@ -141,34 +143,30 @@ function FxCanvas({ fx, getMap }: { fx: RefObject<Fx>; getMap: () => MapLibreMap
         g.fillStyle = gr; g.fillRect(0, y - 110, W, 110);
         g.save(); g.fillStyle = "rgba(255,226,204,.95)"; g.shadowColor = "#ffb07a"; g.shadowBlur = 16; g.fillRect(0, y - 1, W, 2); g.restore();
       }
-      // Places inside the scanner blink and glow once as it passes, then go back to normal.
-      for (const fl of f.flares) {
-        const u = (now - f.flareT0 - fl.at) / 700;
-        if (u < 0 || u > 1) continue;
-        const p = pt(fl.lng, fl.lat); const k = Math.sin(u * Math.PI);
-        g.save();
-        const gr = g.createRadialGradient(p.x, p.y, 0, p.x, p.y, 8 + 12 * k); gr.addColorStop(0, `rgba(255,236,210,${0.9 * k})`); gr.addColorStop(1, "rgba(255,150,80,0)");
-        g.fillStyle = gr; g.beginPath(); g.arc(p.x, p.y, 8 + 12 * k, 0, 6.2832); g.fill();
-        g.fillStyle = `rgba(255,255,255,${k})`; g.shadowColor = "#ffb07a"; g.shadowBlur = 14 * k; g.beginPath(); g.arc(p.x, p.y, 3.2, 0, 6.2832); g.fill();
-        g.restore();
-      }
       // Places outside the scanner just disappear: the dot shrinks and fades out.
       for (let i = f.ghosts.length - 1; i >= 0; i--) {
-        const gh = f.ghosts[i]; const u = (now - gh.t0) / 320;
+        const gh = f.ghosts[i]; const u = (now - gh.t0) / 140;
         if (u >= 1) { f.ghosts.splice(i, 1); continue; }
         const p = pt(gh.lng, gh.lat); const zr = 3 + clamp01((map.getZoom() - 9) / 6) * 4;
         g.save(); g.fillStyle = `rgba(255,170,110,${0.9 * (1 - u)})`; g.beginPath(); g.arc(p.x, p.y, zr * (1 - u * 0.8), 0, 6.2832); g.fill(); g.restore();
       }
-      // Every place still in breathes, the same ember with a soft halo that swells and settles.
-      {
-        const pts = f.pts; const zr = 3 + clamp01((map.getZoom() - 9) / 6) * 5;
-        for (let i = 0; i < pts.length; i++) {
-          const seed = (i * 2654435761) % 1000 / 1000; const k = 0.5 + 0.5 * Math.sin(now / (700 + seed * 600) + seed * 20);
-          const p = pt(pts[i].lng, pts[i].lat); if (p.x < -10 || p.y < -10 || p.x > W + 10 || p.y > H + 10) continue;
-          const r = zr * (1.6 + k * 1.4);
-          const gl = g.createRadialGradient(p.x, p.y, 0, p.x, p.y, r); gl.addColorStop(0, `rgba(255,170,110,${0.22 + 0.28 * k})`); gl.addColorStop(1, "rgba(255,150,80,0)");
-          g.fillStyle = gl; g.beginPath(); g.arc(p.x, p.y, r, 0, 6.2832); g.fill();
+      // Confetti: popped from Plately and from both sides, falling over the map.
+      if (f.bursts.length) {
+        const due = f.bursts.filter((bu) => bu.at <= now); f.bursts = f.bursts.filter((bu) => bu.at > now);
+        const cols = ["#E8591A", "#F7F4EC", "#ffffff", "#ffb07a", "#A8481A"];
+        for (const bu of due) {
+          let ox = W / 2, oy = H * 0.5, a0 = -1.5708, spread = 1.1, n = 70;
+          if (bu.kind === "plately") { const pl = document.querySelector(".plately"); if (pl) { const r = pl.getBoundingClientRect(), cr = cv.getBoundingClientRect(); ox = r.left - cr.left + r.width / 2; oy = r.top - cr.top + r.height * 0.3; } }
+          else { ox = bu.kind === "left" ? 0 : W; oy = H * 0.55; a0 = bu.kind === "left" ? -0.95 : -2.19; spread = 0.45; n = 45; }
+          for (let k = 0; k < n; k++) { const a = a0 + (Math.random() - 0.5) * 2 * spread, v = 280 + Math.random() * 520; f.conf.push({ x: ox, y: oy, vx: Math.cos(a) * v, vy: Math.sin(a) * v, r: Math.random() * 6.28, vr: (Math.random() - 0.5) * 14, s: 3 + Math.random() * 5, c: cols[k % cols.length], k: k % 3, t0: now }); }
         }
+      }
+      for (let i = f.conf.length - 1; i >= 0; i--) {
+        const c = f.conf[i]; const age = (now - c.t0) / 1000; if (age > 2.4) { f.conf.splice(i, 1); continue; }
+        const dt = 1 / 60; c.vy += 760 * dt; c.vx *= 0.992; c.vy *= 0.992; c.x += c.vx * dt; c.y += c.vy * dt; c.r += c.vr * dt;
+        g.save(); g.globalAlpha = Math.min(1, (2.4 - age) * 2); g.translate(c.x, c.y); g.rotate(c.r); g.fillStyle = c.c; g.strokeStyle = c.c;
+        if (c.k === 0) g.fillRect(-c.s / 2, -c.s * 0.3, c.s, c.s * 0.6); else if (c.k === 1) { g.beginPath(); g.arc(0, 0, c.s * 0.45, 0, 6.2832); g.fill(); } else { g.lineWidth = 1.6; g.beginPath(); g.arc(0, 0, c.s * 0.55, 0, 6.2832); g.stroke(); }
+        g.restore();
       }
       // The final lines from the reader to each pick, drawn in as the pins land.
       f.pins.forEach((pin, i) => {
@@ -193,6 +191,8 @@ function FxCanvas({ fx, getMap }: { fx: RefObject<Fx>; getMap: () => MapLibreMap
         g.lineWidth = 2; g.strokeStyle = "#fff"; g.stroke();
         g.fillStyle = on ? "#0b3300" : "#fff"; g.font = "600 13px 'Spline Sans Mono', monospace"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(String(pin.n), p.x, y + 1);
         g.restore();
+        const lt = (now - f.pinsT0 - 500 - i * 160 - 420) / 650; // a ring spreads from the spot where each pin lands
+        if (lt > 0 && lt < 1) { g.save(); g.strokeStyle = `rgba(255,214,184,${0.85 * (1 - lt)})`; g.lineWidth = 2; g.beginPath(); g.ellipse(p.x, p.y, 6 + ease(lt) * 40, (6 + ease(lt) * 40) * 0.45, 0, 0, 6.2832); g.stroke(); g.restore(); }
       });
       // The green dot, the same one the quiz uses for the row you are on.
       if (f.focus) {
@@ -245,8 +245,7 @@ export function PlatelyAsk() {
   const [menuOf, setMenuOf] = useState<Winner | null>(null);
   const [sel, setSel] = useState<Winner | null>(null);
   const [reaching, setReaching] = useState(false);
-  const [curtain, setCurtain] = useState<"off" | "in" | "hold" | "out">("off");
-  const [finalLine, setFinalLine] = useState("");
+  const [spinning, setSpinning] = useState(false);
   const selRef = useRef<Winner | null>(null);
   const popRef = useRef<HTMLButtonElement>(null);
   const bearIdx = useRef(0);
@@ -272,9 +271,9 @@ export function PlatelyAsk() {
     const m = ctl.current?.map(); if (!m) return;
     const pts = [...aliveRef.current.map((p) => ({ lng: p.lng, lat: p.lat })), { lng: CENTER.lng, lat: CENTER.lat }, ...extra];
     const b: [[number, number], [number, number]] = [[Math.min(...pts.map((p) => p.lng)), Math.min(...pts.map((p) => p.lat))], [Math.max(...pts.map((p) => p.lng)), Math.max(...pts.map((p) => p.lat))]];
-    const bearing = [-5, 4, -3, 5][bearIdx.current++ % 4]; reachFor(ms);
+    const bearing = [-9, 7, -6, 9][bearIdx.current++ % 4]; reachFor(ms + 300);
     const cam = m.cameraForBounds(b, { padding: { top: 100, bottom: cardPad(false), left: 40, right: 40 }, maxZoom: 14, bearing });
-    if (cam && cam.center) m.easeTo({ center: cam.center as [number, number], zoom: cam.zoom, bearing, duration: ms, easing: easeIO });
+    if (cam && cam.center) m.flyTo({ center: cam.center as [number, number], zoom: cam.zoom, bearing, duration: ms + 500, curve: 1.5, essential: true, easing: easeIO });
   };
 
   /** Drops the places that fail `keep`. `at(p)` says when (ms from now) each one goes; it cools out as a ghost ember. */
@@ -306,10 +305,10 @@ export function PlatelyAsk() {
     setChips(multi ? alts.map(altLabel) : [parsed.cuisineLabel, parsed.dishLabel, ...parsed.terms, parsed.band ? "cheap" : null].filter(Boolean) as string[]);
     const what = parsed.dishLabel ?? parsed.terms.join(" ");
     say("think", "Hmm, let me think about that…", "Reading your craving");
-    reachFor(900); ctl.current?.map()?.easeTo({ center: [CENTER.lng, CENTER.lat], zoom: zoomForMiles(6.6), bearing: 0, duration: 900, easing: easeIO });
+    reachFor(1200); ctl.current?.map()?.flyTo({ center: [CENTER.lng, CENTER.lat], zoom: zoomForMiles(6.6), bearing: 0, duration: 1300, curve: 1.4, essential: true, easing: easeIO });
     await sleep(1500);
     if (!multi && parsed.cuisine) {
-      say("drive", `Only ${parsed.cuisineLabel} kitchens. Everything else goes.`, `Keeping ${parsed.cuisineLabel} only`);
+      say("circle", `Only ${parsed.cuisineLabel} kitchens. Everything else goes.`, `Keeping ${parsed.cuisineLabel} only`);
       const MS = 2600, MAXMI = Math.max(...aliveRef.current.map((p) => p.mi)) + 0.3;
       fx.current.ring = { t0: nowMs(), ms: MS, maxMi: MAXMI };
       const stay = aliveRef.current.filter((p) => p.group === parsed.cuisine);
@@ -318,7 +317,7 @@ export function PlatelyAsk() {
       frameLeft(1300); await sleep(700);
     }
     if (!multi && (parsed.dish || parsed.terms.length)) {
-      say("drive", `Looking for ${what} in names, cuisines and every menu…`, `Searching ${what}: name, cuisine, menu`);
+      say("circle", `Looking for ${what} in names, cuisines and every menu…`, `Searching ${what}: name, cuisine, menu`);
       const MS = 2800, MAXMI = Math.max(...aliveRef.current.map((p) => p.mi)) + 0.3;
       fx.current.ring = { t0: nowMs(), ms: MS, maxMi: MAXMI };
       const stay = aliveRef.current.filter((p) => fitAny(p, alts).ok);
@@ -329,7 +328,7 @@ export function PlatelyAsk() {
     }
     if (multi) {
       const names = alts.map(altLabel).join(" or ");
-      say("drive", `Looking for ${names}, either one counts…`, `Searching ${names}`);
+      say("circle", `Looking for ${names}, either one counts…`, `Searching ${names}`);
       const MS = 3000, MAXMI = Math.max(...aliveRef.current.map((p) => p.mi)) + 0.3;
       fx.current.ring = { t0: nowMs(), ms: MS, maxMi: MAXMI };
       const stay = aliveRef.current.filter((p) => fitAny(p, alts).ok);
@@ -360,16 +359,16 @@ export function PlatelyAsk() {
       setPhase("working"); setQ(null); fx.current.sweep = true;
       if (qq.id === "distance") {
         const stop = DISTANCE_STOPS.find((d) => d.value === v)!;
-        const farthest = Math.max(...aliveRef.current.map((p) => p.mi), stop.miles === 99 ? 0 : stop.miles);
-        const to = stop.miles === 99 ? farthest + 0.5 : stop.miles;
-        say("drive", stop.miles === 99 ? "No limit. Keeping all of them." : `${stop.label}. Closing in…`, stop.miles === 99 ? "Any distance" : `Within ${stop.miles} mi`);
-        const MS = 1900; const from = farthest + 0.4;
-        fx.current.range = { from, to, t0: nowMs(), ms: MS };
-        const inside = guard((p) => p.mi <= stop.miles);
-        fx.current.flares = aliveRef.current.filter(inside).map((p) => ({ lng: p.lng, lat: p.lat, at: MS + 80 })); fx.current.flareT0 = nowMs();
-        await eliminate(inside, (p) => invIO((p.mi - from) / (to - from)) * MS, MS + 500);
-        frameLeft(1300); await sleep(900);
-        if (stop.miles !== 99) fx.current.range = { from: to, to: to * 0.0 + to, t0: nowMs(), ms: 1 };
+        say("circle", stop.miles === 99 ? "No limit. Keeping all of them." : `${stop.label}. Drawing the circle…`, stop.miles === 99 ? "Any distance" : `Within ${stop.miles} mi`);
+        if (stop.miles === 99) { await sleep(600); }
+        else {
+          fx.current.range = { from: stop.miles, to: stop.miles, t0: nowMs(), ms: 800 }; // the circle draws itself round while Plately's hands circle
+          await sleep(950);
+          await eliminate(guard((p) => p.mi <= stop.miles), () => 0, 200); // whatever is outside goes at once
+          await sleep(250);
+        }
+        say("drive", "Moving in on it…");
+        frameLeft(1500); await sleep(1500);
       } else if (qq.id === "price") {
         const band = PRICE_BANDS.find((b) => b.value === v)!;
         say("drive", `${band.label}. Trimming the rest…`, `${band.label} for ${merged.dishLabel ?? "a meal"}`);
@@ -396,27 +395,35 @@ export function PlatelyAsk() {
       return { p, dish: d?.name ?? p.menu[0].name, price: d?.price ?? null, via: f.via, word: a.dish, terms: a.terms, tag: multi ? altLabel(a) : undefined };
     });
     const note = (missing.length ? `Nothing for ${missing.join(" or ")}, so these are all ${alts.map(altLabel).filter((l) => !missing.includes(l)).join(" or ")}. ` : "") + (final.length === TARGET ? "Found your 5. Every one is exactly that!" : `That's every exact match: ${final.length}.`);
-    // The big finish: curtains close, Plately spins, the curtains open on the finished screen.
+    // The big finish: Plately spins on the spot while the card springs up, the camera swoops to the picks,
+    // confetti pops, and the pins drop one by one with a ring where each lands.
     fx.current.sweep = false; fx.current.range = null;
-    setFinalLine(final.length === TARGET ? "Found your 5!" : `${final.length} exact ${final.length === 1 ? "match" : "matches"}!`);
-    setCurtain("in"); await sleep(700); if (id !== runId.current) return;
-    setCurtain("hold");
-    setWinners(rows); setPhase("done"); await sleep(150);
+    setWinners(rows); setPhase("done");
+    say("cheer", note, `${final.length} exact matches`);
+    setSpinning(true); setTimeout(() => setSpinning(false), 1700);
+    await sleep(120);
     const m = ctl.current?.map();
     if (m && final.length) {
       const pad = { top: 110, bottom: cardPad(true), left: 55, right: 55 };
       const b: [[number, number], [number, number]] = [[Math.min(...final.map((p) => p.lng), CENTER.lng), Math.min(...final.map((p) => p.lat), CENTER.lat)], [Math.max(...final.map((p) => p.lng), CENTER.lng), Math.max(...final.map((p) => p.lat), CENTER.lat)]];
-      finalBounds.current = b; m.resize();
+      finalBounds.current = b; m.resize(); reachFor(0);
       const cam = m.cameraForBounds(b, { padding: pad, maxZoom: 14, bearing: 0 });
-      if (cam?.center) m.jumpTo({ center: cam.center as [number, number], zoom: cam.zoom, bearing: 0 });
+      if (cam?.center) m.flyTo({ center: cam.center as [number, number], zoom: cam.zoom, bearing: 0, duration: 2200, curve: 1.6, essential: true, easing: easeIO });
     }
-    await sleep(1900); if (id !== runId.current) return;
-    setCurtain("out"); say("cheer", note, `${final.length} exact matches`);
-    await sleep(650);
+    const t = nowMs(); fx.current.bursts = [{ at: t + 500, kind: "plately" }, { at: t + 800, kind: "left" }, { at: t + 800, kind: "right" }];
+    await sleep(1500); if (id !== runId.current) return;
     fx.current.pins = final.map((p, i) => ({ lng: p.lng, lat: p.lat, n: i + 1 })); fx.current.pinsT0 = nowMs();
-    await sleep(500); setCurtain("off");
-    await sleep(2200); setMood("found");
+    await sleep(2600); setMood("found");
   };
+
+  // While nobody is typing or tapping, the map keeps drifting: a slow sway and breath.
+  useEffect(() => {
+    if (phase !== "idle" && phase !== "asking") return;
+    let k = 0;
+    const tick = () => { const m = ctl.current?.map(); if (!m || m.isMoving()) return; k++; m.easeTo({ bearing: k % 2 ? 5 : -5, zoom: m.getZoom() + (k % 2 ? 0.14 : -0.14), duration: 4200, easing: (u) => u }); };
+    const t0 = setTimeout(tick, 500); const iv = setInterval(tick, 4300);
+    return () => { clearTimeout(t0); clearInterval(iv); };
+  }, [phase]);
 
   const send = () => { const v = text.replace(/\s+/g, " ").trim(); if (v.length < 2 || !/[a-z0-9\u00c0-\u024f]/i.test(v) || phase !== "idle") return; setText(""); void run(v); };
   const reset = () => { runId.current++; location.reload(); };
@@ -449,7 +456,7 @@ export function PlatelyAsk() {
 
   return (
     <CtlCtx.Provider value={ctxValue}>
-      <style>{`@keyframes plIn{from{opacity:0;transform:translateY(10px) scale(.97)}}@keyframes plUp{from{transform:translateY(100%)}}@keyframes plCurL{from{transform:translateX(-101%)}}@keyframes plCurR{from{transform:translateX(101%)}}@keyframes plSpin{0%{transform:translateY(0) rotateY(0) scale(.7)}35%{transform:translateY(-46px) rotateY(360deg) scale(1.12)}72%{transform:translateY(0) rotateY(720deg) scale(1.06)}100%{transform:translateY(0) rotateY(720deg) scale(1)}}@keyframes plPulse{0%,100%{opacity:1}50%{opacity:.35}}`}</style>
+      <style>{`@keyframes plIn{from{opacity:0;transform:translateY(10px) scale(.97)}}@keyframes plUp{from{transform:translateY(100%)}}@keyframes plSpin2{0%{transform:perspective(800px) rotateY(0) translateY(0) scale(1)}30%{transform:perspective(800px) rotateY(360deg) translateY(-54px) scale(1.14)}64%{transform:perspective(800px) rotateY(720deg) translateY(0) scale(1.06)}80%{transform:perspective(800px) rotateY(720deg) translateY(-12px) scale(1.02)}100%{transform:perspective(800px) rotateY(720deg) translateY(0) scale(1)}}@keyframes plPop{from{opacity:0;transform:translateY(26px) scale(.9)}}@keyframes plPulse{0%,100%{opacity:1}50%{opacity:.35}}`}</style>
       <div className="fixed inset-0 z-[70] flex flex-col" style={{ background: "#F7F4EC" }}>
         {/* The real map, full-bleed behind everything */}
         <div className="absolute inset-0 overflow-hidden bg-[#191c22]">
@@ -482,8 +489,8 @@ export function PlatelyAsk() {
         </div>
 
         {/* Floating card, Plately perched on its edge */}
-        <div className="absolute inset-x-2.5 bottom-3 flex flex-col rounded-[28px] bg-white shadow-[0_10px_40px_rgba(0,0,0,.35)]" data-plcard={phase === "done" ? "done" : phase === "asking" ? "ask" : phase === "working" ? "work" : "idle"} style={{ height: phase === "done" ? "52%" : phase === "asking" ? 196 : phase === "working" ? 176 : 244, transition: "height .8s cubic-bezier(.3,.8,.3,1)" }}>
-          <PlatelyChar halo mood={reaching && phase === "working" ? "reach" : mood} className={`pointer-events-none absolute right-5 ${phase === "done" ? "-top-[112px] h-[126px] w-[112px]" : "-top-[128px] h-[144px] w-[128px]"}`} />
+        <div className="absolute inset-x-2.5 bottom-3 flex flex-col rounded-[28px] bg-white shadow-[0_10px_40px_rgba(0,0,0,.35)]" data-plcard={phase === "done" ? "done" : phase === "asking" ? "ask" : phase === "working" ? "work" : "idle"} style={{ height: phase === "done" ? "52%" : phase === "asking" ? 196 : phase === "working" ? 176 : 244, transition: phase === "done" ? "height 1s cubic-bezier(.34,1.35,.5,1)" : "height .8s cubic-bezier(.3,.8,.3,1)" }}>
+          <PlatelyChar halo style={spinning ? { animation: "plSpin2 1.5s cubic-bezier(.3,.7,.3,1) both" } : undefined} mood={reaching && phase === "working" ? "reach" : mood} className={`pointer-events-none absolute right-5 ${phase === "done" ? "-top-[112px] h-[126px] w-[112px]" : "-top-[128px] h-[144px] w-[128px]"}`} />
           {phase !== "done" ? (
             <div className="flex min-h-0 flex-1 flex-col px-3.5 pb-3.5 pt-3.5">
               <div key={line} className="w-fit max-w-[92%] rounded-2xl rounded-bl-sm bg-[#F7F4EC] px-4 py-3 font-display text-base font-semibold leading-tight text-zinc-900" style={{ animation: "plIn .4s both" }}>{line}</div>
@@ -516,7 +523,7 @@ export function PlatelyAsk() {
               <div className="w-fit max-w-[62%] rounded-2xl rounded-bl-sm bg-[#F7F4EC] px-3 py-2 font-display text-sm font-semibold text-zinc-900" style={{ animation: "plIn .4s both" }}>{line}</div>
               <ul className="mt-2 flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto" onMouseLeave={() => focusOn(selRef.current?.p ?? null)}>
                 {winners.map((w, i) => { const { p, dish, price, via, tag } = w; return (
-                  <li key={p.id} style={{ animation: `plIn .5s ${1.2 + i * 0.12}s both` }}>
+                  <li key={p.id} style={{ animation: `plPop .55s ${0.55 + i * 0.14}s cubic-bezier(.3,1.5,.5,1) both` }}>
                     <button type="button" onClick={() => choose(w)}
                       onMouseEnter={() => focusOn(p)} onFocus={() => focusOn(p)} onBlur={() => focusOn(selRef.current?.p ?? null)}
                       className={`flex w-full items-center gap-3 rounded-2xl px-3 py-2.5 text-left transition-colors hover:bg-[#d9ffd0] focus-visible:bg-[#d9ffd0] focus-visible:outline-2 focus-visible:outline-pm-orange ${sel?.p.id === p.id ? "bg-[#d9ffd0]" : "bg-[#F7F4EC]"}`}>
@@ -535,20 +542,6 @@ export function PlatelyAsk() {
             </div>
           )}
         </div>
-
-        {/* The reveal: curtains close, Plately spins, the curtains open on the finished screen */}
-        {curtain !== "off" && (
-          <div className="pointer-events-none absolute inset-0 z-30 overflow-hidden" aria-hidden="true">
-            <div className="absolute inset-y-0 left-0 w-1/2 bg-[#191c22]" style={{ transform: curtain === "out" ? "translateX(-101%)" : "translateX(0)", animation: curtain === "in" ? "plCurL .65s cubic-bezier(.3,.8,.3,1) both" : undefined, transition: "transform .8s cubic-bezier(.6,0,.2,1)" }} />
-            <div className="absolute inset-y-0 right-0 w-1/2 bg-[#191c22]" style={{ transform: curtain === "out" ? "translateX(101%)" : "translateX(0)", animation: curtain === "in" ? "plCurR .65s cubic-bezier(.3,.8,.3,1) both" : undefined, transition: "transform .8s cubic-bezier(.6,0,.2,1)" }} />
-            <div className="absolute left-1/2 top-1/2 flex w-[260px] -translate-x-1/2 -translate-y-1/2 flex-col items-center" style={{ perspective: 900, opacity: curtain === "hold" ? 1 : 0, transition: "opacity .3s" }}>
-              <div style={{ animation: curtain === "hold" ? "plSpin 1.7s cubic-bezier(.4,0,.2,1) both" : undefined }}>
-                <PlatelyChar halo mood="cheer" className="h-[250px] w-[222px]" />
-              </div>
-              <div className="mt-3 font-display text-2xl font-semibold text-white" style={{ animation: curtain === "hold" ? "plIn .5s 1.2s both" : undefined }}>{finalLine}</div>
-            </div>
-          </div>
-        )}
 
         {/* Their menu */}
         {menuOf && (
