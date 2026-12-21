@@ -11,7 +11,7 @@ import { PhoneDiscoverFunnel, type DiscoverSlots } from "@/components/mobile/Pho
 
 const PlatelyAsk = dynamic(() => import("@/components/mobile/PlatelyAsk").then((m) => m.PlatelyAsk), { ssr: false });
 
-const KEYFRAMES = `@keyframes peBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}@keyframes peRing{0%{transform:scale(1);opacity:.55}100%{transform:scale(1.55);opacity:0}}@keyframes peOpen{from{opacity:0;transform:scale(.94) translateY(24px)}}@keyframes peScan{0%{opacity:.7;transform:translate(-50%,-50%) scale(.2)}100%{opacity:0;transform:translate(-50%,-50%) scale(2.6)}}@keyframes peBubbleKeep{0%,100%{opacity:1}}@keyframes peBubble{0%,8%{opacity:0;transform:translateY(6px) scale(.94)}14%,78%{opacity:1;transform:none}86%,100%{opacity:0;transform:translateY(4px) scale(.96)}}@keyframes peWave{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(5deg)}}@media (prefers-reduced-motion:reduce){.pe-anim{animation:none!important}}`;
+const KEYFRAMES = `@keyframes peBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}@keyframes peRing{0%{transform:scale(1);opacity:.55}100%{transform:scale(1.55);opacity:0}}@keyframes peOpen{from{opacity:0;transform:scale(.94) translateY(24px)}}@keyframes peBlink{50%{opacity:0}}@keyframes peScan{0%{opacity:.7;transform:translate(-50%,-50%) scale(.2)}100%{opacity:0;transform:translate(-50%,-50%) scale(2.6)}}@keyframes peBubbleKeep{0%,100%{opacity:1}}@keyframes peBubble{0%,8%{opacity:0;transform:translateY(6px) scale(.94)}14%,78%{opacity:1;transform:none}86%,100%{opacity:0;transform:translateY(4px) scale(.96)}}@keyframes peWave{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(5deg)}}@media (prefers-reduced-motion:reduce){.pe-anim{animation:none!important}}`;
 
 /** Plately's head and shoulders, cropped into a circle. */
 function Face({ size, mood = "hello" as const }: { size: number; mood?: "hello" | "ask" | "idea" }) {
@@ -47,9 +47,9 @@ const ARROW = (
 );
 
 /** 1. A white card right under the search bar, with a fake text field: the most "type what you're craving" of the five. */
-function CardEntry({ open }: { open: () => void }) {
+function CardEntry({ open }: { open: (q?: string) => void }) {
   return (
-    <button type="button" onClick={open} className="mt-3 flex w-full items-center gap-3 rounded-2xl bg-white p-3 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pm-orange">
+    <button type="button" onClick={() => open()} className="mt-3 flex w-full items-center gap-3 rounded-2xl bg-white p-3 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pm-orange">
       <span className="pe-anim shrink-0" style={{ animation: "peBob 2.6s ease-in-out infinite" }}><Face size={64} /></span>
       <span className="min-w-0 flex-1">
         <span className="mono-label block text-[10px] text-pm-orange-text">New · Ask Plately</span>
@@ -64,11 +64,11 @@ function CardEntry({ open }: { open: () => void }) {
 }
 
 /** 2. A circle that floats over the page, with Plately saying "type what you're craving" now and then. */
-function FloatEntry({ open }: { open: () => void }) {
+function FloatEntry({ open }: { open: (q?: string) => void }) {
   return (
     <div className="pointer-events-none fixed right-4 z-40 flex items-center gap-3" style={{ bottom: "calc(var(--phone-nav-space, 5rem) + 12px)" }}>
       <Talk />
-      <button type="button" onClick={open} aria-label="Ask Plately what to eat" className="pointer-events-auto relative flex h-[68px] w-[68px] items-center justify-center rounded-full bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pm-orange">
+      <button type="button" onClick={() => open()} aria-label="Ask Plately what to eat" className="pointer-events-auto relative flex h-[68px] w-[68px] items-center justify-center rounded-full bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pm-orange">
         <span aria-hidden className="pe-anim absolute inset-0 rounded-full border-2 border-pm-orange" style={{ animation: "peRing 2.4s ease-out infinite" }} />
         <span className="absolute inset-0 rounded-full border-2 border-pm-orange" aria-hidden />
         <Face size={58} />
@@ -78,9 +78,9 @@ function FloatEntry({ open }: { open: () => void }) {
 }
 
 /** 3. On the map itself, in the corner: the map is where the narrowing happens, so the door sits on it. */
-function MapEntry({ open }: { open: () => void }) {
+function MapEntry({ open }: { open: (q?: string) => void }) {
   return (
-    <button type="button" onClick={open} aria-label="Ask Plately what to eat" className="absolute inset-0 z-10 flex items-end justify-end gap-2.5 bg-[#191c22]/35 p-3 text-left focus-visible:outline-2 focus-visible:outline-pm-orange">
+    <button type="button" onClick={() => open()} aria-label="Ask Plately what to eat" className="absolute inset-0 z-10 flex items-end justify-end gap-2.5 bg-[#191c22]/35 p-3 text-left focus-visible:outline-2 focus-visible:outline-pm-orange">
       <Talk />
       <span className="relative flex h-[72px] w-[72px] shrink-0 items-center justify-center rounded-full bg-white">
         <span aria-hidden className="pe-anim absolute inset-0 rounded-full border-2 border-pm-orange" style={{ animation: "peRing 2.4s ease-out infinite" }} />
@@ -93,9 +93,9 @@ function MapEntry({ open }: { open: () => void }) {
 }
 
 /** 4. Beside the search bar: one orange pill, so search and "ask" sit together. */
-function PillEntry({ open }: { open: () => void }) {
+function PillEntry({ open }: { open: (q?: string) => void }) {
   return (
-    <button type="button" onClick={open} aria-label="Ask Plately what to eat" className="flex min-h-11 shrink-0 items-center gap-1.5 rounded-full bg-pm-orange py-0.5 pl-0.5 pr-4 text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pm-orange">
+    <button type="button" onClick={() => open()} aria-label="Ask Plately what to eat" className="flex min-h-11 shrink-0 items-center gap-1.5 rounded-full bg-pm-orange py-0.5 pl-0.5 pr-4 text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pm-orange">
       <span className="rounded-full bg-white p-0.5"><Face size={36} /></span>
       <span className="mono-label text-[11px] font-bold">Ask Plately</span>
     </button>
@@ -104,9 +104,9 @@ function PillEntry({ open }: { open: () => void }) {
 
 /** 5. The main feature: the map up top with a scanner pulsing out of it, Plately standing on the edge of the card below, and
  *  things to try. The map is the real Discover map; the whole thing opens the popup. */
-function HeroMapOverlay({ open }: { open: () => void }) {
+function HeroMapOverlay({ open }: { open: (q?: string) => void }) {
   return (
-    <button type="button" onClick={open} aria-label="Ask Plately what to eat" className="absolute inset-0 z-10 bg-gradient-to-t from-[#191c22]/70 via-transparent to-[#191c22]/20 text-left focus-visible:outline-2 focus-visible:outline-pm-orange">
+    <button type="button" onClick={() => open()} aria-label="Ask Plately what to eat" className="absolute inset-0 z-10 bg-gradient-to-t from-[#191c22]/70 via-transparent to-[#191c22]/20 text-left focus-visible:outline-2 focus-visible:outline-pm-orange">
       {[0, 1, 2].map((n) => (
         <span key={n} aria-hidden className="pe-anim absolute left-1/2 top-[44%] h-44 w-44 rounded-full border border-[#f3b894]" style={{ animation: `peScan 3.6s ease-out ${n * 1.2}s infinite`, opacity: 0 }} />
       ))}
@@ -117,7 +117,24 @@ function HeroMapOverlay({ open }: { open: () => void }) {
 }
 
 const TRY = ["tacos near me", "date night ramen", "cheap breakfast burrito", "something spicy", "best pizza under $15"];
-function HeroCard({ open }: { open: () => void }) {
+/** Types out one example after another in the field, so the card looks alive. */
+function useTyped(list: string[]) {
+  const [t, setT] = useState("");
+  useEffect(() => {
+    let i = 0, n = 0, dir = 1, to: ReturnType<typeof setTimeout>;
+    const tick = () => {
+      n += dir; setT(list[i].slice(0, n));
+      if (dir === 1 && n >= list[i].length) { dir = -1; to = setTimeout(tick, 1400); return; }
+      if (dir === -1 && n <= 0) { dir = 1; i = (i + 1) % list.length; to = setTimeout(tick, 350); return; }
+      to = setTimeout(tick, dir === 1 ? 65 : 28);
+    };
+    to = setTimeout(tick, 600);
+    return () => clearTimeout(to);
+  }, [list]);
+  return t;
+}
+function HeroCard({ open }: { open: (q?: string) => void }) {
+  const typed = useTyped(TRY);
   return (
     <div className="relative px-1 pb-1 pt-1">
       <span className="pe-anim pointer-events-none absolute -top-[100px] right-[136px] z-20"><Talk /></span>
@@ -126,13 +143,13 @@ function HeroCard({ open }: { open: () => void }) {
       </span>
       <div className="rounded-2xl bg-[#F7F4EC] p-3">
         <span className="font-display text-xl font-semibold leading-tight text-zinc-900">What are you craving?</span>
-        <button type="button" onClick={open} className="mt-2 flex min-h-12 w-full items-center justify-between rounded-full bg-white pl-4 pr-1.5 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pm-orange">
-          <span className="truncate text-[15px] text-pm-grey-text">tacos near me under $15…</span>
+        <button type="button" onClick={() => open()} className="mt-2 flex min-h-12 w-full items-center justify-between rounded-full bg-white pl-4 pr-1.5 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pm-orange">
+          <span className="truncate text-[15px] text-pm-grey-text">{typed}<span aria-hidden className="pe-anim ml-px inline-block h-4 w-px translate-y-0.5 bg-zinc-900" style={{ animation: "peBlink 1s steps(1) infinite" }} /></span>
           <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-pm-orange text-white">{ARROW}</span>
         </button>
         <div className="-mx-3 mt-2.5 flex gap-2 overflow-x-auto px-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           {TRY.map((t) => (
-            <button key={t} type="button" onClick={open} className="mono-label min-h-9 shrink-0 rounded-full bg-white px-3.5 text-[11px] text-pm-orange-text focus-visible:outline-2 focus-visible:outline-pm-orange">{t}</button>
+            <button key={t} type="button" onClick={() => open(t)} className="mono-label min-h-9 shrink-0 rounded-full bg-white px-3.5 text-[11px] text-pm-orange-text focus-visible:outline-2 focus-visible:outline-pm-orange">{t}</button>
           ))}
         </div>
       </div>
@@ -144,7 +161,8 @@ export const ENTRY_NAMES = ["", "Card under search", "Floating circle", "Circle 
 
 export function PlatelyDiscoverSample({ variant }: { variant: number }) {
   const [on, setOn] = useState(false);
-  const open = () => setOn(true);
+  const [auto, setAuto] = useState<string | undefined>(undefined);
+  const open = (q?: unknown) => { setAuto(typeof q === "string" ? q : undefined); setOn(true); };
   useEffect(() => { document.documentElement.style.overflow = on ? "hidden" : ""; return () => { document.documentElement.style.overflow = ""; }; }, [on]);
   const slots: DiscoverSlots = {};
   if (variant === 1) slots.afterSearch = <CardEntry open={open} />;
@@ -163,7 +181,7 @@ export function PlatelyDiscoverSample({ variant }: { variant: number }) {
           <a key={n} href={`?v=${n}`} aria-label={`Sample ${n}: ${ENTRY_NAMES[n]}`} className={`flex h-7 w-7 items-center justify-center rounded-full font-mono text-xs ${n === variant ? "bg-pm-orange" : "bg-white/15"}`}>{n}</a>
         ))}
       </nav>
-      {on && <div className="pe-anim fixed inset-0 z-[70]" style={{ animation: "peOpen .32s cubic-bezier(.2,.9,.3,1) both" }}><PlatelyAsk onClose={() => setOn(false)} /></div>}
+      {on && <div className="pe-anim fixed inset-0 z-[70]" style={{ animation: "peOpen .32s cubic-bezier(.2,.9,.3,1) both" }}><PlatelyAsk autoQ={auto} onClose={() => setOn(false)} /></div>}
     </>
   );
 }
