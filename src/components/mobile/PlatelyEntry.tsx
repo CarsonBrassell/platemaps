@@ -11,7 +11,7 @@ import { PhoneDiscoverFunnel, type DiscoverSlots } from "@/components/mobile/Pho
 
 const PlatelyAsk = dynamic(() => import("@/components/mobile/PlatelyAsk").then((m) => m.PlatelyAsk), { ssr: false });
 
-const KEYFRAMES = `@keyframes peBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}@keyframes peRing{0%{transform:scale(1);opacity:.55}100%{transform:scale(1.55);opacity:0}}@keyframes peBubble{0%,8%{opacity:0;transform:translateY(6px) scale(.94)}14%,78%{opacity:1;transform:none}86%,100%{opacity:0;transform:translateY(4px) scale(.96)}}@keyframes peWave{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(5deg)}}@media (prefers-reduced-motion:reduce){.pe-anim{animation:none!important}}`;
+const KEYFRAMES = `@keyframes peBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}@keyframes peRing{0%{transform:scale(1);opacity:.55}100%{transform:scale(1.55);opacity:0}}@keyframes peBubbleKeep{0%,100%{opacity:1}}@keyframes peBubble{0%,8%{opacity:0;transform:translateY(6px) scale(.94)}14%,78%{opacity:1;transform:none}86%,100%{opacity:0;transform:translateY(4px) scale(.96)}}@keyframes peWave{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(5deg)}}@media (prefers-reduced-motion:reduce){.pe-anim{animation:none!important}}`;
 
 /** Plately's head and shoulders, cropped into a circle. */
 function Face({ size, mood = "hello" as const }: { size: number; mood?: "hello" | "ask" | "idea" }) {
@@ -80,13 +80,15 @@ function FloatEntry({ open }: { open: () => void }) {
 /** 3. On the map itself, in the corner: the map is where the narrowing happens, so the door sits on it. */
 function MapEntry({ open }: { open: () => void }) {
   return (
-    <div className="pointer-events-none absolute bottom-2 right-2 z-10 flex items-center gap-2.5">
+    <button type="button" onClick={open} aria-label="Ask Plately what to eat" className="absolute inset-0 z-10 flex items-end justify-end gap-2.5 bg-[#191c22]/35 p-3 text-left focus-visible:outline-2 focus-visible:outline-pm-orange">
       <Talk />
-      <button type="button" onClick={open} aria-label="Ask Plately what to eat" className="pointer-events-auto relative flex h-16 w-16 items-center justify-center rounded-full bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pm-orange">
+      <span className="relative flex h-[72px] w-[72px] shrink-0 items-center justify-center rounded-full bg-white">
+        <span aria-hidden className="pe-anim absolute inset-0 rounded-full border-2 border-pm-orange" style={{ animation: "peRing 2.4s ease-out infinite" }} />
         <span className="absolute inset-0 rounded-full border-2 border-pm-orange" aria-hidden />
-        <Face size={54} />
-      </button>
-    </div>
+        <Face size={62} />
+      </span>
+      <span className="mono-label pointer-events-none absolute left-3 top-3 rounded-full bg-pm-orange px-3 py-1.5 text-[11px] font-bold text-white">Tap to ask Plately</span>
+    </button>
   );
 }
 
@@ -100,16 +102,27 @@ function PillEntry({ open }: { open: () => void }) {
   );
 }
 
-/** 5. Plately stands on the edge of the "Find your cravings" card and waves, bubble beside him. */
+/** 5. A section of its own where the quiz was: Plately stands on the top edge of a white card, with the fake field inside. */
 function PeekEntry({ open }: { open: () => void }) {
   return (
-    <div className="relative -mb-1 flex h-[92px] items-end justify-end pr-4">
-      <Talk className="absolute bottom-[34px] right-[112px]" />
-      <button type="button" onClick={open} aria-label="Ask Plately what to eat" className="relative h-[92px] w-24 focus-visible:outline-2 focus-visible:outline-pm-orange">
-        <span className="pe-anim absolute inset-x-0 bottom-0" style={{ animation: "peWave 2.4s ease-in-out infinite", transformOrigin: "50% 100%" }}>
-          <PlatelyChar mood="hello" className="h-[150px] w-24 translate-y-[58px]" />
+    <div>
+      <div className="mb-3">
+        <h2 className="font-display text-2xl font-semibold text-zinc-900">Ask Plately</h2>
+        <p className="text-sm text-pm-grey-text">Tell him what you&apos;re craving. He finds your top 5.</p>
+      </div>
+      <div className="relative pt-14">
+        <span className="pe-anim pointer-events-none absolute right-[104px] top-1" style={{ animation: "peBubbleKeep 9s ease-in-out infinite" }}><Talk /></span>
+        <span aria-hidden className="pe-anim pointer-events-none absolute right-4 top-0 z-10 block h-[110px] w-24" style={{ animation: "peWave 2.4s ease-in-out infinite", transformOrigin: "50% 100%" }}>
+          <PlatelyChar mood="hello" className="h-[150px] w-24 -translate-y-[10px]" />
         </span>
-      </button>
+        <button type="button" onClick={open} className="block w-full rounded-3xl bg-white p-3 pt-10 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pm-orange">
+          <span className="mono-label block text-[10px] text-pm-orange-text">Ask Plately</span>
+          <span className="mt-2 flex min-h-12 items-center justify-between rounded-full bg-[#F7F4EC] pl-4 pr-1.5">
+            <span className="truncate text-[15px] text-pm-grey-text">tacos near me under $15…</span>
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-pm-orange text-white">{ARROW}</span>
+          </span>
+        </button>
+      </div>
     </div>
   );
 }
@@ -123,9 +136,10 @@ export function PlatelyDiscoverSample({ variant }: { variant: number }) {
   const slots: DiscoverSlots = {};
   if (variant === 1) slots.afterSearch = <CardEntry open={open} />;
   if (variant === 2) slots.afterSearch = <FloatEntry open={open} />;
-  if (variant === 3) slots.mapOverlay = <MapEntry open={open} />;
+  if (variant === 3) { slots.mapOverlay = <MapEntry open={open} />; slots.quiz = "mapOnly"; slots.cravingsTitle = "Ask Plately"; slots.cravingsSub = "Tap the map and tell him what you're craving. He finds your top 5."; }
   if (variant === 4) slots.searchRight = <PillEntry open={open} />;
   if (variant === 5) slots.cravingsTop = <PeekEntry open={open} />;
+  if (variant !== 3) slots.quiz = "off";
   return (
     <>
       <style>{KEYFRAMES}</style>

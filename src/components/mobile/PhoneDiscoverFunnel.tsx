@@ -219,7 +219,8 @@ function DualRange({ min, max, lo, hi, onChange }: { min: number; max: number; l
 }
 
 /** Optional places for an "Ask Plately" entry point (sample pages only; the real page passes none). */
-export type DiscoverSlots = { searchRight?: React.ReactNode; afterSearch?: React.ReactNode; cravingsTop?: React.ReactNode; mapOverlay?: React.ReactNode };
+export type DiscoverSlots = { searchRight?: React.ReactNode; afterSearch?: React.ReactNode; cravingsTop?: React.ReactNode; mapOverlay?: React.ReactNode;
+  /** Ask Plately replaces the map quiz: "off" removes the whole section, "mapOnly" keeps the map and drops the questions. */ quiz?: "off" | "mapOnly"; cravingsTitle?: string; cravingsSub?: string };
 
 export function PhoneDiscoverFunnel({ slots = {} }: { slots?: DiscoverSlots }) {
   const [all, setAll] = useState<Row[]>([]);
@@ -829,10 +830,12 @@ export function PhoneDiscoverFunnel({ slots = {} }: { slots?: DiscoverSlots }) {
           </div>
         )}
 
+        {slots.quiz === "off" && slots.cravingsTop && <div className="mt-8">{slots.cravingsTop}</div>}
+        {slots.quiz !== "off" && (<>
         {/* 3. Map on top, the funnel below it */}
         <div className="mt-8">
           {slots.cravingsTop}
-          <Title sub="Answer 4 quick questions and we will find you a place to eat.">Find your cravings</Title>
+          <Title sub={slots.cravingsSub ?? "Answer 4 quick questions and we will find you a place to eat."}>{slots.cravingsTitle ?? "Find your cravings"}</Title>
         </div>
         <div className="rounded-3xl bg-white p-2 sm:p-3">
           <div className="relative h-72 overflow-hidden rounded-2xl bg-[#191c22] sm:h-96">
@@ -843,8 +846,8 @@ export function PhoneDiscoverFunnel({ slots = {} }: { slots?: DiscoverSlots }) {
               </FocusCtx.Provider>
             </div>
             <button type="button" onClick={() => setExpanded(true)} aria-label="Open the map" className="absolute inset-0 focus-visible:outline-2 focus-visible:outline-pm-orange" style={{ touchAction: "pan-y" }} />
-            <span className="mono-label pointer-events-none absolute left-2 top-2 rounded-full bg-[#191c22]/85 px-3 py-1 text-[11px] text-white">{mapRows.length} places</span>
-            <span className="mono-label pointer-events-none absolute right-2 top-2 rounded-full bg-[#191c22]/85 px-3 py-1 text-[11px] text-white">Tap to open map</span>
+            {slots.quiz !== "mapOnly" && <span className="mono-label pointer-events-none absolute left-2 top-2 rounded-full bg-[#191c22]/85 px-3 py-1 text-[11px] text-white">{mapRows.length} places</span>}
+            {slots.quiz !== "mapOnly" && <span className="mono-label pointer-events-none absolute right-2 top-2 rounded-full bg-[#191c22]/85 px-3 py-1 text-[11px] text-white">Tap to open map</span>}
             {slots.mapOverlay}
           </div>
           {expanded && (
@@ -865,7 +868,7 @@ export function PhoneDiscoverFunnel({ slots = {} }: { slots?: DiscoverSlots }) {
             </div>
           )}
 
-          <div className="mt-2 rounded-2xl bg-[#F7F4EC] p-3 sm:p-4">
+          <div className={`mt-2 rounded-2xl bg-[#F7F4EC] p-3 sm:p-4 ${slots.quiz === "mapOnly" ? "hidden" : ""}`}>
             <div className="flex items-baseline justify-between gap-2">
               <p className="mono-label text-[11px] text-pm-orange-text">
                 {step === "meal" ? "1 of 4 · Meal" : step === "cuisine" ? "2 of 4 · Cuisine" : step === "range" ? "3 of 4 · Price and distance" : step === "dish" ? "4 of 4 · What sounds good" : "Left on the map"}
@@ -968,6 +971,8 @@ export function PhoneDiscoverFunnel({ slots = {} }: { slots?: DiscoverSlots }) {
             )}
           </div>
         </div>
+
+        </>)}
 
         {/* 4. The rest, zig-zag */}
         <div className="mt-10">
