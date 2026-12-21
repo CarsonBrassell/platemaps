@@ -431,11 +431,12 @@ export function PlatelyAsk({ finale = 0, demo = false }: { finale?: number; demo
       } else if (qq.id === "price") {
         const band = PRICE_BANDS.find((b) => b.value === v)!;
         say("drive", `${band.label}. Trimming the rest…`, `${band.label} for ${merged.dishLabel ?? "a meal"}`);
-        fx.current.range = null;
+        fx.current.range = null; dir.nudge({ b: -10, z: 0.25 }, 1.6); // price: a sideways swing
         await eliminate(guard((p) => band.test(priceOf ? priceOf(p) : cravingPrice(p, parsed.dish))), (p) => ((p.lat * 977 + p.lng * 463) % 1 + 1) % 1 * 1100, 1300);
         frameLeft(1200); await sleep(500);
       } else {
-        say("drive", "Narrowing to that…");
+        say("drive", "Narrowing to that…"); dir.nudge({ b: 8, z: -0.3 }, 1.6); // kind of food: a slow pull back and turn
+
         await eliminate((p) => p.group === v, (p) => p.mi * 220, 1300); frameLeft(1200);
       }
     }
