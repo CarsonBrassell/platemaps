@@ -201,6 +201,17 @@ function FxCanvas({ fx, getMap }: { fx: RefObject<Fx>; getMap: () => MapLibreMap
   return <canvas ref={ref} className="pointer-events-none absolute inset-0 h-full w-full" />;
 }
 
+/** Asks the server to read the craving with Haiku. Null on any failure, so the caller falls back to the local parser. */
+async function aiParse(text: string): Promise<{ alts: Parsed[]; reply: string } | null> {
+  try {
+    const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), 6000);
+    const r = await fetch("/api/plately/parse", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text }), signal: ctl.signal });
+    clearTimeout(t); if (!r.ok) return null;
+    const j = await r.json() as { alts?: Parsed[]; reply?: string };
+    return Array.isArray(j.alts) ? { alts: j.alts, reply: j.reply ?? "" } : null;
+  } catch { return null; }
+}
+
 /** A number that rolls to its new value instead of jumping. */
 function useRolling(target: number) {
   const [v, setV] = useState(target);
@@ -290,7 +301,10 @@ export function PlatelyAsk({ finale = 0, demo = false }: { finale?: number; demo
 
   const run = async (query: string) => {
     const id = ++runId.current;
-    const alts = parseCravings(query); const multi = alts.length > 1; const parsed: Parsed = alts[0];
+    setPhase("working"); say("think", "Hmm, let me think about that…", "Reading your craving");
+    // Haiku reads the sentence when it is available (signed in, key set, under the daily cap); otherwise the built-in parser does.
+    const ai = await aiParse(query); if (id !== runId.current) return;
+    const alts = ai && ai.alts.length ? ai.alts : parseCravings(query); const multi = alts.length > 1; const parsed: Parsed = alts[0];
     let missing: string[] = [];
     const merged: Parsed = multi ? { ...parsed, cuisine: null, cuisineLabel: null, dish: null, dishLabel: null, terms: alts.map(altLabel), band: null } : parsed;
     const priceOf = multi ? (p: SamplePlace) => { const a = fitAny(p, alts).alt; return cravingPrice(p, a >= 0 ? alts[a].dish : null); } : undefined;

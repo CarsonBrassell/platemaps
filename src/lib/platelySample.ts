@@ -99,8 +99,8 @@ export function samplePlaces(): SamplePlace[] {
 }
 
 /* ---- Reading the sentence ---- */
-const CUISINE_WORDS: Record<string, string> = { italian: "italian", mexican: "mexican", american: "american", asian: "asian", thai: "asian", chinese: "asian", japanese: "asian", korean: "asian", vietnamese: "asian", indian: "asian", mediterranean: "med", greek: "med", seafood: "seafood", pizza: "italian" };
-const DISHES: { word: string; re: RegExp; label: string }[] = [
+export const CUISINE_WORDS: Record<string, string> = { italian: "italian", mexican: "mexican", american: "american", asian: "asian", thai: "asian", chinese: "asian", japanese: "asian", korean: "asian", vietnamese: "asian", indian: "asian", mediterranean: "med", greek: "med", seafood: "seafood", pizza: "italian" };
+export const DISHES: { word: string; re: RegExp; label: string }[] = [
   { word: "pasta", re: /\b(pasta|spaghetti|fettuccine|penne|lasagna|ravioli|rigatoni|linguine|gnocchi|carbonara)\b/i, label: "pasta" },
   { word: "pizza", re: /\bpizza\b/i, label: "pizza" },
   { word: "taco", re: /\btacos?\b/i, label: "tacos" },
