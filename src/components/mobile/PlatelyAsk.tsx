@@ -48,12 +48,10 @@ type Fx = {
   focus: { lng: number; lat: number } | null;
   pts: { lng: number; lat: number }[]; // every place still in, for the ambient glow
   sweep: boolean;                       // radar sweep while Plately works
-  conf: { x: number; y: number; vx: number; vy: number; r: number; vr: number; s: number; c: string; k: number; t0: number }[];
-  bursts: { at: number; kind: "plately" | "left" | "right" }[];
   reach: boolean;                       // Plately has a hand out on the map
   pc: { x: number; y: number } | null;  // where the reader was last frame, to see which way the map is moving
 };
-const newFx = (): Fx => ({ ghosts: [], ring: null, flares: [], flareT0: 0, range: null, scanLat: null, pins: [], pinsT0: 0, focus: null, pts: [], sweep: false, conf: [], bursts: [], reach: false, pc: null });
+const newFx = (): Fx => ({ ghosts: [], ring: null, flares: [], flareT0: 0, range: null, scanLat: null, pins: [], pinsT0: 0, focus: null, pts: [], sweep: false, reach: false, pc: null });
 
 function FxCanvas({ fx, getMap }: { fx: RefObject<Fx>; getMap: () => MapLibreMap | null }) {
   const ref = useRef<HTMLCanvasElement>(null);
@@ -95,8 +93,7 @@ function FxCanvas({ fx, getMap }: { fx: RefObject<Fx>; getMap: () => MapLibreMap
         if (tip) {
           const r = tip.getBoundingClientRect(); const cr = cv.getBoundingClientRect();
           const hx = r.left - cr.left + r.width / 2, hy = r.top - cr.top + r.height / 2;
-          g.save(); g.strokeStyle = "rgba(255,255,255,.9)"; g.fillStyle = "rgba(255,255,255,.16)"; g.lineWidth = 2; g.shadowColor = "#fff"; g.shadowBlur = 10;
-          g.beginPath(); g.arc(hx, hy, 17 + Math.sin(now / 160) * 1.5, 0, 6.2832); g.fill(); g.stroke(); g.shadowBlur = 0;
+          g.save(); g.strokeStyle = "rgba(255,255,255,.9)"; g.lineWidth = 2;
           if (sp > 0.4) { const nx = mv.x / sp, ny = mv.y / sp; g.lineCap = "round"; for (let k = -1; k <= 1; k++) { const ox = -ny * k * 8, oy = nx * k * 8; g.globalAlpha = 0.7; g.beginPath(); g.moveTo(hx + ox - nx * 14, hy + oy - ny * 14); g.lineTo(hx + ox - nx * (30 + Math.min(40, sp * 2)), hy + oy - ny * (30 + Math.min(40, sp * 2))); g.stroke(); } }
           g.restore();
         }
@@ -149,24 +146,6 @@ function FxCanvas({ fx, getMap }: { fx: RefObject<Fx>; getMap: () => MapLibreMap
         if (u >= 1) { f.ghosts.splice(i, 1); continue; }
         const p = pt(gh.lng, gh.lat); const zr = 3 + clamp01((map.getZoom() - 9) / 6) * 4;
         g.save(); g.fillStyle = `rgba(255,170,110,${0.9 * (1 - u)})`; g.beginPath(); g.arc(p.x, p.y, zr * (1 - u * 0.8), 0, 6.2832); g.fill(); g.restore();
-      }
-      // Confetti: popped from Plately and from both sides, falling over the map.
-      if (f.bursts.length) {
-        const due = f.bursts.filter((bu) => bu.at <= now); f.bursts = f.bursts.filter((bu) => bu.at > now);
-        const cols = ["#E8591A", "#F7F4EC", "#ffffff", "#ffb07a", "#A8481A"];
-        for (const bu of due) {
-          let ox = W / 2, oy = H * 0.5, a0 = -1.5708, spread = 1.1, n = 70;
-          if (bu.kind === "plately") { const pl = document.querySelector(".plately"); if (pl) { const r = pl.getBoundingClientRect(), cr = cv.getBoundingClientRect(); ox = r.left - cr.left + r.width / 2; oy = r.top - cr.top + r.height * 0.3; } }
-          else { ox = bu.kind === "left" ? 0 : W; oy = H * 0.55; a0 = bu.kind === "left" ? -0.95 : -2.19; spread = 0.45; n = 45; }
-          for (let k = 0; k < n; k++) { const a = a0 + (Math.random() - 0.5) * 2 * spread, v = 280 + Math.random() * 520; f.conf.push({ x: ox, y: oy, vx: Math.cos(a) * v, vy: Math.sin(a) * v, r: Math.random() * 6.28, vr: (Math.random() - 0.5) * 14, s: 3 + Math.random() * 5, c: cols[k % cols.length], k: k % 3, t0: now }); }
-        }
-      }
-      for (let i = f.conf.length - 1; i >= 0; i--) {
-        const c = f.conf[i]; const age = (now - c.t0) / 1000; if (age > 2.4) { f.conf.splice(i, 1); continue; }
-        const dt = 1 / 60; c.vy += 760 * dt; c.vx *= 0.992; c.vy *= 0.992; c.x += c.vx * dt; c.y += c.vy * dt; c.r += c.vr * dt;
-        g.save(); g.globalAlpha = Math.min(1, (2.4 - age) * 2); g.translate(c.x, c.y); g.rotate(c.r); g.fillStyle = c.c; g.strokeStyle = c.c;
-        if (c.k === 0) g.fillRect(-c.s / 2, -c.s * 0.3, c.s, c.s * 0.6); else if (c.k === 1) { g.beginPath(); g.arc(0, 0, c.s * 0.45, 0, 6.2832); g.fill(); } else { g.lineWidth = 1.6; g.beginPath(); g.arc(0, 0, c.s * 0.55, 0, 6.2832); g.stroke(); }
-        g.restore();
       }
       // The final lines from the reader to each pick, drawn in as the pins land.
       f.pins.forEach((pin, i) => {
@@ -314,6 +293,7 @@ export function PlatelyAsk() {
       const stay = aliveRef.current.filter((p) => p.group === parsed.cuisine);
       fx.current.flares = stay.map((p) => ({ lng: p.lng, lat: p.lat, at: ringAt(p.mi, MAXMI, MS) })); fx.current.flareT0 = nowMs();
       await eliminate((p) => p.group === parsed.cuisine, (p) => ringAt(p.mi, MAXMI, MS), MS);
+      if (aliveRef.current.length) { say("idea", `Found the ${parsed.cuisineLabel} spots!`, `${aliveRef.current.length} ${parsed.cuisineLabel} places`); await sleep(1300); }
       frameLeft(1300); await sleep(700);
     }
     if (!multi && (parsed.dish || parsed.terms.length)) {
@@ -324,6 +304,7 @@ export function PlatelyAsk() {
       const at = (p: SamplePlace) => ringAt(p.mi, MAXMI, MS);
       fx.current.flares = stay.map((p) => ({ lng: p.lng, lat: p.lat, at: at(p) })); fx.current.flareT0 = nowMs();
       await eliminate((p) => fitAny(p, alts).ok, at, MS);
+      if (aliveRef.current.length) { say("idea", `Found ${aliveRef.current.length} places with ${what}!`, `${aliveRef.current.length} places with ${what}`); await sleep(1300); }
       frameLeft(1300); await sleep(700);
     }
     if (multi) {
@@ -336,6 +317,7 @@ export function PlatelyAsk() {
       fx.current.flares = stay.map((p) => ({ lng: p.lng, lat: p.lat, at: at(p) })); fx.current.flareT0 = nowMs();
       await eliminate((p) => fitAny(p, alts).ok, at, MS);
       missing = alts.filter((_, i) => !aliveRef.current.some((p) => fitAny(p, alts).alt === i)).map(altLabel);
+      if (aliveRef.current.length) { say("idea", `Found ${aliveRef.current.length} places for ${names}!`, `${aliveRef.current.length} places found`); await sleep(1300); }
       frameLeft(1300); await sleep(700);
     }
     if (parsed.band) { say("drive", "Keeping the cheap ones.", "Cheap only"); await eliminate((p) => p.band === "$" || p.band === "$$", (p) => p.mi * 160, 1000); }
@@ -396,7 +378,7 @@ export function PlatelyAsk() {
     });
     const note = (missing.length ? `Nothing for ${missing.join(" or ")}, so these are all ${alts.map(altLabel).filter((l) => !missing.includes(l)).join(" or ")}. ` : "") + (final.length === TARGET ? "Found your 5. Every one is exactly that!" : `That's every exact match: ${final.length}.`);
     // The big finish: Plately spins on the spot while the card springs up, the camera swoops to the picks,
-    // confetti pops, and the pins drop one by one with a ring where each lands.
+    // and the pins drop one by one with a ring where each lands.
     fx.current.sweep = false; fx.current.range = null;
     setWinners(rows); setPhase("done");
     say("cheer", note, `${final.length} exact matches`);
@@ -410,7 +392,6 @@ export function PlatelyAsk() {
       const cam = m.cameraForBounds(b, { padding: pad, maxZoom: 14, bearing: 0 });
       if (cam?.center) m.flyTo({ center: cam.center as [number, number], zoom: cam.zoom, bearing: 0, duration: 2200, curve: 1.6, essential: true, easing: easeIO });
     }
-    const t = nowMs(); fx.current.bursts = [{ at: t + 500, kind: "plately" }, { at: t + 800, kind: "left" }, { at: t + 800, kind: "right" }];
     await sleep(1500); if (id !== runId.current) return;
     fx.current.pins = final.map((p, i) => ({ lng: p.lng, lat: p.lat, n: i + 1 })); fx.current.pinsT0 = nowMs();
     await sleep(2600); setMood("found");

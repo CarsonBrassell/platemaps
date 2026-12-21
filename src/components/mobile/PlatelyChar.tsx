@@ -6,13 +6,14 @@
  * face can move between poses instead of swapping pictures. `mood` picks the pose; every limb is a group whose
  * angle is eased by CSS, so a pose change is a motion, not a cut.
  */
-export type Mood = "hello" | "think" | "search" | "run" | "ask" | "cheer" | "found" | "snap" | "drive" | "reach" | "circle";
+export type Mood = "hello" | "think" | "search" | "run" | "ask" | "cheer" | "found" | "snap" | "drive" | "reach" | "circle" | "idea";
 
 const INK = "#241f1b";
 const ORANGE = "#E8591A";
-const POSES: Record<Mood, { armR: number; armL: number; legR: number; legL: number; tilt: number; eyes: "open" | "happy"; mouth: "smile" | "o" | "grin" }> = {
+const POSES: Record<Mood, { armR: number; armL: number; legR: number; legL: number; tilt: number; eyes: "open" | "happy"; mouth: "smile" | "o" | "grin" | "hm" }> = {
   hello: { armR: -118, armL: 0, legR: 0, legL: 0, tilt: 0, eyes: "open", mouth: "smile" },
-  think: { armR: -100, armL: 0, legR: 0, legL: 0, tilt: -7, eyes: "open", mouth: "o" },
+  think: { armR: -100, armL: 0, legR: 0, legL: 0, tilt: -7, eyes: "open", mouth: "hm" },
+  idea: { armR: -118, armL: 0, legR: 0, legL: 0, tilt: 3, eyes: "open", mouth: "grin" },
   search: { armR: -104, armL: 12, legR: 0, legL: 0, tilt: 4, eyes: "open", mouth: "smile" },
   run: { armR: -38, armL: 48, legR: -26, legL: 26, tilt: 5, eyes: "open", mouth: "grin" },
   ask: { armR: -70, armL: 70, legR: 0, legL: 0, tilt: 6, eyes: "open", mouth: "smile" },
@@ -26,8 +27,8 @@ const POSES: Record<Mood, { armR: number; armL: number; legR: number; legL: numb
 
 export function PlatelyChar({ mood, className = "", style, halo }: { mood: Mood; className?: string; style?: React.CSSProperties; halo?: boolean }) {
   const p = POSES[mood];
-  const rot = (deg: number, x: number, y: number): React.CSSProperties => ({ transform: `rotate(${deg}deg)`, transformOrigin: `${x}px ${y}px`, transition: "transform .55s cubic-bezier(.3,1.4,.5,1)" });
-  const mouth = p.mouth === "o" ? <ellipse cx="100" cy="109" rx="4.5" ry="5.5" fill={INK} /> : p.mouth === "grin" ? <path d="M88 103 Q100 120 112 103 Z" fill={INK} stroke={INK} strokeWidth="3" strokeLinejoin="round" /> : <path d="M90 105 Q100 114 110 105" fill="none" stroke={INK} strokeWidth="3.2" strokeLinecap="round" />;
+  const rot = (deg: number, x: number, y: number): React.CSSProperties => ({ transform: `rotate(${deg}deg)`, transformOrigin: `${x}px ${y}px`, transition: "transform .6s cubic-bezier(.34,1.12,.5,1)" });
+  const mouth = p.mouth === "hm" ? <path className="hmm" d="M89 108 Q94 104 99 108 T111 108" fill="none" stroke={INK} strokeWidth="3.2" strokeLinecap="round" /> : p.mouth === "o" ? <ellipse cx="100" cy="109" rx="4.5" ry="5.5" fill={INK} /> : p.mouth === "grin" ? <path d="M88 103 Q100 120 112 103 Z" fill={INK} stroke={INK} strokeWidth="3" strokeLinejoin="round" /> : <path d="M90 105 Q100 114 110 105" fill="none" stroke={INK} strokeWidth="3.2" strokeLinecap="round" />;
   return (
     <svg viewBox="-20 -10 240 270" className={`plately ${className}`} data-mood={mood} style={style} role="img" aria-label="Plately, the PlateMaps plate mascot">
       <style>{`
@@ -38,15 +39,18 @@ export function PlatelyChar({ mood, className = "", style, halo }: { mood: Mood;
         @keyframes pl-wave{0%,100%{transform:rotate(-14deg)}50%{transform:rotate(14deg)}}
         @keyframes pl-sway{0%,100%{transform:rotate(-9deg)}50%{transform:rotate(9deg)}}
         @keyframes pl-blink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
-        @keyframes pl-leg{0%,100%{transform:rotate(-22deg)}50%{transform:rotate(22deg)}}
-        @keyframes pl-leg2{0%,100%{transform:rotate(22deg)}50%{transform:rotate(-22deg)}}
+        @keyframes pl-leg{0%,100%{transform:rotate(0deg)}50%{transform:rotate(-20deg)}}
+        @keyframes pl-leg2{0%,100%{transform:rotate(0deg)}50%{transform:rotate(20deg)}}
         @keyframes pl-dots{0%,20%{opacity:.15}40%,100%{opacity:1}}
         @keyframes pl-spark{0%,100%{transform:scale(.4);opacity:0}50%{transform:scale(1);opacity:1}}
         @keyframes pl-waveL{0%,100%{transform:rotate(14deg)}50%{transform:rotate(-14deg)}}
         @keyframes pl-drive{0%,100%{transform:translateY(0) rotate(-2deg)}25%{transform:translateY(-6px) rotate(2deg)}50%{transform:translateY(0) rotate(3deg)}75%{transform:translateY(-6px) rotate(-3deg)}}
         @keyframes pl-mote{0%{transform:translateY(0) scale(.4);opacity:0}25%{opacity:1}100%{transform:translateY(-52px) scale(1);opacity:0}}
         @keyframes pl-push{0%,100%{transform:rotate(-7deg)}50%{transform:rotate(9deg)}}
-        @keyframes pl-orbit{0%,100%{transform:translate(0,-14px)}12.5%{transform:translate(10px,-10px)}25%{transform:translate(14px,0)}37.5%{transform:translate(10px,10px)}50%{transform:translate(0,14px)}62.5%{transform:translate(-10px,10px)}75%{transform:translate(-14px,0)}87.5%{transform:translate(-10px,-10px)}}
+        @keyframes pl-orbit{0%,100%{transform:translate(0,-6px) rotate(-8deg)}25%{transform:translate(6px,0) rotate(0deg)}50%{transform:translate(0,6px) rotate(8deg)}75%{transform:translate(-6px,0) rotate(0deg)}}
+        @keyframes pl-hm{0%,100%{transform:translateY(0)}50%{transform:translateY(-2.5px)}}
+        @keyframes pl-bulb{0%{transform:scale(0) rotate(-25deg)}60%{transform:scale(1.22) rotate(6deg)}100%{transform:scale(1) rotate(0)}}
+        @keyframes pl-ray{0%,100%{opacity:.4}50%{opacity:1}}
         @keyframes pl-scan{0%,100%{transform:rotate(-12deg)}50%{transform:rotate(12deg)}}
         .plately .body{animation:pl-bob 2.6s ease-in-out infinite}
         .plately[data-mood=cheer] .body{animation:pl-jump .7s ease-in-out infinite}
@@ -62,8 +66,11 @@ export function PlatelyChar({ mood, className = "", style, halo }: { mood: Mood;
         .plately .mote{animation:pl-mote 1.1s ease-out infinite;transform-box:fill-box;transform-origin:center}
         .plately[data-mood=reach] .waveL{animation:pl-push .7s ease-in-out infinite}
         .plately[data-mood=reach] .body{animation:pl-bob 1.2s ease-in-out infinite}
-        .plately[data-mood=circle] .wave{animation:pl-orbit .8s linear infinite}
-        .plately[data-mood=circle] .waveL{animation:pl-orbit .8s linear infinite reverse}
+        .plately[data-mood=circle] .wave{animation:pl-orbit 1s linear infinite}
+        .plately[data-mood=circle] .waveL{animation:pl-orbit 1s linear infinite reverse}
+        .plately .hmw{animation:pl-hm 1.1s ease-in-out infinite;transform-box:fill-box}.plately .hmw:nth-child(2){animation-delay:.18s}.plately .hmw:nth-child(3){animation-delay:.36s}.plately .hmw:nth-child(4){animation-delay:.54s}
+        .plately .bulb{animation:pl-bulb .6s cubic-bezier(.3,1.5,.5,1) both;transform-box:fill-box;transform-origin:50% 100%}
+        .plately .ray{animation:pl-ray 1.2s ease-in-out infinite}
         .plately .eyes{animation:pl-blink 4.2s infinite;transform-origin:100px 88px}
         .plately .dot{animation:pl-dots 1.2s infinite}.plately .dot:nth-child(2){animation-delay:.2s}.plately .dot:nth-child(3){animation-delay:.4s}
         .plately .sp{animation:pl-spark 1.1s infinite;transform-origin:center;transform-box:fill-box}
@@ -87,8 +94,7 @@ export function PlatelyChar({ mood, className = "", style, halo }: { mood: Mood;
         <g style={rot(p.armL, 40, 100)}><g className="waveL" style={{ transformOrigin: "40px 100px" }}>
           {mood === "reach" ? (<>
             <path d="M40 100 Q10 118 6 190" stroke={INK} strokeWidth="7" strokeLinecap="round" fill="none" />
-            <g><circle className="handTip" cx="6" cy="196" r="11" fill="#fff" stroke={INK} strokeWidth="4" />
-              <path d="M-1 189 L-3 182 M6 187 L6 179 M13 189 L15 182" stroke={INK} strokeWidth="3.4" strokeLinecap="round" /></g>
+            <circle className="handTip" cx="6" cy="195" r="8" fill={INK} />
           </>) : (<>
             <path d="M40 100 Q10 108 8 142" stroke={INK} strokeWidth="7" strokeLinecap="round" fill="none" />
             <circle cx="8" cy="143" r="7" fill={INK} />
@@ -101,10 +107,10 @@ export function PlatelyChar({ mood, className = "", style, halo }: { mood: Mood;
           <circle cx="100" cy="95" r="64" fill="#fff" stroke={INK} strokeWidth="7.5" />
           <circle cx="100" cy="95" r="47" fill="#fff" stroke={INK} strokeWidth="2.6" />
           <path d="M142 56 Q158 74 154 100" fill="none" stroke="#bdb6ae" strokeWidth="3" strokeLinecap="round" />
-          <g className="eyes">
+          <g className="eyes"><g transform={mood === "think" ? "translate(-3 -3.5)" : undefined}>
             {p.eyes === "open" ? (<><ellipse cx="85" cy="86" rx="4.6" ry="6.4" fill={INK} /><ellipse cx="115" cy="86" rx="4.6" ry="6.4" fill={INK} /><circle cx="86.4" cy="83.5" r="1.5" fill="#fff" /><circle cx="116.4" cy="83.5" r="1.5" fill="#fff" /></>)
               : (<><path d="M78 88 Q85 80 92 88" fill="none" stroke={INK} strokeWidth="3.4" strokeLinecap="round" /><path d="M108 88 Q115 80 122 88" fill="none" stroke={INK} strokeWidth="3.4" strokeLinecap="round" /></>)}
-          </g>
+          </g></g>
           <ellipse cx="73" cy="102" rx="9" ry="5.5" fill="#F4B5A0" opacity=".85" /><ellipse cx="127" cy="102" rx="9" ry="5.5" fill="#F4B5A0" opacity=".85" />
           {mouth}
         </g>
@@ -119,9 +125,19 @@ export function PlatelyChar({ mood, className = "", style, halo }: { mood: Mood;
       </g>
       {mood === "drive" && [[192, 70, 0], [206, 84, 0.35], [180, 60, 0.7], [8, 70, 0.15], [-6, 84, 0.5], [20, 60, 0.85]].map(([x, y, d], i) => <circle key={i} className="mote" style={{ animationDelay: `${d}s` }} cx={x} cy={y} r="4" fill={ORANGE} />)}
       {mood === "think" && (
-        <g transform="translate(150 -2)"><circle cx="-12" cy="52" r="3" fill="#fff" stroke={INK} strokeWidth="1.5" /><circle cx="2" cy="40" r="4.5" fill="#fff" stroke={INK} strokeWidth="1.5" />
-          <rect x="6" y="4" width="54" height="32" rx="16" fill="#fff" stroke={INK} strokeWidth="2" />
-          <g><circle className="dot" cx="22" cy="20" r="3.6" fill={INK} /><circle className="dot" cx="33" cy="20" r="3.6" fill={INK} /><circle className="dot" cx="44" cy="20" r="3.6" fill={INK} /></g></g>
+        <g transform="translate(122 -6)"><circle cx="-8" cy="54" r="3" fill="#fff" stroke={INK} strokeWidth="1.5" /><circle cx="4" cy="42" r="4.5" fill="#fff" stroke={INK} strokeWidth="1.5" />
+          <rect x="8" y="2" width="82" height="40" rx="20" fill="#fff" stroke={INK} strokeWidth="2" />
+          <text fontFamily="Fraunces, serif" fontWeight="700" fontSize="20" fill={INK}>{"Hmmm".split("").map((c, i) => <tspan key={i} className="hmw" x={21 + i * 12.5} y="30">{c}</tspan>)}</text></g>
+      )}
+      {mood === "idea" && (
+        <g transform="translate(128 -12) scale(1.3)">
+          {[[-34, 30], [-6, 34], [22, 34], [46, 30]].map(([x, y], i) => <path key={i} className="ray" style={{ animationDelay: `${i * 0.15}s` }} d={`M${22 + x * 0.55} ${14 - Math.abs(y) * 0.2} L${22 + x * 0.95} ${14 - Math.abs(y) * 0.42}`} stroke="#E8A41A" strokeWidth="3" strokeLinecap="round" />)}
+          <g className="bulb">
+            <circle cx="22" cy="22" r="15" fill="#FFD54A" stroke={INK} strokeWidth="3" />
+            <path d="M16 24 Q22 15 28 24" fill="none" stroke="#fff" strokeWidth="2.6" strokeLinecap="round" />
+            <rect x="15" y="35" width="14" height="8" rx="2.5" fill="#cfc9c0" stroke={INK} strokeWidth="2.6" />
+          </g>
+        </g>
       )}
       {mood === "ask" && <text x="168" y="30" fontSize="44" fontWeight="700" fill={ORANGE} fontFamily="Fraunces, serif" className="sp">?</text>}
       {(mood === "cheer" || mood === "found") && [[10, 20], [186, 14], [196, 70], [0, 76]].map(([x, y], i) => <path key={i} className="sp" style={{ animationDelay: `${i * 0.25}s` }} d={`M${x} ${y - 9} L${x + 2.6} ${y - 2.6} L${x + 9} ${y} L${x + 2.6} ${y + 2.6} L${x} ${y + 9} L${x - 2.6} ${y + 2.6} L${x - 9} ${y} L${x - 2.6} ${y - 2.6} Z`} fill={ORANGE} />)}

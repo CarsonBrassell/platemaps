@@ -6,7 +6,7 @@ import { PlatelyChar, type Mood } from "@/components/mobile/PlatelyChar";
 export default async function PlatelySample({ searchParams }: { searchParams: Promise<{ gallery?: string }> }) {
   const { gallery } = await searchParams;
   if (gallery) {
-    const moods: Mood[] = ["hello", "think", "search", "run", "ask", "cheer", "found", "snap"];
+    const moods: Mood[] = ["hello", "think", "idea", "circle", "reach", "drive", "ask", "cheer", "found", "snap", "search", "run"];
     return (
       <div className="grid grid-cols-4 gap-2 bg-[#F7F4EC] p-4">
         {moods.map((m) => (
