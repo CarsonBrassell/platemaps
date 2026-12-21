@@ -201,18 +201,21 @@ function FxCanvas({ fx, getMap }: { fx: RefObject<Fx>; getMap: () => MapLibreMap
           g.beginPath(); g.arc(sp.x, sp.y, ease(u) * Math.max(W, H) * 0.95, 0, 6.2832); g.stroke(); g.restore();
         }
       }
-      // The final lines from the reader to each pick, drawn in as the pins land.
+      // The final lines from the reader to each pick are drawn out slowly, a bright head leading the dashes.
       f.pins.forEach((pin, i) => {
-        const base = pin.t0 ?? f.pinsT0 + i * 160; const t = (now - base) / 900; if (t <= 0) return;
-        const p = pt(pin.lng, pin.lat); const u = ease(t);
+        const base = pin.t0 ?? f.pinsT0 + i * 160; const t = (now - base) / 1500; if (t <= 0) return;
+        const p = pt(pin.lng, pin.lat); const u = easeIO(t);
         const mx = (c0.x + p.x) / 2, my = (c0.y + p.y) / 2 - Math.hypot(p.x - c0.x, p.y - c0.y) * 0.18;
-        g.save(); g.strokeStyle = "rgba(255,176,122,.55)"; g.lineWidth = 1.4; g.setLineDash([5, 5]); g.lineDashOffset = -now / 80;
+        const at = (k: number) => ({ x: (1 - k) * (1 - k) * c0.x + 2 * (1 - k) * k * mx + k * k * p.x, y: (1 - k) * (1 - k) * c0.y + 2 * (1 - k) * k * my + k * k * p.y });
+        g.save(); g.strokeStyle = "rgba(255,176,122,.6)"; g.lineWidth = 1.6; g.setLineDash([5, 5]); g.lineDashOffset = -now / 80; g.lineCap = "round";
         g.beginPath(); g.moveTo(c0.x, c0.y);
-        const steps = 28; for (let s2 = 1; s2 <= steps * u; s2++) { const k = s2 / steps; g.lineTo((1 - k) * (1 - k) * c0.x + 2 * (1 - k) * k * mx + k * k * p.x, (1 - k) * (1 - k) * c0.y + 2 * (1 - k) * k * my + k * k * p.y); }
-        g.stroke(); g.restore();
+        const steps = 60; for (let s2 = 1; s2 <= steps * u; s2++) { const q = at(s2 / steps); g.lineTo(q.x, q.y); }
+        g.stroke(); g.setLineDash([]);
+        if (t < 1) { const h = at(u); g.fillStyle = "#fff0e0"; g.shadowColor = "#ff9a5a"; g.shadowBlur = 16; g.beginPath(); g.arc(h.x, h.y, 3.4, 0, 6.2832); g.fill(); }
+        g.restore();
       });
       f.pins.forEach((pin, i) => {
-        const base = pin.t0 ?? f.pinsT0 + i * 160; const t = (now - base - 500) / 520; if (t <= 0) return;
+        const base = pin.t0 ?? f.pinsT0 + i * 160; const t = (now - base - 1100) / 520; if (t <= 0) return;
         const u = ease(t); const p = pt(pin.lng, pin.lat);
         const on = f.focus && Math.abs(f.focus.lng - pin.lng) < 1e-9 && Math.abs(f.focus.lat - pin.lat) < 1e-9;
         const drop = (1 - u) * 34; const bounce = t < 1 ? 1 + Math.sin(t * 3.14159) * 0.28 : 1; const r = 12.5 * bounce;
@@ -224,8 +227,6 @@ function FxCanvas({ fx, getMap }: { fx: RefObject<Fx>; getMap: () => MapLibreMap
         g.lineWidth = 2; g.strokeStyle = "#fff"; g.stroke();
         g.fillStyle = on ? "#0b3300" : "#fff"; g.font = "600 13px 'Spline Sans Mono', monospace"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(String(pin.n), p.x, y + 1);
         g.restore();
-        const lt = (now - base - 500 - 420) / 650; // a ring spreads from the spot where each pin lands
-        if (lt > 0 && lt < 1) { g.save(); g.strokeStyle = `rgba(255,214,184,${0.85 * (1 - lt)})`; g.lineWidth = 2; g.beginPath(); g.ellipse(p.x, p.y, 6 + ease(lt) * 40, (6 + ease(lt) * 40) * 0.45, 0, 0, 6.2832); g.stroke(); g.restore(); }
       });
       // The green dot, the same one the quiz uses for the row you are on.
       if (f.focus) {
@@ -497,14 +498,14 @@ export function PlatelyAsk({ finale = 0, demo = false }: { finale?: number; demo
       // Lights out and fly-in together. The lights sink while the camera dives from far out and tilted, settling with a
       // spring (no hard stop). Then one spotlight opens per pick with the camera gliding to lean toward each, and
       // finally the lights rise slowly as the camera pulls back to hold all five.
-      const STEP = 900; const t0 = nowMs(); f.dim = { t0: t0 + 1e9, step: STEP, fadeAt: final.length * STEP + 700, in0: t0 };
+      const STEP = 1100; const t0 = nowMs(); f.dim = { t0: t0 + 1e9, step: STEP, fadeAt: final.length * STEP + 700, in0: t0 };
       let home: Cam | null = null;
       if (m && b) {
         const cam = m.cameraForBounds(b, { padding: { top: 110, bottom: cardPad(true), left: 55, right: 55 }, maxZoom: 14, bearing: 0 });
         if (cam?.center) {
           const c = cam.center as unknown as { lng: number; lat: number }; home = { lng: c.lng, lat: c.lat, z: cam.zoom ?? 12, b: 0 };
-          m.jumpTo({ center: [c.lng, c.lat], zoom: Math.max(4, home.z - 3.6), bearing: -70 });
-          dir.go(home, 1.05);
+          m.jumpTo({ center: [c.lng, c.lat], zoom: Math.max(4, home.z - 3.8), bearing: -80 });
+          dir.go({ ...home, z: home.z + 0.5, b: 14 }, 1.0); setTimeout(() => dir.go(home!, 1.6), 2300);
         }
       }
       setAnim("plDrop 1.1s cubic-bezier(.3,.9,.4,1) .6s both");
@@ -512,11 +513,11 @@ export function PlatelyAsk({ finale = 0, demo = false }: { finale?: number; demo
       const t = nowMs(); f.dim = { t0: t, step: STEP, fadeAt: final.length * STEP + 700, in0: t0 };
       f.pins = final.map((p, i) => dot(p, i, t + i * STEP - 200));
       for (let i = 0; i < final.length; i++) {
-        if (home) dir.go({ lng: home.lng + (final[i].lng - home.lng) * 0.35, lat: home.lat + (final[i].lat - home.lat) * 0.35, z: home.z + 0.45, b: (i % 2 ? 1 : -1) * 6 }, 2.4);
+        if (home) dir.go({ lng: home.lng + (final[i].lng - home.lng) * 0.35, lat: home.lat + (final[i].lat - home.lat) * 0.35, z: home.z + 0.8, b: (i % 2 ? 1 : -1) * 10 }, 2.2);
         await sleep(STEP); if (!live()) return;
       }
-      if (home) dir.go(home, 1.8);
-      await sleep(2000); dir.stop();
+      if (home) { dir.go({ ...home, z: home.z - 0.35, b: -5 }, 1.6); await sleep(1100); if (!live()) return; dir.go(home, 1.4); }
+      await sleep(1900); dir.stop();
     } else if (finale === 3) {
       // Countdown. Plately takes you to #5, then #4, down to #1, and pulls back to show all five.
       f.pins = [];
