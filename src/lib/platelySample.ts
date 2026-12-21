@@ -10,13 +10,32 @@
 import { milesBetween } from "@/lib/geo";
 
 export const TARGET = 5;
-export const MAX_QUESTIONS = 2;
+export const MAX_QUESTIONS = 4;
 export const CENTER = { lat: 32.7415, lng: -117.1297 };
 
 export type SampleItem = { name: string; section: string; price: number };
 export type SamplePlace = {
   id: string; name: string; lat: number; lng: number; cuisine: string; group: string; band: "$" | "$$" | "$$$";
   plate: number | null; hood: string; menu: SampleItem[]; mi: number;
+  /** Weekly close/open in minutes of the day, null when the hours were never fetched (~55% of real places). */
+  hours: { open: number; close: number } | null;
+  /** "quick" counter/takeout-first or "sit" sit-down, null when we can't tell. Unknown passes every filter. */
+  style: "quick" | "sit" | null;
+  /** Dishes on the menu with no meat or fish in them. */
+  veg: number;
+};
+
+const VEG_RE = /(margherita|caprese|burrata|ricotta|pesto|veggie|falafel|hummus|baba|tabbouleh|bean and cheese|elote|chips and guac|grilled cheese|mac and cheese|saag|naan|roti|tofu|soondubu|bibimbap|japchae|garlic knots|mozzarella|fries|onion rings|caesar salad|white pie|cannoli|tiramisu|arancini|spring rolls|summer rolls|pad see ew|basil fried rice|pineapple fried rice|green curry|red curry|panang|gnocchi|penne arrabbiata|alfredo|chile relleno)/i;
+const MEAT_RE = /(chicken|beef|pork|steak|bacon|pepperoni|sausage|ham|meatball|lamb|veal|ribs?|carnitas|asada|pastor|birria|shrimp|salmon|tuna|fish|calamari|clam|vongole|oyster|lobster|branzino|katsu|tonkotsu|bolognese|carbonara|bulgogi|galbi|shawarma|gyro|supreme|hawaiian|club|reuben|meatloaf|dragon|rainbow|scampi|ceviche|poke|supreme)/i;
+export const isVegDish = (name: string) => VEG_RE.test(name) && !MEAT_RE.test(name);
+
+/** Minutes since midnight in Los Angeles, the same zone the real open-now logic uses. */
+export const laMinutes = (d = new Date()) => { const p = new Intl.DateTimeFormat("en-US", { timeZone: "America/Los_Angeles", hour: "numeric", minute: "numeric", hourCycle: "h23" }).formatToParts(d); return +p.find((x) => x.type === "hour")!.value * 60 + +p.find((x) => x.type === "minute")!.value; };
+/** true/false, or null when we don't know: unknown is kept, never dropped. */
+export const openNow = (p: SamplePlace, now = laMinutes()): boolean | null => {
+  if (!p.hours) return null;
+  const { open, close } = p.hours;
+  return close > open ? now >= open && now < close : now >= open || now < close; // small-hours wraparound
 };
 
 function rng(seed: number) {
@@ -83,7 +102,12 @@ export function samplePlaces(): SamplePlace[] {
         lat = CENTER.lat + Math.sin(a) * d * 0.085; lng = CENTER.lng + Math.cos(a) * d * 0.115;
       } while ((lat < 32.714 && lng < -117.143) || lng < -117.236 || (lat > 32.755 && lng < -117.20) || lat < 32.665);
       const priceAvg = menu.reduce((s, m) => s + m.price, 0) / menu.length;
+      const openH = [7, 8, 10, 11, 11, 12, 16, 17][Math.floor(r() * 8)], span = [8, 10, 11, 12, 14][Math.floor(r() * 5)];
+      const known = r() < 0.45, styleKnown = r() < 0.7;
       out.push({
+        hours: known ? { open: openH * 60, close: ((openH + span) % 24) * 60 } : null,
+        style: !styleKnown ? null : priceAvg < 13 || (priceAvg < 17 && r() < 0.5) ? "quick" : "sit",
+        veg: menu.filter((m) => isVegDish(m.name)).length,
         id: `s${n++}`, name: `${FIRST[cuisine][Math.floor(r() * FIRST[cuisine].length)]} ${LAST[cuisine][Math.floor(r() * LAST[cuisine].length)]}`,
         lat, lng, cuisine, group: GROUP[cuisine], band: priceAvg < 14 ? "$" : priceAvg < 20 ? "$$" : "$$$",
         plate: r() < 0.55 ? Math.round(62 + r() * 32) : null, hood: HOODS[Math.floor(r() * HOODS.length)], menu,
@@ -228,7 +252,7 @@ export const DISTANCE_STOPS = [
   { value: "99", label: "5+ mi", miles: 99 },
 ];
 
-export type Question = { id: "distance" | "price" | "cuisine"; ask: string; options: { label: string; value: string; count: number }[] };
+export type Question = { id: "distance" | "price" | "cuisine" | "open" | "style" | "diet"; ask: string; options: { label: string; value: string; count: number }[] };
 export const pickQuestion = (left: SamplePlace[], asked: string[], parsed: Parsed, priceOf?: (p: SamplePlace) => number): Question | null => {
   if (!parsed.cuisine && !parsed.dish && parsed.terms.length === 0 && !asked.includes("cuisine")) {
     const by = new Map<string, number>();
@@ -244,6 +268,20 @@ export const pickQuestion = (left: SamplePlace[], asked: string[], parsed: Parse
   if (!asked.includes("price")) {
     const opts = PRICE_BANDS.map((b) => ({ label: b.label, value: b.value, count: left.filter((p) => b.test(priceOf ? priceOf(p) : cravingPrice(p, parsed.dish))).length })).filter((o) => o.count > 0);
     if (opts.length >= 2) return { id: "price", ask: parsed.dishLabel ? `What do you want to spend on ${parsed.dishLabel}?` : "What do you want to spend?", options: opts };
+  }
+  // The extra narrowers. Each is offered only if it would really remove somebody, and unknown always passes.
+  const n = left.length, now = laMinutes();
+  if (!asked.includes("open")) {
+    const shut = left.filter((p) => openNow(p, now) === false).length;
+    if (shut >= 1 && n - shut >= 1) return { id: "open", ask: "Does it need to be open right now?", options: [{ label: "Open now", value: "now", count: n - shut }, { label: "Any time", value: "any", count: n }] };
+  }
+  if (!asked.includes("style")) {
+    const quick = left.filter((p) => p.style !== "sit").length, sit = left.filter((p) => p.style !== "quick").length;
+    if (quick < n || sit < n) return { id: "style", ask: "Quick bite or a proper sit-down?", options: [{ label: "Quick bite", value: "quick", count: quick }, { label: "Sit-down", value: "sit", count: sit }, { label: "Either", value: "any", count: n }] };
+  }
+  if (!asked.includes("diet")) {
+    const veg = left.filter((p) => p.veg >= 2).length;
+    if (veg >= 1 && veg < n) return { id: "diet", ask: "Any dietary needs?", options: [{ label: "Vegetarian options", value: "veg", count: veg }, { label: "No, anything", value: "any", count: n }] };
   }
   return null;
 };

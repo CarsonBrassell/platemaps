@@ -12,7 +12,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import type { Map as MapLibreMap } from "maplibre-gl";
 import type { MapRestaurant } from "@/components/RestaurantMap";
 import { PlatelyChar, type Mood } from "@/components/mobile/PlatelyChar";
-import { CENTER, DISTANCE_STOPS, MAX_QUESTIONS, PRICE_BANDS, TARGET, altLabel, balancedPick, cravingPrice, dishMatches, fitAny, parseCravings, pickQuestion, samplePlaces, type Parsed, type Question, type SamplePlace } from "@/lib/platelySample";
+import { openNow, CENTER, DISTANCE_STOPS, MAX_QUESTIONS, PRICE_BANDS, TARGET, altLabel, balancedPick, cravingPrice, dishMatches, fitAny, parseCravings, pickQuestion, samplePlaces, type Parsed, type Question, type SamplePlace } from "@/lib/platelySample";
 
 const RestaurantMap = dynamic(() => import("@/components/RestaurantMap").then((m) => m.RestaurantMap), {
   ssr: false,
@@ -388,6 +388,20 @@ export function PlatelyAsk({ finale = 0, demo = false }: { finale?: number; demo
         say("drive", `${band.label}. Trimming the rest…`, `${band.label} for ${merged.dishLabel ?? "a meal"}`);
         fx.current.range = null;
         await eliminate(guard((p) => band.test(priceOf ? priceOf(p) : cravingPrice(p, parsed.dish))), (p) => ((p.lat * 977 + p.lng * 463) % 1 + 1) % 1 * 1100, 1300);
+        frameLeft(1200); await sleep(500);
+      } else if (qq.id === "open" || qq.id === "style" || qq.id === "diet") {
+        const keep: Record<string, (p: SamplePlace) => boolean> = {
+          now: (p) => openNow(p) !== false, // closed places go; places with no hours stay
+          quick: (p) => p.style !== "sit", sit: (p) => p.style !== "quick",
+          veg: (p) => p.veg >= 2, any: () => true,
+        };
+        const lines: Record<string, [string, string]> = {
+          now: ["Checking who's open right now…", "Open now (unknown hours kept)"], quick: ["Quick bite. Dropping the white-tablecloth spots…", "Quick bite"],
+          sit: ["Sit-down it is. Dropping the counter-only places…", "Sit-down"], veg: ["Checking menus for vegetarian dishes…", "Vegetarian options"], any: ["Easy. Keeping them all.", "No filter"],
+        };
+        say("drive", lines[v][0], lines[v][1]);
+        if (v === "any") await sleep(500);
+        else { await sleep(700); await eliminate(guard(keep[v]), (p) => ((p.lat * 977 + p.lng * 463) % 1 + 1) % 1 * 1100, 1300); }
         frameLeft(1200); await sleep(500);
       } else {
         say("drive", "Narrowing to that…");
