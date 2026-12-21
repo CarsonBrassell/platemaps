@@ -608,8 +608,8 @@ export function PlatelyAsk({ finale = 0, demo = false }: { finale?: number; demo
               {phase === "asking" && q && (
                 <div className="mt-2.5 grid grid-cols-2 gap-2">
                   {q.options.map((o, i) => (
-                    <button key={o.value} type="button" onClick={() => { setPick(o.value); setTimeout(() => answer.current?.(o.value), 280); }}
-                      className={`mono-label min-h-11 whitespace-nowrap rounded-full px-3 text-[11px] transition-all duration-200 ${pick === o.value ? "scale-105 text-white" : "bg-[#F7F4EC] text-zinc-900"}`}
+                    <button key={o.value} type="button" onClick={() => { if (pick) return; setPick(o.value); try { navigator.vibrate?.(12); } catch {} setTimeout(() => answer.current?.(o.value), 160); }}
+                      className={`mono-label min-h-12 whitespace-nowrap rounded-full px-3 text-xs transition-all duration-150 active:scale-95 active:bg-[#F0DCCB] ${pick === o.value ? "scale-105 text-white" : pick ? "scale-95 bg-[#F7F4EC] text-zinc-500 opacity-40" : "bg-[#F7F4EC] text-zinc-900"}`}
                       style={{ animation: `plIn .35s ${i * 0.07}s both`, ...(pick === o.value ? { background: "#E8591A" } : {}) }}>
                       {o.label} <span className={pick === o.value ? "text-white/80" : "text-pm-orange-text"}>· {o.count}</span>
                     </button>
