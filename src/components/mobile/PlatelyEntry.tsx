@@ -11,7 +11,7 @@ import { PhoneDiscoverFunnel, type DiscoverSlots } from "@/components/mobile/Pho
 
 const PlatelyAsk = dynamic(() => import("@/components/mobile/PlatelyAsk").then((m) => m.PlatelyAsk), { ssr: false });
 
-const KEYFRAMES = `@keyframes peBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}@keyframes peRing{0%{transform:scale(1);opacity:.55}100%{transform:scale(1.55);opacity:0}}@keyframes peOpen{from{opacity:0;transform:scale(.94) translateY(24px)}}@keyframes peBubbleKeep{0%,100%{opacity:1}}@keyframes peBubble{0%,8%{opacity:0;transform:translateY(6px) scale(.94)}14%,78%{opacity:1;transform:none}86%,100%{opacity:0;transform:translateY(4px) scale(.96)}}@keyframes peWave{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(5deg)}}@media (prefers-reduced-motion:reduce){.pe-anim{animation:none!important}}`;
+const KEYFRAMES = `@keyframes peBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}@keyframes peRing{0%{transform:scale(1);opacity:.55}100%{transform:scale(1.55);opacity:0}}@keyframes peOpen{from{opacity:0;transform:scale(.94) translateY(24px)}}@keyframes peScan{0%{opacity:.7;transform:translate(-50%,-50%) scale(.2)}100%{opacity:0;transform:translate(-50%,-50%) scale(2.6)}}@keyframes peBubbleKeep{0%,100%{opacity:1}}@keyframes peBubble{0%,8%{opacity:0;transform:translateY(6px) scale(.94)}14%,78%{opacity:1;transform:none}86%,100%{opacity:0;transform:translateY(4px) scale(.96)}}@keyframes peWave{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(5deg)}}@media (prefers-reduced-motion:reduce){.pe-anim{animation:none!important}}`;
 
 /** Plately's head and shoulders, cropped into a circle. */
 function Face({ size, mood = "hello" as const }: { size: number; mood?: "hello" | "ask" | "idea" }) {
@@ -102,26 +102,39 @@ function PillEntry({ open }: { open: () => void }) {
   );
 }
 
-/** 5. A section of its own where the quiz was: Plately stands on the top edge of a white card, with the fake field inside. */
-function PeekEntry({ open }: { open: () => void }) {
+/** 5. The main feature: the map up top with a scanner pulsing out of it, Plately standing on the edge of the card below, and
+ *  things to try. The map is the real Discover map; the whole thing opens the popup. */
+function HeroMapOverlay({ open }: { open: () => void }) {
   return (
-    <div>
-      <div className="mb-3">
-        <h2 className="font-display text-2xl font-semibold text-zinc-900">Ask Plately</h2>
-        <p className="text-sm text-pm-grey-text">Tell him what you&apos;re craving. He finds your top 5.</p>
-      </div>
-      <div className="relative pt-14">
-        <span className="pe-anim pointer-events-none absolute right-[104px] top-1" style={{ animation: "peBubbleKeep 9s ease-in-out infinite" }}><Talk /></span>
-        <span aria-hidden className="pe-anim pointer-events-none absolute right-4 top-0 z-10 block h-[110px] w-24" style={{ animation: "peWave 2.4s ease-in-out infinite", transformOrigin: "50% 100%" }}>
-          <PlatelyChar mood="hello" className="h-[150px] w-24 -translate-y-[10px]" />
-        </span>
-        <button type="button" onClick={open} className="block w-full rounded-3xl bg-white p-3 pt-10 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pm-orange">
-          <span className="mono-label block text-[10px] text-pm-orange-text">Ask Plately</span>
-          <span className="mt-2 flex min-h-12 items-center justify-between rounded-full bg-[#F7F4EC] pl-4 pr-1.5">
-            <span className="truncate text-[15px] text-pm-grey-text">tacos near me under $15…</span>
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-pm-orange text-white">{ARROW}</span>
-          </span>
+    <button type="button" onClick={open} aria-label="Ask Plately what to eat" className="absolute inset-0 z-10 bg-gradient-to-t from-[#191c22]/70 via-transparent to-[#191c22]/20 text-left focus-visible:outline-2 focus-visible:outline-pm-orange">
+      {[0, 1, 2].map((n) => (
+        <span key={n} aria-hidden className="pe-anim absolute left-1/2 top-[44%] h-44 w-44 rounded-full border border-[#f3b894]" style={{ animation: `peScan 3.6s ease-out ${n * 1.2}s infinite`, opacity: 0 }} />
+      ))}
+      <span aria-hidden className="absolute left-1/2 top-[44%] h-3 w-3 -translate-x-1/2 -translate-y-1/2 rounded-full bg-white" />
+      <span className="mono-label absolute left-3 top-3 rounded-full bg-pm-orange px-3 py-1.5 text-[11px] font-bold text-white">Try it · Ask Plately</span>
+    </button>
+  );
+}
+
+const TRY = ["tacos near me", "date night ramen", "cheap breakfast burrito", "something spicy", "best pizza under $15"];
+function HeroCard({ open }: { open: () => void }) {
+  return (
+    <div className="relative px-1 pb-1 pt-1">
+      <span className="pe-anim pointer-events-none absolute -top-[100px] right-[136px] z-20"><Talk /></span>
+      <span aria-hidden className="pe-anim pointer-events-none absolute -top-[120px] right-2 z-20 block h-[140px] w-32" style={{ animation: "peWave 2.4s ease-in-out infinite", transformOrigin: "50% 100%" }}>
+        <PlatelyChar mood="hello" className="h-[190px] w-32 -translate-y-[14px]" />
+      </span>
+      <div className="rounded-2xl bg-[#F7F4EC] p-3">
+        <span className="font-display text-xl font-semibold leading-tight text-zinc-900">What are you craving?</span>
+        <button type="button" onClick={open} className="mt-2 flex min-h-12 w-full items-center justify-between rounded-full bg-white pl-4 pr-1.5 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pm-orange">
+          <span className="truncate text-[15px] text-pm-grey-text">tacos near me under $15…</span>
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-pm-orange text-white">{ARROW}</span>
         </button>
+        <div className="-mx-3 mt-2.5 flex gap-2 overflow-x-auto px-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+          {TRY.map((t) => (
+            <button key={t} type="button" onClick={open} className="mono-label min-h-9 shrink-0 rounded-full bg-white px-3.5 text-[11px] text-pm-orange-text focus-visible:outline-2 focus-visible:outline-pm-orange">{t}</button>
+          ))}
+        </div>
       </div>
     </div>
   );
@@ -138,8 +151,8 @@ export function PlatelyDiscoverSample({ variant }: { variant: number }) {
   if (variant === 2) slots.afterSearch = <FloatEntry open={open} />;
   if (variant === 3) { slots.mapOverlay = <MapEntry open={open} />; slots.quiz = "mapOnly"; slots.cravingsTitle = "Ask Plately"; slots.cravingsSub = "Tap the map and tell him what you're craving. He finds your top 5."; }
   if (variant === 4) slots.searchRight = <PillEntry open={open} />;
-  if (variant === 5) slots.cravingsTop = <PeekEntry open={open} />;
-  if (variant !== 3) slots.quiz = "off";
+  if (variant === 5) { slots.mapOverlay = <HeroMapOverlay open={open} />; slots.afterMap = <HeroCard open={open} />; slots.quiz = "mapOnly"; slots.quizFirst = true; slots.cravingsTitle = "Ask Plately"; slots.cravingsSub = "Tell him what you're craving. He finds your top 5."; }
+  if (variant !== 3 && variant !== 5) slots.quiz = "off";
   return (
     <>
       <style>{KEYFRAMES}</style>

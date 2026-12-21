@@ -220,7 +220,7 @@ function DualRange({ min, max, lo, hi, onChange }: { min: number; max: number; l
 
 /** Optional places for an "Ask Plately" entry point (sample pages only; the real page passes none). */
 export type DiscoverSlots = { searchRight?: React.ReactNode; afterSearch?: React.ReactNode; cravingsTop?: React.ReactNode; mapOverlay?: React.ReactNode;
-  /** Ask Plately replaces the map quiz: "off" removes the whole section, "mapOnly" keeps the map and drops the questions. */ quiz?: "off" | "mapOnly"; cravingsTitle?: string; cravingsSub?: string };
+  /** Ask Plately replaces the map quiz: "off" removes the whole section, "mapOnly" keeps the map and drops the questions. */ quiz?: "off" | "mapOnly"; cravingsTitle?: string; cravingsSub?: string; quizFirst?: boolean; afterMap?: React.ReactNode };
 
 export function PhoneDiscoverFunnel({ slots = {} }: { slots?: DiscoverSlots }) {
   const [all, setAll] = useState<Row[]>([]);
@@ -639,6 +639,150 @@ export function PhoneDiscoverFunnel({ slots = {} }: { slots?: DiscoverSlots }) {
   const rows: (typeof rest)[] = [];
   for (let i = 0; i < Math.min(shown, rest.length); i += 2) rows.push(rest.slice(i, i + 2));
 
+  const quizBlock = slots.quiz === "off" ? null : (<>
+        {/* 3. Map on top, the funnel below it */}
+        <div className="mt-8">
+          {slots.cravingsTop}
+          <Title sub={slots.cravingsSub ?? "Answer 4 quick questions and we will find you a place to eat."}>{slots.cravingsTitle ?? "Find your cravings"}</Title>
+        </div>
+        <div className="rounded-3xl bg-white p-2 sm:p-3">
+          <div className={`relative overflow-hidden rounded-2xl bg-[#191c22] sm:h-96 ${slots.quiz === "mapOnly" ? "h-[22rem]" : "h-72"}`}>
+            {/* The real map as a picture: its own controls hidden, and the cover below takes every touch so a swipe is the page's. */}
+            <div className="h-full [&>div]:h-full [&_.map-fun-tiles]:h-full [&_.map-fun-tiles]:rounded-none [&_.maplibregl-ctrl]:hidden" aria-hidden="true">
+              <FocusCtx.Provider value={{ focus: focusStable, frame }}>
+                <RestaurantMap restaurants={thumbRestaurants} commentsByRestaurant={{}} mode="discover" searchField={FocusDot} openingView={frame} />
+              </FocusCtx.Provider>
+            </div>
+            <button type="button" onClick={() => setExpanded(true)} aria-label="Open the map" className="absolute inset-0 focus-visible:outline-2 focus-visible:outline-pm-orange" style={{ touchAction: "pan-y" }} />
+            {slots.quiz !== "mapOnly" && <span className="mono-label pointer-events-none absolute left-2 top-2 rounded-full bg-[#191c22]/85 px-3 py-1 text-[11px] text-white">{mapRows.length} places</span>}
+            {slots.quiz !== "mapOnly" && <span className="mono-label pointer-events-none absolute right-2 top-2 rounded-full bg-[#191c22]/85 px-3 py-1 text-[11px] text-white">Tap to open map</span>}
+            {slots.mapOverlay}
+          </div>
+          {expanded && (
+            <div className="fixed inset-0 z-[60] bg-[#191c22]" style={{ ["--phone-nav-space" as string]: "1rem" }}>
+              <PhoneFeedMapPanel
+                posts={(feedPosts ?? []) as never}
+                source={mapSource}
+                onSourceChange={setMapSource}
+                isSignedIn={false}
+                onVote={() => {}}
+                onHeart={() => {}}
+                onOpenPost={() => setExpanded(false)}
+                openingView={{ lat: center.lat, lng: center.lng, zoom: 12 }}
+              />
+              <button type="button" onClick={() => setExpanded(false)} className="mono-label absolute right-4 top-[max(1rem,env(safe-area-inset-top))] z-20 min-h-11 rounded-full bg-black/75 px-5 text-[12px] font-semibold text-white focus-visible:outline-2 focus-visible:outline-pm-orange">
+                Close map
+              </button>
+            </div>
+          )}
+
+          <div className={`mt-2 rounded-2xl bg-[#F7F4EC] p-3 sm:p-4 ${slots.quiz === "mapOnly" ? "hidden" : ""}`}>
+            <div className="flex items-baseline justify-between gap-2">
+              <p className="mono-label text-[11px] text-pm-orange-text">
+                {step === "meal" ? "1 of 4 · Meal" : step === "cuisine" ? "2 of 4 · Cuisine" : step === "range" ? "3 of 4 · Price and distance" : step === "dish" ? "4 of 4 · What sounds good" : "Left on the map"}
+              </p>
+              <p className="font-mono text-xs text-zinc-900">{mapRows.length} places left</p>
+            </div>
+
+            {step === "meal" && (
+              <>
+                <p className="mt-1 text-sm text-pm-grey-text">When are you eating? Pick any.</p>
+                {noHours > 0 && <p className="mt-1 text-xs text-pm-grey-text">{noHours} places with no listed hours are left out of timed meals.</p>}
+                <div className="mt-2 grid grid-cols-2 gap-2">
+                  {MEALS.map((m) => {
+                    const on = meals.includes(m.key);
+                    return (
+                      <button key={m.key} type="button" aria-pressed={on} onClick={() => setMeals((x) => (x.includes(m.key) ? x.filter((k) => k !== m.key) : [...x, m.key]))} className={`flex min-h-14 flex-col items-start justify-center rounded-xl px-3 py-1.5 text-left transition-colors focus-visible:outline-2 focus-visible:outline-pm-orange ${on ? "bg-pm-orange text-white" : "bg-white text-zinc-900"}`}>
+                        <span className="font-display text-base font-semibold leading-tight">{m.label}</span>
+                        <span className={`text-[10px] leading-tight ${on ? "text-white/85" : "text-zinc-500"}`}>{m.line}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+                <div className="mt-3 flex gap-2">
+                  
+                  <button type="button" onClick={() => { loc.request(); setStep("cuisine"); }} className="mono-label min-h-12 flex-1 rounded-full bg-pm-orange text-xs text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pm-orange">Next</button>
+                </div>
+              </>
+            )}
+
+            {step === "cuisine" && (
+              <>
+                <p className="mt-1 text-sm text-pm-grey-text">What kind of food? Pick any.</p>
+                <div className="mt-2 grid grid-cols-2 gap-2">
+                  {deck.map((g) => {
+                    const on = liked.includes(g.key);
+                    return (
+                      <button key={g.key} type="button" aria-pressed={on} onClick={() => toggle(g.key)} className={`flex min-h-14 flex-col items-start justify-center rounded-xl px-3 py-1.5 text-left transition-colors focus-visible:outline-2 focus-visible:outline-pm-orange ${on ? "bg-pm-orange text-white" : "bg-white text-zinc-900"}`}>
+                        <span className="font-display text-base font-semibold leading-tight">{g.label}</span>
+                        <span className={`mono-label text-[10px] ${on ? "text-white/85" : "text-zinc-500"}`}>{g.n} places</span>
+                      </button>
+                    );
+                  })}
+                  {deck.length === 0 && <p className="col-span-2 text-sm text-pm-grey-text">Nothing matches that meal here. Go back.</p>}
+                </div>
+                <div className="mt-3 flex gap-2">
+                  <button type="button" onClick={() => setStep("meal")} className="mono-label min-h-12 w-24 rounded-full bg-white text-xs text-zinc-900 focus-visible:outline-2 focus-visible:outline-pm-orange">Back</button>
+                  <button type="button" onClick={() => { setStep("range"); }} className="mono-label min-h-12 flex-1 rounded-full bg-pm-orange text-xs text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pm-orange">Next</button>
+                </div>
+              </>
+            )}
+
+            {step === "range" && (
+              <>
+                <p className="mt-2 font-mono text-sm text-zinc-900">Price {priceText(priceMin, priceMax)}</p>
+                {noPrice > 0 && <p className="text-xs text-pm-grey-text">{noPrice} places list no price, so they are ranked lower while the range is narrowed.</p>}
+                <DualRange min={1} max={5} lo={priceMin} hi={priceMax} onChange={(a, b) => { setPriceMin(a); setPriceMax(b); }} />
+                <div className="flex justify-between font-mono text-[10px] text-zinc-500">
+                  {PRICE_STOPS.map((p) => (<span key={p.label}>{p.from}{p.to === Infinity ? "+" : ""}</span>))}
+                </div>
+                <p className="mt-2 font-mono text-sm text-zinc-900">Distance {miles} mi</p>
+                <input type="range" min={0.5} max={25} step={0.5} value={miles} onChange={(e) => setMiles(Number(e.target.value))} aria-label="Distance in miles" className="big w-full" />
+                <div className="mt-3 flex gap-2">
+                  <button type="button" onClick={() => setStep("cuisine")} className="mono-label min-h-12 w-24 rounded-full bg-white text-xs text-zinc-900 focus-visible:outline-2 focus-visible:outline-pm-orange">Back</button>
+                  <button type="button" onClick={() => { setStep("dish"); }} className="mono-label min-h-12 flex-1 rounded-full bg-pm-orange text-xs text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pm-orange">Next</button>
+                </div>
+              </>
+            )}
+
+            {step === "dish" && (
+              <>
+                <p className="mt-1 text-xs text-pm-grey-text">What sounds good? Pick any.</p>
+                <div className="mt-2 flex flex-wrap gap-1.5">
+                  {dishChips.length === 0 && <p className="text-sm text-pm-grey-text">Loading menus...</p>}
+                  {dishChips.map(([w, n]) => {
+                    const on = dishPick.includes(w);
+                    return (
+                      <button key={w} type="button" aria-pressed={on} onClick={() => setDishPick((x) => (x.includes(w) ? x.filter((k) => k !== w) : [...x, w]))} className={`min-h-9 rounded-full px-3 text-xs transition-colors focus-visible:outline-2 focus-visible:outline-pm-orange ${on ? "bg-pm-orange text-white" : "bg-white text-zinc-900"}`}>
+                        {dishLabel(w)} <span className={`font-mono text-[10px] ${on ? "text-white/85" : "text-zinc-500"}`}>{n}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+                <div className="mt-3 flex gap-2">
+                  <button type="button" onClick={() => setStep("range")} className="mono-label min-h-12 w-24 rounded-full bg-white text-xs text-zinc-900 focus-visible:outline-2 focus-visible:outline-pm-orange">Back</button>
+                  <button type="button" onClick={() => { { const ns = Math.floor(Math.random() * 2 ** 31); setSeed(ns); setFocusId(rankScored(mapScored, mulberry32(ns))[0]?.r.id ?? null); } setStep("list"); }} className="mono-label min-h-12 flex-1 rounded-full bg-pm-orange text-xs text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pm-orange">Done</button>
+                </div>
+              </>
+            )}
+
+            {step === "list" && (
+              <div className="mt-1 flex h-72 flex-col">
+                <SpotList items={list} focusId={focusId} onFocus={setFocusId} />
+              </div>
+            )}
+
+            {step !== "meal" && (
+              <button type="button" onClick={restart} className="mono-label mt-1 min-h-11 text-[11px] text-pm-orange-text underline">
+                Start over
+              </button>
+            )}
+          </div>
+          {slots.afterMap}
+        </div>
+
+  </>);
+
   return (
     <div className="min-h-dvh w-full pb-6">
       <header className="px-4 pb-3 pt-4">
@@ -688,6 +832,7 @@ export function PhoneDiscoverFunnel({ slots = {} }: { slots?: DiscoverSlots }) {
           </div>
         ) : (
         <>
+        {slots.quizFirst && quizBlock}
         {/* 1. Based on your flavor profile, first on the screen: the Try next formula's picks, each with the dish's own
               flavor bars (its scores out of 10). Without picks, the old one-per-flavor row stands in. */}
         {tryRows.length > 0 || pickFiltersOn.length > 0 ? (
@@ -831,148 +976,7 @@ export function PhoneDiscoverFunnel({ slots = {} }: { slots?: DiscoverSlots }) {
         )}
 
         {slots.quiz === "off" && slots.cravingsTop && <div className="mt-8">{slots.cravingsTop}</div>}
-        {slots.quiz !== "off" && (<>
-        {/* 3. Map on top, the funnel below it */}
-        <div className="mt-8">
-          {slots.cravingsTop}
-          <Title sub={slots.cravingsSub ?? "Answer 4 quick questions and we will find you a place to eat."}>{slots.cravingsTitle ?? "Find your cravings"}</Title>
-        </div>
-        <div className="rounded-3xl bg-white p-2 sm:p-3">
-          <div className="relative h-72 overflow-hidden rounded-2xl bg-[#191c22] sm:h-96">
-            {/* The real map as a picture: its own controls hidden, and the cover below takes every touch so a swipe is the page's. */}
-            <div className="h-full [&>div]:h-full [&_.map-fun-tiles]:h-full [&_.map-fun-tiles]:rounded-none [&_.maplibregl-ctrl]:hidden" aria-hidden="true">
-              <FocusCtx.Provider value={{ focus: focusStable, frame }}>
-                <RestaurantMap restaurants={thumbRestaurants} commentsByRestaurant={{}} mode="discover" searchField={FocusDot} openingView={frame} />
-              </FocusCtx.Provider>
-            </div>
-            <button type="button" onClick={() => setExpanded(true)} aria-label="Open the map" className="absolute inset-0 focus-visible:outline-2 focus-visible:outline-pm-orange" style={{ touchAction: "pan-y" }} />
-            {slots.quiz !== "mapOnly" && <span className="mono-label pointer-events-none absolute left-2 top-2 rounded-full bg-[#191c22]/85 px-3 py-1 text-[11px] text-white">{mapRows.length} places</span>}
-            {slots.quiz !== "mapOnly" && <span className="mono-label pointer-events-none absolute right-2 top-2 rounded-full bg-[#191c22]/85 px-3 py-1 text-[11px] text-white">Tap to open map</span>}
-            {slots.mapOverlay}
-          </div>
-          {expanded && (
-            <div className="fixed inset-0 z-[60] bg-[#191c22]" style={{ ["--phone-nav-space" as string]: "1rem" }}>
-              <PhoneFeedMapPanel
-                posts={(feedPosts ?? []) as never}
-                source={mapSource}
-                onSourceChange={setMapSource}
-                isSignedIn={false}
-                onVote={() => {}}
-                onHeart={() => {}}
-                onOpenPost={() => setExpanded(false)}
-                openingView={{ lat: center.lat, lng: center.lng, zoom: 12 }}
-              />
-              <button type="button" onClick={() => setExpanded(false)} className="mono-label absolute right-4 top-[max(1rem,env(safe-area-inset-top))] z-20 min-h-11 rounded-full bg-black/75 px-5 text-[12px] font-semibold text-white focus-visible:outline-2 focus-visible:outline-pm-orange">
-                Close map
-              </button>
-            </div>
-          )}
-
-          <div className={`mt-2 rounded-2xl bg-[#F7F4EC] p-3 sm:p-4 ${slots.quiz === "mapOnly" ? "hidden" : ""}`}>
-            <div className="flex items-baseline justify-between gap-2">
-              <p className="mono-label text-[11px] text-pm-orange-text">
-                {step === "meal" ? "1 of 4 · Meal" : step === "cuisine" ? "2 of 4 · Cuisine" : step === "range" ? "3 of 4 · Price and distance" : step === "dish" ? "4 of 4 · What sounds good" : "Left on the map"}
-              </p>
-              <p className="font-mono text-xs text-zinc-900">{mapRows.length} places left</p>
-            </div>
-
-            {step === "meal" && (
-              <>
-                <p className="mt-1 text-sm text-pm-grey-text">When are you eating? Pick any.</p>
-                {noHours > 0 && <p className="mt-1 text-xs text-pm-grey-text">{noHours} places with no listed hours are left out of timed meals.</p>}
-                <div className="mt-2 grid grid-cols-2 gap-2">
-                  {MEALS.map((m) => {
-                    const on = meals.includes(m.key);
-                    return (
-                      <button key={m.key} type="button" aria-pressed={on} onClick={() => setMeals((x) => (x.includes(m.key) ? x.filter((k) => k !== m.key) : [...x, m.key]))} className={`flex min-h-14 flex-col items-start justify-center rounded-xl px-3 py-1.5 text-left transition-colors focus-visible:outline-2 focus-visible:outline-pm-orange ${on ? "bg-pm-orange text-white" : "bg-white text-zinc-900"}`}>
-                        <span className="font-display text-base font-semibold leading-tight">{m.label}</span>
-                        <span className={`text-[10px] leading-tight ${on ? "text-white/85" : "text-zinc-500"}`}>{m.line}</span>
-                      </button>
-                    );
-                  })}
-                </div>
-                <div className="mt-3 flex gap-2">
-                  
-                  <button type="button" onClick={() => { loc.request(); setStep("cuisine"); }} className="mono-label min-h-12 flex-1 rounded-full bg-pm-orange text-xs text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pm-orange">Next</button>
-                </div>
-              </>
-            )}
-
-            {step === "cuisine" && (
-              <>
-                <p className="mt-1 text-sm text-pm-grey-text">What kind of food? Pick any.</p>
-                <div className="mt-2 grid grid-cols-2 gap-2">
-                  {deck.map((g) => {
-                    const on = liked.includes(g.key);
-                    return (
-                      <button key={g.key} type="button" aria-pressed={on} onClick={() => toggle(g.key)} className={`flex min-h-14 flex-col items-start justify-center rounded-xl px-3 py-1.5 text-left transition-colors focus-visible:outline-2 focus-visible:outline-pm-orange ${on ? "bg-pm-orange text-white" : "bg-white text-zinc-900"}`}>
-                        <span className="font-display text-base font-semibold leading-tight">{g.label}</span>
-                        <span className={`mono-label text-[10px] ${on ? "text-white/85" : "text-zinc-500"}`}>{g.n} places</span>
-                      </button>
-                    );
-                  })}
-                  {deck.length === 0 && <p className="col-span-2 text-sm text-pm-grey-text">Nothing matches that meal here. Go back.</p>}
-                </div>
-                <div className="mt-3 flex gap-2">
-                  <button type="button" onClick={() => setStep("meal")} className="mono-label min-h-12 w-24 rounded-full bg-white text-xs text-zinc-900 focus-visible:outline-2 focus-visible:outline-pm-orange">Back</button>
-                  <button type="button" onClick={() => { setStep("range"); }} className="mono-label min-h-12 flex-1 rounded-full bg-pm-orange text-xs text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pm-orange">Next</button>
-                </div>
-              </>
-            )}
-
-            {step === "range" && (
-              <>
-                <p className="mt-2 font-mono text-sm text-zinc-900">Price {priceText(priceMin, priceMax)}</p>
-                {noPrice > 0 && <p className="text-xs text-pm-grey-text">{noPrice} places list no price, so they are ranked lower while the range is narrowed.</p>}
-                <DualRange min={1} max={5} lo={priceMin} hi={priceMax} onChange={(a, b) => { setPriceMin(a); setPriceMax(b); }} />
-                <div className="flex justify-between font-mono text-[10px] text-zinc-500">
-                  {PRICE_STOPS.map((p) => (<span key={p.label}>{p.from}{p.to === Infinity ? "+" : ""}</span>))}
-                </div>
-                <p className="mt-2 font-mono text-sm text-zinc-900">Distance {miles} mi</p>
-                <input type="range" min={0.5} max={25} step={0.5} value={miles} onChange={(e) => setMiles(Number(e.target.value))} aria-label="Distance in miles" className="big w-full" />
-                <div className="mt-3 flex gap-2">
-                  <button type="button" onClick={() => setStep("cuisine")} className="mono-label min-h-12 w-24 rounded-full bg-white text-xs text-zinc-900 focus-visible:outline-2 focus-visible:outline-pm-orange">Back</button>
-                  <button type="button" onClick={() => { setStep("dish"); }} className="mono-label min-h-12 flex-1 rounded-full bg-pm-orange text-xs text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pm-orange">Next</button>
-                </div>
-              </>
-            )}
-
-            {step === "dish" && (
-              <>
-                <p className="mt-1 text-xs text-pm-grey-text">What sounds good? Pick any.</p>
-                <div className="mt-2 flex flex-wrap gap-1.5">
-                  {dishChips.length === 0 && <p className="text-sm text-pm-grey-text">Loading menus...</p>}
-                  {dishChips.map(([w, n]) => {
-                    const on = dishPick.includes(w);
-                    return (
-                      <button key={w} type="button" aria-pressed={on} onClick={() => setDishPick((x) => (x.includes(w) ? x.filter((k) => k !== w) : [...x, w]))} className={`min-h-9 rounded-full px-3 text-xs transition-colors focus-visible:outline-2 focus-visible:outline-pm-orange ${on ? "bg-pm-orange text-white" : "bg-white text-zinc-900"}`}>
-                        {dishLabel(w)} <span className={`font-mono text-[10px] ${on ? "text-white/85" : "text-zinc-500"}`}>{n}</span>
-                      </button>
-                    );
-                  })}
-                </div>
-                <div className="mt-3 flex gap-2">
-                  <button type="button" onClick={() => setStep("range")} className="mono-label min-h-12 w-24 rounded-full bg-white text-xs text-zinc-900 focus-visible:outline-2 focus-visible:outline-pm-orange">Back</button>
-                  <button type="button" onClick={() => { { const ns = Math.floor(Math.random() * 2 ** 31); setSeed(ns); setFocusId(rankScored(mapScored, mulberry32(ns))[0]?.r.id ?? null); } setStep("list"); }} className="mono-label min-h-12 flex-1 rounded-full bg-pm-orange text-xs text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pm-orange">Done</button>
-                </div>
-              </>
-            )}
-
-            {step === "list" && (
-              <div className="mt-1 flex h-72 flex-col">
-                <SpotList items={list} focusId={focusId} onFocus={setFocusId} />
-              </div>
-            )}
-
-            {step !== "meal" && (
-              <button type="button" onClick={restart} className="mono-label mt-1 min-h-11 text-[11px] text-pm-orange-text underline">
-                Start over
-              </button>
-            )}
-          </div>
-        </div>
-
-        </>)}
+        {!slots.quizFirst && quizBlock}
 
         {/* 4. The rest, zig-zag */}
         <div className="mt-10">
