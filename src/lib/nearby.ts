@@ -20,6 +20,7 @@
 
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { useForMeAccess } from "@/lib/auth";
+import { currentPosition, geoPermission, hasAskedForLocation, isNativeGeo } from "@/lib/geoClient";
 
 /**
  * The geometry moved to lib/geo.ts so the server can filter on distance without
@@ -190,22 +191,19 @@ const geolocationSupportedOnServer = () => true;
  * The ask on load (`askOnLoad` below) is made once per tab session, so a
  * client navigation back to Discover, or a prompt the visitor dismissed, never
  * puts it up again in a loop. The module flag covers this page's life; the
- * sessionStorage mark covers a reload of the same tab. Storage can throw
+ * localStorage mark (geoClient) covers every later launch of the app. Storage can throw
  * (private windows, blocked site data), and then the module flag alone holds.
  */
-const AUTO_ASK_KEY = "platemaps:asked-position";
 let autoAsked = false;
 
 function claimAutoAsk(): boolean {
   if (autoAsked) return false;
   autoAsked = true;
-  try {
-    if (sessionStorage.getItem(AUTO_ASK_KEY)) return false;
-    sessionStorage.setItem(AUTO_ASK_KEY, "1");
-  } catch {
-    // Unreadable or unwritable: this page load still asks once.
-  }
-  return true;
+  // Once per DEVICE, not per tab session: the app is relaunched constantly and
+  // each launch used to be a fresh session that asked again. After the first
+  // answer the system remembers it; "granted" is taken silently on load below,
+  // and a "denied" is re-raised only by surfaces that need location (the map).
+  return !hasAskedForLocation();
 }
 
 export function useNearby({
@@ -245,7 +243,7 @@ export function useNearby({
   );
 
   const request = useCallback(() => {
-    if (typeof navigator === "undefined" || !navigator.geolocation) return;
+    if (typeof navigator === "undefined") return;
     // A saved address already answers "where", so there is nothing to ask the
     // browser. Read from the store rather than from `saved` below: a caller
     // that asks on mount (useDiscoverQuery, for the dish-pick accounts) runs in the
@@ -263,28 +261,21 @@ export function useNearby({
     // only the skip in the effect is gated.
     fix.current = "pending";
     setState("locating");
-    navigator.geolocation.getCurrentPosition(
-      (position) => {
-        setCoords({
-          lat: position.coords.latitude,
-          lng: position.coords.longitude,
-        });
+    currentPosition(
+      // Street-level accuracy is pointless against a 3-mile radius, and the
+      // high-accuracy path costs a GPS fix and seconds of waiting. A fix from
+      // the last five minutes is just as good for this question.
+      { enableHighAccuracy: false, timeout: 10_000, maximumAge: 300_000 },
+      (p) => {
+        setCoords({ lat: p.lat, lng: p.lng });
         fix.current = "done";
         setState("ready");
       },
-      (error) => {
+      (kind) => {
         // A failed or refused fix goes back to unasked, so a later run (or the
         // tap) can try again exactly as it always could.
         fix.current = "none";
-        setState(error.code === error.PERMISSION_DENIED ? "denied" : "failed");
-      },
-      {
-        // Street-level accuracy is pointless against a 3-mile radius, and the
-        // high-accuracy path costs a GPS fix and seconds of waiting. A fix from
-        // the last five minutes is just as good for this question.
-        enableHighAccuracy: false,
-        timeout: 10_000,
-        maximumAge: 300_000,
+        setState(kind === "denied" ? "denied" : "failed");
       },
     );
   }, [access]);
@@ -310,22 +301,15 @@ export function useNearby({
     // that was never blocked.
     if (!supported || saved) return;
     const permissions = typeof navigator !== "undefined" ? navigator.permissions : undefined;
+    const native = isNativeGeo();
     // Without the permissions API there is nothing to ask; only the accounts on
     // lib/forMeGate.ts, asked on load, have a use for the answer "prompt" it
     // would give.
     const everyone = askOnLoad && askEveryone;
-    if (!access && !everyone && (!permissions || typeof permissions.query !== "function")) return;
+    if (!native && !access && !everyone && (!permissions || typeof permissions.query !== "function")) return;
     let cancelled = false;
     void (async () => {
-      let answer: "granted" | "prompt" | "denied" = "prompt";
-      try {
-        if (permissions && typeof permissions.query === "function") {
-          answer = (await permissions.query({ name: "geolocation" })).state;
-        }
-      } catch {
-        // No permissions API, or a browser that will not say — the tap still
-        // works exactly as before, so it reads as "would ask".
-      }
+      const answer = await geoPermission();
       if (cancelled) return;
       // Read from the store, as `request` does: the hydration pass still sees
       // `saved` as none, and an address set to avoid a prompt must not spend

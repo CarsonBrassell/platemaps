@@ -106,7 +106,7 @@ class LocateControl implements IControl {
     button.dataset.state = state;
     button.title = label;
     button.setAttribute("aria-label", label);
-    button.disabled = state === "denied" || state === "unsupported";
+    button.disabled = state === "unsupported";
   }
 }
 
@@ -115,7 +115,7 @@ const BUTTON_LABEL: Record<MyLocationState, string> = {
   idle: "Show my location",
   locating: "Finding you…",
   ready: "Centre on my location",
-  denied: "Location is blocked for this site",
+  denied: "Location is off — tap to turn it on (iOS: Settings → PlateMaps → Location)",
   failed: "Couldn't get a location — tap to retry",
   unsupported: "This browser has no location",
 };

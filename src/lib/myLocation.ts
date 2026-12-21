@@ -28,6 +28,7 @@
  * reflex-denial trap that doctrine exists to avoid.
  */
 
+import { currentPosition, ensureLocationPermission, watchPosition as watchGeo } from "@/lib/geoClient";
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 
 /** A position fix, with the radius the browser thinks it is good to. */
@@ -138,7 +139,7 @@ export function useMyLocation(): MyLocation {
      seconds later — or never, when the browser cannot get a fix at all. */
   const [fix, setFix] = useState<Fix | null>(readLastFix);
   const [stale, setStale] = useState(() => readLastFix() !== null);
-  const watchRef = useRef<number | null>(null);
+  const watchRef = useRef<(() => void) | null>(null);
 
   const supported = useSyncExternalStore(
     subscribeToNothing,
@@ -147,25 +148,25 @@ export function useMyLocation(): MyLocation {
   );
 
   const stop = useCallback(() => {
-    if (watchRef.current !== null && typeof navigator !== "undefined") {
-      navigator.geolocation.clearWatch(watchRef.current);
+    if (watchRef.current !== null) {
+      watchRef.current();
       watchRef.current = null;
     }
   }, []);
 
   const request = useCallback(() => {
-    if (typeof navigator === "undefined" || !navigator.geolocation) return;
+    if (typeof navigator === "undefined") return;
     // Already watching: the button's job from here is recentring, not asking
     // the browser a second time.
     if (watchRef.current !== null) return;
 
     setState("locating");
 
-    const accept = (position: GeolocationPosition) => {
+    const accept = (position: { lat: number; lng: number; accuracy: number }) => {
       const next: Fix = {
-        lat: position.coords.latitude,
-        lng: position.coords.longitude,
-        accuracy: position.coords.accuracy,
+        lat: position.lat,
+        lng: position.lng,
+        accuracy: position.accuracy,
       };
       setFix(next);
       setStale(false);
@@ -179,36 +180,44 @@ export function useMyLocation(): MyLocation {
        asking for it first means the map sits there doing nothing in exactly
        the case where a coarse answer was available immediately. Its failures
        are ignored on purpose: stage two is the one that reports. */
-    navigator.geolocation.getCurrentPosition(accept, () => {}, {
-      enableHighAccuracy: false,
-      timeout: 10_000,
-      maximumAge: 300_000,
-    });
+    currentPosition(
+      { enableHighAccuracy: false, timeout: 10_000, maximumAge: 300_000 },
+      accept,
+      () => {},
+    );
 
     /* Stage two: the precise reading, and the one that keeps arriving as you
        move. See this file's header for why a marker on a street wants this
        where Discover's radius filter does not. */
-    watchRef.current = navigator.geolocation.watchPosition(accept, (error) => {
-      /* A denial is final for this origin, so stop asking. Anything else is
-         worth another go — but the watch has to be torn down for that to be
-         possible, because `request()` above refuses to start a second one
-         while the first is live. Leaving it up made the retry the button
-         offers do nothing at all. */
-      stop();
-      setState((current) => {
-        if (error.code === error.PERMISSION_DENIED) return "denied";
-        // A stage-one fix may already have landed; a late watch timeout must
-        // not overwrite a position that is on screen and correct.
-        return current === "ready" ? current : "failed";
-      });
-    }, {
-      enableHighAccuracy: true,
-      timeout: 15_000,
-      maximumAge: 5_000,
-    });
+    watchRef.current = watchGeo(
+      { enableHighAccuracy: true, timeout: 15_000, maximumAge: 5_000 },
+      accept,
+      (kind) => {
+        /* A denial is final until Settings changes it, so stop asking. Anything
+           else is worth another go — but the watch has to be torn down for that
+           to be possible, because `request()` refuses to start a second one
+           while the first is live. */
+        stop();
+        setState((current) => {
+          if (kind === "denied") return "denied";
+          // A late watch timeout must not overwrite a fix that is on screen.
+          return current === "ready" ? current : "failed";
+        });
+      },
+    );
   }, [stop]);
 
   useEffect(() => stop, [stop]);
 
-  return { state: supported ? state : "unsupported", fix, stale, request };
+  /* The map needs location to be useful, so a press while it is off asks
+     again: the system prompt if iOS never got an answer, otherwise (blocked)
+     the state stays "denied" and the control says to turn it on in Settings. */
+  const askAgain = useCallback(() => {
+    void ensureLocationPermission().then((p) => {
+      if (p === "denied") setState("denied");
+      else request();
+    });
+  }, [request]);
+
+  return { state: supported ? state : "unsupported", fix, stale, request: askAgain };
 }
