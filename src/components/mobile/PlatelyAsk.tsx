@@ -44,12 +44,14 @@ type Fx = {
   flares: Flare[]; flareT0: number;                         // places that survive a check glow as it passes
   range: { from: number; to: number; t0: number; ms: number } | null; // the dashed distance circle
   scanLat: { from: number; to: number; t0: number; ms: number } | null;
-  pins: { lng: number; lat: number; n: number }[]; pinsT0: number;
+  pins: { lng: number; lat: number; n: number; t0?: number }[]; pinsT0: number;
+  dim: { t0: number; step: number; fadeAt: number } | null; // finale 1: the screen goes dark, a spotlight opens on each pick
+  shock: { t0: number; lng: number; lat: number } | null;   // finale 4: rings roll out from the picks
   focus: { lng: number; lat: number } | null;
   pts: { lng: number; lat: number }[]; // every place still in, for the ambient glow
   sweep: boolean;                       // radar sweep while Plately works
 };
-const newFx = (): Fx => ({ ghosts: [], ring: null, flares: [], flareT0: 0, range: null, scanLat: null, pins: [], pinsT0: 0, focus: null, pts: [], sweep: false });
+const newFx = (): Fx => ({ ghosts: [], ring: null, flares: [], flareT0: 0, range: null, scanLat: null, pins: [], pinsT0: 0, dim: null, shock: null, focus: null, pts: [], sweep: false });
 
 function FxCanvas({ fx, getMap }: { fx: RefObject<Fx>; getMap: () => MapLibreMap | null }) {
   const ref = useRef<HTMLCanvasElement>(null);
@@ -60,6 +62,7 @@ function FxCanvas({ fx, getMap }: { fx: RefObject<Fx>; getMap: () => MapLibreMap
     const fit = () => { const d = Math.min(3, Math.max(2, window.devicePixelRatio || 2)); const r = cv.getBoundingClientRect(); cv.width = Math.round(r.width * d); cv.height = Math.round(r.height * d); g.setTransform(d, 0, 0, d, 0, 0); };
     fit();
     const ro = new ResizeObserver(fit); ro.observe(cv);
+    let dimCv: HTMLCanvasElement | null = null;
     const frame = () => {
       if (!alive) return;
       raf = requestAnimationFrame(frame);
@@ -132,9 +135,35 @@ function FxCanvas({ fx, getMap }: { fx: RefObject<Fx>; getMap: () => MapLibreMap
         const p = pt(gh.lng, gh.lat); const zr = 3 + clamp01((map.getZoom() - 9) / 6) * 4;
         g.save(); g.fillStyle = `rgba(255,170,110,${0.9 * (1 - u)})`; g.beginPath(); g.arc(p.x, p.y, zr * (1 - u * 0.8), 0, 6.2832); g.fill(); g.restore();
       }
+      // Finale 1: the map goes dark and a spotlight opens on each pick in turn, then the dark lifts.
+      if (f.dim) {
+        const d = f.dim; const fade = clamp01((now - d.t0 - d.fadeAt) / 900);
+        if (fade < 1) {
+          const dpr = cv.width / Math.max(1, W);
+          if (!dimCv) dimCv = document.createElement("canvas");
+          if (dimCv.width !== cv.width || dimCv.height !== cv.height) { dimCv.width = cv.width; dimCv.height = cv.height; }
+          const o = dimCv.getContext("2d")!; o.setTransform(dpr, 0, 0, dpr, 0, 0); o.globalCompositeOperation = "source-over"; o.clearRect(0, 0, W, H);
+          o.fillStyle = "rgba(4,6,10,.9)"; o.fillRect(0, 0, W, H); o.globalCompositeOperation = "destination-out";
+          f.pins.forEach((pin, i) => {
+            const u = ease((now - d.t0 - i * d.step) / 600); if (u <= 0) return; const q = pt(pin.lng, pin.lat);
+            const r = 78 * u; const gr = o.createRadialGradient(q.x, q.y - 22, r * 0.55, q.x, q.y - 22, r); gr.addColorStop(0, "rgba(0,0,0,1)"); gr.addColorStop(1, "rgba(0,0,0,0)");
+            o.fillStyle = gr; o.beginPath(); o.arc(q.x, q.y - 22, r, 0, 6.2832); o.fill();
+          });
+          g.save(); g.globalAlpha = 1 - fade; g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(dimCv, 0, 0); g.restore();
+        }
+      }
+      // Finale 4: rings roll out from the middle of the picks as the pins slam down.
+      if (f.shock) {
+        const sp = pt(f.shock.lng, f.shock.lat);
+        for (let k = 0; k < 3; k++) {
+          const u = (now - f.shock.t0 - k * 190) / 1300; if (u <= 0 || u >= 1) continue;
+          g.save(); g.strokeStyle = `rgba(255,190,140,${0.8 * (1 - u)})`; g.lineWidth = 4 * (1 - u) + 1; g.shadowColor = "#ff9a5a"; g.shadowBlur = 14;
+          g.beginPath(); g.arc(sp.x, sp.y, ease(u) * Math.max(W, H) * 0.95, 0, 6.2832); g.stroke(); g.restore();
+        }
+      }
       // The final lines from the reader to each pick, drawn in as the pins land.
       f.pins.forEach((pin, i) => {
-        const t = (now - f.pinsT0 - i * 160) / 900; if (t <= 0) return;
+        const base = pin.t0 ?? f.pinsT0 + i * 160; const t = (now - base) / 900; if (t <= 0) return;
         const p = pt(pin.lng, pin.lat); const u = ease(t);
         const mx = (c0.x + p.x) / 2, my = (c0.y + p.y) / 2 - Math.hypot(p.x - c0.x, p.y - c0.y) * 0.18;
         g.save(); g.strokeStyle = "rgba(255,176,122,.55)"; g.lineWidth = 1.4; g.setLineDash([5, 5]); g.lineDashOffset = -now / 80;
@@ -143,7 +172,7 @@ function FxCanvas({ fx, getMap }: { fx: RefObject<Fx>; getMap: () => MapLibreMap
         g.stroke(); g.restore();
       });
       f.pins.forEach((pin, i) => {
-        const t = (now - f.pinsT0 - 500 - i * 160) / 520; if (t <= 0) return;
+        const base = pin.t0 ?? f.pinsT0 + i * 160; const t = (now - base - 500) / 520; if (t <= 0) return;
         const u = ease(t); const p = pt(pin.lng, pin.lat);
         const on = f.focus && Math.abs(f.focus.lng - pin.lng) < 1e-9 && Math.abs(f.focus.lat - pin.lat) < 1e-9;
         const drop = (1 - u) * 34; const bounce = t < 1 ? 1 + Math.sin(t * 3.14159) * 0.28 : 1; const r = 12.5 * bounce;
@@ -155,7 +184,7 @@ function FxCanvas({ fx, getMap }: { fx: RefObject<Fx>; getMap: () => MapLibreMap
         g.lineWidth = 2; g.strokeStyle = "#fff"; g.stroke();
         g.fillStyle = on ? "#0b3300" : "#fff"; g.font = "600 13px 'Spline Sans Mono', monospace"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(String(pin.n), p.x, y + 1);
         g.restore();
-        const lt = (now - f.pinsT0 - 500 - i * 160 - 420) / 650; // a ring spreads from the spot where each pin lands
+        const lt = (now - base - 500 - 420) / 650; // a ring spreads from the spot where each pin lands
         if (lt > 0 && lt < 1) { g.save(); g.strokeStyle = `rgba(255,214,184,${0.85 * (1 - lt)})`; g.lineWidth = 2; g.beginPath(); g.ellipse(p.x, p.y, 6 + ease(lt) * 40, (6 + ease(lt) * 40) * 0.45, 0, 0, 6.2832); g.stroke(); g.restore(); }
       });
       // The green dot, the same one the quiz uses for the row you are on.
@@ -190,7 +219,7 @@ const toMap = (p: SamplePlace): MapRestaurant => ({ id: p.id, name: p.name, lat:
 
 type Winner = { p: SamplePlace; dish: string; price: number | null; via?: "name" | "cuisine" | "menu" | null; word: string | null; terms: string[]; tag?: string };
 
-export function PlatelyAsk() {
+export function PlatelyAsk({ finale = 0, demo = false }: { finale?: number; demo?: boolean }) {
   const all = useMemo(() => samplePlaces(), []);
   const [alive, setAlive] = useState<SamplePlace[]>(all);
   const aliveRef = useRef<SamplePlace[]>(all);
@@ -209,7 +238,7 @@ export function PlatelyAsk() {
   const [menuOf, setMenuOf] = useState<Winner | null>(null);
   const [sel, setSel] = useState<Winner | null>(null);
   const [reaching, setReaching] = useState(false);
-  const [spinning, setSpinning] = useState(false);
+  const [anim, setAnim] = useState<string | null>(null);
   const selRef = useRef<Winner | null>(null);
   const popRef = useRef<HTMLButtonElement>(null);
   const bearIdx = useRef(0);
@@ -357,30 +386,102 @@ export function PlatelyAsk() {
       frameLeft(1100); await sleep(500);
     }
     const final = balancedPick(aliveRef.current, alts, TARGET);
-    const rows: Winner[] = final.map((p) => {
-      const f = fitAny(p, alts); const a = alts[f.alt >= 0 ? f.alt : 0]; const d = a.dish || a.terms.length ? f.best : p.menu[0];
-      return { p, dish: d?.name ?? p.menu[0].name, price: d?.price ?? null, via: f.via, word: a.dish, terms: a.terms, tag: multi ? altLabel(a) : undefined };
-    });
+    const rows = makeRows(final, alts, multi);
     const note = (missing.length ? `Nothing for ${missing.join(" or ")}, so these are all ${alts.map(altLabel).filter((l) => !missing.includes(l)).join(" or ")}. ` : "") + (final.length === TARGET ? "Found your 5. Every one is exactly that!" : `That's every exact match: ${final.length}.`);
-    // The big finish: Plately spins on the spot while the card springs up, the camera swoops to the picks,
-    // and the pins drop one by one with a ring where each lands.
+    await reveal(final, rows, note, id);
+  };
+
+  const makeRows = (final: SamplePlace[], alts: ReturnType<typeof parseCravings>, multi: boolean): Winner[] => final.map((p) => {
+    const f = fitAny(p, alts); const a = alts[f.alt >= 0 ? f.alt : 0]; const d = a.dish || a.terms.length ? f.best : p.menu[0];
+    return { p, dish: d?.name ?? p.menu[0].name, price: d?.price ?? null, via: f.via, word: a.dish, terms: a.terms, tag: multi ? altLabel(a) : undefined };
+  });
+
+  /** The big finish. Which one plays is `finale`: 0 is the original spin, 1 to 5 are the new grand reveals. */
+  const reveal = async (final: SamplePlace[], rows: Winner[], note: string, id: number) => {
     fx.current.sweep = false; fx.current.range = null;
     setWinners(rows); setPhase("done");
     say("cheer", note, `${final.length} exact matches`);
-    setSpinning(true); setTimeout(() => setSpinning(false), 1700);
     await sleep(120);
     const m = ctl.current?.map();
+    const f = fx.current; const live = () => id === runId.current;
+    const dot = (p: SamplePlace, i: number, t0?: number) => ({ lng: p.lng, lat: p.lat, n: i + 1, t0 });
+    let camAll: (ms: number) => void = () => {};
+    let b: [[number, number], [number, number]] | null = null;
     if (m && final.length) {
       const pad = { top: 110, bottom: cardPad(true), left: 55, right: 55 };
-      const b: [[number, number], [number, number]] = [[Math.min(...final.map((p) => p.lng), CENTER.lng), Math.min(...final.map((p) => p.lat), CENTER.lat)], [Math.max(...final.map((p) => p.lng), CENTER.lng), Math.max(...final.map((p) => p.lat), CENTER.lat)]];
-      finalBounds.current = b; m.resize(); reachFor(0);
-      const cam = m.cameraForBounds(b, { padding: pad, maxZoom: 14, bearing: 0 });
-      if (cam?.center) m.flyTo({ center: cam.center as [number, number], zoom: cam.zoom, bearing: 0, duration: 2200, curve: 1.6, essential: true, easing: easeIO });
+      b = [[Math.min(...final.map((p) => p.lng), CENTER.lng), Math.min(...final.map((p) => p.lat), CENTER.lat)], [Math.max(...final.map((p) => p.lng), CENTER.lng), Math.max(...final.map((p) => p.lat), CENTER.lat)]];
+      finalBounds.current = b; m.resize();
+      camAll = (ms: number) => { const cam = m.cameraForBounds(b!, { padding: pad, maxZoom: 14, bearing: 0 }); reachFor(ms); if (cam?.center) m.flyTo({ center: cam.center as [number, number], zoom: cam.zoom, bearing: 0, duration: ms, curve: 1.6, essential: true, easing: easeIO }); };
     }
-    await sleep(1500); if (id !== runId.current) return;
-    fx.current.pins = final.map((p, i) => ({ lng: p.lng, lat: p.lat, n: i + 1 })); fx.current.pinsT0 = nowMs();
-    await sleep(2600); setMood("found");
+    const hop = (p: SamplePlace, ms: number, zoom: number) => { if (!m) return; reachFor(ms); m.flyTo({ center: [p.lng, p.lat], zoom, bearing: 0, duration: ms, curve: 1.4, essential: true, easing: easeIO, padding: { top: 90, bottom: cardPad(true), left: 40, right: 40 } }); };
+
+    if (finale === 1) {
+      // Lights out. The map goes dark and a spotlight opens on each pick in turn, then the dark lifts.
+      camAll(1600); await sleep(1500); if (!live()) return;
+      const t = nowMs(); f.dim = { t0: t, step: 750, fadeAt: final.length * 750 + 500 };
+      f.pins = final.map((p, i) => dot(p, i, t + i * 750 - 200));
+      await sleep(final.length * 750 + 1800);
+    } else if (finale === 2) {
+      // Fly-in. The camera starts far out and tilted, then dives onto the picks while Plately drops in from above.
+      if (m && b) {
+        const cam = m.cameraForBounds(b, { padding: { top: 110, bottom: cardPad(true), left: 55, right: 55 }, maxZoom: 14, bearing: 0 });
+        if (cam?.center) { m.jumpTo({ center: cam.center as [number, number], zoom: Math.max(4, (cam.zoom ?? 12) - 3.2), bearing: -55 }); reachFor(3800); m.flyTo({ center: cam.center as [number, number], zoom: cam.zoom, bearing: 0, duration: 3800, curve: 1.9, essential: true, easing: easeIO }); }
+      }
+      setAnim("plDrop 1.1s cubic-bezier(.3,.9,.4,1) .5s both");
+      await sleep(3300); if (!live()) return;
+      f.pins = final.map((p, i) => dot(p, i)); f.pinsT0 = nowMs();
+      await sleep(2000);
+    } else if (finale === 3) {
+      // Countdown. Plately takes you to #5, then #4, down to #1, and pulls back to show all five.
+      f.pins = [];
+      for (let k = final.length - 1; k >= 0; k--) {
+        setLine(`Number ${k + 1}: ${rows[k].p.name}`); hop(final[k], 1000, 14.6); await sleep(1150); if (!live()) return;
+        f.pins = [...f.pins, dot(final[k], k, nowMs() - 250)]; await sleep(k === 0 ? 1300 : 900);
+      }
+      setLine(note); camAll(2200); await sleep(2300);
+    } else if (finale === 4) {
+      // Shockwave. All five slam down at once, rings roll out across the map, and the camera shudders.
+      camAll(1300); await sleep(1300); if (!live()) return;
+      const t = nowMs(); const mid = { lng: final.reduce((a, p) => a + p.lng, 0) / final.length, lat: final.reduce((a, p) => a + p.lat, 0) / final.length };
+      f.pins = final.map((p, i) => dot(p, i, t - 330)); f.shock = { t0: t + 130, ...mid };
+      setAnim("plSlam .9s cubic-bezier(.3,.8,.4,1) both");
+      if (m) { for (let k = 0; k < 14; k++) { await sleep(34); if (!live()) return; const amp = 11 * (1 - k / 14) * (k % 2 ? 1 : -1); m.panBy([amp, amp * 0.45], { animate: false }); } }
+      await sleep(1500); f.shock = null;
+    } else if (finale === 5) {
+      // The hero shot. Dive onto #1 alone, hold on it, then pull back and let the other four land around it.
+      f.pins = []; hop(final[0], 2300, 16); await sleep(2500); if (!live()) return;
+      f.pins = [dot(final[0], 0, nowMs() - 250)]; f.focus = { lng: final[0].lng, lat: final[0].lat }; setLine(`Number 1: ${rows[0].p.name}`);
+      await sleep(1900); if (!live()) return;
+      f.focus = null; setLine(note); camAll(2300); await sleep(1800); if (!live()) return;
+      const t = nowMs(); f.pins = [f.pins[0], ...final.slice(1).map((p, i) => dot(p, i + 1, t + i * 260 - 250))];
+      await sleep(2200);
+    } else {
+      // 0: the original. Plately spins on the spot, the camera swoops, the pins drop one by one.
+      setAnim("plSpin2 1.5s cubic-bezier(.3,.7,.3,1) both"); setTimeout(() => setAnim(null), 1700);
+      camAll(2200);
+      await sleep(1500); if (!live()) return;
+      f.pins = final.map((p, i) => dot(p, i)); f.pinsT0 = nowMs();
+      await sleep(2600);
+    }
+    if (!live()) return;
+    setMood("found");
   };
+
+  // Demo for the finale samples: skip the questions and go straight to the reveal with five tacos picks.
+  useEffect(() => {
+    if (!demo) return;
+    let off = false;
+    (async () => {
+      for (let i = 0; i < 80 && !ctl.current?.map(); i++) await sleep(150);
+      await sleep(1800); if (off) return;
+      const alts = parseCravings("tacos"); const final = balancedPick(all, alts, TARGET);
+      setAliveBoth(final);
+      const id = ++runId.current;
+      await reveal(final, makeRows(final, alts, false), "Found your 5. Every one is exactly that!", id);
+    })();
+    return () => { off = true; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [demo]);
 
   // While nobody is typing or tapping, the map keeps drifting: a slow sway and breath.
   useEffect(() => {
@@ -422,7 +523,7 @@ export function PlatelyAsk() {
 
   return (
     <CtlCtx.Provider value={ctxValue}>
-      <style>{`@keyframes plIn{from{opacity:0;transform:translateY(10px) scale(.97)}}@keyframes plUp{from{transform:translateY(100%)}}@keyframes plSpin2{0%{transform:perspective(800px) rotateY(0) translateY(0) scale(1)}30%{transform:perspective(800px) rotateY(360deg) translateY(-54px) scale(1.14)}64%{transform:perspective(800px) rotateY(720deg) translateY(0) scale(1.06)}80%{transform:perspective(800px) rotateY(720deg) translateY(-12px) scale(1.02)}100%{transform:perspective(800px) rotateY(720deg) translateY(0) scale(1)}}@keyframes plPop{from{opacity:0;transform:translateY(26px) scale(.9)}}@keyframes plPulse{0%,100%{opacity:1}50%{opacity:.35}}`}</style>
+      <style>{`@keyframes plIn{from{opacity:0;transform:translateY(10px) scale(.97)}}@keyframes plUp{from{transform:translateY(100%)}}@keyframes plSpin2{0%{transform:perspective(800px) rotateY(0) translateY(0) scale(1)}30%{transform:perspective(800px) rotateY(360deg) translateY(-54px) scale(1.14)}64%{transform:perspective(800px) rotateY(720deg) translateY(0) scale(1.06)}80%{transform:perspective(800px) rotateY(720deg) translateY(-12px) scale(1.02)}100%{transform:perspective(800px) rotateY(720deg) translateY(0) scale(1)}}@keyframes plDrop{0%{transform:translateY(-300px) scale(.9)}55%{transform:translateY(0) scale(1.08,.9)}75%{transform:translateY(-14px) scale(.97,1.04)}100%{transform:translateY(0) scale(1)}}@keyframes plSlam{0%{transform:translateY(0) scale(1)}25%{transform:translateY(-60px) scale(1.18)}45%{transform:translateY(0) scale(1.14,.86)}65%{transform:translateY(-10px) scale(.98,1.03)}100%{transform:translateY(0) scale(1)}}@keyframes plPop{from{opacity:0;transform:translateY(26px) scale(.9)}}@keyframes plPulse{0%,100%{opacity:1}50%{opacity:.35}}`}</style>
       <div className="fixed inset-0 z-[70] flex flex-col" style={{ background: "#F7F4EC" }}>
         {/* The real map, full-bleed behind everything */}
         <div className="absolute inset-0 overflow-hidden bg-[#191c22]">
@@ -456,7 +557,7 @@ export function PlatelyAsk() {
 
         {/* Floating card, Plately perched on its edge */}
         <div className="absolute inset-x-2.5 bottom-3 flex flex-col rounded-[28px] bg-white shadow-[0_10px_40px_rgba(0,0,0,.35)]" data-plcard={phase === "done" ? "done" : phase === "asking" ? "ask" : phase === "working" ? "work" : "idle"} style={{ height: phase === "done" ? "52%" : phase === "asking" ? 196 : phase === "working" ? 176 : 244, transition: phase === "done" ? "height 1s cubic-bezier(.34,1.35,.5,1)" : "height .8s cubic-bezier(.3,.8,.3,1)" }}>
-          <PlatelyChar halo style={spinning ? { animation: "plSpin2 1.5s cubic-bezier(.3,.7,.3,1) both" } : undefined} mood={reaching && phase === "working" ? "reach" : mood} className={`pointer-events-none absolute right-5 ${phase === "done" ? "-top-[112px] h-[126px] w-[112px]" : "-top-[128px] h-[144px] w-[128px]"}`} />
+          <PlatelyChar halo style={anim ? { animation: anim } : undefined} mood={reaching && phase === "working" ? "reach" : mood} className={`pointer-events-none absolute right-5 ${phase === "done" ? "-top-[112px] h-[126px] w-[112px]" : "-top-[128px] h-[144px] w-[128px]"}`} />
           {phase !== "done" ? (
             <div className="flex min-h-0 flex-1 flex-col px-3.5 pb-3.5 pt-3.5">
               <div key={line} className="w-fit max-w-[92%] rounded-2xl rounded-bl-sm bg-[#F7F4EC] px-4 py-3 font-display text-base font-semibold leading-tight text-zinc-900" style={{ animation: "plIn .4s both" }}>{line}</div>

@@ -3,8 +3,8 @@ import { PlatelyChar, type Mood } from "@/components/mobile/PlatelyChar";
 
 /** SAMPLE page for reviewing "Ask Plately" on the real map, with invented restaurants. Not linked from anywhere.
     `?gallery=1` shows every pose of the character on its own. */
-export default async function PlatelySample({ searchParams }: { searchParams: Promise<{ gallery?: string }> }) {
-  const { gallery } = await searchParams;
+export default async function PlatelySample({ searchParams }: { searchParams: Promise<{ gallery?: string; finale?: string; demo?: string }> }) {
+  const { gallery, finale, demo } = await searchParams;
   if (gallery) {
     const moods: Mood[] = ["hello", "think", "idea", "circle", "reach", "drive", "ask", "cheer", "found", "snap", "search", "run"];
     return (
@@ -15,5 +15,5 @@ export default async function PlatelySample({ searchParams }: { searchParams: Pr
       </div>
     );
   }
-  return <PlatelyAsk />;
+  return <PlatelyAsk finale={Math.min(5, Math.max(0, Number(finale) || 0))} demo={!!demo} />;
 }
