@@ -410,7 +410,7 @@ export function PlatelyAsk({ finale = 0, demo = false, autoQ }: { finale?: numbe
     }
     const final = balancedPick(aliveRef.current, alts, TARGET);
     const rows = makeRows(final, alts, multi);
-    const note = (missing.length ? `Nothing for ${missing.join(" or ")}, so these are all ${alts.map(altLabel).filter((l) => !missing.includes(l)).join(" or ")}. ` : "") + (final.length === TARGET ? sayLine("done5", { n: TARGET }) : sayLine("doneN", { n: final.length }));
+    const note = (missing.length ? `Nothing for ${missing.join(" or ")}, so these are all ${alts.map(altLabel).filter((l) => !missing.includes(l)).join(" or ")}. ` : "") + (final.length === TARGET ? sayLine("done5", { n: TARGET }) : (final.length === 1 ? sayLine("done1") : sayLine("doneN", { n: final.length })));
     await reveal(final, rows, note, id);
   };
 
@@ -594,7 +594,7 @@ export function PlatelyAsk({ finale = 0, demo = false, autoQ }: { finale?: numbe
 
         {/* Floating card, Plately perched on its edge */}
         <div className="absolute inset-x-2.5 bottom-3 flex flex-col rounded-[28px] bg-white shadow-[0_10px_40px_rgba(0,0,0,.35)]" data-plcard={phase === "done" ? "done" : phase === "asking" ? "ask" : phase === "working" ? "work" : "idle"} style={{ height: phase === "done" ? "52%" : phase === "asking" ? 196 : phase === "working" ? 176 : 244, transition: phase === "done" ? "height 1s cubic-bezier(.34,1.35,.5,1)" : "height .8s cubic-bezier(.3,.8,.3,1)" }}>
-          <PlatelyChar halo food={food} style={anim ? { animation: anim } : undefined} mood={reaching && phase === "working" ? "reach" : mood} className={`pointer-events-none absolute right-5 ${phase === "done" ? "-top-[112px] h-[126px] w-[112px]" : "-top-[128px] h-[144px] w-[128px]"}`} />
+          <PlatelyChar halo food={food} style={anim ? { animation: anim } : undefined} mood={reaching && phase === "working" && mood !== "paper" ? "reach" : mood} className={`pointer-events-none absolute right-5 ${phase === "done" ? "-top-[112px] h-[126px] w-[112px]" : "-top-[128px] h-[144px] w-[128px]"}`} />
           {phase !== "done" ? (
             <div className="flex min-h-0 flex-1 flex-col px-3.5 pb-3.5 pt-3.5">
               <div key={line} className="w-fit max-w-[92%] rounded-2xl rounded-bl-sm bg-[#F7F4EC] px-4 py-3 font-display text-base font-semibold leading-tight text-zinc-900" style={{ animation: "plIn .4s both" }}>{line}</div>

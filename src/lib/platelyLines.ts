@@ -26,6 +26,7 @@ const POOLS = {
   askPriceDish: ["What do you want to spend on {x}?", "What's your budget for {x}?", "How much for {x} today?", "Price range for {x}?", "How much should {x} cost you?"],
   askCuisine: ["What kind of food are you feeling?", "What cuisine sounds good?", "Which kind of food are you in the mood for?", "What flavors are you after?"],
   ack: ["Got it!", "Perfect!", "Love it!", "Nice pick!", "On it!"],
+  done1: ["That's the only exact match, and here it is!", "Just one is exactly right, and here it is!", "Only one place fits exactly. Here it is!", "I found one, and it's a real match!"],
   none: ["I couldn't find that exactly. Try a dish (pasta, pho, tacos, ribs, ramen) or a cuisine, and I'll check names, cuisines and menus.", "Hmm, nothing exact. Try a dish like tacos, ramen or pasta, or a cuisine!", "No exact match for that. Name a dish or a cuisine and I'll check every menu."],
 } as const;
 export type LineKey = keyof typeof POOLS;
