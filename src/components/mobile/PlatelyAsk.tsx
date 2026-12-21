@@ -8,6 +8,7 @@
  * invented (lib/platelySample.ts); the matching rules are the ones the real version must keep.
  */
 import dynamic from "next/dynamic";
+import { ensureLocationPermission, geoPermission } from "@/lib/geoClient";
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type RefObject } from "react";
 import type { Map as MapLibreMap } from "maplibre-gl";
 import type { MapRestaurant } from "@/components/RestaurantMap";
@@ -523,7 +524,11 @@ export function PlatelyAsk({ finale = 0, demo = false }: { finale?: number; demo
     return () => { clearTimeout(t0); clearInterval(iv); };
   }, [phase]);
 
-  const send = () => { const v = text.replace(/\s+/g, " ").trim(); if (v.length < 2 || !/[a-z0-9\u00c0-\u024f]/i.test(v) || phase !== "idle") return; if (left === 0) { say("hello", "That's your 10 prompts for today. Come back tomorrow and I'll find you more!", "Daily limit reached"); return; } setText(""); void run(v); };
+  const send = () => { const v = text.replace(/\s+/g, " ").trim(); if (v.length < 2 || !/[a-z0-9\u00c0-\u024f]/i.test(v) || phase !== "idle") return; if (left === 0) { say("hello", "That's your 10 prompts for today. Come back tomorrow and I'll find you more!", "Daily limit reached"); return; } void (async () => {
+    // Plately needs to know where you are: ask again if location is off (the system prompt if iOS never got an answer), and say where to turn it on if iOS already blocked it.
+    if ((await geoPermission()) !== "granted" && (await ensureLocationPermission()) === "denied") { say("hello", "I need your location to find places near you. Turn it on in Settings → PlateMaps → Location, then ask me again!", "Location is off"); return; }
+    setText(""); void run(v);
+  })(); };
   const reset = () => { runId.current++; location.reload(); };
 
   /** Hover, focus or a touch on a result turns its dot green on the map and eases the camera to it, like the quiz. */
