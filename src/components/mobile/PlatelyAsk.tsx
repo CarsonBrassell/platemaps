@@ -513,10 +513,15 @@ export function PlatelyAsk({ finale = 0, demo = false }: { finale?: number; demo
       await sleep(3300); if (!live()) return;
       const t = nowMs(); f.dim = { t0: t, step: STEP, fadeAt: final.length * STEP + 700, in0: t0 };
       f.pins = final.map((p, i) => dot(p, i, t + i * STEP - 200));
+      dir.breathe(true); // the sway rides on top of every lean
       for (let i = 0; i < final.length; i++) {
-        if (home) dir.go({ lng: home.lng + (final[i].lng - home.lng) * 0.35, lat: home.lat + (final[i].lat - home.lat) * 0.35, z: home.z + 0.8, b: (i % 2 ? 1 : -1) * 10 }, 2.2);
-        await sleep(STEP); if (!live()) return;
+        const sg = i % 2 ? 1 : -1;
+        if (home) dir.go({ lng: home.lng + (final[i].lng - home.lng) * 0.5, lat: home.lat + (final[i].lat - home.lat) * 0.5, z: home.z + 1.1, b: sg * 14 }, 2.0);
+        await sleep(STEP * 0.55); if (!live()) return;
+        dir.nudge({ b: -sg * 8, z: 0.25 }, 1.4); // mid-lean the camera keeps turning and creeps in
+        await sleep(STEP * 0.45); if (!live()) return;
       }
+      dir.breathe(false);
       if (home) { dir.go({ ...home, z: home.z - 0.35, b: -5 }, 1.6); await sleep(1100); if (!live()) return; dir.go(home, 1.4); }
       await sleep(1900); dir.stop();
     } else if (finale === 3) {
