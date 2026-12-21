@@ -202,13 +202,13 @@ function FxCanvas({ fx, getMap }: { fx: RefObject<Fx>; getMap: () => MapLibreMap
 }
 
 /** Asks the server to read the craving with Haiku. Null on any failure, so the caller falls back to the local parser. */
-async function aiParse(text: string): Promise<{ alts: Parsed[]; reply: string } | null> {
+async function aiParse(text: string): Promise<{ alts: Parsed[]; reply: string; remaining: number | null } | { limited: true } | null> {
   try {
     const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), 6000);
     const r = await fetch("/api/plately/parse", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text }), signal: ctl.signal });
-    clearTimeout(t); if (!r.ok) return null;
-    const j = await r.json() as { alts?: Parsed[]; reply?: string };
-    return Array.isArray(j.alts) ? { alts: j.alts, reply: j.reply ?? "" } : null;
+    clearTimeout(t); if (r.status === 429) return { limited: true }; if (!r.ok) return null;
+    const j = await r.json() as { alts?: Parsed[]; reply?: string; remaining?: number };
+    return Array.isArray(j.alts) ? { alts: j.alts, reply: j.reply ?? "", remaining: typeof j.remaining === "number" ? j.remaining : null } : null;
   } catch { return null; }
 }
 
@@ -250,6 +250,8 @@ export function PlatelyAsk({ finale = 0, demo = false }: { finale?: number; demo
   const [sel, setSel] = useState<Winner | null>(null);
   const [reaching, setReaching] = useState(false);
   const [anim, setAnim] = useState<string | null>(null);
+  const [left, setLeft] = useState<number | null>(null); // prompts left today; null when it is not counted (signed out, no key)
+  useEffect(() => { fetch("/api/plately/parse").then((r) => (r.ok ? r.json() : null)).then((j: { remaining?: number } | null) => { if (j && typeof j.remaining === "number") setLeft(j.remaining); }).catch(() => {}); }, []);
   const selRef = useRef<Winner | null>(null);
   const popRef = useRef<HTMLButtonElement>(null);
   const bearIdx = useRef(0);
@@ -303,7 +305,9 @@ export function PlatelyAsk({ finale = 0, demo = false }: { finale?: number; demo
     const id = ++runId.current;
     setPhase("working"); say("think", "Hmm, let me think about that…", "Reading your craving");
     // Haiku reads the sentence when it is available (signed in, key set, under the daily cap); otherwise the built-in parser does.
-    const ai = await aiParse(query); if (id !== runId.current) return;
+    const res = await aiParse(query); if (id !== runId.current) return;
+    if (res && "limited" in res) { setLeft(0); say("hello", "That's your 10 prompts for today. Come back tomorrow and I'll find you more!", "Daily limit reached"); setPhase("idle"); return; }
+    const ai = res; if (ai && ai.remaining !== null) setLeft(ai.remaining);
     const alts = ai && ai.alts.length ? ai.alts : parseCravings(query); const multi = alts.length > 1; const parsed: Parsed = alts[0];
     let missing: string[] = [];
     const merged: Parsed = multi ? { ...parsed, cuisine: null, cuisineLabel: null, dish: null, dishLabel: null, terms: alts.map(altLabel), band: null } : parsed;
@@ -519,7 +523,7 @@ export function PlatelyAsk({ finale = 0, demo = false }: { finale?: number; demo
     return () => { clearTimeout(t0); clearInterval(iv); };
   }, [phase]);
 
-  const send = () => { const v = text.replace(/\s+/g, " ").trim(); if (v.length < 2 || !/[a-z0-9\u00c0-\u024f]/i.test(v) || phase !== "idle") return; setText(""); void run(v); };
+  const send = () => { const v = text.replace(/\s+/g, " ").trim(); if (v.length < 2 || !/[a-z0-9\u00c0-\u024f]/i.test(v) || phase !== "idle") return; if (left === 0) { say("hello", "That's your 10 prompts for today. Come back tomorrow and I'll find you more!", "Daily limit reached"); return; } setText(""); void run(v); };
   const reset = () => { runId.current++; location.reload(); };
 
   /** Hover, focus or a touch on a result turns its dot green on the map and eases the camera to it, like the quiz. */
@@ -610,6 +614,7 @@ export function PlatelyAsk({ finale = 0, demo = false }: { finale?: number; demo
                     placeholder={phase === "idle" ? "Type what you're craving…" : asked ? `${asked} · on it…` : "Plately is on it…"} className="min-w-0 flex-1 bg-transparent text-base text-zinc-900 outline-none placeholder:text-zinc-500" autoComplete="off" />
                   <button type="button" onClick={send} className="min-h-11 rounded-full px-5 text-sm font-semibold text-white" style={{ background: "#E8591A", opacity: phase === "idle" && text.trim() ? 1 : 0.45 }}>Send</button>
                 </div>
+                {left !== null && phase === "idle" && <div className="mono-label mt-1.5 text-center text-[10px] text-zinc-500">{left === 0 ? "No prompts left today" : `${left} of 10 prompts left today`}</div>}
               </div>
             </div>
           ) : (
