@@ -71,7 +71,12 @@ export function NearbyFeedGate({ nearby }: { nearby: Nearby }) {
         <Shell
           icon={<PinIcon className="h-6 w-6" />}
           title="Location is blocked"
-          body={`PlateMaps can't see where you are. Allow location for this site in your browser or phone settings to see plates within ${NEARBY_RADIUS_MI} mi.`}
+          body={`PlateMaps can't see where you are. Tap below to turn it on, or on iPhone open Settings → PlateMaps → Location → While Using. Then you'll see plates within ${NEARBY_RADIUS_MI} mi.`}
+          action={
+            <button type="button" onClick={() => nearby.request()} className={primaryButton}>
+              Turn on location
+            </button>
+          }
         />
       );
     case "failed":
