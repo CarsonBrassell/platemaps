@@ -1,0 +1,691 @@
+"use client";
+
+/**
+ * "Ask Plately" SAMPLE: the popup that opens from a circle on Discover. The map above is the app's own
+ * RestaurantMap (same night style, same embers). Everything animated is a canvas laid ABOVE it that only reads the
+ * map's camera: places cooling out, the range circle, the scan, the final lines and pins. Nothing is added to the
+ * map's style, because the map only re-feeds its own pins while its style reports "loaded". The places are
+ * invented (lib/platelySample.ts); the matching rules are the ones the real version must keep.
+ */
+import dynamic from "next/dynamic";
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type RefObject } from "react";
+import type { Map as MapLibreMap } from "maplibre-gl";
+import type { MapRestaurant } from "@/components/RestaurantMap";
+import { PlatelyChar, type Mood } from "@/components/mobile/PlatelyChar";
+import { CENTER, DISTANCE_STOPS, MAX_QUESTIONS, PRICE_BANDS, TARGET, altLabel, balancedPick, cravingPrice, dishMatches, fitAny, parseCravings, pickQuestion, samplePlaces, type Parsed, type Question, type SamplePlace } from "@/lib/platelySample";
+
+const RestaurantMap = dynamic(() => import("@/components/RestaurantMap").then((m) => m.RestaurantMap), {
+  ssr: false,
+  loading: () => <div className="skeleton-dark h-full w-full" />,
+});
+
+type Ctl = { map: () => MapLibreMap | null };
+const CtlCtx = createContext<{ set: (c: Ctl) => void }>({ set: () => {} });
+/** Only hands the live map to the parent. */
+function Grab({ mapRef }: { mapRef: RefObject<MapLibreMap | null> }) {
+  const { set } = useContext(CtlCtx);
+  useEffect(() => { set({ map: () => mapRef.current }); }, [mapRef, set]);
+  return null;
+}
+
+const nowMs = () => performance.now();
+const clamp01 = (u: number) => Math.min(1, Math.max(0, u));
+const ease = (u: number) => 1 - Math.pow(1 - clamp01(u), 3);
+const easeIO = (u: number) => { u = clamp01(u); return u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2; };
+const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+const MI_LNG = 1 / (69 * Math.cos((CENTER.lat * Math.PI) / 180));
+
+/* ---- The animation layer ---- */
+type Ghost = { lng: number; lat: number; t0: number };
+type Flare = { lng: number; lat: number; at: number };
+type Fx = {
+  ghosts: Ghost[];
+  ring: { t0: number; ms: number; maxMi: number } | null; // expanding pulse from the reader
+  flares: Flare[]; flareT0: number;                         // places that survive a check glow as it passes
+  range: { from: number; to: number; t0: number; ms: number } | null; // the dashed distance circle
+  scanLat: { from: number; to: number; t0: number; ms: number } | null;
+  pins: { lng: number; lat: number; n: number; t0?: number }[]; pinsT0: number;
+  dim: { t0: number; step: number; fadeAt: number; in0?: number } | null; // finale 1: the screen goes dark, a spotlight opens on each pick
+  shock: { t0: number; lng: number; lat: number } | null;   // finale 4: rings roll out from the picks
+  focus: { lng: number; lat: number } | null;
+  pts: { lng: number; lat: number }[]; // every place still in, for the ambient glow
+  sweep: boolean;                       // radar sweep while Plately works
+};
+const newFx = (): Fx => ({ ghosts: [], ring: null, flares: [], flareT0: 0, range: null, scanLat: null, pins: [], pinsT0: 0, dim: null, shock: null, focus: null, pts: [], sweep: false });
+
+function FxCanvas({ fx, getMap }: { fx: RefObject<Fx>; getMap: () => MapLibreMap | null }) {
+  const ref = useRef<HTMLCanvasElement>(null);
+  useEffect(() => {
+    const cv = ref.current!;
+    const g = cv.getContext("2d")!;
+    let raf = 0, alive = true;
+    const fit = () => { const d = Math.min(3, Math.max(2, window.devicePixelRatio || 2)); const r = cv.getBoundingClientRect(); cv.width = Math.round(r.width * d); cv.height = Math.round(r.height * d); g.setTransform(d, 0, 0, d, 0, 0); };
+    fit();
+    const ro = new ResizeObserver(fit); ro.observe(cv);
+    let dimCv: HTMLCanvasElement | null = null;
+    const frame = () => {
+      if (!alive) return;
+      raf = requestAnimationFrame(frame);
+      const map = getMap(); const f = fx.current;
+      const W = cv.clientWidth, H = cv.clientHeight;
+      g.clearRect(0, 0, W, H);
+      if (!map || !f) return;
+      const now = nowMs();
+      const pt = (lng: number, lat: number) => map.project([lng, lat]);
+      const c0 = pt(CENTER.lng, CENTER.lat);
+      const milesPx = (mi: number) => { const q = pt(CENTER.lng + mi * MI_LNG, CENTER.lat); return Math.hypot(q.x - c0.x, q.y - c0.y); };
+
+      // The reader, softly breathing.
+      const br = (now / 1400) % 1;
+      g.save(); g.globalAlpha = 0.5 * (1 - br); g.strokeStyle = "#fff"; g.lineWidth = 1.5; g.beginPath(); g.arc(c0.x, c0.y, 7 + br * 16, 0, 6.2832); g.stroke(); g.restore();
+      g.fillStyle = "#fff"; g.shadowColor = "#fff"; g.shadowBlur = 10; g.beginPath(); g.arc(c0.x, c0.y, 4.5, 0, 6.2832); g.fill(); g.shadowBlur = 0;
+
+      // Slow radar sweep around the reader while Plately is working.
+      if (f.sweep && typeof g.createConicGradient === "function") {
+        const a = (now / 1500) % 6.2832; const R = Math.hypot(W, H);
+        const cg = g.createConicGradient(a, c0.x, c0.y); cg.addColorStop(0, "rgba(255,170,110,.20)"); cg.addColorStop(0.16, "rgba(255,170,110,0)"); cg.addColorStop(1, "rgba(255,170,110,0)");
+        g.save(); g.fillStyle = cg; g.beginPath(); g.moveTo(c0.x, c0.y); g.arc(c0.x, c0.y, R, 0, 6.2832); g.fill();
+        g.strokeStyle = "rgba(255,214,184,.55)"; g.lineWidth = 1.2; g.beginPath(); g.moveTo(c0.x, c0.y); g.lineTo(c0.x + Math.cos(a) * R, c0.y + Math.sin(a) * R); g.stroke(); g.restore();
+      }
+      // Distance circle.
+      if (f.range) {
+        const mi = f.range.from + (f.range.to - f.range.from) * easeIO((now - f.range.t0) / f.range.ms);
+        const r = milesPx(mi);
+        const prog = f.range.from === f.range.to ? ease((now - f.range.t0) / f.range.ms) : 1; // a fixed circle is drawn round, stroke by stroke
+        g.save();
+        const gr = g.createRadialGradient(c0.x, c0.y, r * 0.55, c0.x, c0.y, r); gr.addColorStop(0, "rgba(232,135,90,0)"); gr.addColorStop(1, `rgba(232,135,90,${0.10 * prog})`);
+        g.fillStyle = gr; g.beginPath(); g.arc(c0.x, c0.y, r, 0, 6.2832); g.fill();
+        g.strokeStyle = "rgba(255,176,122,.9)"; g.lineWidth = 1.5; g.setLineDash([3, 7]); g.lineDashOffset = -now / 60; g.lineCap = "round";
+        g.shadowColor = "#ff9a5a"; g.shadowBlur = 8; g.beginPath(); g.arc(c0.x, c0.y, r, -1.5708, -1.5708 + 6.2832 * prog); g.stroke();
+        g.restore();
+        if (now - f.range.t0 > f.range.ms) { // once the circle has settled, every place inside it stays lit
+          for (const q of f.pts) {
+            const qp = pt(q.lng, q.lat); if (Math.hypot(qp.x - c0.x, qp.y - c0.y) > r) continue;
+            const hg = g.createRadialGradient(qp.x, qp.y, 0, qp.x, qp.y, 11); hg.addColorStop(0, "rgba(255,214,170,.4)"); hg.addColorStop(1, "rgba(255,150,80,0)");
+            g.fillStyle = hg; g.beginPath(); g.arc(qp.x, qp.y, 11, 0, 6.2832); g.fill();
+          }
+        }
+      }
+      // Expanding pulse: a soft shock ring with a long glowing tail.
+      if (f.ring) {
+        const u = (now - f.ring.t0) / f.ring.ms;
+        if (u > 1.15) f.ring = null;
+        else {
+          const mi = f.ring.maxMi * ease(Math.min(1, u)); const r = milesPx(mi);
+          const tail = g.createRadialGradient(c0.x, c0.y, Math.max(0, r - 90), c0.x, c0.y, r);
+          tail.addColorStop(0, "rgba(255,150,80,0)"); tail.addColorStop(1, `rgba(255,150,80,${0.22 * (1 - clamp01(u - 0.7) * 3)})`);
+          g.fillStyle = tail; g.beginPath(); g.arc(c0.x, c0.y, r, 0, 6.2832); g.fill();
+          g.fillStyle = "rgba(255,170,110,.07)"; g.beginPath(); g.arc(c0.x, c0.y, r, 0, 6.2832); g.fill();
+          g.save(); g.strokeStyle = "rgba(255,226,204,.98)"; g.lineWidth = 2.6; g.shadowColor = "#ffb07a"; g.shadowBlur = 18; g.globalAlpha = 1 - clamp01(u - 0.8) * 4;
+          g.beginPath(); g.arc(c0.x, c0.y, r, 0, 6.2832); g.stroke(); g.restore();
+        }
+      }
+      // Horizontal scan for the menu check.
+      if (f.scanLat) {
+        const s = f.scanLat; const lat = s.from + (s.to - s.from) * easeIO((now - s.t0) / s.ms);
+        const y = pt(CENTER.lng, lat).y;
+        const gr = g.createLinearGradient(0, y - 110, 0, y); gr.addColorStop(0, "rgba(255,160,100,0)"); gr.addColorStop(1, "rgba(255,160,100,.22)");
+        g.fillStyle = gr; g.fillRect(0, y - 110, W, 110);
+        g.save(); g.fillStyle = "rgba(255,226,204,.95)"; g.shadowColor = "#ffb07a"; g.shadowBlur = 16; g.fillRect(0, y - 1, W, 2); g.restore();
+      }
+      // Places outside the scanner just disappear: the dot shrinks and fades out.
+      for (let i = f.ghosts.length - 1; i >= 0; i--) {
+        const gh = f.ghosts[i]; const u = (now - gh.t0) / 140;
+        if (u >= 1) { f.ghosts.splice(i, 1); continue; }
+        const p = pt(gh.lng, gh.lat); const zr = 3 + clamp01((map.getZoom() - 9) / 6) * 4;
+        g.save(); g.fillStyle = `rgba(255,170,110,${0.9 * (1 - u)})`; g.beginPath(); g.arc(p.x, p.y, zr * (1 - u * 0.8), 0, 6.2832); g.fill(); g.restore();
+      }
+      // Finale 1: the map goes dark and a spotlight opens on each pick in turn, then the dark lifts.
+      if (f.dim) {
+        const d = f.dim; const fade = clamp01((now - d.t0 - d.fadeAt) / 900);
+        if (fade < 1) {
+          const dpr = cv.width / Math.max(1, W);
+          if (!dimCv) dimCv = document.createElement("canvas");
+          if (dimCv.width !== cv.width || dimCv.height !== cv.height) { dimCv.width = cv.width; dimCv.height = cv.height; }
+          const o = dimCv.getContext("2d")!; o.setTransform(dpr, 0, 0, dpr, 0, 0); o.globalCompositeOperation = "source-over"; o.clearRect(0, 0, W, H);
+          o.fillStyle = `rgba(4,6,10,${0.9 * (d.in0 ? ease((now - d.in0) / 2600) : 1)})`; o.fillRect(0, 0, W, H); o.globalCompositeOperation = "destination-out";
+          f.pins.forEach((pin, i) => {
+            const u = ease((now - d.t0 - i * d.step) / 600); if (u <= 0) return; const q = pt(pin.lng, pin.lat);
+            const r = 78 * u; const gr = o.createRadialGradient(q.x, q.y - 22, r * 0.55, q.x, q.y - 22, r); gr.addColorStop(0, "rgba(0,0,0,1)"); gr.addColorStop(1, "rgba(0,0,0,0)");
+            o.fillStyle = gr; o.beginPath(); o.arc(q.x, q.y - 22, r, 0, 6.2832); o.fill();
+          });
+          g.save(); g.globalAlpha = 1 - fade; g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(dimCv, 0, 0); g.restore();
+        }
+      }
+      // Finale 4: rings roll out from the middle of the picks as the pins slam down.
+      if (f.shock) {
+        const sp = pt(f.shock.lng, f.shock.lat);
+        for (let k = 0; k < 3; k++) {
+          const u = (now - f.shock.t0 - k * 190) / 1300; if (u <= 0 || u >= 1) continue;
+          g.save(); g.strokeStyle = `rgba(255,190,140,${0.8 * (1 - u)})`; g.lineWidth = 4 * (1 - u) + 1; g.shadowColor = "#ff9a5a"; g.shadowBlur = 14;
+          g.beginPath(); g.arc(sp.x, sp.y, ease(u) * Math.max(W, H) * 0.95, 0, 6.2832); g.stroke(); g.restore();
+        }
+      }
+      // The final lines from the reader to each pick, drawn in as the pins land.
+      f.pins.forEach((pin, i) => {
+        const base = pin.t0 ?? f.pinsT0 + i * 160; const t = (now - base) / 900; if (t <= 0) return;
+        const p = pt(pin.lng, pin.lat); const u = ease(t);
+        const mx = (c0.x + p.x) / 2, my = (c0.y + p.y) / 2 - Math.hypot(p.x - c0.x, p.y - c0.y) * 0.18;
+        g.save(); g.strokeStyle = "rgba(255,176,122,.55)"; g.lineWidth = 1.4; g.setLineDash([5, 5]); g.lineDashOffset = -now / 80;
+        g.beginPath(); g.moveTo(c0.x, c0.y);
+        const steps = 28; for (let s2 = 1; s2 <= steps * u; s2++) { const k = s2 / steps; g.lineTo((1 - k) * (1 - k) * c0.x + 2 * (1 - k) * k * mx + k * k * p.x, (1 - k) * (1 - k) * c0.y + 2 * (1 - k) * k * my + k * k * p.y); }
+        g.stroke(); g.restore();
+      });
+      f.pins.forEach((pin, i) => {
+        const base = pin.t0 ?? f.pinsT0 + i * 160; const t = (now - base - 500) / 520; if (t <= 0) return;
+        const u = ease(t); const p = pt(pin.lng, pin.lat);
+        const on = f.focus && Math.abs(f.focus.lng - pin.lng) < 1e-9 && Math.abs(f.focus.lat - pin.lat) < 1e-9;
+        const drop = (1 - u) * 34; const bounce = t < 1 ? 1 + Math.sin(t * 3.14159) * 0.28 : 1; const r = 12.5 * bounce;
+        const y = p.y - 22 - drop;
+        g.save(); g.globalAlpha = clamp01(t * 2);
+        g.strokeStyle = on ? "rgba(57,255,20,.7)" : "rgba(255,176,122,.7)"; g.lineWidth = 1.5; g.beginPath(); g.moveTo(p.x, y + r); g.lineTo(p.x, p.y - 2); g.stroke();
+        g.fillStyle = on ? "#39ff14" : "#E8591A"; g.shadowColor = on ? "#39ff14" : "#E8591A"; g.shadowBlur = 16;
+        g.beginPath(); g.arc(p.x, y, r, 0, 6.2832); g.fill(); g.shadowBlur = 0;
+        g.lineWidth = 2; g.strokeStyle = "#fff"; g.stroke();
+        g.fillStyle = on ? "#0b3300" : "#fff"; g.font = "600 13px 'Spline Sans Mono', monospace"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(String(pin.n), p.x, y + 1);
+        g.restore();
+        const lt = (now - base - 500 - 420) / 650; // a ring spreads from the spot where each pin lands
+        if (lt > 0 && lt < 1) { g.save(); g.strokeStyle = `rgba(255,214,184,${0.85 * (1 - lt)})`; g.lineWidth = 2; g.beginPath(); g.ellipse(p.x, p.y, 6 + ease(lt) * 40, (6 + ease(lt) * 40) * 0.45, 0, 0, 6.2832); g.stroke(); g.restore(); }
+      });
+      // The green dot, the same one the quiz uses for the row you are on.
+      if (f.focus) {
+        const p = pt(f.focus.lng, f.focus.lat);
+        const pulse = 1 + 0.12 * Math.sin(now / 220);
+        g.save(); g.fillStyle = "rgba(57,255,20,.35)"; g.shadowColor = "#39ff14"; g.shadowBlur = 20; g.beginPath(); g.arc(p.x, p.y, 18 * pulse, 0, 6.2832); g.fill(); g.restore();
+        g.fillStyle = "#39ff14"; g.strokeStyle = "#eaffe0"; g.lineWidth = 2; g.beginPath(); g.arc(p.x, p.y, 8, 0, 6.2832); g.fill(); g.stroke();
+      }
+    };
+    raf = requestAnimationFrame(frame);
+    return () => { alive = false; cancelAnimationFrame(raf); ro.disconnect(); };
+  }, [fx, getMap]);
+  return <canvas ref={ref} className="pointer-events-none absolute inset-0 h-full w-full" />;
+}
+
+/** Asks the server to read the craving with Haiku. Null on any failure, so the caller falls back to the local parser. */
+async function aiParse(text: string): Promise<{ alts: Parsed[]; reply: string; remaining: number | null } | { limited: true } | null> {
+  try {
+    const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), 6000);
+    const r = await fetch("/api/plately/parse", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text }), signal: ctl.signal });
+    clearTimeout(t); if (r.status === 429) return { limited: true }; if (!r.ok) return null;
+    const j = await r.json() as { alts?: Parsed[]; reply?: string; remaining?: number };
+    return Array.isArray(j.alts) ? { alts: j.alts, reply: j.reply ?? "", remaining: typeof j.remaining === "number" ? j.remaining : null } : null;
+  } catch { return null; }
+}
+
+/** A number that rolls to its new value instead of jumping. */
+function useRolling(target: number) {
+  const [v, setV] = useState(target);
+  const cur = useRef(target);
+  useEffect(() => {
+    let raf = 0; const from = cur.current; const t0 = nowMs(); const ms = 500;
+    const step = () => { const u = clamp01((nowMs() - t0) / ms); cur.current = Math.round(from + (target - from) * ease(u)); setV(cur.current); if (u < 1) raf = requestAnimationFrame(step); };
+    raf = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(raf);
+  }, [target]);
+  return v;
+}
+
+const zoomForMiles = (mi: number) => Math.log2((156543 * Math.cos((CENTER.lat * Math.PI) / 180) * 150) / (mi * 1609.34));
+const toMap = (p: SamplePlace): MapRestaurant => ({ id: p.id, name: p.name, lat: p.lat, lng: p.lng, rating: 0, hours: null });
+
+type Winner = { p: SamplePlace; dish: string; price: number | null; via?: "name" | "cuisine" | "menu" | null; word: string | null; terms: string[]; tag?: string };
+
+export function PlatelyAsk({ finale = 0, demo = false }: { finale?: number; demo?: boolean }) {
+  const all = useMemo(() => samplePlaces(), []);
+  const [alive, setAlive] = useState<SamplePlace[]>(all);
+  const aliveRef = useRef<SamplePlace[]>(all);
+  const ctl = useRef<Ctl | null>(null);
+  const fx = useRef<Fx>(newFx());
+  const [line, setLine] = useState("Hi! I'm Plately. What are you craving?");
+  const [mood, setMood] = useState<Mood>("hello");
+  const [status, setStatus] = useState("Ready");
+  const [text, setText] = useState("");
+  const [asked, setAsked] = useState<string | null>(null);
+  const [chips, setChips] = useState<string[]>([]);
+  const [q, setQ] = useState<Question | null>(null);
+  const [phase, setPhase] = useState<"idle" | "working" | "asking" | "done">("idle");
+  const [winners, setWinners] = useState<Winner[]>([]);
+  const [pick, setPick] = useState<string | null>(null);
+  const [menuOf, setMenuOf] = useState<Winner | null>(null);
+  const [sel, setSel] = useState<Winner | null>(null);
+  const [reaching, setReaching] = useState(false);
+  const [anim, setAnim] = useState<string | null>(null);
+  const [left, setLeft] = useState<number | null>(null); // prompts left today; null when it is not counted (signed out, no key)
+  useEffect(() => { fetch("/api/plately/parse").then((r) => (r.ok ? r.json() : null)).then((j: { remaining?: number } | null) => { if (j && typeof j.remaining === "number") setLeft(j.remaining); }).catch(() => {}); }, []);
+  const selRef = useRef<Winner | null>(null);
+  const popRef = useRef<HTMLButtonElement>(null);
+  const bearIdx = useRef(0);
+  const answer = useRef<((v: string) => void) | null>(null);
+  const runId = useRef(0);
+  const finalBounds = useRef<[[number, number], [number, number]] | null>(null);
+  const count = useRolling(alive.length);
+
+  const ctxValue = useMemo(() => ({ set: (c: Ctl) => { ctl.current = c; } }), []);
+  const Field = useCallback(({ mapRef }: { mapRef: RefObject<MapLibreMap | null> }) => <Grab mapRef={mapRef} />, []);
+  const getMap = useCallback(() => ctl.current?.map() ?? null, []);
+  const frame = useMemo(() => ({ lat: CENTER.lat, lng: CENTER.lng, zoom: zoomForMiles(6.6) }), []);
+
+  const setAliveBoth = (rows: SamplePlace[]) => { aliveRef.current = rows; fx.current.pts = rows.map((p) => ({ lng: p.lng, lat: p.lat })); setAlive(rows); };
+  useEffect(() => { fx.current.pts = all.map((p) => ({ lng: p.lng, lat: p.lat })); }, [all]);
+  const say = (m: Mood, l: string, s?: string) => { setMood(m); setLine(l); if (s) setStatus(s); };
+
+  /** Plately sticks a hand out and moves the map: his arm reaches over it for as long as the camera is moving. */
+  const reachFor = (ms: number) => { setReaching(true); setTimeout(() => setReaching(false), ms + 200); };
+
+  /** Eases the camera to frame what is left (plus the reader), so the map keeps moving in as the field narrows. */
+  const frameLeft = (ms = 1200, extra: { lng: number; lat: number }[] = []) => {
+    const m = ctl.current?.map(); if (!m) return;
+    const pts = [...aliveRef.current.map((p) => ({ lng: p.lng, lat: p.lat })), { lng: CENTER.lng, lat: CENTER.lat }, ...extra];
+    const b: [[number, number], [number, number]] = [[Math.min(...pts.map((p) => p.lng)), Math.min(...pts.map((p) => p.lat))], [Math.max(...pts.map((p) => p.lng)), Math.max(...pts.map((p) => p.lat))]];
+    const bearing = [-9, 7, -6, 9][bearIdx.current++ % 4]; reachFor(ms + 300);
+    const cam = m.cameraForBounds(b, { padding: { top: 100, bottom: cardPad(false), left: 40, right: 40 }, maxZoom: 14, bearing });
+    if (cam && cam.center) m.flyTo({ center: cam.center as [number, number], zoom: cam.zoom, bearing, duration: ms + 500, curve: 1.5, essential: true, easing: easeIO });
+  };
+
+  /** Drops the places that fail `keep`. `at(p)` says when (ms from now) each one goes; it cools out as a ghost ember. */
+  const eliminate = async (keep: (p: SamplePlace) => boolean, at: (p: SamplePlace) => number, total: number) => {
+    const out = aliveRef.current.filter((p) => !keep(p)).sort((a, b) => at(a) - at(b));
+    const t0 = nowMs(); let i = 0;
+    while (i < out.length || nowMs() - t0 < total) {
+      const el = nowMs() - t0; const gone: SamplePlace[] = [];
+      while (i < out.length && at(out[i]) <= el) gone.push(out[i++]);
+      if (gone.length) {
+        gone.forEach((p) => fx.current.ghosts.push({ lng: p.lng, lat: p.lat, t0: nowMs() }));
+        const ids = new Set(gone.map((p) => p.id));
+        setAliveBoth(aliveRef.current.filter((p) => !ids.has(p.id)));
+      }
+      if (i >= out.length && el >= total) break;
+      await sleep(30);
+    }
+  };
+
+  const ask = (qq: Question) => new Promise<string>((res) => { setQ(qq); setPick(null); say("ask", qq.ask, "Waiting on you"); setPhase("asking"); answer.current = res; fx.current.sweep = false; });
+
+  const run = async (query: string) => {
+    const id = ++runId.current;
+    setPhase("working"); say("think", "Hmm, let me think about that…", "Reading your craving");
+    // Haiku reads the sentence when it is available (signed in, key set, under the daily cap); otherwise the built-in parser does.
+    const res = await aiParse(query); if (id !== runId.current) return;
+    if (res && "limited" in res) { setLeft(0); say("hello", "That's your 10 prompts for today. Come back tomorrow and I'll find you more!", "Daily limit reached"); setPhase("idle"); return; }
+    const ai = res; if (ai && ai.remaining !== null) setLeft(ai.remaining);
+    const alts = ai && ai.alts.length ? ai.alts : parseCravings(query); const multi = alts.length > 1; const parsed: Parsed = alts[0];
+    let missing: string[] = [];
+    const merged: Parsed = multi ? { ...parsed, cuisine: null, cuisineLabel: null, dish: null, dishLabel: null, terms: alts.map(altLabel), band: null } : parsed;
+    const priceOf = multi ? (p: SamplePlace) => { const a = fitAny(p, alts).alt; return cravingPrice(p, a >= 0 ? alts[a].dish : null); } : undefined;
+    setAsked(query); setPhase("working"); setQ(null); setSel(null); selRef.current = null; fx.current.sweep = true;
+    setChips(multi ? alts.map(altLabel) : [parsed.cuisineLabel, parsed.dishLabel, ...parsed.terms, parsed.band ? "cheap" : null].filter(Boolean) as string[]);
+    const what = parsed.dishLabel ?? parsed.terms.join(" ");
+    say("think", "Hmm, let me think about that…", "Reading your craving");
+    reachFor(1200); ctl.current?.map()?.flyTo({ center: [CENTER.lng, CENTER.lat], zoom: zoomForMiles(6.6), bearing: 0, duration: 1300, curve: 1.4, essential: true, easing: easeIO });
+    await sleep(1500);
+    if (!multi && parsed.cuisine) {
+      say("circle", `Only ${parsed.cuisineLabel} kitchens. Everything else goes.`, `Keeping ${parsed.cuisineLabel} only`);
+      const MS = 2600, MAXMI = Math.max(...aliveRef.current.map((p) => p.mi)) + 0.3;
+      fx.current.ring = { t0: nowMs(), ms: MS, maxMi: MAXMI };
+      const stay = aliveRef.current.filter((p) => p.group === parsed.cuisine);
+      fx.current.flares = stay.map((p) => ({ lng: p.lng, lat: p.lat, at: ringAt(p.mi, MAXMI, MS) })); fx.current.flareT0 = nowMs();
+      await eliminate((p) => p.group === parsed.cuisine, (p) => ringAt(p.mi, MAXMI, MS), MS);
+      if (aliveRef.current.length) { say("idea", `Found the ${parsed.cuisineLabel} spots!`, `${aliveRef.current.length} ${parsed.cuisineLabel} places`); await sleep(1300); }
+      frameLeft(1300); await sleep(700);
+    }
+    if (!multi && (parsed.dish || parsed.terms.length)) {
+      say("circle", `Looking for ${what} in names, cuisines and every menu…`, `Searching ${what}: name, cuisine, menu`);
+      const MS = 2800, MAXMI = Math.max(...aliveRef.current.map((p) => p.mi)) + 0.3;
+      fx.current.ring = { t0: nowMs(), ms: MS, maxMi: MAXMI };
+      const stay = aliveRef.current.filter((p) => fitAny(p, alts).ok);
+      const at = (p: SamplePlace) => ringAt(p.mi, MAXMI, MS);
+      fx.current.flares = stay.map((p) => ({ lng: p.lng, lat: p.lat, at: at(p) })); fx.current.flareT0 = nowMs();
+      await eliminate((p) => fitAny(p, alts).ok, at, MS);
+      if (aliveRef.current.length) { say("idea", `Found ${aliveRef.current.length} places with ${what}!`, `${aliveRef.current.length} places with ${what}`); await sleep(1300); }
+      frameLeft(1300); await sleep(700);
+    }
+    if (multi) {
+      const names = alts.map(altLabel).join(" or ");
+      say("circle", `Looking for ${names}, either one counts…`, `Searching ${names}`);
+      const MS = 3000, MAXMI = Math.max(...aliveRef.current.map((p) => p.mi)) + 0.3;
+      fx.current.ring = { t0: nowMs(), ms: MS, maxMi: MAXMI };
+      const stay = aliveRef.current.filter((p) => fitAny(p, alts).ok);
+      const at = (p: SamplePlace) => ringAt(p.mi, MAXMI, MS);
+      fx.current.flares = stay.map((p) => ({ lng: p.lng, lat: p.lat, at: at(p) })); fx.current.flareT0 = nowMs();
+      await eliminate((p) => fitAny(p, alts).ok, at, MS);
+      missing = alts.filter((_, i) => !aliveRef.current.some((p) => fitAny(p, alts).alt === i)).map(altLabel);
+      if (aliveRef.current.length) { say("idea", `Found ${aliveRef.current.length} places for ${names}!`, `${aliveRef.current.length} places found`); await sleep(1300); }
+      frameLeft(1300); await sleep(700);
+    }
+    if (parsed.band) { say("drive", "Keeping the cheap ones.", "Cheap only"); await eliminate((p) => p.band === "$" || p.band === "$$", (p) => p.mi * 160, 1000); }
+    /** With two cravings, a distance or price cut must not wipe out one of them: that craving keeps its two nearest. */
+    const guard = (keep: (p: SamplePlace) => boolean) => {
+      if (!multi) return keep;
+      const extra = new Set<string>();
+      alts.forEach((_, i) => {
+        const mine = aliveRef.current.filter((x) => fitAny(x, alts).alt === i);
+        if (mine.length && !mine.some(keep)) [...mine].sort((a, b) => a.mi - b.mi).slice(0, 2).forEach((x) => extra.add(x.id));
+      });
+      return (x: SamplePlace) => keep(x) || extra.has(x.id);
+    };
+    const asks: string[] = [];
+    while (aliveRef.current.length > TARGET && asks.length < MAX_QUESTIONS) {
+      const qq = pickQuestion(aliveRef.current, asks, merged, priceOf);
+      if (!qq) break;
+      asks.push(qq.id);
+      const v = await ask(qq);
+      if (id !== runId.current) return;
+      setPhase("working"); setQ(null); fx.current.sweep = true;
+      if (qq.id === "distance") {
+        const stop = DISTANCE_STOPS.find((d) => d.value === v)!;
+        say("circle", stop.miles === 99 ? "No limit. Keeping all of them." : `${stop.label}. Drawing the circle…`, stop.miles === 99 ? "Any distance" : `Within ${stop.miles} mi`);
+        if (stop.miles === 99) { await sleep(600); }
+        else {
+          fx.current.range = { from: stop.miles, to: stop.miles, t0: nowMs(), ms: 800 }; // the circle draws itself round while Plately's hands circle
+          await sleep(950);
+          await eliminate(guard((p) => p.mi <= stop.miles), () => 0, 200); // whatever is outside goes at once
+          await sleep(250);
+        }
+        say("drive", "Moving in on it…");
+        frameLeft(1500); await sleep(1500);
+      } else if (qq.id === "price") {
+        const band = PRICE_BANDS.find((b) => b.value === v)!;
+        say("drive", `${band.label}. Trimming the rest…`, `${band.label} for ${merged.dishLabel ?? "a meal"}`);
+        fx.current.range = null;
+        await eliminate(guard((p) => band.test(priceOf ? priceOf(p) : cravingPrice(p, parsed.dish))), (p) => ((p.lat * 977 + p.lng * 463) % 1 + 1) % 1 * 1100, 1300);
+        frameLeft(1200); await sleep(500);
+      } else {
+        say("drive", "Narrowing to that…");
+        await eliminate((p) => p.group === v, (p) => p.mi * 220, 1300); frameLeft(1200);
+      }
+    }
+    fx.current.range = null;
+    if (aliveRef.current.length === 0) { say("think", "I couldn't find that exactly. Try a dish (pasta, pho, tacos, ribs, ramen) or a cuisine, and I'll check names, cuisines and menus.", "0 exact matches"); setPhase("done"); return; }
+    const ranked = balancedPick(aliveRef.current, alts, aliveRef.current.length);
+    if (ranked.length > TARGET) {
+      say("snap", `Picking your best ${TARGET}…`, "Ranking by plate score and distance");
+      const keep = new Set(balancedPick(aliveRef.current, alts, TARGET).map((p) => p.id));
+      await eliminate((p) => keep.has(p.id), (p) => ranked.findIndex((x) => x.id === p.id) * 120, ranked.length * 120);
+      frameLeft(1100); await sleep(500);
+    }
+    const final = balancedPick(aliveRef.current, alts, TARGET);
+    const rows = makeRows(final, alts, multi);
+    const note = (missing.length ? `Nothing for ${missing.join(" or ")}, so these are all ${alts.map(altLabel).filter((l) => !missing.includes(l)).join(" or ")}. ` : "") + (final.length === TARGET ? "Found your 5. Every one is exactly that!" : `That's every exact match: ${final.length}.`);
+    await reveal(final, rows, note, id);
+  };
+
+  const makeRows = (final: SamplePlace[], alts: ReturnType<typeof parseCravings>, multi: boolean): Winner[] => final.map((p) => {
+    const f = fitAny(p, alts); const a = alts[f.alt >= 0 ? f.alt : 0]; const d = a.dish || a.terms.length ? f.best : p.menu[0];
+    return { p, dish: d?.name ?? p.menu[0].name, price: d?.price ?? null, via: f.via, word: a.dish, terms: a.terms, tag: multi ? altLabel(a) : undefined };
+  });
+
+  /** The big finish. Which one plays is `finale`: 0 is the original spin, 1 to 5 are the new grand reveals. */
+  const reveal = async (final: SamplePlace[], rows: Winner[], note: string, id: number) => {
+    fx.current.sweep = false; fx.current.range = null;
+    setWinners(rows); setPhase("done");
+    say("cheer", note, `${final.length} exact matches`);
+    await sleep(120);
+    const m = ctl.current?.map();
+    const f = fx.current; const live = () => id === runId.current;
+    const dot = (p: SamplePlace, i: number, t0?: number) => ({ lng: p.lng, lat: p.lat, n: i + 1, t0 });
+    let camAll: (ms: number) => void = () => {};
+    let b: [[number, number], [number, number]] | null = null;
+    if (m && final.length) {
+      const pad = { top: 110, bottom: cardPad(true), left: 55, right: 55 };
+      b = [[Math.min(...final.map((p) => p.lng), CENTER.lng), Math.min(...final.map((p) => p.lat), CENTER.lat)], [Math.max(...final.map((p) => p.lng), CENTER.lng), Math.max(...final.map((p) => p.lat), CENTER.lat)]];
+      finalBounds.current = b; m.resize();
+      camAll = (ms: number) => { const cam = m.cameraForBounds(b!, { padding: pad, maxZoom: 14, bearing: 0 }); reachFor(ms); if (cam?.center) m.flyTo({ center: cam.center as [number, number], zoom: cam.zoom, bearing: 0, duration: ms, curve: 1.6, essential: true, easing: easeIO }); };
+    }
+    const hop = (p: SamplePlace, ms: number, zoom: number) => { if (!m) return; reachFor(ms); m.flyTo({ center: [p.lng, p.lat], zoom, bearing: 0, duration: ms, curve: 1.4, essential: true, easing: easeIO, padding: { top: 90, bottom: cardPad(true), left: 40, right: 40 } }); };
+
+    if (finale === 1) {
+      // Lights out. The map goes dark and a spotlight opens on each pick in turn, then the dark lifts.
+      camAll(1600); await sleep(1500); if (!live()) return;
+      const t = nowMs(); f.dim = { t0: t, step: 750, fadeAt: final.length * 750 + 500 };
+      f.pins = final.map((p, i) => dot(p, i, t + i * 750 - 200));
+      await sleep(final.length * 750 + 1800);
+    } else if (finale === 2) {
+      // Fly-in. The camera starts far out and tilted, then dives onto the picks while Plately drops in from above.
+      if (m && b) {
+        const cam = m.cameraForBounds(b, { padding: { top: 110, bottom: cardPad(true), left: 55, right: 55 }, maxZoom: 14, bearing: 0 });
+        if (cam?.center) { m.jumpTo({ center: cam.center as [number, number], zoom: Math.max(4, (cam.zoom ?? 12) - 3.2), bearing: -55 }); reachFor(3800); m.flyTo({ center: cam.center as [number, number], zoom: cam.zoom, bearing: 0, duration: 3800, curve: 1.9, essential: true, easing: easeIO }); }
+      }
+      setAnim("plDrop 1.1s cubic-bezier(.3,.9,.4,1) .5s both");
+      await sleep(3300); if (!live()) return;
+      f.pins = final.map((p, i) => dot(p, i)); f.pinsT0 = nowMs();
+      await sleep(2000);
+    } else if (finale === 6) {
+      // Lights out and fly-in together. The camera dives from far out and tilted while the lights go down;
+      // as it lands, a spotlight opens on each pick, one by one, and the dark lifts.
+      const t0 = nowMs(); f.dim = { t0: t0 + 1e9, step: 650, fadeAt: final.length * 650 + 500, in0: t0 };
+      if (m && b) {
+        const cam = m.cameraForBounds(b, { padding: { top: 110, bottom: cardPad(true), left: 55, right: 55 }, maxZoom: 14, bearing: 0 });
+        if (cam?.center) { m.jumpTo({ center: cam.center as [number, number], zoom: Math.max(4, (cam.zoom ?? 12) - 3.4), bearing: -60 }); reachFor(4400); m.flyTo({ center: cam.center as [number, number], zoom: cam.zoom, bearing: 0, duration: 4400, curve: 1.9, essential: true, easing: easeIO }); }
+      }
+      setAnim("plDrop 1.1s cubic-bezier(.3,.9,.4,1) .6s both");
+      await sleep(3700); if (!live()) return;
+      const t = nowMs(); f.dim = { t0: t, step: 650, fadeAt: final.length * 650 + 500, in0: t0 };
+      f.pins = final.map((p, i) => dot(p, i, t + i * 650 - 200));
+      await sleep(final.length * 650 + 1900);
+    } else if (finale === 3) {
+      // Countdown. Plately takes you to #5, then #4, down to #1, and pulls back to show all five.
+      f.pins = [];
+      for (let k = final.length - 1; k >= 0; k--) {
+        setLine(`Number ${k + 1}: ${rows[k].p.name}`); hop(final[k], 1000, 14.6); await sleep(1150); if (!live()) return;
+        f.pins = [...f.pins, dot(final[k], k, nowMs() - 250)]; await sleep(k === 0 ? 1300 : 900);
+      }
+      setLine(note); camAll(2200); await sleep(2300);
+    } else if (finale === 4) {
+      // Shockwave. All five slam down at once, rings roll out across the map, and the camera shudders.
+      camAll(1300); await sleep(1300); if (!live()) return;
+      const t = nowMs(); const mid = { lng: final.reduce((a, p) => a + p.lng, 0) / final.length, lat: final.reduce((a, p) => a + p.lat, 0) / final.length };
+      f.pins = final.map((p, i) => dot(p, i, t - 330)); f.shock = { t0: t + 130, ...mid };
+      setAnim("plSlam .9s cubic-bezier(.3,.8,.4,1) both");
+      if (m) { for (let k = 0; k < 14; k++) { await sleep(34); if (!live()) return; const amp = 11 * (1 - k / 14) * (k % 2 ? 1 : -1); m.panBy([amp, amp * 0.45], { animate: false }); } }
+      await sleep(1500); f.shock = null;
+    } else if (finale === 5) {
+      // The hero shot. Dive onto #1 alone, hold on it, then pull back and let the other four land around it.
+      f.pins = []; hop(final[0], 2300, 16); await sleep(2500); if (!live()) return;
+      f.pins = [dot(final[0], 0, nowMs() - 250)]; f.focus = { lng: final[0].lng, lat: final[0].lat }; setLine(`Number 1: ${rows[0].p.name}`);
+      await sleep(1900); if (!live()) return;
+      f.focus = null; setLine(note); camAll(2300); await sleep(1800); if (!live()) return;
+      const t = nowMs(); f.pins = [f.pins[0], ...final.slice(1).map((p, i) => dot(p, i + 1, t + i * 260 - 250))];
+      await sleep(2200);
+    } else {
+      // 0: the original. Plately spins on the spot, the camera swoops, the pins drop one by one.
+      setAnim("plSpin2 1.5s cubic-bezier(.3,.7,.3,1) both"); setTimeout(() => setAnim(null), 1700);
+      camAll(2200);
+      await sleep(1500); if (!live()) return;
+      f.pins = final.map((p, i) => dot(p, i)); f.pinsT0 = nowMs();
+      await sleep(2600);
+    }
+    if (!live()) return;
+    setMood("found");
+  };
+
+  // Demo for the finale samples: skip the questions and go straight to the reveal with five tacos picks.
+  useEffect(() => {
+    if (!demo) return;
+    let off = false;
+    (async () => {
+      for (let i = 0; i < 80 && !ctl.current?.map(); i++) await sleep(150);
+      await sleep(1800); if (off) return;
+      const alts = parseCravings("tacos"); const final = balancedPick(all, alts, TARGET);
+      setAliveBoth(final);
+      const id = ++runId.current;
+      await reveal(final, makeRows(final, alts, false), "Found your 5. Every one is exactly that!", id);
+    })();
+    return () => { off = true; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [demo]);
+
+  // While nobody is typing or tapping, the map keeps drifting: a slow sway and breath.
+  useEffect(() => {
+    if (phase !== "idle" && phase !== "asking") return;
+    let k = 0;
+    const tick = () => { const m = ctl.current?.map(); if (!m || m.isMoving()) return; k++; m.easeTo({ bearing: k % 2 ? 5 : -5, zoom: m.getZoom() + (k % 2 ? 0.14 : -0.14), duration: 4200, easing: (u) => u }); };
+    const t0 = setTimeout(tick, 500); const iv = setInterval(tick, 4300);
+    return () => { clearTimeout(t0); clearInterval(iv); };
+  }, [phase]);
+
+  const send = () => { const v = text.replace(/\s+/g, " ").trim(); if (v.length < 2 || !/[a-z0-9\u00c0-\u024f]/i.test(v) || phase !== "idle") return; if (left === 0) { say("hello", "That's your 10 prompts for today. Come back tomorrow and I'll find you more!", "Daily limit reached"); return; } setText(""); void run(v); };
+  const reset = () => { runId.current++; location.reload(); };
+
+  /** Hover, focus or a touch on a result turns its dot green on the map and eases the camera to it, like the quiz. */
+  const focusOn = (p: SamplePlace | null) => {
+    fx.current.focus = p ? { lng: p.lng, lat: p.lat } : null;
+    const m = ctl.current?.map(); if (!m) return;
+    if (p) m.easeTo({ center: [p.lng, p.lat], zoom: Math.max(m.getZoom(), 13), bearing: 0, offset: [0, -Math.round(cardPad(true) / 2) + 20], duration: 450, easing: easeIO });
+    else if (finalBounds.current) { const cam = m.cameraForBounds(finalBounds.current, { padding: { top: 110, bottom: cardPad(true), left: 55, right: 55 }, maxZoom: 14 }); if (cam?.center) m.easeTo({ center: cam.center as [number, number], zoom: cam.zoom, duration: 500, easing: easeIO }); }
+  };
+
+  /** First tap lights the dot and shows where it is; the little "Open menu" tag then goes to its page. */
+  const choose = (w: Winner) => {
+    if (selRef.current?.p.id === w.p.id) { setMenuOf(w); return; }
+    selRef.current = w; setSel(w); focusOn(w.p);
+  };
+  useEffect(() => {
+    if (!sel) return;
+    let raf = 0;
+    const tick = () => {
+      raf = requestAnimationFrame(tick);
+      const m = ctl.current?.map(); const el = popRef.current; if (!m || !el) return;
+      const pt = m.project([sel.p.lng, sel.p.lat]);
+      el.style.transform = `translate(${Math.round(pt.x)}px, ${Math.round(pt.y - 16)}px) translate(-50%, -100%)`;
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [sel]);
+
+  return (
+    <CtlCtx.Provider value={ctxValue}>
+      <style>{`@keyframes plIn{from{opacity:0;transform:translateY(10px) scale(.97)}}@keyframes plUp{from{transform:translateY(100%)}}@keyframes plSpin2{0%{transform:perspective(800px) rotateY(0) translateY(0) scale(1)}30%{transform:perspective(800px) rotateY(360deg) translateY(-54px) scale(1.14)}64%{transform:perspective(800px) rotateY(720deg) translateY(0) scale(1.06)}80%{transform:perspective(800px) rotateY(720deg) translateY(-12px) scale(1.02)}100%{transform:perspective(800px) rotateY(720deg) translateY(0) scale(1)}}@keyframes plDrop{0%{transform:translateY(-300px) scale(.9)}55%{transform:translateY(0) scale(1.08,.9)}75%{transform:translateY(-14px) scale(.97,1.04)}100%{transform:translateY(0) scale(1)}}@keyframes plSlam{0%{transform:translateY(0) scale(1)}25%{transform:translateY(-60px) scale(1.18)}45%{transform:translateY(0) scale(1.14,.86)}65%{transform:translateY(-10px) scale(.98,1.03)}100%{transform:translateY(0) scale(1)}}@keyframes plPop{from{opacity:0;transform:translateY(26px) scale(.9)}}@keyframes plPulse{0%,100%{opacity:1}50%{opacity:.35}}`}</style>
+      <div className="fixed inset-0 z-[70] flex flex-col" style={{ background: "#F7F4EC" }}>
+        {/* The real map, full-bleed behind everything */}
+        <div className="absolute inset-0 overflow-hidden bg-[#191c22]">
+          <div className="h-full [&>div]:h-full [&_.map-fun-tiles]:h-full [&_.map-fun-tiles]:rounded-none [&_.maplibregl-ctrl]:hidden" aria-hidden="true">
+            <RestaurantMap restaurants={alive.map(toMap)} commentsByRestaurant={{}} mode="discover" searchField={Field} openingView={frame} />
+          </div>
+          <FxCanvas fx={fx} getMap={getMap} />
+          <div className="absolute inset-0" style={{ touchAction: "pan-y" }} />
+          {sel && phase === "done" && !menuOf && (
+            <button ref={popRef} type="button" onClick={() => setMenuOf(sel)} className="absolute left-0 top-0 z-10 flex h-11 items-end pb-1" style={{ animation: "plIn .3s both" }}>
+              <span className="mono-label whitespace-nowrap rounded-full bg-white px-3 py-1 text-[10px] text-pm-orange-text">Open menu →</span>
+            </button>
+          )}
+          <div className="pointer-events-none absolute left-3 top-3 text-white">
+            <div className="font-mono text-4xl leading-none tabular-nums">{count}</div>
+            <div className="mono-label mt-1 text-[10px] text-[#f3b894]">{phase === "done" ? "exact matches" : "places left"}</div>
+          </div>
+          <div className="pointer-events-none absolute left-3 top-[84px] flex flex-col items-start">
+          <div className="pointer-events-none flex w-fit max-w-[calc(100vw-84px)] items-center gap-2 rounded-full bg-[#191c22]/85 px-3 py-1.5">
+            <span className="h-2 w-2 rounded-full bg-pm-orange" style={{ boxShadow: "0 0 8px #E8591A", animation: phase === "working" ? "plPulse .9s infinite" : undefined }} />
+            <span className="mono-label truncate text-[10px] text-[#f3d9c8]">{status}</span>
+          </div>
+            {chips.length > 0 && (
+            <div className="mt-1.5 flex flex-wrap gap-1.5">
+              {chips.map((c, i) => <span key={c} className="mono-label rounded-full bg-white px-3 py-1 text-[10px] text-pm-orange-text" style={{ animation: `plIn .45s ${i * 0.15}s both` }}>{c.length > 22 ? `${c.slice(0, 21)}…` : c}</span>)}
+            </div>
+            )}
+          </div>
+          <button type="button" onClick={reset} aria-label="Start over" className="absolute right-3 top-3 flex h-11 w-11 items-center justify-center rounded-full bg-white/15 text-lg text-white">×</button>
+        </div>
+
+        {/* Floating card, Plately perched on its edge */}
+        <div className="absolute inset-x-2.5 bottom-3 flex flex-col rounded-[28px] bg-white shadow-[0_10px_40px_rgba(0,0,0,.35)]" data-plcard={phase === "done" ? "done" : phase === "asking" ? "ask" : phase === "working" ? "work" : "idle"} style={{ height: phase === "done" ? "52%" : phase === "asking" ? 196 : phase === "working" ? 176 : 244, transition: phase === "done" ? "height 1s cubic-bezier(.34,1.35,.5,1)" : "height .8s cubic-bezier(.3,.8,.3,1)" }}>
+          <PlatelyChar halo style={anim ? { animation: anim } : undefined} mood={reaching && phase === "working" ? "reach" : mood} className={`pointer-events-none absolute right-5 ${phase === "done" ? "-top-[112px] h-[126px] w-[112px]" : "-top-[128px] h-[144px] w-[128px]"}`} />
+          {phase !== "done" ? (
+            <div className="flex min-h-0 flex-1 flex-col px-3.5 pb-3.5 pt-3.5">
+              <div key={line} className="w-fit max-w-[92%] rounded-2xl rounded-bl-sm bg-[#F7F4EC] px-4 py-3 font-display text-base font-semibold leading-tight text-zinc-900" style={{ animation: "plIn .4s both" }}>{line}</div>
+              {phase === "asking" && q && (
+                <div className="mt-2.5 grid grid-cols-2 gap-2">
+                  {q.options.map((o, i) => (
+                    <button key={o.value} type="button" onClick={() => { setPick(o.value); setTimeout(() => answer.current?.(o.value), 280); }}
+                      className={`mono-label min-h-11 whitespace-nowrap rounded-full px-3 text-[11px] transition-all duration-200 ${pick === o.value ? "scale-105 text-white" : "bg-[#F7F4EC] text-zinc-900"}`}
+                      style={{ animation: `plIn .35s ${i * 0.07}s both`, ...(pick === o.value ? { background: "#E8591A" } : {}) }}>
+                      {o.label} <span className={pick === o.value ? "text-white/80" : "text-pm-orange-text"}>· {o.count}</span>
+                    </button>
+                  ))}
+                </div>
+              )}
+              <div className={`mt-auto ${phase === "asking" ? "hidden" : ""}`}>
+                {phase === "idle" && (
+                  <div className="mb-2 flex gap-2 overflow-x-auto">
+                    {["pasta, italian", "tacos near me", "ramen"].map((s) => <button key={s} type="button" onClick={() => setText(s)} className="mono-label min-h-9 shrink-0 rounded-full bg-[#F7F4EC] px-3 text-[10px] text-pm-orange-text">{s}</button>)}
+                  </div>
+                )}
+                <div className="flex h-[52px] items-center rounded-full bg-[#F7F4EC] pl-5 pr-1.5">
+                  <input value={text} onChange={(e) => setText(e.target.value)} maxLength={120} enterKeyHint="send" onKeyDown={(e) => e.key === "Enter" && !e.nativeEvent.isComposing && send()} disabled={phase !== "idle"}
+                    placeholder={phase === "idle" ? "Type what you're craving…" : asked ? `${asked} · on it…` : "Plately is on it…"} className="min-w-0 flex-1 bg-transparent text-base text-zinc-900 outline-none placeholder:text-zinc-500" autoComplete="off" />
+                  <button type="button" onClick={send} className="min-h-11 rounded-full px-5 text-sm font-semibold text-white" style={{ background: "#E8591A", opacity: phase === "idle" && text.trim() ? 1 : 0.45 }}>Send</button>
+                </div>
+                {left !== null && phase === "idle" && <div className="mono-label mt-1.5 text-center text-[10px] text-zinc-500">{left === 0 ? "No prompts left today" : `${left} of 10 prompts left today`}</div>}
+              </div>
+            </div>
+          ) : (
+            <div className="flex h-full flex-col px-3.5 pb-3 pt-3.5">
+              <div className="w-fit max-w-[62%] rounded-2xl rounded-bl-sm bg-[#F7F4EC] px-3 py-2 font-display text-sm font-semibold text-zinc-900" style={{ animation: "plIn .4s both" }}>{line}</div>
+              <ul className="mt-2 flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto" onMouseLeave={() => focusOn(selRef.current?.p ?? null)}>
+                {winners.map((w, i) => { const { p, dish, price, via, tag } = w; return (
+                  <li key={p.id} style={{ animation: `plPop .55s ${0.55 + i * 0.14}s cubic-bezier(.3,1.5,.5,1) both` }}>
+                    <button type="button" onClick={() => choose(w)}
+                      onMouseEnter={() => focusOn(p)} onFocus={() => focusOn(p)} onBlur={() => focusOn(selRef.current?.p ?? null)}
+                      className={`flex w-full items-center gap-3 rounded-2xl px-3 py-2.5 text-left transition-colors hover:bg-[#d9ffd0] focus-visible:bg-[#d9ffd0] focus-visible:outline-2 focus-visible:outline-pm-orange ${sel?.p.id === p.id ? "bg-[#d9ffd0]" : "bg-[#F7F4EC]"}`}>
+                      <span className="mono-label flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[11px] text-white" style={{ background: "#E8591A" }}>{i + 1}</span>
+                      <span className="min-w-0 flex-1">
+                        <span className="block truncate font-display text-base font-semibold text-zinc-900">{p.name}</span>
+                        <span className="block truncate text-xs text-pm-grey-text">{dish}{price ? ` · $${price.toFixed(0)}` : ""} · {p.cuisine} · {p.hood}{via === "name" ? " · named for it" : ""}{tag ? ` · for ${tag}` : ""}</span>
+                      </span>
+                      <span className="mono-label shrink-0 text-right text-[10px] text-pm-orange-text">{p.plate != null ? `${p.plate}% · ` : ""}{p.mi.toFixed(1)} mi<br /><span className="text-pm-grey-text">{sel?.p.id === p.id ? "Open menu →" : "Show on map"}</span></span>
+                    </button>
+                  </li>
+                ); })}
+                {winners.length === 0 && <li className="text-sm text-pm-grey-text">Nothing matched exactly. Nothing approximate is shown.</li>}
+              </ul>
+              <button type="button" onClick={reset} className="mono-label mt-2 min-h-11 self-center rounded-full bg-zinc-900 px-5 text-[11px] text-white">Ask again</button>
+            </div>
+          )}
+        </div>
+
+        {/* Their menu */}
+        {menuOf && (
+          <div className="absolute inset-0 z-10 flex flex-col" style={{ background: "#F7F4EC", animation: "plUp .45s cubic-bezier(.3,.8,.3,1) both" }}>
+            <div className="flex items-start gap-3 px-4 pb-3 pt-4">
+              <div className="min-w-0 flex-1">
+                <div className="mono-label text-[10px] text-pm-grey-text">{menuOf.p.cuisine} · {menuOf.p.hood} · {menuOf.p.mi.toFixed(1)} mi</div>
+                <h2 className="truncate font-display text-2xl font-semibold text-zinc-900">{menuOf.p.name}</h2>
+                <div className="mono-label mt-0.5 text-[10px] text-pm-orange-text">{menuOf.p.plate != null ? `${menuOf.p.plate}% plate score` : "Not rated yet"}</div>
+              </div>
+              <button type="button" onClick={() => setMenuOf(null)} aria-label="Back to results" className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-white text-lg text-zinc-900">×</button>
+            </div>
+            <div className="min-h-0 flex-1 overflow-y-auto px-4 pb-8">
+              {[...new Set(menuOf.p.menu.map((m) => m.section))].map((sec) => (
+                <section key={sec} className="mb-4">
+                  <h3 className="mono-label mb-2 text-[10px] text-pm-grey-text">{sec}</h3>
+                  <ul className="overflow-hidden rounded-2xl bg-white">
+                    {menuOf.p.menu.filter((m) => m.section === sec).map((m) => {
+                      const hit = menuOf.word ? dishMatches(m.name, m.section, menuOf.word) : menuOf.terms.some((t) => m.name.toLowerCase().includes(t));
+                      return (
+                        <li key={m.name} className="flex items-center justify-between gap-3 border-b border-[#F7F4EC] px-4 py-3 last:border-b-0" style={hit ? { background: "#fff6ef" } : undefined}>
+                          <span className="min-w-0 text-sm text-zinc-900">{hit && <span className="mr-2 inline-block h-2 w-2 rounded-full bg-pm-orange align-middle" />}{m.name}</span>
+                          <span className="mono-label shrink-0 text-xs text-zinc-900">${m.price.toFixed(2)}</span>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </section>
+              ))}
+            </div>
+          </div>
+        )}
+      </div>
+    </CtlCtx.Provider>
+  );
+}
+
+/** Bottom camera padding so the map frames what is visible above the floating card. */
+function cardPad(done: boolean) {
+  const h = typeof window === "undefined" ? 780 : window.innerHeight;
+  const sizes: Record<string, number> = { idle: 244, work: 176, ask: 196 };
+  const el = typeof document === "undefined" ? null : document.querySelector("[data-plcard]");
+  const k = el?.getAttribute("data-plcard") ?? "idle";
+  return (done ? Math.round(h * 0.52) : sizes[k] ?? 244) + 40;
+}
+
+/** When the expanding scanner (radius = maxMi * ease(u)) reaches a place that is `mi` away, in ms. */
+const ringAt = (mi: number, maxMi: number, ms: number) => (1 - Math.cbrt(1 - clamp01(mi / maxMi))) * ms;
