@@ -11,7 +11,7 @@ import dynamic from "next/dynamic";
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type RefObject } from "react";
 import type { Map as MapLibreMap } from "maplibre-gl";
 import type { MapRestaurant } from "@/components/RestaurantMap";
-import { PlatelyChar, foodFor, type FoodKind, type Mood } from "@/components/mobile/PlatelyChar";
+import { PlatelyChar, foodFor, foodFromText, type FoodKind, type Mood } from "@/components/mobile/PlatelyChar";
 import { line as sayLine } from "@/lib/platelyLines";
 import { CENTER, DISTANCE_STOPS, MAX_QUESTIONS, PRICE_BANDS, TARGET, altLabel, balancedPick, cravingPrice, dishMatches, fitAny, parseCravings, pickQuestion, samplePlaces, type Parsed, type Question, type SamplePlace } from "@/lib/platelySample";
 
@@ -362,8 +362,9 @@ export function PlatelyAsk({ finale = 0, demo = false, onClose, autoQ }: { final
     setAsked(query); setPhase("working"); setQ(null); setSel(null); selRef.current = null; fx.current.sweep = true;
     setChips(multi ? alts.map(altLabel) : [parsed.cuisineLabel, parsed.dishLabel, ...parsed.terms, parsed.band ? "cheap" : null].filter(Boolean) as string[]);
     const what = parsed.dishLabel ?? parsed.terms.join(" ");
-    const fk = !multi ? foodFor(parsed.dish) : null; // a dish he can draw: he pulls it out of his hand
-    if (fk) say("food", sayLine("food", { x: parsed.dishLabel ?? "" }), "Reading your craving", fk); else say("think", sayLine("think"), "Reading your craving");
+    const fk = !multi ? (foodFor(parsed.dish) ?? foodFromText(query)) : null; // a dish he can draw: he pulls it out of his hand
+    if (parsed.spicy || /\b(spicy|hot sauce|fire|heat)\b/i.test(query)) { say("hot", sayLine("hot"), "Reading your craving"); await sleep(1700); if (id !== runId.current) return; }
+    if (fk) say("food", sayLine("food", { x: parsed.dishLabel ?? query.trim().toLowerCase().slice(0, 24) }), "Reading your craving", fk); else say("think", sayLine("think"), "Reading your craving");
     if (!fk) reachFor(1200);
     dir.go({ lng: CENTER.lng, lat: CENTER.lat, z: zoomForMiles(6.6), b: 0 }, 3.2);
     await sleep(fk ? 2100 : 1500);

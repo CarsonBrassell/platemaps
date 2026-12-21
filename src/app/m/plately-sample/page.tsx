@@ -6,8 +6,8 @@ import { PlatelyChar, type FoodKind, type Mood } from "@/components/mobile/Plate
 export default async function PlatelySample({ searchParams }: { searchParams: Promise<{ gallery?: string; finale?: string; demo?: string; q?: string }> }) {
   const { gallery, finale, demo, q } = await searchParams;
   if (gallery) {
-    const moods: Mood[] = ["hello", "think", "idea", "circle", "reach", "drive", "ask", "cheer", "found", "snap", "search", "run", "phone", "paper", "look", "menu", "coin", "measure", "sweep", "shrug", "nod"];
-    const foods: FoodKind[] = ["taco", "pizza", "burrito", "burger", "bowl", "pasta", "sushi", "ribs"];
+    const moods: Mood[] = ["hello", "think", "idea", "circle", "reach", "drive", "ask", "cheer", "found", "snap", "search", "run", "phone", "paper", "look", "menu", "coin", "measure", "sweep", "shrug", "nod", "hot"];
+    const foods: FoodKind[] = ["taco", "pizza", "burrito", "burger", "bowl", "pasta", "sushi", "ribs", "wings", "pancakes", "icecream", "coffee", "fries", "salad", "donut"];
     return (
       <div className="grid grid-cols-4 gap-2 bg-[#F7F4EC] p-4">
         {moods.map((m) => (
