@@ -55,22 +55,10 @@ export function PlatelyChar({ mood, className = "", style, halo }: { mood: Mood;
         @keyframes pl-bulb{0%{transform:scale(0) rotate(-25deg)}60%{transform:scale(1.22) rotate(6deg)}100%{transform:scale(1) rotate(0)}}
         @keyframes pl-ray{0%,100%{opacity:.4}50%{opacity:1}}
         @keyframes pl-scan{0%,100%{transform:rotate(-12deg)}50%{transform:rotate(12deg)}}
-        .plately .body{animation:pl-bob 2.6s ease-in-out infinite}
         .plately[data-mood=cheer] .body{animation:pl-jump .7s ease-in-out infinite}
         .plately[data-mood=run] .body{animation:pl-run .38s ease-in-out infinite}
-        .plately[data-mood=think] .body{animation:pl-sway 2.2s ease-in-out infinite;transform-origin:100px 200px}
-        .plately[data-mood=hello] .wave,.plately[data-mood=found] .wave,.plately[data-mood=cheer] .wave{animation:pl-wave .6s ease-in-out infinite}
-        .plately[data-mood=search] .wave{animation:pl-scan 1.1s ease-in-out infinite}
         .plately[data-mood=run] .legA{animation:pl-leg .38s ease-in-out infinite}.plately[data-mood=run] .legB{animation:pl-leg2 .38s ease-in-out infinite}
-        .plately[data-mood=drive] .body{animation:pl-drive .9s ease-in-out infinite;transform-origin:100px 200px}
-        .plately[data-mood=drive] .wave{animation:pl-wave .45s ease-in-out infinite}
-        .plately[data-mood=drive] .waveL{animation:pl-waveL .45s ease-in-out infinite}
-        .plately[data-mood=drive] .legA{animation:pl-leg 1.2s ease-in-out infinite}.plately[data-mood=drive] .legB{animation:pl-leg2 1.2s ease-in-out infinite}
         .plately .mote{animation:pl-mote 1.1s ease-out infinite;transform-box:fill-box;transform-origin:center}
-        .plately[data-mood=reach] .waveL{animation:pl-push .7s ease-in-out infinite}
-        .plately[data-mood=reach] .body{animation:pl-bob 1.2s ease-in-out infinite}
-        .plately[data-mood=circle] .wave{animation:pl-orbit 1s linear infinite}
-        .plately[data-mood=circle] .waveL{animation:pl-orbit 1s linear infinite reverse}
         .plately .hmw{animation:pl-hm 1.1s ease-in-out infinite;transform-box:fill-box}.plately .hmw:nth-child(2){animation-delay:.18s}.plately .hmw:nth-child(3){animation-delay:.36s}.plately .hmw:nth-child(4){animation-delay:.54s}
         .plately .bulb{animation:pl-bulb .6s cubic-bezier(.3,1.5,.5,1) both;transform-box:fill-box;transform-origin:50% 100%}
         .plately .ray{animation:pl-ray 1.2s ease-in-out infinite}
@@ -93,12 +81,16 @@ export function PlatelyChar({ mood, className = "", style, halo }: { mood: Mood;
           <path d="M88 150 L87 205" stroke={INK} strokeWidth="7" strokeLinecap="round" fill="none" />
           <ellipse cx="78" cy="213" rx="14" ry="7.5" fill={ORANGE} stroke={INK} strokeWidth="3.2" />
         </g></g>
+        {/* head: the plate and its face */}
+        <g style={rot(p.tilt, 100, 95)}>
         <Arm side="L" pose={p.L} rot={rot}>
           {(mood === "hello" || mood === "search" || mood === "think") && <Camera />}
           {mood === "ask" && <Fork />}
         </Arm>
-        {/* head: the plate and its face */}
-        <g style={rot(p.tilt, 100, 95)}>
+        <Arm side="R" pose={p.R} rot={rot}>
+          {(mood === "snap" || mood === "cheer") && <Camera raised />}
+          {mood === "found" && <Flag />}
+        </Arm>
           <circle cx="100" cy="95" r="64" fill="#fff" stroke={INK} strokeWidth="7.5" />
           <circle cx="100" cy="95" r="47" fill="#fff" stroke={INK} strokeWidth="2.6" />
           <path d="M142 56 Q158 74 154 100" fill="none" stroke="#bdb6ae" strokeWidth="3" strokeLinecap="round" />
@@ -109,10 +101,6 @@ export function PlatelyChar({ mood, className = "", style, halo }: { mood: Mood;
           <ellipse cx="73" cy="102" rx="9" ry="5.5" fill="#F4B5A0" opacity=".85" /><ellipse cx="127" cy="102" rx="9" ry="5.5" fill="#F4B5A0" opacity=".85" />
           {mouth}
         </g>
-        <Arm side="R" pose={p.R} rot={rot}>
-          {(mood === "snap" || mood === "cheer") && <Camera raised />}
-          {mood === "found" && <Flag />}
-        </Arm>
       </g>
       {mood === "think" && (
         <g transform="translate(122 -6)"><circle cx="-8" cy="54" r="3" fill="#fff" stroke={INK} strokeWidth="1.5" /><circle cx="4" cy="42" r="4.5" fill="#fff" stroke={INK} strokeWidth="1.5" />
