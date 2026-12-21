@@ -21,6 +21,11 @@ const POOLS = {
   rank: ["Picking your best {n}…", "Checking the plate scores for your top {n}…", "Which {n} are the best? Let me check…", "Sorting out the best {n}…", "Comparing scores to pick {n}…"],
   done5: ["Found your {n}. Every one is exactly that!", "Every place, exactly like you said!", "{n} places, every one exactly what you asked for!", "All {n} match, no maybes!", "Here are your {n}. Each one is a real match!"],
   doneN: ["That's every exact match: {n}.", "That's all of them: {n} exact matches.", "{n} exact matches, and that's everything!", "Only {n} are exactly right, and here they are!"],
+  askDistance: ["How far will you go?", "How far are you willing to travel?", "Close by, or worth a drive?", "How far is too far?", "How far should I look?"],
+  askPrice: ["What do you want to spend?", "What's your budget?", "How much are you feeling like spending?", "Any budget in mind?", "What's the price range?"],
+  askPriceDish: ["What do you want to spend on {x}?", "What's your budget for {x}?", "How much for {x} today?", "Price range for {x}?", "How much should {x} cost you?"],
+  askCuisine: ["What kind of food are you feeling?", "What cuisine sounds good?", "Which kind of food are you in the mood for?", "What flavors are you after?"],
+  ack: ["Got it!", "Perfect!", "Love it!", "Nice pick!", "On it!"],
   none: ["I couldn't find that exactly. Try a dish (pasta, pho, tacos, ribs, ramen) or a cuisine, and I'll check names, cuisines and menus.", "Hmm, nothing exact. Try a dish like tacos, ramen or pasta, or a cuisine!", "No exact match for that. Name a dish or a cuisine and I'll check every menu."],
 } as const;
 export type LineKey = keyof typeof POOLS;

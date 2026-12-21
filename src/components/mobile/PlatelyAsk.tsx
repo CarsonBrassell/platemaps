@@ -301,7 +301,7 @@ export function PlatelyAsk({ finale = 0, demo = false }: { finale?: number; demo
     }
   };
 
-  const ask = (qq: Question) => new Promise<string>((res) => { setQ(qq); setPick(null); say("ask", qq.ask, "Waiting on you"); setPhase("asking"); answer.current = res; fx.current.sweep = false; });
+  const ask = (qq: Question, dishLabel?: string | null) => new Promise<string>((res) => { setQ(qq); setPick(null); say("ask", qq.id === "distance" ? sayLine("askDistance") : qq.id === "cuisine" && qq.ask.startsWith("What kind") ? sayLine("askCuisine") : qq.id === "price" ? (dishLabel ? sayLine("askPriceDish", { x: dishLabel }) : sayLine("askPrice")) : qq.ask, "Waiting on you"); setPhase("asking"); answer.current = res; fx.current.sweep = false; });
 
   const run = async (query: string) => {
     const id = ++runId.current;
@@ -340,7 +340,7 @@ export function PlatelyAsk({ finale = 0, demo = false }: { finale?: number; demo
       const at = (p: SamplePlace) => ringAt(p.mi, MAXMI, MS);
       fx.current.flares = stay.map((p) => ({ lng: p.lng, lat: p.lat, at: at(p) })); fx.current.flareT0 = nowMs();
       await eliminate((p) => fitAny(p, alts).ok, at, MS);
-      if (aliveRef.current.length) { say("idea", sayLine("found", { n: aliveRef.current.length, x: what }), `${aliveRef.current.length} places with ${what}`); await sleep(1300); }
+      if (aliveRef.current.length) { say(fk ? "food" : "idea", sayLine("found", { n: aliveRef.current.length, x: what }), `${aliveRef.current.length} places with ${what}`, fk); await sleep(1300); }
       frameLeft(1300); await sleep(700);
     }
     if (multi) {
@@ -372,8 +372,9 @@ export function PlatelyAsk({ finale = 0, demo = false }: { finale?: number; demo
       const qq = pickQuestion(aliveRef.current, asks, merged, priceOf);
       if (!qq) break;
       asks.push(qq.id);
-      const v = await ask(qq);
+      const v = await ask(qq, merged.dishLabel);
       if (id !== runId.current) return;
+      say("nod", sayLine("ack")); await sleep(750); if (id !== runId.current) return;
       setPhase("working"); setQ(null); fx.current.sweep = true;
       if (qq.id === "distance") {
         const stop = DISTANCE_STOPS.find((d) => d.value === v)!;

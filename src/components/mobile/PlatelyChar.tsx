@@ -6,7 +6,7 @@
  * face can move between poses instead of swapping pictures. `mood` picks the pose; every limb is a group whose
  * angle is eased by CSS, so a pose change is a motion, not a cut.
  */
-export type Mood = "hello" | "think" | "search" | "run" | "ask" | "cheer" | "found" | "snap" | "drive" | "reach" | "circle" | "idea" | "food" | "phone";
+export type Mood = "hello" | "think" | "search" | "run" | "ask" | "cheer" | "found" | "snap" | "drive" | "reach" | "circle" | "idea" | "food" | "phone" | "nod";
 /** What he can pull out of his hand when the craving is a dish. Anything else he never holds. */
 export type FoodKind = "taco" | "pizza" | "burrito" | "burger" | "bowl" | "sushi" | "ribs" | "pasta";
 const FOOD_OF: Record<string, FoodKind> = { taco: "taco", pizza: "pizza", burrito: "burrito", burger: "burger", ramen: "bowl", pho: "bowl", noodle: "bowl", curry: "bowl", sushi: "sushi", ribs: "ribs", pasta: "pasta" };
@@ -31,6 +31,7 @@ const POSES: Record<Mood, { R: ArmPose; L: ArmPose; legR: number; legL: number; 
   circle: { R: [-100, -50], L: [-100, -50], legR: 0, legL: 0, tilt: 0, eyes: "open", mouth: "grin" },
   food: { R: [-78, -82], L: [-14, 25], legR: 0, legL: 0, tilt: 3, eyes: "open", mouth: "o" },
   phone: { R: [-38, -112], L: [-14, 25], legR: 0, legL: 0, tilt: 5, eyes: "open", mouth: "smile" },
+  nod: { R: [-20, 20], L: [-20, 20], legR: 0, legL: 0, tilt: 0, eyes: "happy", mouth: "grin" },
   snap: { R: [-110, -60], L: [-14, 25], legR: 0, legL: 0, tilt: -3, eyes: "open", mouth: "smile" },
 };
 
@@ -62,6 +63,7 @@ export function PlatelyChar({ mood, className = "", style, halo, food }: { mood:
         @keyframes pl-ray{0%,100%{opacity:.4}50%{opacity:1}}
         @keyframes pl-pull{0%{transform:translateY(34px) scale(0) rotate(-40deg);opacity:0}45%{transform:translateY(-6px) scale(1.25) rotate(8deg);opacity:1}70%{transform:translateY(2px) scale(.94) rotate(-3deg)}100%{transform:translateY(0) scale(1) rotate(0)}}
         @keyframes pl-steam{0%{transform:translateY(0);opacity:0}30%{opacity:.8}100%{transform:translateY(-14px);opacity:0}}
+        @keyframes pl-nod{0%,100%{transform:translateY(0)}35%{transform:translateY(7px) rotate(3deg)}}
         @keyframes pl-glow{0%,100%{opacity:.55}50%{opacity:1}}
         @keyframes pl-bite{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
         @keyframes pl-scan{0%,100%{transform:rotate(-12deg)}50%{transform:rotate(12deg)}}
@@ -70,6 +72,7 @@ export function PlatelyChar({ mood, className = "", style, halo, food }: { mood:
         .plately[data-mood=run] .legA{animation:pl-leg .38s ease-in-out infinite}.plately[data-mood=run] .legB{animation:pl-leg2 .38s ease-in-out infinite}
         .plately .pull{animation:pl-pull .75s cubic-bezier(.3,1.4,.5,1) both,pl-bite 1.2s ease-in-out .9s infinite;transform-box:fill-box;transform-origin:50% 100%}
         .plately .steam{animation:pl-steam 1.4s ease-out infinite}.plately .steam:nth-child(2){animation-delay:.45s}
+        .plately[data-mood=nod] .nodh{animation:pl-nod .5s ease-in-out 2}
         .plately .scr{animation:pl-glow 1s ease-in-out infinite}
         .plately .mote{animation:pl-mote 1.1s ease-out infinite;transform-box:fill-box;transform-origin:center}
         .plately .hmw{animation:pl-hm 1.1s ease-in-out infinite;transform-box:fill-box}.plately .hmw:nth-child(2){animation-delay:.18s}.plately .hmw:nth-child(3){animation-delay:.36s}.plately .hmw:nth-child(4){animation-delay:.54s}
@@ -95,7 +98,7 @@ export function PlatelyChar({ mood, className = "", style, halo, food }: { mood:
           <ellipse cx="78" cy="213" rx="14" ry="7.5" fill={ORANGE} stroke={INK} strokeWidth="3.2" />
         </g></g>
         {/* head: the plate and its face */}
-        <g style={rot(p.tilt, 100, 95)}>
+        <g style={rot(p.tilt, 100, 95)}><g className="nodh">
         <Arm side="L" pose={p.L} rot={rot}>
           {(mood === "hello" || mood === "search" || mood === "think") && <Camera />}
           {mood === "ask" && <Fork />}
@@ -115,7 +118,7 @@ export function PlatelyChar({ mood, className = "", style, halo, food }: { mood:
           </g></g>
           <ellipse cx="73" cy="102" rx="9" ry="5.5" fill="#F4B5A0" opacity=".85" /><ellipse cx="127" cy="102" rx="9" ry="5.5" fill="#F4B5A0" opacity=".85" />
           {mouth}
-        </g>
+        </g></g>
       </g>
       {mood === "think" && (
         <g transform="translate(122 -6)"><circle cx="-8" cy="54" r="3" fill="#fff" stroke={INK} strokeWidth="1.5" /><circle cx="4" cy="42" r="4.5" fill="#fff" stroke={INK} strokeWidth="1.5" />
