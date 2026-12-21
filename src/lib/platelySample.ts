@@ -252,7 +252,7 @@ export const DISTANCE_STOPS = [
   { value: "99", label: "5+ mi", miles: 99 },
 ];
 
-export type Question = { id: "distance" | "price" | "cuisine" | "open" | "style" | "diet"; ask: string; options: { label: string; value: string; count: number }[] };
+export type Question = { id: "distance" | "price" | "cuisine" | "style" | "diet"; ask: string; options: { label: string; value: string; count: number }[] };
 export const pickQuestion = (left: SamplePlace[], asked: string[], parsed: Parsed, priceOf?: (p: SamplePlace) => number): Question | null => {
   if (!parsed.cuisine && !parsed.dish && parsed.terms.length === 0 && !asked.includes("cuisine")) {
     const by = new Map<string, number>();
@@ -265,11 +265,7 @@ export const pickQuestion = (left: SamplePlace[], asked: string[], parsed: Parse
     if (opts.length >= 2) return { id: "price", ask: parsed.dishLabel ? `What do you want to spend on ${parsed.dishLabel}?` : "What do you want to spend?", options: opts };
   }
   // The extra narrowers. Each is offered only if it would really remove somebody, and unknown always passes.
-  const n = left.length, now = laMinutes();
-  if (!asked.includes("open")) {
-    const shut = left.filter((p) => openNow(p, now) === false).length;
-    if (shut >= 1 && n - shut >= 1) return { id: "open", ask: "Does it need to be open right now?", options: [{ label: "Open now", value: "now", count: n - shut }, { label: "Any time", value: "any", count: n }] };
-  }
+  const n = left.length;
   if (!asked.includes("style")) {
     const quick = left.filter((p) => p.style !== "sit").length, sit = left.filter((p) => p.style !== "quick").length;
     if (quick < n || sit < n) return { id: "style", ask: "Quick bite or a proper sit-down?", options: [{ label: "Quick bite", value: "quick", count: quick }, { label: "Sit-down", value: "sit", count: sit }, { label: "Either", value: "any", count: n }] };
