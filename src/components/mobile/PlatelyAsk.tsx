@@ -49,7 +49,7 @@ function makeDirector(getMap: () => MapLibreMap | null) {
     const m = getMap(); if (!m || !tgt || !cur) return;
     const dt = Math.min(0.05, (ts - last) / 1000 || 0.016); last = ts;
     let T = tgt;
-    if (idle) { const s = (ts - t0) / 1000; T = { ...tgt, b: tgt.b + 4 * Math.sin(s * 0.9), z: tgt.z + 0.07 * Math.sin(s * 0.6) }; }
+    if (idle) { const s = (ts - t0) / 1000; T = { ...tgt, b: tgt.b + 6 * Math.sin(s * 0.9), z: tgt.z + 0.12 * Math.sin(s * 0.6) }; }
     for (const k of ["lng", "lat", "z", "b"] as const) { const x = cur[k] - T[k]; v[k] += (-w * w * x - 2 * w * v[k]) * dt; cur[k] += v[k] * dt; }
     m.jumpTo({ center: [cur.lng, cur.lat], zoom: cur.z, bearing: cur.b });
   };
@@ -321,7 +321,7 @@ export function PlatelyAsk({ finale = 0, demo = false }: { finale?: number; demo
     const m = ctl.current?.map(); if (!m) return;
     const pts = [...aliveRef.current.map((p) => ({ lng: p.lng, lat: p.lat })), { lng: CENTER.lng, lat: CENTER.lat }, ...extra];
     const b: [[number, number], [number, number]] = [[Math.min(...pts.map((p) => p.lng)), Math.min(...pts.map((p) => p.lat))], [Math.max(...pts.map((p) => p.lng)), Math.max(...pts.map((p) => p.lat))]];
-    const bearing = [-5, 4, -3, 5][bearIdx.current++ % 4]; reachFor(ms + 300);
+    const bearing = [-8, 7, -6, 8][bearIdx.current++ % 4]; reachFor(ms + 300);
     const cam = m.cameraForBounds(b, { padding: { top: 100, bottom: cardPad(false), left: 40, right: 40 }, maxZoom: 14, bearing });
     if (cam && cam.center) { const c = cam.center as unknown as { lng: number; lat: number }; dir.go({ lng: c.lng, lat: c.lat, z: cam.zoom ?? 12, b: bearing }, 4.4 / (ms / 1000 + 0.5)); }
   };
@@ -365,7 +365,7 @@ export function PlatelyAsk({ finale = 0, demo = false }: { finale?: number; demo
     if (!multi && parsed.cuisine) {
       say("circle", `Only ${parsed.cuisineLabel} kitchens. Everything else goes.`, `Keeping ${parsed.cuisineLabel} only`);
       const MS = 2600, MAXMI = Math.max(...aliveRef.current.map((p) => p.mi)) + 0.3;
-      fx.current.ring = { t0: nowMs(), ms: MS, maxMi: MAXMI }; dir.nudge({ z: 0.3, b: 5 }, 1.1);
+      fx.current.ring = { t0: nowMs(), ms: MS, maxMi: MAXMI }; dir.nudge({ z: 0.6, b: 9 }, 1.5);
       const stay = aliveRef.current.filter((p) => p.group === parsed.cuisine);
       fx.current.flares = stay.map((p) => ({ lng: p.lng, lat: p.lat, at: ringAt(p.mi, MAXMI, MS) })); fx.current.flareT0 = nowMs();
       await eliminate((p) => p.group === parsed.cuisine, (p) => ringAt(p.mi, MAXMI, MS), MS);
@@ -375,7 +375,7 @@ export function PlatelyAsk({ finale = 0, demo = false }: { finale?: number; demo
     if (!multi && (parsed.dish || parsed.terms.length)) {
       say("circle", `Looking for ${what} in names, cuisines and every menu…`, `Searching ${what}: name, cuisine, menu`);
       const MS = 2800, MAXMI = Math.max(...aliveRef.current.map((p) => p.mi)) + 0.3;
-      fx.current.ring = { t0: nowMs(), ms: MS, maxMi: MAXMI }; dir.nudge({ z: 0.3, b: 5 }, 1.1);
+      fx.current.ring = { t0: nowMs(), ms: MS, maxMi: MAXMI }; dir.nudge({ z: 0.6, b: 9 }, 1.5);
       const stay = aliveRef.current.filter((p) => fitAny(p, alts).ok);
       const at = (p: SamplePlace) => ringAt(p.mi, MAXMI, MS);
       fx.current.flares = stay.map((p) => ({ lng: p.lng, lat: p.lat, at: at(p) })); fx.current.flareT0 = nowMs();
@@ -387,7 +387,7 @@ export function PlatelyAsk({ finale = 0, demo = false }: { finale?: number; demo
       const names = alts.map(altLabel).join(" or ");
       say("circle", `Looking for ${names}, either one counts…`, `Searching ${names}`);
       const MS = 3000, MAXMI = Math.max(...aliveRef.current.map((p) => p.mi)) + 0.3;
-      fx.current.ring = { t0: nowMs(), ms: MS, maxMi: MAXMI }; dir.nudge({ z: 0.3, b: 5 }, 1.1);
+      fx.current.ring = { t0: nowMs(), ms: MS, maxMi: MAXMI }; dir.nudge({ z: 0.6, b: 9 }, 1.5);
       const stay = aliveRef.current.filter((p) => fitAny(p, alts).ok);
       const at = (p: SamplePlace) => ringAt(p.mi, MAXMI, MS);
       fx.current.flares = stay.map((p) => ({ lng: p.lng, lat: p.lat, at: at(p) })); fx.current.flareT0 = nowMs();
