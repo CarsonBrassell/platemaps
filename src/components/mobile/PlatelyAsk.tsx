@@ -231,7 +231,7 @@ const toMap = (p: SamplePlace): MapRestaurant => ({ id: p.id, name: p.name, lat:
 
 type Winner = { p: SamplePlace; dish: string; price: number | null; via?: "name" | "cuisine" | "menu" | null; word: string | null; terms: string[]; tag?: string };
 
-export function PlatelyAsk({ finale = 0, demo = false }: { finale?: number; demo?: boolean }) {
+export function PlatelyAsk({ finale = 0, demo = false, autoQ }: { finale?: number; demo?: boolean; autoQ?: string }) {
   const all = useMemo(() => samplePlaces(), []);
   const [alive, setAlive] = useState<SamplePlace[]>(all);
   const aliveRef = useRef<SamplePlace[]>(all);
@@ -378,7 +378,7 @@ export function PlatelyAsk({ finale = 0, demo = false }: { finale?: number; demo
       setPhase("working"); setQ(null); fx.current.sweep = true;
       if (qq.id === "distance") {
         const stop = DISTANCE_STOPS.find((d) => d.value === v)!;
-        say("circle", stop.miles === 99 ? sayLine("noLimit") : sayLine("circle", { x: stop.label }), stop.miles === 99 ? "Any distance" : `Within ${stop.miles} mi`);
+        say("paper", stop.miles === 99 ? sayLine("noLimit") : sayLine("circle", { x: stop.label }), stop.miles === 99 ? "Any distance" : `Within ${stop.miles} mi`);
         if (stop.miles === 99) { await sleep(600); }
         else {
           fx.current.range = { from: stop.miles, to: stop.miles, t0: nowMs(), ms: 800 }; // the circle draws itself round while Plately's hands circle
@@ -386,7 +386,7 @@ export function PlatelyAsk({ finale = 0, demo = false }: { finale?: number; demo
           await eliminate(guard((p) => p.mi <= stop.miles), () => 0, 200); // whatever is outside goes at once
           await sleep(250);
         }
-        say("drive", sayLine("move"));
+        say("paper", sayLine("move"));
         frameLeft(1500); await sleep(1500);
       } else if (qq.id === "price") {
         const band = PRICE_BANDS.find((b) => b.value === v)!;
@@ -529,6 +529,7 @@ export function PlatelyAsk({ finale = 0, demo = false }: { finale?: number; demo
   }, [phase]);
 
   const send = () => { const v = text.replace(/\s+/g, " ").trim(); if (v.length < 2 || !/[a-z0-9\u00c0-\u024f]/i.test(v) || phase !== "idle") return; if (left === 0) { say("hello", sayLine("limit"), "Daily limit reached"); return; } setText(""); void run(v); };
+  useEffect(() => { if (!autoQ) return; const t = setTimeout(() => { void run(autoQ); }, 2200); return () => clearTimeout(t); }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const reset = () => { runId.current++; location.reload(); };
 
   /** Hover, focus or a touch on a result turns its dot green on the map and eases the camera to it, like the quiz. */

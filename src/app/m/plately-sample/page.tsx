@@ -3,10 +3,10 @@ import { PlatelyChar, type FoodKind, type Mood } from "@/components/mobile/Plate
 
 /** SAMPLE page for reviewing "Ask Plately" on the real map, with invented restaurants. Not linked from anywhere.
     `?gallery=1` shows every pose of the character on its own. */
-export default async function PlatelySample({ searchParams }: { searchParams: Promise<{ gallery?: string; finale?: string; demo?: string }> }) {
-  const { gallery, finale, demo } = await searchParams;
+export default async function PlatelySample({ searchParams }: { searchParams: Promise<{ gallery?: string; finale?: string; demo?: string; q?: string }> }) {
+  const { gallery, finale, demo, q } = await searchParams;
   if (gallery) {
-    const moods: Mood[] = ["hello", "think", "idea", "circle", "reach", "drive", "ask", "cheer", "found", "snap", "search", "run", "phone", "look", "menu", "coin", "measure", "sweep", "shrug", "nod"];
+    const moods: Mood[] = ["hello", "think", "idea", "circle", "reach", "drive", "ask", "cheer", "found", "snap", "search", "run", "phone", "paper", "look", "menu", "coin", "measure", "sweep", "shrug", "nod"];
     const foods: FoodKind[] = ["taco", "pizza", "burrito", "burger", "bowl", "pasta", "sushi", "ribs"];
     return (
       <div className="grid grid-cols-4 gap-2 bg-[#F7F4EC] p-4">
@@ -20,5 +20,5 @@ export default async function PlatelySample({ searchParams }: { searchParams: Pr
       </div>
     );
   }
-  return <PlatelyAsk finale={Math.min(6, Math.max(0, Number(finale) || 0))} demo={!!demo} />;
+  return <PlatelyAsk finale={Math.min(6, Math.max(0, Number(finale) || 0))} demo={!!demo} autoQ={q?.slice(0, 120)} />;
 }

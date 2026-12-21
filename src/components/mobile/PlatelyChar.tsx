@@ -6,7 +6,7 @@
  * face can move between poses instead of swapping pictures. `mood` picks the pose; every limb is a group whose
  * angle is eased by CSS, so a pose change is a motion, not a cut.
  */
-export type Mood = "hello" | "think" | "search" | "run" | "ask" | "cheer" | "found" | "snap" | "drive" | "reach" | "circle" | "idea" | "food" | "phone" | "nod" | "look" | "menu" | "coin" | "measure" | "sweep" | "shrug";
+export type Mood = "hello" | "think" | "search" | "run" | "ask" | "cheer" | "found" | "snap" | "drive" | "reach" | "circle" | "idea" | "food" | "phone" | "nod" | "look" | "menu" | "coin" | "measure" | "sweep" | "shrug" | "paper";
 /** What he can pull out of his hand when the craving is a dish. Anything else he never holds. */
 export type FoodKind = "taco" | "pizza" | "burrito" | "burger" | "bowl" | "sushi" | "ribs" | "pasta";
 const FOOD_OF: Record<string, FoodKind> = { taco: "taco", pizza: "pizza", burrito: "burrito", burger: "burger", ramen: "bowl", pho: "bowl", noodle: "bowl", curry: "bowl", sushi: "sushi", ribs: "ribs", pasta: "pasta" };
@@ -34,6 +34,7 @@ const POSES: Record<Mood, { R: ArmPose; L: ArmPose; legR: number; legL: number; 
   nod: { R: [-20, 20], L: [-20, 20], legR: 0, legL: 0, tilt: 0, eyes: "happy", mouth: "grin" },
   look: { R: [-112, -42], L: [-14, 25], legR: 0, legL: 0, tilt: 4, eyes: "open", mouth: "smile" },
   menu: { R: [-92, -22], L: [-76, -88], legR: 0, legL: 0, tilt: 3, eyes: "open", mouth: "hm" },
+  paper: { R: [-96, -26], L: [-76, -88], legR: 0, legL: 0, tilt: 3, eyes: "open", mouth: "hm" },
   coin: { R: [-96, -66], L: [-14, 25], legR: 0, legL: 0, tilt: -3, eyes: "open", mouth: "grin" },
   measure: { R: [-92, 0], L: [-92, 0], legR: 0, legL: 0, tilt: 0, eyes: "open", mouth: "smile" },
   sweep: { R: [-70, -8], L: [-14, 30], legR: 0, legL: 0, tilt: -6, eyes: "open", mouth: "grin" },
@@ -89,7 +90,7 @@ export function PlatelyChar({ mood, className = "", style, halo, food }: { mood:
         .plately[data-mood=look] .wave{animation:pl-scan 1.1s ease-in-out infinite}
         .plately[data-mood=measure] .wave{animation:pl-meas 1.2s ease-in-out infinite}.plately[data-mood=measure] .waveL{animation:pl-measL 1.2s ease-in-out infinite}
         .plately[data-mood=coin] .flip{animation:pl-flip 1.1s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
-        .plately[data-mood=menu] .rd{animation:pl-read 1.3s ease-in-out infinite}
+        .plately[data-mood=menu] .rd,.plately[data-mood=paper] .rd{animation:pl-read 1.3s ease-in-out infinite}
         .plately[data-mood=shrug] .body{animation:pl-shrug 1.2s ease-in-out infinite}
         .plately .scr{animation:pl-glow 1s ease-in-out infinite}
         .plately .mote{animation:pl-mote 1.1s ease-out infinite;transform-box:fill-box;transform-origin:center}
@@ -121,6 +122,7 @@ export function PlatelyChar({ mood, className = "", style, halo, food }: { mood:
           {(mood === "hello" || mood === "search" || mood === "think") && <Camera />}
           {mood === "ask" && <Fork />}
           {mood === "menu" && <Menu />}
+          {mood === "paper" && <PaperMap />}
           {mood === "idea" && food && <Food kind={food} key={food} />}
         </Arm>
         <Arm side="R" pose={p.R} rot={rot}>
@@ -267,4 +269,7 @@ function Coin() {
 }
 function Menu() {
   return (<g transform="translate(0 -4) rotate(-8) scale(1.4)"><rect x="-17" y="-46" width="34" height="46" rx="4" fill="#fff" stroke={INK} strokeWidth="3" /><rect x="-12" y="-40" width="24" height="6" rx="2" fill={ORANGE} />{[-28, -21, -14, -7].map((y) => <rect key={y} x="-12" y={y} width={y % 2 ? 16 : 20} height="3" rx="1.5" fill="#bdb6ae" />)}</g>);
+}
+function PaperMap() {
+  return (<g transform="translate(0 -4) rotate(-8) scale(1.4)"><path d="M-22 -40 L-8 -44 L8 -38 L22 -42 L22 -2 L8 2 L-8 -4 L-22 0 Z" fill="#F4E9CC" stroke={INK} strokeWidth="3" strokeLinejoin="round" /><path d="M-8 -44 L-8 -4 M8 -38 L8 2" stroke="#bdb6ae" strokeWidth="1.6" /><path d="M-17 -8 Q-8 -30 2 -18 T16 -34" fill="none" stroke={ORANGE} strokeWidth="2.4" strokeDasharray="3 3" strokeLinecap="round" /><circle cx="16" cy="-34" r="3.6" fill={ORANGE} stroke={INK} strokeWidth="1.6" /></g>);
 }
