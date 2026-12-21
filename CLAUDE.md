@@ -134,6 +134,10 @@ The remaining scripts regenerate `src/data/` from external APIs and are **not** 
 - **Once contacts permission is granted in the app, any script running on the site inside the WebView can read the address book** through the native plugin. So never loosen the CSP, and keep escaping user text. Nothing may call the plugin's `createContact` / `deleteContact` / `pickContact`.
 - **Only the contacts sheet's Continue button may call `readDeviceContacts` or `requestContactsAccess`** (`src/lib/contactsClient.ts`). The plugin shows the iOS permission prompt by itself the first time either runs, and that prompt must never appear before our own explanation.
 
+## Cost guard (2026-12-21)
+
+Every call that bills us (Anthropic, Resend, Twilio, Blob) must go through `spendOk(service)` in `src/lib/spendGuard.ts`, which counts it app-wide and trips a 12-hour breaker (plus an alert email) on an abnormal hour or day. A new paid call without it is a bug. Provider-side caps and the click list are in `probe/COST-GUARD.md`; `npm run spend:status` / `spend:reset <service>`.
+
 ## Architecture
 
 ### Postgres is the source of truth; `src/data/` is seed input

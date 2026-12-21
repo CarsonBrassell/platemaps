@@ -5,6 +5,7 @@ import { getCurrentUser } from "@/lib/session";
 import { MAX_UPLOAD_BYTES, isStoredPhotoUrl, looksLikeJpeg, storedPhotoOwner } from "@/lib/photos";
 import { limitOrReject } from "@/lib/rateLimit";
 import { checkPhoto } from "@/lib/photoModeration";
+import { spendOk } from "@/lib/spendGuard";
 
 export const maxDuration = 30;
 
@@ -66,6 +67,15 @@ export async function POST(req: Request) {
   }
 
   const folder = form?.get("kind") === "avatar" ? "avatars" : "posts";
+
+  // Cost guard for the whole app (the per-user limit above only stops one
+  // account): uploads and bytes stored, each with a ceiling and a breaker.
+  if (!(await spendOk("blob")) || !(await spendOk("blob-bytes", file.size))) {
+    return NextResponse.json(
+      { error: "Photo uploads are paused for a bit. Try again later." },
+      { status: 503 },
+    );
+  }
 
   // Food-only (posts) and safe-only (avatars), checked before anything is stored.
   const verdict = await checkPhoto(

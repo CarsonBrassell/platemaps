@@ -133,6 +133,46 @@ function appStoreFor(request: NextRequest): string | null {
 
 const WRITE_METHODS = new Set(["POST", "PUT", "PATCH", "DELETE"]);
 
+/**
+ * Flood brake for `/api/*`, in memory and per server instance.
+ *
+ * Most read routes have no per-user limit, and each one costs database compute
+ * and a function run. A database-backed counter would double that cost per
+ * request, so this one is a plain Map: it is not exact (every instance counts
+ * separately, and an idle instance forgets) and it does not have to be. It
+ * exists so one address hammering the API is cut off at the door, before any
+ * query, at 200 calls a minute — an order of magnitude over real use (a page
+ * makes a handful). The spend that can only be capped by the platform is
+ * capped there, see probe/COST-GUARD.md.
+ */
+const API_BURST_PER_MINUTE = 200;
+const apiHits = new Map<string, { windowStart: number; count: number }>();
+
+function apiFloodBrake(request: NextRequest): NextResponse | null {
+  const ip =
+    request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
+    request.headers.get("x-real-ip")?.trim() ||
+    "unknown";
+  const now = Date.now();
+  let entry = apiHits.get(ip);
+  if (!entry || now - entry.windowStart >= 60_000) {
+    if (apiHits.size > 5000) {
+      for (const [key, value] of apiHits) {
+        if (now - value.windowStart >= 60_000) apiHits.delete(key);
+      }
+      if (apiHits.size > 5000) apiHits.clear();
+    }
+    entry = { windowStart: now, count: 0 };
+    apiHits.set(ip, entry);
+  }
+  entry.count += 1;
+  if (entry.count <= API_BURST_PER_MINUTE) return null;
+  return NextResponse.json(
+    { error: "Too many requests. Slow down." },
+    { status: 429, headers: { "Retry-After": "60" } },
+  );
+}
+
 export function proxy(request: NextRequest) {
   const { pathname, search } = request.nextUrl;
 
@@ -143,6 +183,11 @@ export function proxy(request: NextRequest) {
     isCrossSiteRequest(request)
   ) {
     return NextResponse.json({ error: "Bad request." }, { status: 403 });
+  }
+
+  if (pathname.startsWith("/api/") && !pathname.startsWith("/api/cron/")) {
+    const braked = apiFloodBrake(request);
+    if (braked) return braked;
   }
 
   if (isStaticAsset(pathname)) return NextResponse.next();
