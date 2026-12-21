@@ -260,11 +260,6 @@ export const pickQuestion = (left: SamplePlace[], asked: string[], parsed: Parse
     const names: Record<string, string> = { italian: "Italian", mexican: "Mexican", american: "American", asian: "Asian", med: "Mediterranean", seafood: "Seafood" };
     return { id: "cuisine", ask: parsed.terms.length === 0 ? "I didn't catch a dish. What kind of food are you feeling?" : "What kind of food are you feeling?", options: [...by.entries()].sort((a, b) => b[1] - a[1]).slice(0, 4).map(([g, c]) => ({ label: names[g] ?? g, value: g, count: c })) };
   }
-  if (!asked.includes("distance")) {
-    // "Near me" is about a mile, then up to 3, up to 5, and anywhere. Each shows how many places that leaves.
-    const opts = DISTANCE_STOPS.map((d) => ({ label: d.label, value: d.value, count: left.filter((p) => p.mi <= d.miles).length })).filter((o) => o.count > 0);
-    if (opts.length >= 2) return { id: "distance", ask: "How far will you go?", options: opts };
-  }
   if (!asked.includes("price")) {
     const opts = PRICE_BANDS.map((b) => ({ label: b.label, value: b.value, count: left.filter((p) => b.test(priceOf ? priceOf(p) : cravingPrice(p, parsed.dish))).length })).filter((o) => o.count > 0);
     if (opts.length >= 2) return { id: "price", ask: parsed.dishLabel ? `What do you want to spend on ${parsed.dishLabel}?` : "What do you want to spend?", options: opts };
@@ -282,6 +277,11 @@ export const pickQuestion = (left: SamplePlace[], asked: string[], parsed: Parse
   if (!asked.includes("diet")) {
     const veg = left.filter((p) => p.veg >= 2).length;
     if (veg >= 1 && veg < n) return { id: "diet", ask: "Any dietary needs?", options: [{ label: "Vegetarian options", value: "veg", count: veg }, { label: "No, anything", value: "any", count: n }] };
+  }
+  if (!asked.includes("distance")) {
+    // "Near me" is about a mile, then up to 3, up to 5, and anywhere. Each shows how many places that leaves.
+    const opts = DISTANCE_STOPS.map((d) => ({ label: d.label, value: d.value, count: left.filter((p) => p.mi <= d.miles).length })).filter((o) => o.count > 0);
+    if (opts.length >= 2) return { id: "distance", ask: "How far will you go?", options: opts };
   }
   return null;
 };
