@@ -1,0 +1,36 @@
+/**
+ * What Plately says. Every moment has 4-5 ways to say it; `line()` rotates through them in a shuffled order and never
+ * repeats the one it used last, so two searches in a row sound different. Pure data and a tiny picker, no React.
+ */
+const POOLS = {
+  think: ["Hmm, let me think about that…", "Ooh, give me a second to think…", "Hmmm… reading your craving…", "Let me chew on that for a sec…", "Okay, okay, thinking…"],
+  limit: ["That's your 10 prompts for today. Come back tomorrow and I'll find you more!", "10 prompts used up for today. I'll be back at it tomorrow!", "I'm out of prompts for today. Come find me tomorrow!", "That's the daily 10! Tomorrow I'm all yours again."],
+  cuisine: ["Only {x} kitchens. Everything else goes.", "{x} only. Say goodbye to the rest!", "Clearing out everything that isn't {x}…", "Keeping the {x} kitchens, dropping the rest.", "If it isn't {x}, it's out."],
+  cuisineFound: ["Found the {x} spots!", "There are my {x} places!", "Got the {x} kitchens lined up!", "{x} spots, found them!", "Ooh, plenty of {x} to work with!"],
+  search: ["Looking for {x} in names, cuisines and every menu…", "Checking every menu for {x}…", "Scanning names, cuisines and menus for {x}…", "Sniffing out {x} across the whole map…", "Hunting for {x}, menu by menu…"],
+  found: ["Found {n} places with {x}!", "{n} places have {x}!", "Ooh, {n} spots serve {x}!", "Got {n} places with {x} on the menu!", "{n} places with {x}, nice!"],
+  searchMulti: ["Looking for {x}, either one counts…", "Checking for {x}, whichever you like…", "Hunting down {x}, both count…", "Scanning every menu for {x}…"],
+  foundMulti: ["Found {n} places for {x}!", "{n} spots for {x}!", "Ooh, {n} places for {x}!", "Got {n} places for {x}!"],
+  food: ["Ooh, {x}! Great choice.", "{x}? Say no more!", "Yum, {x}! Let me find the best ones.", "Mmm, {x}. I'm on it!", "{x} it is! Hold that thought."],
+  cheap: ["Keeping the cheap ones.", "Cheap eats only, coming up.", "Trimming it down to the budget spots.", "Pricey places, you're out!"],
+  circle: ["{x}. Drawing the circle…", "{x}! Tracing your circle…", "{x}, circling it now…", "Okay, {x}. Here's your circle!"],
+  noLimit: ["No limit. Keeping all of them.", "Any distance, you got it!", "No limit? I'll keep them all.", "Far and wide it is!"],
+  move: ["Moving in on it…", "Zooming in…", "Closing in…", "Getting closer…"],
+  price: ["{x}. Trimming the rest…", "{x}! Dropping the rest…", "Keeping {x}, trimming the others…", "{x}, got it. Cutting the rest…"],
+  narrow: ["Narrowing to that…", "Okay, narrowing it down…", "Cutting down to just that…", "Almost there, narrowing…"],
+  rank: ["Picking your best {n}…", "Checking the plate scores for your top {n}…", "Which {n} are the best? Let me check…", "Sorting out the best {n}…", "Comparing scores to pick {n}…"],
+  done5: ["Found your {n}. Every one is exactly that!", "Every place, exactly like you said!", "{n} places, every one exactly what you asked for!", "All {n} match, no maybes!", "Here are your {n}. Each one is a real match!"],
+  doneN: ["That's every exact match: {n}.", "That's all of them: {n} exact matches.", "{n} exact matches, and that's everything!", "Only {n} are exactly right, and here they are!"],
+  none: ["I couldn't find that exactly. Try a dish (pasta, pho, tacos, ribs, ramen) or a cuisine, and I'll check names, cuisines and menus.", "Hmm, nothing exact. Try a dish like tacos, ramen or pasta, or a cuisine!", "No exact match for that. Name a dish or a cuisine and I'll check every menu."],
+} as const;
+export type LineKey = keyof typeof POOLS;
+const last: Partial<Record<LineKey, number>> = {};
+/** A random version of the line, never the same one twice in a row. `vars` fills {x}, {n}. */
+export function line(key: LineKey, vars: Record<string, string | number> = {}): string {
+  const pool = POOLS[key]; let i = Math.floor(Math.random() * pool.length);
+  if (pool.length > 1 && i === last[key]) i = (i + 1) % pool.length;
+  last[key] = i;
+  const out = pool[i].replace(/\{(\w+)\}/g, (_, k) => String(vars[k] ?? ""));
+  return out[0].toUpperCase() + out.slice(1);
+}
+export const LINE_POOLS = POOLS;
