@@ -87,6 +87,67 @@ async function notify() {
   }
 }
 
+/**
+ * `snapshot`: the schedule as JSON documents for the galaxy's "Shoot schedule"
+ * section (collections `team` and `shoots` in the PlateMaps galaxy web
+ * artifact). Claude writes them there with the artifact database tools after
+ * a status check or a booking. Team, open and booked shoots, and shoots done
+ * in the last 30 days; each person's latest reply from the last 7 days.
+ */
+async function snapshot() {
+  const today = laToday();
+  const team = await sql`
+    SELECT u.id, btrim(u.name) AS name,
+           EXISTS (SELECT 1 FROM push_devices d WHERE d.user_id = u.id) AS push,
+           c.asked_at, c.answered_at,
+           r.body AS reply, r.created_at AS reply_at
+      FROM users u
+      LEFT JOIN team_checkins c ON c.user_id = u.id
+      LEFT JOIN LATERAL (
+        SELECT body, created_at FROM team_replies t
+         WHERE t.user_id = u.id AND t.created_at > now() - interval '7 days'
+         ORDER BY created_at DESC LIMIT 1
+      ) r ON true
+     WHERE u.is_team
+     ORDER BY lower(btrim(u.name))`;
+  const shoots = await sql`
+    SELECT s.id, s.title, s.idea_ref, s.status, s.due_date::text AS due_date, s.length_min,
+           s.booked_start, s.booked_end, s.updated_at,
+           coalesce(array_agg(btrim(u.name) ORDER BY lower(btrim(u.name))) FILTER (WHERE u.id IS NOT NULL), '{}') AS crew
+      FROM shoots s
+      LEFT JOIN shoot_people sp ON sp.shoot_id = s.id
+      LEFT JOIN users u ON u.id = sp.user_id
+     WHERE s.status IN ('open', 'booked') OR (s.status = 'done' AND s.updated_at > now() - interval '30 days')
+     GROUP BY s.id
+     ORDER BY s.booked_start NULLS LAST, s.due_date NULLS LAST, s.created_at`;
+  const day = (at) => (at ? new Date(at).toLocaleDateString("en-CA", { timeZone: SHOOT_TZ }) : null);
+  const out = {
+    synced: new Date().toISOString(),
+    today,
+    team: team.map((t) => ({
+      name: t.name,
+      push: t.push,
+      askedToday: day(t.asked_at) === today,
+      answeredToday: day(t.answered_at) === today,
+      reply: t.reply ?? null,
+      replyAt: t.reply_at ? new Date(t.reply_at).toISOString() : null,
+    })),
+    shoots: shoots.map((s) => ({
+      id: s.id,
+      title: s.title,
+      ideaRef: s.idea_ref ?? null,
+      status: s.status,
+      dueDate: s.due_date,
+      dueLabel: s.due_date ? dayLabel(s.due_date) : null,
+      lengthMin: s.length_min,
+      booked: s.booked_start ? formatBooking(new Date(s.booked_start), new Date(s.booked_end)) : null,
+      bookedStart: s.booked_start ? new Date(s.booked_start).toISOString() : null,
+      crew: s.crew,
+    })),
+  };
+  console.log(JSON.stringify(out, null, 2));
+}
+
 async function status() {
   const days = Math.max(1, Math.min(30, Number(args[0]) || 4));
   const today = laToday();
@@ -158,9 +219,12 @@ switch (cmd) {
                         updated_at = now()
        WHERE id = ${shoot.id}
     `;
-    await event(shoot.id, "booked", when, true);
-    console.log(`Booked ${shoot.title}: ${when}`);
-    await notify();
+    // Calvin, 2026-12-19: nobody hears about a shoot except on its day. A booking
+    // for a later day is silent; the 8am check-in that day tells them.
+    const sameDay = laToday(start) === laToday();
+    await event(shoot.id, "booked", when, sameDay);
+    console.log(`Booked ${shoot.title}: ${when}${sameDay ? "" : " (no push: they hear about it at 8am that day)"}`);
+    if (sameDay) await notify();
     break;
   }
 
@@ -175,15 +239,19 @@ switch (cmd) {
       await sql`UPDATE shoots SET status = ${nextStatus}, updated_at = now() WHERE id = ${shoot.id}`;
     }
     const kind = cmd === "reopen" ? "reopened" : cmd === "cancel" ? "cancelled" : "done";
-    await event(shoot.id, kind, args.slice(1).join(" ") || null, cmd !== "done");
-    console.log(`${shoot.title}: ${nextStatus}.`);
-    if (cmd !== "done") await notify();
+    // Only a shoot booked for today has anyone expecting it, so only that one
+    // is worth a push when it moves or is called off.
+    const wasToday = shoot.status === "booked" && shoot.booked_start && laToday(new Date(shoot.booked_start)) === laToday();
+    const push = cmd !== "done" && wasToday;
+    await event(shoot.id, kind, args.slice(1).join(" ") || null, push);
+    console.log(`${shoot.title}: ${nextStatus}.${cmd !== "done" && !push ? " (no push: it wasn't booked for today)" : ""}`);
+    if (push) await notify();
     break;
   }
 
   case "add": {
     const [title, users] = args;
-    if (!title || !users) fail('Usage: npm run shoots -- add "<title>" <user,user> [--due YYYY-MM-DD] [--length 90]');
+    if (!title || !users) fail('Usage: npm run shoots -- add "<title>" <user,user> [--due YYYY-MM-DD] [--length 90] [--idea <galaxy idea id>]');
     const flag = (name) => {
       const i = args.indexOf(name);
       return i === -1 ? null : args[i + 1];
@@ -196,7 +264,8 @@ switch (cmd) {
     const missing = names.filter((n) => !found.some((f) => f.name.trim().toLowerCase() === n));
     if (missing.length) fail(`Not on the team: ${missing.map((n) => "@" + n).join(", ")}. Add them with: npm run shoots -- team <username> on`);
     const id = `s_${crypto.randomUUID().slice(0, 8)}`;
-    await sql`INSERT INTO shoots (id, title, due_date, length_min) VALUES (${id}, ${title}, ${due}, ${length})`;
+    const idea = flag("--idea");
+    await sql`INSERT INTO shoots (id, title, idea_ref, due_date, length_min) VALUES (${id}, ${title}, ${idea}, ${due}, ${length})`;
     for (const f of found) await sql`INSERT INTO shoot_people (shoot_id, user_id) VALUES (${id}, ${f.id})`;
     await event(id, "created", `${found.length} people`, false);
     console.log(`Added ${title} [${id}] for ${found.map((f) => "@" + f.name.toLowerCase()).join(", ")}. They're asked at the next morning push.`);
@@ -237,6 +306,10 @@ switch (cmd) {
 
   case "notify":
     await notify();
+    break;
+
+  case "snapshot":
+    await snapshot();
     break;
 
   default:

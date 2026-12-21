@@ -49,9 +49,14 @@ export function dayLabel(day: string): string {
 /** "Sun, Dec 20, 10:00am–11:30am" for a booked shoot. */
 export function formatBooking(start: Date, end: Date): string {
   const day = start.toLocaleDateString("en-US", { timeZone: SHOOT_TZ, weekday: "short", month: "short", day: "numeric" });
+  return `${day}, ${formatTimeRange(start, end)}`;
+}
+
+/** "3:00pm–4:30pm" in Los Angeles time, for a shoot that is already known to be today. */
+export function formatTimeRange(start: Date, end: Date): string {
   const time = (d: Date) =>
     d.toLocaleTimeString("en-US", { timeZone: SHOOT_TZ, hour: "numeric", minute: "2-digit" }).replace(" ", "").toLowerCase();
-  return `${day}, ${time(start)}–${time(end)}`;
+  return `${time(start)}–${time(end)}`;
 }
 
 /** "9:41am" for a message time, or "Dec 18" if it was not today. */
