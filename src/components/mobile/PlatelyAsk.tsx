@@ -434,6 +434,19 @@ export function PlatelyAsk({ finale = 0, demo = false, onClose }: { finale?: num
         fx.current.range = null;
         await eliminate(guard((p) => band.test(priceOf ? priceOf(p) : cravingPrice(p, parsed.dish))), (p) => ((p.lat * 977 + p.lng * 463) % 1 + 1) % 1 * 1100, 1300);
         frameLeft(1200); await sleep(500);
+      } else if (qq.id === "style" || qq.id === "diet") {
+        const keep: Record<string, (p: SamplePlace) => boolean> = {
+          quick: (p) => p.style !== "sit", sit: (p) => p.style !== "quick",
+          veg: (p) => p.veg >= 2, any: () => true,
+        };
+        const lines: Record<string, [string, string]> = {
+          quick: ["Quick bite. Dropping the white-tablecloth spots…", "Quick bite"],
+          sit: ["Sit-down it is. Dropping the counter-only places…", "Sit-down"], veg: ["Checking menus for vegetarian dishes…", "Vegetarian options"], any: ["Easy. Keeping them all.", "No filter"],
+        };
+        say("drive", lines[v][0], lines[v][1]);
+        if (v === "any") await sleep(500);
+        else { await sleep(700); await eliminate(guard(keep[v]), (p) => ((p.lat * 977 + p.lng * 463) % 1 + 1) % 1 * 1100, 1300); }
+        frameLeft(1200); await sleep(500);
       } else {
         say("drive", "Narrowing to that…");
         await eliminate((p) => p.group === v, (p) => p.mi * 220, 1300); frameLeft(1200);
