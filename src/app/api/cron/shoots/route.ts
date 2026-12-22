@@ -2,12 +2,16 @@ import { NextResponse } from "next/server";
 import { timingSafeEqual } from "node:crypto";
 import { claimPendingShootPushes, getTeamToAsk, markTeamPushed } from "@/lib/db";
 import { sendPushToUser } from "@/lib/push";
+import { SHOOT_TZ } from "@/lib/shootSlots";
 
 /**
  * The content-shoot scheduler's only automatic part: pushes. It never books.
  *
- *   ?run=ask     morning (vercel.json): ask everyone on an open shoot when
- *                they are free, once a day.
+ *   ?run=ask     morning (vercel.json): ask everyone on a shoot booked for
+ *                today to confirm it, once a day. Nobody is asked about the
+ *                week: Calvin's call (2026-12-19) is that the week is planned
+ *                from everyone's general schedules, and the day-of check-in
+ *                confirms it and takes changes.
  *   ?run=remind  evening (vercel.json): one reminder to whoever was asked
  *                today and has not answered.
  *   ?run=notify  no asking; only send what scripts/shoots.mjs queued (booked,
@@ -41,9 +45,14 @@ function titleList(titles: string[]): string {
   return `${titles[0]} and ${titles.length - 1} more`;
 }
 
+/** "3:00pm", Los Angeles time. */
+function startTime(iso: string): string {
+  return new Date(iso).toLocaleTimeString("en-US", { timeZone: SHOOT_TZ, hour: "numeric", minute: "2-digit" }).replace(" ", "").toLowerCase();
+}
+
 const QUEUED_WORDS: Record<string, (title: string, detail: string | null) => { title: string; body: string }> = {
   booked: (t, d) => ({ title: `${t} is booked`, body: d ?? "Open PlateMaps for the time." }),
-  reopened: (t) => ({ title: `${t} needs a new time`, body: "Text back when you're free this week." }),
+  reopened: (t) => ({ title: `${t} needs a new time`, body: "You'll get a notification when it's set." }),
   cancelled: (t) => ({ title: `${t} is off`, body: "This shoot was cancelled." }),
 };
 
@@ -59,8 +68,8 @@ export async function GET(req: Request) {
       if (person.answeredToday) continue;
       if (run === "ask" && !person.askedToday) {
         await sendPushToUser(person.userId, {
-          title: "When are you free this week?",
-          body: `For ${titleList(person.titles)}. Text back when you're free.`,
+          title: `Shoot today at ${startTime(person.firstStart)}`,
+          body: `${titleList(person.titles)}. Still good? Tap to confirm or text a change.`,
           url: "/m/shoots",
           threadId: "shoots",
           collapseId: "shoots-ask",
@@ -69,8 +78,8 @@ export async function GET(req: Request) {
         asked++;
       } else if (run === "remind" && person.askedToday && !person.remindedToday) {
         await sendPushToUser(person.userId, {
-          title: "Still need to hear when you're free",
-          body: `For ${titleList(person.titles)}. Takes ten seconds.`,
+          title: "Still good for today's shoot?",
+          body: `${titleList(person.titles)}. Tap to confirm.`,
           url: "/m/shoots",
           threadId: "shoots",
           collapseId: "shoots-ask",

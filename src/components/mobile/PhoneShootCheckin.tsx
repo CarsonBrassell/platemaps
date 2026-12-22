@@ -2,17 +2,18 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useAuth } from "@/lib/auth";
-import { MAX_SHOOT_REPLY, dayLabel } from "@/lib/shootSlots";
+import { MAX_SHOOT_REPLY } from "@/lib/shootSlots";
 
 /* Mirror of ShootCheckin in lib/db.ts (db.ts is server-only; see CLAUDE.md). */
 type Checkin = {
   due: boolean;
-  shoots: { title: string; dueDate: string | null; lengthMin: number; crew: string[] }[];
+  shoots: { title: string; time: string; lengthMin: number; crew: string[] }[];
 };
 
 const FOCUS = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pm-orange";
 const PRIMARY = `min-h-11 w-full rounded-full bg-pm-orange px-4 text-sm font-medium text-[#F7F4EC] transition-transform active:scale-[0.98] disabled:opacity-50 ${FOCUS}`;
-const NOT_FREE = "Not free this week";
+const CONFIRMED = "I'm good for today";
+const CANT_MAKE_IT = "I can't make it today";
 
 function Bubble({ from, children }: { from: "them" | "me"; children: React.ReactNode }) {
   return (
@@ -53,13 +54,15 @@ function crewList(crew: string[]): string {
 }
 
 /**
- * The daily shoot check-in, team only: it takes over the app until answered.
+ * The day-of shoot check-in, team only: it takes over the app until answered.
  *
- * Calvin's call (2026-12-18): a team member on an open shoot who has not
- * answered today sees a pop-up over whatever screen they are on, then a chat
- * where they say when they are free in their own words. There is no close
- * button and no way past it — but "Not free this week" is always there, so
- * nobody is locked out of the app for being busy.
+ * Calvin's call (2026-12-18, narrowed 2026-12-19): the week is planned from
+ * everyone's general schedules, so this never asks about the week. A team
+ * member on a shoot booked for today who has not answered today sees a pop-up
+ * over whatever screen they are on: one tap confirms, or they open a chat and
+ * say what changed in their own words. There is no close button and no way
+ * past it, but "I can't make it today" is always there, so nobody is locked
+ * out of the app for being busy.
  *
  * It asks `/api/shoots/checkin` on mount and whenever the app comes back to
  * the foreground (tapping the daily push does that). For everyone who is not
@@ -213,68 +216,87 @@ export function PhoneShootCheckin() {
       {step === "pop" ? (
         <div className="pm-checkin-fade flex h-full touch-none items-center bg-black/45 px-5 backdrop-blur-[2px]">
           <div className="pm-checkin-rise mx-auto w-full max-w-[400px] rounded-[28px] bg-white px-5 pb-5 pt-4">
-            <p className="mono-label text-pm-orange-text">Shoot check-in</p>
+            <p className="mono-label text-pm-orange-text">Shoot today</p>
             <h2 id="shoot-checkin-title" className="font-display mt-1 text-[24px] font-semibold leading-tight text-zinc-900">
-              When are you free this week?
+              Still good for today?
             </h2>
-            <p className="mt-2 text-[15px] leading-snug text-zinc-600">
-              {many ? (
-                <>
-                  For <span className="font-medium text-zinc-800">{titles.join(", ")}</span>.
-                </>
-              ) : (
-                <>
-                  For the <span className="font-medium text-zinc-800">{first.title}</span>
-                  {first.dueDate ? (
+            <ul className="mt-2 space-y-1 text-[15px] leading-snug text-zinc-600">
+              {checkin.shoots.map((s) => (
+                <li key={s.title + s.time}>
+                  <span className="font-medium text-zinc-800">{s.title}</span> at{" "}
+                  <span className="font-mono text-zinc-800">{s.time}</span>
+                  {s.crew.length ? (
                     <>
-                      , due <span className="font-mono">{dayLabel(first.dueDate)}</span>
-                    </>
-                  ) : null}
-                  {first.crew.length ? (
-                    <>
-                      , with <span className="font-mono">{crewList(first.crew)}</span>
+                      , with <span className="font-mono">{crewList(s.crew)}</span>
                     </>
                   ) : null}
                   .
-                </>
-              )}
-            </p>
-            <button ref={answerRef} type="button" onClick={() => setStep("chat")} className={`${PRIMARY} mt-5`}>
-              Answer
+                </li>
+              ))}
+            </ul>
+            {error && (
+              <p role="alert" className="mt-3 text-[13px] text-red-700">
+                {error}
+              </p>
+            )}
+            <button
+              ref={answerRef}
+              type="button"
+              disabled={sending}
+              onClick={() => void send(CONFIRMED)}
+              className={`${PRIMARY} mt-5`}
+            >
+              I&apos;m good
             </button>
-            <p className="mt-2 text-center text-[12px] text-zinc-500">Takes ten seconds. The app opens after.</p>
+            <button
+              type="button"
+              disabled={sending}
+              onClick={() => {
+                setError(null);
+                setStep("chat");
+              }}
+              className={`mt-1.5 min-h-11 w-full rounded-full text-[14px] font-medium text-zinc-600 ${FOCUS}`}
+            >
+              Something changed
+            </button>
           </div>
         </div>
       ) : (
         <div className="pm-checkin-fade mx-auto flex h-full w-full max-w-[480px] flex-col">
           <div className="bg-white px-4 pb-3 pt-[max(1rem,env(safe-area-inset-top))]">
-            <p className="mono-label text-pm-orange-text">Shoot check-in</p>
+            <p className="mono-label text-pm-orange-text">Shoot today</p>
             <p id="shoot-checkin-title" className="font-display text-[20px] font-semibold leading-tight text-zinc-900">
-              {many ? `${checkin.shoots.length} shoots` : first.title}
+              {many ? `${checkin.shoots.length} shoots today` : first.title}
             </p>
-            {!many && (first.dueDate || first.crew.length > 0) && (
+            {!many && (
               <p className="mt-0.5 text-[12px] text-zinc-500">
-                {first.dueDate && (
+                <span className="font-mono">{first.time}</span>
+                {first.crew.length > 0 && (
                   <>
-                    Due <span className="font-mono">{dayLabel(first.dueDate)}</span>
+                    {" · "}
+                    <span className="font-mono">{crewList(first.crew)}</span>
                   </>
                 )}
-                {first.dueDate && first.crew.length > 0 && " · "}
-                {first.crew.length > 0 && <span className="font-mono">{crewList(first.crew)}</span>}
               </p>
             )}
           </div>
 
           <div className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto overscroll-contain px-3 py-3" aria-live="polite">
             <Bubble from="them">
-              {many ? (
-                <>
-                  When are you free this week? It&apos;s for {titles.join(", ")}.
-                </>
+              {step === "sent" && sent === CONFIRMED ? (
+                many ? (
+                  <>Still good for {titles.join(", ")} today?</>
+                ) : (
+                  <>
+                    Still good for the {first.title} at <span className="font-mono">{first.time}</span>?
+                  </>
+                )
+              ) : many ? (
+                <>What changed for {titles.join(", ")}? Say what works for you today.</>
               ) : (
                 <>
-                  When are you free this week for the {first.title}? It runs about{" "}
-                  <span className="font-mono">{first.lengthMin}</span> min.
+                  What changed for the {first.title} at <span className="font-mono">{first.time}</span>? Say what works
+                  for you today.
                 </>
               )}
             </Bubble>
@@ -282,9 +304,11 @@ export function PhoneShootCheckin() {
               <div className="pm-checkin-rise flex flex-col gap-2">
                 <Bubble from="me">{sent}</Bubble>
                 <Bubble from="them">
-                  {sent === NOT_FREE
-                    ? "No problem. We'll ask again tomorrow."
-                    : "Got it, thanks. You'll get a notification when the time is set."}
+                  {sent === CONFIRMED
+                    ? "Great, see you then."
+                    : sent === CANT_MAKE_IT
+                      ? "No problem. We'll move it and let you know."
+                      : "Got it, thanks. You'll get a notification if the time moves."}
                 </Bubble>
               </div>
             )}
@@ -299,7 +323,7 @@ export function PhoneShootCheckin() {
               )}
               <div className="flex items-end gap-2">
                 <label className="sr-only" htmlFor="shoot-checkin-reply">
-                  When you&apos;re free
+                  What changed
                 </label>
                 <textarea
                   ref={boxRef}
@@ -308,7 +332,7 @@ export function PhoneShootCheckin() {
                   value={text}
                   maxLength={MAX_SHOOT_REPLY}
                   onChange={(e) => setText(e.target.value)}
-                  placeholder="Sat after 2, Sun morning…"
+                  placeholder="Running late, can do 4 instead…"
                   className={`max-h-32 min-h-11 flex-1 resize-none rounded-[22px] bg-[#F7F4EC] px-4 py-2.5 text-[16px] leading-snug text-zinc-900 placeholder:text-zinc-500 ${FOCUS}`}
                 />
                 <button
@@ -326,10 +350,10 @@ export function PhoneShootCheckin() {
               <button
                 type="button"
                 disabled={sending}
-                onClick={() => void send(NOT_FREE)}
+                onClick={() => void send(CANT_MAKE_IT)}
                 className={`mt-1.5 min-h-11 w-full text-[13px] font-medium text-zinc-500 ${FOCUS}`}
               >
-                I&apos;m not free this week
+                I can&apos;t make it today
               </button>
             </div>
           ) : (

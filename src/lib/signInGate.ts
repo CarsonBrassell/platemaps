@@ -27,6 +27,7 @@ const PUBLIC_EXACT_PATHS = new Set<string>([
   "/m/verify-email",
   "/m/terms",
   "/m/privacy",
+  "/m/plately-entry", // SAMPLE page, entry points on Discover (branch preview only)
   "/m/plately-sample", // SAMPLE page, invented data (branch preview only)
   // The email-link verifier is token-based and deliberately has no session —
   // see the doc comment on the route itself for why.
