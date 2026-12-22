@@ -205,7 +205,7 @@ function FxCanvas({ fx, getMap }: { fx: RefObject<Fx>; getMap: () => MapLibreMap
       }
       // The final lines from the reader to each pick are drawn out slowly, a bright head leading the dashes.
       f.pins.forEach((pin, i) => {
-        const base = pin.t0 ?? f.pinsT0 + i * 160; const t = (now - base) / 1500; if (t <= 0) return;
+        const base = pin.t0 ?? f.pinsT0 + i * 160; const t = (now - base) / 1100; if (t <= 0) return;
         const p = pt(pin.lng, pin.lat); const u = easeIO(t);
         const mx = (c0.x + p.x) / 2, my = (c0.y + p.y) / 2 - Math.hypot(p.x - c0.x, p.y - c0.y) * 0.18;
         const at = (k: number) => ({ x: (1 - k) * (1 - k) * c0.x + 2 * (1 - k) * k * mx + k * k * p.x, y: (1 - k) * (1 - k) * c0.y + 2 * (1 - k) * k * my + k * k * p.y });
@@ -217,7 +217,7 @@ function FxCanvas({ fx, getMap }: { fx: RefObject<Fx>; getMap: () => MapLibreMap
         g.restore();
       });
       f.pins.forEach((pin, i) => {
-        const base = pin.t0 ?? f.pinsT0 + i * 160; const t = (now - base - 1100) / 520; if (t <= 0) return;
+        const base = pin.t0 ?? f.pinsT0 + i * 160; const t = (now - base - 800) / 440; if (t <= 0) return;
         const u = ease(t); const p = pt(pin.lng, pin.lat);
         const on = f.focus && Math.abs(f.focus.lng - pin.lng) < 1e-9 && Math.abs(f.focus.lat - pin.lat) < 1e-9;
         const drop = (1 - u) * 34; const bounce = t < 1 ? 1 + Math.sin(t * 3.14159) * 0.28 : 1; const r = 12.5 * bounce;
@@ -370,37 +370,37 @@ export function PlatelyAsk({ finale = 0, demo = false, onClose, autoQ }: { final
     await sleep(fk ? 2100 : 1500);
     if (!multi && parsed.cuisine) {
       say("sweep", sayLine("cuisine", { x: parsed.cuisineLabel ?? "" }), `Keeping ${parsed.cuisineLabel} only`);
-      const MS = 2600, MAXMI = Math.max(...aliveRef.current.map((p) => p.mi)) + 0.3;
+      const MS = 2100, MAXMI = Math.max(...aliveRef.current.map((p) => p.mi)) + 0.3;
       fx.current.ring = { t0: nowMs(), ms: MS, maxMi: MAXMI }; dir.nudge({ z: 0.6, b: 9 }, 1.5);
       const stay = aliveRef.current.filter((p) => p.group === parsed.cuisine);
       fx.current.flares = stay.map((p) => ({ lng: p.lng, lat: p.lat, at: ringAt(p.mi, MAXMI, MS) })); fx.current.flareT0 = nowMs();
       await eliminate((p) => p.group === parsed.cuisine, (p) => ringAt(p.mi, MAXMI, MS), MS);
-      if (aliveRef.current.length) { say("idea", sayLine("cuisineFound", { x: parsed.cuisineLabel ?? "" }), `${aliveRef.current.length} ${parsed.cuisineLabel} places`); await sleep(1300); }
-      frameLeft(1300); await sleep(700);
+      if (aliveRef.current.length) { say("idea", sayLine("cuisineFound", { x: parsed.cuisineLabel ?? "" }), `${aliveRef.current.length} ${parsed.cuisineLabel} places`); await sleep(900); }
+      frameLeft(1000); await sleep(450);
     }
     if (!multi && (parsed.dish || parsed.terms.length)) {
       say("menu", sayLine("search", { x: what }), `Searching ${what}: name, cuisine, menu`);
-      const MS = 2800, MAXMI = Math.max(...aliveRef.current.map((p) => p.mi)) + 0.3;
+      const MS = 2250, MAXMI = Math.max(...aliveRef.current.map((p) => p.mi)) + 0.3;
       fx.current.ring = { t0: nowMs(), ms: MS, maxMi: MAXMI }; dir.nudge({ z: 0.6, b: 9 }, 1.5);
       const stay = aliveRef.current.filter((p) => fitAny(p, alts).ok);
       const at = (p: SamplePlace) => ringAt(p.mi, MAXMI, MS);
       fx.current.flares = stay.map((p) => ({ lng: p.lng, lat: p.lat, at: at(p) })); fx.current.flareT0 = nowMs();
       await eliminate((p) => fitAny(p, alts).ok, at, MS);
-      if (aliveRef.current.length) { say("idea", sayLine("found", { n: aliveRef.current.length, x: what }), `${aliveRef.current.length} places with ${what}`, fk); await sleep(1300); }
-      frameLeft(1300); await sleep(700);
+      if (aliveRef.current.length) { say("idea", sayLine("found", { n: aliveRef.current.length, x: what }), `${aliveRef.current.length} places with ${what}`, fk); await sleep(900); }
+      frameLeft(1000); await sleep(450);
     }
     if (multi) {
       const names = alts.map(altLabel).join(" or ");
       say("look", sayLine("searchMulti", { x: names }), `Searching ${names}`);
-      const MS = 3000, MAXMI = Math.max(...aliveRef.current.map((p) => p.mi)) + 0.3;
+      const MS = 2400, MAXMI = Math.max(...aliveRef.current.map((p) => p.mi)) + 0.3;
       fx.current.ring = { t0: nowMs(), ms: MS, maxMi: MAXMI }; dir.nudge({ z: 0.6, b: 9 }, 1.5);
       const stay = aliveRef.current.filter((p) => fitAny(p, alts).ok);
       const at = (p: SamplePlace) => ringAt(p.mi, MAXMI, MS);
       fx.current.flares = stay.map((p) => ({ lng: p.lng, lat: p.lat, at: at(p) })); fx.current.flareT0 = nowMs();
       await eliminate((p) => fitAny(p, alts).ok, at, MS);
       missing = alts.filter((_, i) => !aliveRef.current.some((p) => fitAny(p, alts).alt === i)).map(altLabel);
-      if (aliveRef.current.length) { say("idea", sayLine("foundMulti", { n: aliveRef.current.length, x: names }), `${aliveRef.current.length} places found`); await sleep(1300); }
-      frameLeft(1300); await sleep(700);
+      if (aliveRef.current.length) { say("idea", sayLine("foundMulti", { n: aliveRef.current.length, x: names }), `${aliveRef.current.length} places found`); await sleep(900); }
+      frameLeft(1000); await sleep(450);
     }
     if (parsed.band) { say("drive", sayLine("cheap"), "Cheap only"); await eliminate((p) => p.band === "$" || p.band === "$$", (p) => p.mi * 160, 1000); }
     /** With two cravings, a distance or price cut must not wipe out one of them: that craving keeps its two nearest. */
@@ -433,11 +433,11 @@ export function PlatelyAsk({ finale = 0, demo = false, onClose, autoQ }: { final
           await sleep(250);
         }
         say("paper", sayLine("move"));
-        frameLeft(1500); await sleep(1500);
+        frameLeft(1100); await sleep(1100);
       } else if (qq.id === "price") {
         const band = PRICE_BANDS.find((b) => b.value === v)!;
         say("coin", sayLine("price", { x: band.label }), `${band.label} for ${merged.dishLabel ?? "a meal"}`);
-        fx.current.range = null;
+        fx.current.range = null; dir.nudge({ b: -10, z: 0.25 }, 1.6); // price: a sideways swing
         await eliminate(guard((p) => band.test(priceOf ? priceOf(p) : cravingPrice(p, parsed.dish))), (p) => ((p.lat * 977 + p.lng * 463) % 1 + 1) % 1 * 1100, 1300);
         frameLeft(1200); await sleep(500);
       } else if (qq.id === "style" || qq.id === "diet") {
@@ -454,7 +454,7 @@ export function PlatelyAsk({ finale = 0, demo = false, onClose, autoQ }: { final
         else { await sleep(700); await eliminate(guard(keep[v]), (p) => ((p.lat * 977 + p.lng * 463) % 1 + 1) % 1 * 1100, 1300); }
         frameLeft(1200); await sleep(500);
       } else {
-        say("drive", sayLine("narrow"));
+        say("drive", sayLine("narrow")); dir.nudge({ b: 8, z: -0.3 }, 1.6); // kind of food: a slow pull back and turn
         await eliminate((p) => p.group === v, (p) => p.mi * 220, 1300); frameLeft(1200);
       }
     }
@@ -517,26 +517,31 @@ export function PlatelyAsk({ finale = 0, demo = false, onClose, autoQ }: { final
       // Lights out and fly-in together. The lights sink while the camera dives from far out and tilted, settling with a
       // spring (no hard stop). Then one spotlight opens per pick with the camera gliding to lean toward each, and
       // finally the lights rise slowly as the camera pulls back to hold all five.
-      const STEP = 1100; const t0 = nowMs(); f.dim = { t0: t0 + 1e9, step: STEP, fadeAt: final.length * STEP + 700, in0: t0 };
+      const STEP = 740; const t0 = nowMs(); f.dim = { t0: t0 + 1e9, step: STEP, fadeAt: final.length * STEP + 700, in0: t0 };
       let home: Cam | null = null;
       if (m && b) {
         const cam = m.cameraForBounds(b, { padding: { top: 110, bottom: cardPad(true), left: 55, right: 55 }, maxZoom: 14, bearing: 0 });
         if (cam?.center) {
           const c = cam.center as unknown as { lng: number; lat: number }; home = { lng: c.lng, lat: c.lat, z: cam.zoom ?? 12, b: 0 };
           m.jumpTo({ center: [c.lng, c.lat], zoom: Math.max(4, home.z - 3.8), bearing: -80 });
-          dir.go({ ...home, z: home.z + 0.5, b: 14 }, 1.0); setTimeout(() => dir.go(home!, 1.6), 2300);
+          dir.go({ ...home, z: home.z + 0.5, b: 14 }, 1.35); setTimeout(() => dir.go(home!, 2.0), 1800);
         }
       }
       setAnim("plDrop 1.1s cubic-bezier(.3,.9,.4,1) .6s both");
-      await sleep(3600); if (!live()) return;
+      await sleep(2600); if (!live()) return;
       const t = nowMs(); f.dim = { t0: t, step: STEP, fadeAt: final.length * STEP + 700, in0: t0 };
       f.pins = final.map((p, i) => dot(p, i, t + i * STEP - 200));
+      dir.breathe(true); // the sway rides on top of every lean
       for (let i = 0; i < final.length; i++) {
-        if (home) dir.go({ lng: home.lng + (final[i].lng - home.lng) * 0.35, lat: home.lat + (final[i].lat - home.lat) * 0.35, z: home.z + 0.8, b: (i % 2 ? 1 : -1) * 10 }, 2.2);
-        await sleep(STEP); if (!live()) return;
+        const sg = i % 2 ? 1 : -1;
+        if (home) dir.go({ lng: home.lng + (final[i].lng - home.lng) * 0.5, lat: home.lat + (final[i].lat - home.lat) * 0.5, z: home.z + 1.1, b: sg * 14 }, 2.0);
+        await sleep(STEP * 0.55); if (!live()) return;
+        dir.nudge({ b: -sg * 8, z: 0.25 }, 1.4); // mid-lean the camera keeps turning and creeps in
+        await sleep(STEP * 0.45); if (!live()) return;
       }
-      if (home) { dir.go({ ...home, z: home.z - 0.35, b: -5 }, 1.6); await sleep(1100); if (!live()) return; dir.go(home, 1.4); }
-      await sleep(1900); dir.stop();
+      dir.breathe(false);
+      if (home) { dir.go({ ...home, z: home.z - 0.35, b: -5 }, 1.6); await sleep(800); if (!live()) return; dir.go(home, 1.8); }
+      await sleep(1500); dir.stop();
     } else if (finale === 3) {
       // Countdown. Plately takes you to #5, then #4, down to #1, and pulls back to show all five.
       f.pins = [];
