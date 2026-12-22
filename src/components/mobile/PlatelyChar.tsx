@@ -52,7 +52,8 @@ const POSES: Record<Mood, { R: ArmPose; L: ArmPose; legR: number; legL: number; 
 };
 
 export function PlatelyChar({ mood, className = "", style, halo, food }: { mood: Mood; className?: string; style?: React.CSSProperties; halo?: boolean; food?: FoodKind | null }) {
-  const p = mood === "idea" && food ? { ...POSES.idea, L: [-78, -82] as ArmPose } : POSES[mood]; // with a dish in mind he lifts it in his free hand while the bulb lights
+  const leftFood = !!food && ["idea", "coin", "phone", "look", "sweep", "nod", "hot", "drive", "circle"].includes(mood); // his free hand holds the dish while he does the rest
+  const p = leftFood ? { ...POSES[mood], L: [-78, -82] as ArmPose } : POSES[mood];
   const rot = (deg: number, x: number, y: number): React.CSSProperties => ({ transform: `rotate(${deg}deg)`, transformOrigin: `${x}px ${y}px`, transition: "transform .6s cubic-bezier(.34,1.12,.5,1)" });
   const mouth = p.mouth === "hm" ? <path className="hmm" d="M89 108 Q94 104 99 108 T111 108" fill="none" stroke={INK} strokeWidth="3.2" strokeLinecap="round" /> : p.mouth === "o" ? <ellipse cx="100" cy="109" rx="4.5" ry="5.5" fill={INK} /> : p.mouth === "grin" ? <path d="M88 103 Q100 120 112 103 Z" fill={INK} stroke={INK} strokeWidth="3" strokeLinejoin="round" /> : <path d="M90 105 Q100 114 110 105" fill="none" stroke={INK} strokeWidth="3.2" strokeLinecap="round" />;
   const front = mood === "paper"; // newspaper pose: both hands in FRONT of the plate, so the arms are drawn after it
@@ -61,7 +62,7 @@ export function PlatelyChar({ mood, className = "", style, halo, food }: { mood:
           {(mood === "hello" || mood === "search" || mood === "think") && <Camera />}
           {mood === "ask" && <Fork />}
           {mood === "menu" && <Menu />}
-          {mood === "idea" && food && <Food kind={food} key={food} />}
+          {leftFood && <Food kind={food!} key={food} />}
         </Arm>
         <Arm side="R" pose={p.R} rot={rot}>
           {(mood === "snap" || (mood === "cheer" && !food)) && <Camera raised />}
@@ -129,7 +130,7 @@ export function PlatelyChar({ mood, className = "", style, halo, food }: { mood:
         .plately:is([data-mood=food],[data-mood=idea],[data-mood=look],[data-mood=menu],[data-mood=coin],[data-mood=phone],[data-mood=measure],[data-mood=sweep],[data-mood=found],[data-mood=nod],[data-mood=drive],[data-mood=circle],[data-mood=reach]) .body{animation:pl-hop 1.1s ease-in-out infinite}
         .plately[data-mood=paper] .body{animation:pl-hop 1.6s ease-in-out infinite}
         .plately[data-mood=paper] .rmap{animation:pl-lean 1.3s ease-in-out infinite;transform-origin:100px 140px;transform-box:view-box}
-        .plately:is([data-mood=food],[data-mood=idea]) .wave{animation:pl-armw .7s ease-in-out infinite}
+        .plately:is([data-mood=food],[data-mood=idea],[data-mood=found],[data-mood=cheer]) .wave{animation:pl-armw .7s ease-in-out infinite}
         .plately .scr{animation:pl-glow 1s ease-in-out infinite}
         .plately .mote{animation:pl-mote 1.1s ease-out infinite;transform-box:fill-box;transform-origin:center}
         .plately .hmw{animation:pl-hm 1.1s ease-in-out infinite;transform-box:fill-box}.plately .hmw:nth-child(2){animation-delay:.18s}.plately .hmw:nth-child(3){animation-delay:.36s}.plately .hmw:nth-child(4){animation-delay:.54s}
