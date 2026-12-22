@@ -689,8 +689,8 @@ export function PhoneFeedScreen() {
               onSearch={setRestaurantFilter}
             />
           </div>
-          {/* The bubble's second line, Feed only: New / Trending in the middle and
-              near me under the bell. It folds away on Friends and during a search
+          {/* The bubble's second line, Feed only: New / Trending and near me,
+              centred as one group. It folds away on Friends and during a search
               (phone.css). */}
           <div
             className="pm-glass-order"
@@ -698,9 +698,7 @@ export function PhoneFeedScreen() {
             inert={tab !== "discover" || searchOpen ? true : undefined}
           >
             <FeedSortWords active={sort} onChange={handleSortChange} />
-            <div className="absolute right-3 top-0">
-              <NearbyChip on={nearbyOn} onToggle={handleNearbyToggle} glass />
-            </div>
+            <NearbyChip on={nearbyOn} onToggle={handleNearbyToggle} glass />
           </div>
           </>
         ) : (

@@ -15,15 +15,39 @@ type SortProps = {
   onChange: (sort: FeedSort) => void;
 };
 
+/** The small mark beside each word. Its moving parts are classed for phone.css
+    ("New / Trending marks"), which plays them when the word is picked. */
+const SORT_MARKS: Record<FeedSort, React.ReactNode> = {
+  new: (
+    <>
+      <path className="pm-mark-spark" d="M11 2c.8 6 4 9.2 10 10-6 .8-9.2 4-10 10-.8-6-4-9.2-10-10 6-.8 9.2-4 10-10z" />
+      <path
+        className="pm-mark-twinkle"
+        fill="currentColor"
+        stroke="none"
+        d="M19.5 0c.4 2.9 1.6 4.1 4.5 4.5-2.9.4-4.1 1.6-4.5 4.5-.4-2.9-1.6-4.1-4.5-4.5 2.9-.4 4.1-1.6 4.5-4.5z"
+      />
+    </>
+  ),
+  trending: (
+    <>
+      <path className="pm-mark-line" pathLength={1} d="M2 18l7-7 4 4 8-8" />
+      <path className="pm-mark-head" d="M14.5 7H21v6.5" />
+    </>
+  ),
+};
+
 /**
- * New / Trending on the phone: two plain words on the second line of the feed's
- * top bubble, centred under the camera (Calvin, 2026-12-21: the pills under the
- * bar were "too many", so there is no track, no lens and no flame here).
+ * New / Trending on the phone: two words on the second line of the feed's top
+ * bubble, centred with near me under the camera (Calvin, 2026-12-21: the pills
+ * under the bar were "too many", so there is no track, no lens and no flame).
+ * The mark beside the picked one turns orange and moves once: New's sparkle
+ * spins in and twinkles, Trending's arrow draws itself upward.
  *
  * It must not compete with Feed / Friends / Map above (Calvin, same day): same
- * typeface but clearly smaller, lighter and softer, marked by weight alone, with
- * the orange underline left to the row that picks the feed. The ink cannot go any
- * paler than this and still clear 4.5:1 when the bar is over a black photo.
+ * typeface but clearly smaller, lighter and softer, with the orange underline
+ * left to the row that picks the feed. The ink cannot go any paler than this and
+ * still clear 4.5:1 when the bar is over a black photo.
  */
 export function FeedSortWords({ active, onChange }: SortProps) {
   return (
@@ -37,10 +61,24 @@ export function FeedSortWords({ active, onChange }: SortProps) {
             role="tab"
             aria-selected={on}
             onClick={() => onChange(sort.value)}
-            className={`flex h-11 items-center rounded-full px-3 text-[12.5px] text-[#3b3325] focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-pm-orange ${
+            className={`flex h-11 items-center gap-[5px] rounded-full px-3 text-[12.5px] text-[#3b3325] focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-pm-orange ${
               on ? "font-semibold" : "font-normal"
             }`}
           >
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth={2}
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+              className={`h-[15px] w-[15px] shrink-0 overflow-visible transition-colors ${
+                on ? "text-pm-orange" : "text-[#5c5140]"
+              }`}
+            >
+              {SORT_MARKS[sort.value]}
+            </svg>
             {/* Holds the heavier width in both states, so nothing shifts. */}
             <span className="pm-glass-word" data-word={sort.label}>
               {sort.label}

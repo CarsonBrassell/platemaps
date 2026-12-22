@@ -174,9 +174,11 @@ tan chip treatment, and do not reuse their colours anywhere else.
   photos. The + stays the raised orange disc without its cream ring. In the
   bottom bar the current one sits on a white lens; Feed / Friends / Map is
   marked by an orange underline the width of the word. On Feed the bubble has a
-  second line: New / Trending as plain centred words in the same sans, smaller
-  and quieter than the tabs above, the current one semibold, and near me as a bare pin under the bell. No pills, tracks or
-  flame there, and nothing floats under the bubble. The feed bubble hangs from the top edge behind the
+  second line: New / Trending in the same sans, smaller and quieter than the
+  tabs above, each with a 15px line mark; the current one is semibold and its
+  mark turns orange and moves once. Near me is a bare pin beside them that opens
+  into its name when on, and the three stay centred as one group. No pills,
+  tracks or flame there, and nothing floats under the bubble. The feed bubble hangs from the top edge behind the
   clock and leaves with the scroll, all but its rounded edge. Search turns the
   bubble itself into a floating pill with a round close button beside it. This
   replaces the tan bar and cream header described above. On the
