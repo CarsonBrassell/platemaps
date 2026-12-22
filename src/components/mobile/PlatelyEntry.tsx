@@ -159,7 +159,10 @@ function HeroCard({ open }: { open: (q?: string) => void }) {
 
 export const ENTRY_NAMES = ["", "Card under search", "Floating circle", "Circle on the map", "Pill beside search", "Plately on the card"];
 
-export function PlatelyDiscoverSample({ variant }: { variant: number }) {
+/** What /m renders once the real restaurants are behind the popup: sample 5, without the sample switcher. */
+export function PlatelyDiscover() { return <PlatelyDiscoverSample variant={5} bare />; }
+
+export function PlatelyDiscoverSample({ variant, bare = false }: { variant: number; bare?: boolean }) {
   const [on, setOn] = useState(false);
   const [auto, setAuto] = useState<string | undefined>(undefined);
   const open = (q?: unknown) => { setAuto(typeof q === "string" ? q : undefined); setOn(true); };
@@ -175,12 +178,12 @@ export function PlatelyDiscoverSample({ variant }: { variant: number }) {
     <>
       <style>{KEYFRAMES}</style>
       <PhoneDiscoverFunnel slots={slots} />
-      <nav aria-label="Sample entry points" className="fixed right-2 top-3 z-30 flex items-center gap-1 rounded-full bg-black/80 px-1.5 py-1 text-white">
+      {!bare && <nav aria-label="Sample entry points" className="fixed right-2 top-3 z-30 flex items-center gap-1 rounded-full bg-black/80 px-1.5 py-1 text-white">
         
         {[1, 2, 3, 4, 5].map((n) => (
           <a key={n} href={`?v=${n}`} aria-label={`Sample ${n}: ${ENTRY_NAMES[n]}`} className={`flex h-7 w-7 items-center justify-center rounded-full font-mono text-xs ${n === variant ? "bg-pm-orange" : "bg-white/15"}`}>{n}</a>
         ))}
-      </nav>
+      </nav>}
       {on && <div className="pe-anim fixed inset-0 z-[70]" style={{ animation: "peOpen .32s cubic-bezier(.2,.9,.3,1) both" }}><PlatelyAsk autoQ={auto} onClose={() => setOn(false)} /></div>}
     </>
   );
