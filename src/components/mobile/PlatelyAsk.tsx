@@ -15,7 +15,7 @@ import type { Map as MapLibreMap } from "maplibre-gl";
 import type { MapRestaurant } from "@/components/RestaurantMap";
 import { PlatelyChar, foodFor, foodFromText, type FoodKind, type Mood } from "@/components/mobile/PlatelyChar";
 import { line as sayLine } from "@/lib/platelyLines";
-import { CENTER, DISTANCE_STOPS, MAX_QUESTIONS, PRICE_BANDS, TARGET, altLabel, balancedPick, cravingPrice, dishMatches, fitAny, parseCravings, pickQuestion, samplePlaces, type Parsed, type Question, type SamplePlace, type Taste } from "@/lib/platelySample";
+import { CENTER, DISTANCE_STOPS, MAX_QUESTIONS, PRICE_BANDS, TARGET, altLabel, balancedPick, cravingPrice, dishMatches, isAddOn, matchedItems, fitAny, parseCravings, pickQuestion, samplePlaces, type Parsed, type Question, type SamplePlace, type Taste } from "@/lib/platelySample";
 import { nearbyReal, realPlaces, type RealDish, type RealRow } from "@/lib/platelyReal";
 import { flavorPick } from "@/lib/platelySample";
 
@@ -304,6 +304,7 @@ export function PlatelyAsk({ finale = 6, demo = false, onClose, autoQ, real = fa
   const [sel, setSel] = useState<Winner | null>(null);
   const [reaching, setReaching] = useState(false);
   const [anim, setAnim] = useState<string | null>(null);
+  const bandRef = useRef<((x: number) => boolean) | null>(null); // the price band they chose, so the dish shown fits it
   const tasteRef = useRef<Taste | null>(null); // their flavor lean (own wheel) plus what Haiku thinks this craving wants
   const [left, setLeft] = useState<number | null>(null); // prompts left today; null when it is not counted (signed out, no key)
   useEffect(() => { fetch("/api/plately/parse").then((r) => (r.ok ? r.json() : null)).then((j: { remaining?: number; taste?: { likes: string[]; dislikes: string[] } | null } | null) => { if (j && typeof j.remaining === "number") setLeft(j.remaining); if (j?.taste) tasteRef.current = { ...j.taste, want: [] }; }).catch(() => {}); }, []);
@@ -399,7 +400,7 @@ export function PlatelyAsk({ finale = 6, demo = false, onClose, autoQ, real = fa
     const alts = ai && ai.alts.length ? ai.alts : parseCravings(query); const multi = alts.length > 1; const parsed: Parsed = alts[0];
     let missing: string[] = [];
     const merged: Parsed = multi ? { ...parsed, cuisine: null, cuisineLabel: null, dish: null, dishLabel: null, terms: alts.map(altLabel), band: null } : parsed;
-    const priceOf = multi ? (p: SamplePlace) => { const a = fitAny(p, alts).alt; return cravingPrice(p, a >= 0 ? alts[a].dish : null); } : undefined;
+    const priceOf = multi ? (p: SamplePlace) => { const a = fitAny(p, alts).alt; return cravingPrice(p, a >= 0 ? alts[a].dish : null, a >= 0 ? alts[a].terms : []); } : undefined;
     setAsked(query); setPhase("working"); setQ(null); setSel(null); selRef.current = null; fx.current.sweep = true;
     setChips(multi ? alts.map(altLabel) : [parsed.cuisineLabel, parsed.dishLabel, ...parsed.terms, parsed.band ? "cheap" : null].filter(Boolean) as string[]);
     const what = parsed.dishLabel ?? parsed.terms.join(" ");
@@ -476,10 +477,10 @@ export function PlatelyAsk({ finale = 6, demo = false, onClose, autoQ, real = fa
         say("paper", sayLine("move"));
         frameLeft(1100); await sleep(1100);
       } else if (qq.id === "price") {
-        const band = PRICE_BANDS.find((b) => b.value === v)!;
+        const band = PRICE_BANDS.find((b) => b.value === v)!; bandRef.current = band.test;
         say("coin", sayLine("price", { x: band.label }), `${band.label} for ${merged.dishLabel ?? "a meal"}`);
         fx.current.range = null; dir.nudge({ b: -10, z: 0.25 }, 1.6); // price: a sideways swing
-        await eliminate(guard((p) => band.test(priceOf ? priceOf(p) : cravingPrice(p, parsed.dish))), (p) => ((p.lat * 977 + p.lng * 463) % 1 + 1) % 1 * 1100, 1300);
+        await eliminate(guard((p) => band.test(priceOf ? priceOf(p) : cravingPrice(p, parsed.dish, parsed.terms))), (p) => ((p.lat * 977 + p.lng * 463) % 1 + 1) % 1 * 1100, 1300);
         frameLeft(1200); await sleep(500);
       } else if (qq.id === "style" || qq.id === "diet") {
         const keep: Record<string, (p: SamplePlace) => boolean> = {
@@ -515,7 +516,10 @@ export function PlatelyAsk({ finale = 6, demo = false, onClose, autoQ, real = fa
   };
 
   const makeRows = (final: SamplePlace[], alts: ReturnType<typeof parseCravings>, multi: boolean): Winner[] => final.map((p) => {
-    const f = fitAny(p, alts); const a = alts[f.alt >= 0 ? f.alt : 0]; const d = flavorPick(p, alts, tasteRef.current).item ?? (a.dish || a.terms.length ? f.best : p.menu[0]);
+    const f = fitAny(p, alts); const a = alts[f.alt >= 0 ? f.alt : 0];
+    const inBand = bandRef.current; const mine = (a.dish || a.terms.length) ? matchedItems(p, a) : [];
+    const fitting = inBand ? mine.filter((m) => inBand(m.price)).sort((x, y) => y.price - x.price)[0] : undefined; // the dish they asked about, at the price they chose
+    const d = flavorPick(p, alts, tasteRef.current, inBand).item ?? fitting ?? (a.dish || a.terms.length ? f.best : p.menu.find((m) => !isAddOn(m)) ?? p.menu[0]);
     return { p, dish: d?.name ?? p.menu[0].name, price: d?.price ?? null, via: f.via, word: a.dish, terms: a.terms, tag: multi ? altLabel(a) : undefined };
   });
 

@@ -215,11 +215,22 @@ const DISH_CUISINES: Record<string, string[]> = { pasta: ["Italian"], pizza: ["P
  *   menu     two or more dishes of it making up a real share of the menu, or a section named for it
  * Free words we don't know ("birria", "dumplings") are searched the same way across name, cuisine and every dish.
  */
+/** Upgrades, add-ons, sides and party trays ("Ramen noodle (Upgrade) $1") are menu lines, not the dish someone is craving. */
+export const isAddOn = (m: SampleItem) => /\b(upgrade|add[- ]?ons?|extras?|substitut\w*|side of|extra order|party|catering|trays?)\b/i.test(m.name) || /\b(add[- ]?ons?|extras?|sides?|upgrades?|modifiers?|catering|party)\b/i.test(m.section);
+
+/** The dishes of this place that answer one craving: the named dish, or the free words, never add-ons. */
+export function matchedItems(p: SamplePlace, a: Parsed): SampleItem[] {
+  const d = a.dish ? DISHES.find((x) => x.word === a.dish) : null;
+  const termRes = a.terms.map((t) => new RegExp(`\\b${t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}`, "i"));
+  if (!d && !termRes.length) return [];
+  return p.menu.filter((m) => !isAddOn(m) && (d ? d.re.test(m.name) || d.re.test(m.section) : termRes.some((r) => r.test(m.name) || r.test(m.section))));
+}
+
 export function fitPlace(p: SamplePlace, parsed: Parsed): { ok: boolean; best: SampleItem | null; via: "name" | "cuisine" | "menu" | null } {
   const d = parsed.dish ? DISHES.find((x) => x.word === parsed.dish)! : null;
   const termRes = parsed.terms.map((t) => new RegExp(`\\b${t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}`, "i"));
   const matches = (m: SampleItem) => (d ? d.re.test(m.name) || d.re.test(m.section) : termRes.some((r) => r.test(m.name) || r.test(m.section)));
-  const hit = p.menu.filter(matches);
+  const hit = p.menu.filter((m) => !isAddOn(m) && matches(m));
   const best = [...hit].sort((a, b) => b.price - a.price)[0] ?? null;
   const share = hit.length / Math.max(1, p.menu.length);
   const nameHit = d ? d.re.test(p.name) : termRes.some((r) => r.test(p.name));
@@ -234,9 +245,8 @@ export function fitPlace(p: SamplePlace, parsed: Parsed): { ok: boolean; best: S
 export const dishCentral = (p: SamplePlace, word: string) => fitPlace(p, { terms: [], cuisine: null, cuisineLabel: null, dish: word, dishLabel: null, spicy: false, band: null });
 
 /** What the craving costs here: the average price of the dishes that matched it (or of the whole menu). */
-export function cravingPrice(p: SamplePlace, word: string | null): number {
-  const d = word ? DISHES.find((x) => x.word === word) : null;
-  const items = d ? p.menu.filter((m) => d.re.test(m.name) || d.re.test(m.section)) : p.menu;
+export function cravingPrice(p: SamplePlace, word: string | null, terms: string[] = []): number {
+  const items = (word || terms.length) ? matchedItems(p, { terms, cuisine: null, cuisineLabel: null, dish: word, dishLabel: null, spicy: false, band: null }) : p.menu.filter((m) => !isAddOn(m));
   const use = items.length ? items : p.menu;
   return use.reduce((s, m) => s + m.price, 0) / use.length;
 }
@@ -262,7 +272,7 @@ export const pickQuestion = (left: SamplePlace[], asked: string[], parsed: Parse
     return { id: "cuisine", ask: parsed.terms.length === 0 ? "I didn't catch a dish. What kind of food are you feeling?" : "What kind of food are you feeling?", options: [...by.entries()].sort((a, b) => b[1] - a[1]).slice(0, 4).map(([g, c]) => ({ label: names[g] ?? g, value: g, count: c })) };
   }
   if (!asked.includes("price")) {
-    const opts = PRICE_BANDS.map((b) => ({ label: b.label, value: b.value, count: left.filter((p) => b.test(priceOf ? priceOf(p) : cravingPrice(p, parsed.dish))).length })).filter((o) => o.count > 0);
+    const opts = PRICE_BANDS.map((b) => ({ label: b.label, value: b.value, count: left.filter((p) => b.test(priceOf ? priceOf(p) : cravingPrice(p, parsed.dish, parsed.terms))).length })).filter((o) => o.count > 0);
     if (opts.length >= 2) return { id: "price", ask: parsed.dishLabel ? `What do you want to spend on ${parsed.dishLabel}?` : "What do you want to spend?", options: opts };
   }
   // The extra narrowers. Each is offered only if it would really remove somebody, and unknown always passes.
@@ -286,12 +296,13 @@ export const pickQuestion = (left: SamplePlace[], asked: string[], parsed: Parse
 export type Taste = { likes: string[]; dislikes: string[]; want: string[] };
 
 /** How well the dishes that answered the craving here suit the person: +1 a liked flavor, -1.2 a disliked one, best dish wins. */
-export function flavorPick(p: SamplePlace, alts: Parsed[], taste: Taste | null): { bias: number; item: SampleItem | null } {
+export function flavorPick(p: SamplePlace, alts: Parsed[], taste: Taste | null, inBand?: ((x: number) => boolean) | null): { bias: number; item: SampleItem | null } {
   if (!taste || (!taste.likes.length && !taste.want.length && !taste.dislikes.length)) return { bias: 0, item: null };
   const f = fitAny(p, alts); const a = alts[f.alt >= 0 ? f.alt : 0];
   const d = a?.dish ? DISHES.find((x) => x.word === a.dish) : null;
   const termRes = (a?.terms ?? []).map((t) => new RegExp(`\\b${t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}`, "i"));
-  const items = (d || termRes.length) ? p.menu.filter((m) => (d ? d.re.test(m.name) || d.re.test(m.section) : termRes.some((r) => r.test(m.name) || r.test(m.section)))) : p.menu;
+  let items = (d || termRes.length) ? p.menu.filter((m) => !isAddOn(m) && (d ? d.re.test(m.name) || d.re.test(m.section) : termRes.some((r) => r.test(m.name) || r.test(m.section)))) : p.menu.filter((m) => !isAddOn(m));
+  if (inBand && items.some((m) => inBand(m.price))) items = items.filter((m) => inBand(m.price));
   const like = new Set([...taste.likes, ...taste.want]), dis = new Set(taste.dislikes);
   let best = -2; let item: SampleItem | null = null;
   for (const m of items.length ? items : p.menu) {
