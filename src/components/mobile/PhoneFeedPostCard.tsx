@@ -426,6 +426,12 @@ export function PhoneFeedPostCard(props: PhoneFeedPostCardProps) {
     words ?? (isMeal ? undefined : post.dishName) ?? post.restaurant ?? "A plate worth sharing";
   const lineDish = isMeal || headline === post.dishName ? null : post.dishName;
   const lineRestaurant = headline === post.restaurant ? null : post.restaurant;
+  /* What follows the place: price, then distance. A meal's plates carry their
+     own prices, and a distance needs a place to be a distance to. */
+  const machineTail = [
+    isMeal ? undefined : post.price,
+    post.restaurant ? distance : undefined,
+  ].filter(Boolean);
 
   const titleId = `post-${post.id}-title`;
   const subId = `post-${post.id}-dish`;
@@ -650,20 +656,23 @@ export function PhoneFeedPostCard(props: PhoneFeedPostCardProps) {
                   The word "at", never an `@`. In this app an `@` means a person
                   and nothing else — it is how the byline one row down names one.
                *
-                  Inline rather than flex, and wrapping rather than truncating:
-                  at this width a dish and a restaurant often do not share a
-                  line, and clipping both to force them onto one would lose the
-                  halves that identify them. */}
+                  Two lines, dish then place. Run together as "dish at place"
+                  they wrapped mid-name at this width. The price closes the
+                  place line, never the RATING line: "RATING $14.99" read as
+                  one value. */}
               {(lineDish || lineRestaurant) && (
                 <p id={subId} className="leading-snug">
                   {lineDish && (
                     <DishRef
                       post={post}
-                      className="font-display text-[13px] font-semibold text-pm-orange-text"
+                      className="font-display text-[15px] font-semibold text-pm-orange-text"
                     />
                   )}
                   {lineDish && lineRestaurant && (
-                    <span className="text-[12px] text-zinc-500"> at </span>
+                    <>
+                      <span className="sr-only"> at </span>
+                      <br />
+                    </>
                   )}
                   {lineRestaurant && (
                     <RestaurantRef
@@ -671,16 +680,18 @@ export function PhoneFeedPostCard(props: PhoneFeedPostCardProps) {
                       className="font-mono text-[12px] font-medium text-zinc-500"
                     />
                   )}
-                  {lineRestaurant && distance && (
-                    <span className="font-mono text-[12px] tabular-nums text-zinc-400">
-                      {" "}
-                      · {distance}
+                  {lineRestaurant && machineTail.length > 0 && (
+                    <span className="font-mono text-[12px] tabular-nums text-zinc-500">
+                      {" · "}
+                      {machineTail.join(" · ")}
                     </span>
                   )}
                 </p>
               )}
-              {!lineDish && !lineRestaurant && headline === post.restaurant && distance && (
-                <p className="font-mono text-[12px] tabular-nums text-zinc-400">{distance}</p>
+              {machineTail.length > 0 && !lineRestaurant && (
+                <p className="font-mono text-[12px] tabular-nums text-zinc-500">
+                  {machineTail.join(" · ")}
+                </p>
               )}
             </div>
 
@@ -702,26 +713,18 @@ export function PhoneFeedPostCard(props: PhoneFeedPostCardProps) {
               </span>
             )}
 
-            {/* The verdict, and under it the price — both machine values, both
-                right-aligned, the same pairing THE HITS uses (muted price, bold
-                orange percent). Always here now, hero photo or not: a badge
-                over the photo was a second home for the same value depending
-                on the post (BACKLOG: "Post price renders in three different
-                card positions depending on the post") — the byline row can't
-                take a fourth segment (see bylineTail above), so this column
-                is the one place both a photo and a photo-less post can share. */}
+            {/* The verdict, alone in its column. The price sits with the place
+                on the left on every card, photo or not, so it has one home. */}
             <div className="flex shrink-0 flex-col items-end">
               {/* Flat rust rather than the composer meter's heat gradient the
                   web card wears: this is squarely the "large/bold numeral"
                   case --pm-orange is for, and one card in a scanned column
                   reading grey-brown because it scored 38 breaks the column.
                *
-               * 38px, double what it was. At the old 19px it sat level with
-               * the price beneath it and read as one more machine value in a
-               * stack of them; the number *is* the post's verdict, so it now
+               * 38px, double what it was. At the old 19px it read as one more
+               * machine value in a stack of them; the number *is* the post's verdict, so it now
                * outweighs everything else in the row. The RATING label under
-               * it answers "percent of what" — a bare percent next to a price
-               * is the one place this scale is genuinely ambiguous. */}
+               * it answers "percent of what". */}
               {post.rating !== undefined && post.ratingKind === "dish" && !isMeal && (
                 <>
                   {/* Flat rust below the ramp's floor, gradient above it. The
@@ -742,17 +745,7 @@ export function PhoneFeedPostCard(props: PhoneFeedPostCardProps) {
                   >
                     {post.rating}%
                   </span>
-                  {/* The price shares the RATING line rather than taking a
-                      third row: stacked, this column ran ~18px taller than the
-                      subject line beside it and left a gap above the actions. */}
-                  <span className="mt-0.5 flex items-baseline gap-1.5">
-                    <span className="mono-label text-pm-orange-text">Rating</span>
-                    {post.price && (
-                      <span className="font-mono text-[11px] tabular-nums text-zinc-500">
-                        {post.price}
-                      </span>
-                    )}
-                  </span>
+                  <span className="mono-label mt-0.5 text-pm-orange-text">Rating</span>
                 </>
               )}
               {/* Pre-retirement restaurant reviews still render as the stars
@@ -764,11 +757,6 @@ export function PhoneFeedPostCard(props: PhoneFeedPostCardProps) {
                   <span className="font-mono text-sm font-semibold tabular-nums text-zinc-900">
                     {post.rating}/5
                   </span>
-                </span>
-              )}
-              {post.price && !isMeal && !(post.rating !== undefined && post.ratingKind === "dish") && (
-                <span className="mt-0.5 font-mono text-[11px] tabular-nums text-zinc-500">
-                  {post.price}
                 </span>
               )}
             </div>

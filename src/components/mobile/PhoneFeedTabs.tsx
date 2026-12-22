@@ -63,10 +63,14 @@ export function PhoneFeedTabs({
    * underline alone carries the accent.
    */
   onDark = false,
+  glass = false,
 }: {
   active: FeedTab;
   onChange: (tab: FeedTab) => void;
   onDark?: boolean;
+  /** Inside the glass bubble: equal thirds, a sliding lens instead of the
+      underline, and "Friends" for short so the search and bell fit beside it. */
+  glass?: boolean;
 }) {
   /* text-base, not the web's text-sm: these are read at arm's length, and the
      row can afford it. Measured at 390px: the three labels plus their two 20px
@@ -81,8 +85,17 @@ export function PhoneFeedTabs({
       ref={listRef}
       role="tablist"
       aria-label="Feed filter"
-      className="relative flex items-center gap-5 text-base"
+      className={glass ? "relative flex min-w-0 flex-1 text-[15px]" : "relative flex items-center gap-5 text-base"}
     >
+      {glass && (
+        <span
+          ref={indicatorRef}
+          aria-hidden="true"
+          className={`pointer-events-none absolute inset-y-0 left-0 w-1/3 rounded-full opacity-0 ${
+            onDark ? "bg-white/15" : "pm-glass-lens"
+          }`}
+        />
+      )}
       {TABS.map((tab) => {
         const on = tab.value === active;
         return (
@@ -104,8 +117,14 @@ export function PhoneFeedTabs({
                and every point of height counted. The feed leads now, so the
                row usually sits above scrolling cards, and there is nothing
                left buying that 4px back from the AGENTS.md floor. */
-            className={`relative inline-flex min-h-11 items-center whitespace-nowrap rounded-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-pm-orange ${
-              onDark
+            className={`relative inline-flex min-h-11 items-center whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-pm-orange ${
+              glass ? "flex-1 basis-0 justify-center rounded-full" : "rounded-sm focus-visible:outline-offset-4"
+            } ${
+              glass && !onDark
+                ? on
+                  ? "font-semibold text-[#9a3a0f]"
+                  : "font-medium text-[#2b261d]"
+                : onDark
                 ? /* Cream for the active tab and the switch's own muted
                      `#d3dae1` for the rest, so the two controls floating on the
                      map agree about what "not selected" looks like. Both sit on
@@ -124,16 +143,18 @@ export function PhoneFeedTabs({
                     "text-pm-grey-text"
             }`}
           >
-            {tab.label}
+            {glass && tab.value === "friends" ? "Friends" : tab.label}
           </button>
         );
       })}
       {/* One bar that slides (transform only) to the active tab. */}
-      <span
-        ref={indicatorRef}
-        aria-hidden="true"
-        className="pointer-events-none absolute bottom-1 left-0 h-[2px] w-5 rounded-full bg-pm-orange opacity-0"
-      />
+      {!glass && (
+        <span
+          ref={indicatorRef}
+          aria-hidden="true"
+          className="pointer-events-none absolute bottom-1 left-0 h-[2px] w-5 rounded-full bg-pm-orange opacity-0"
+        />
+      )}
     </div>
   );
 }

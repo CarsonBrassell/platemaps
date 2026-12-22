@@ -146,6 +146,8 @@ export function PhoneStickyBar({
   pinned = false,
   gap,
   lower,
+  glass = false,
+  holdLower = false,
 }: {
   children: React.ReactNode;
   className?: string;
@@ -166,6 +168,15 @@ export function PhoneStickyBar({
    * unlike the first it travels down with a pull.
    */
   lower?: React.ReactNode;
+  /**
+   * Pinned only. No ground of its own: the first tier is a see-through bubble
+   * hanging from the top edge of the screen (its glass is what sits behind the
+   * clock), and the second floats over the feed. The bubble therefore never
+   * leaves; only the lower tier hides on the way down and returns on the way up.
+   */
+  glass?: boolean;
+  /** Glass only: keep the lower tier in place, e.g. while a search is open. */
+  holdLower?: boolean;
 }) {
   const anchorRef = useRef<HTMLDivElement>(null);
   const barRef = useRef<HTMLDivElement>(null);
@@ -323,7 +334,7 @@ export function PhoneStickyBar({
     };
     /* Again once the frame has moved into the shell: the portal mounts fresh
        nodes, and the observers would otherwise be watching the inline ones. */
-  }, [portalTarget]);
+  }, [portalTarget, glass]);
 
   /* Zero-width, height equal to the resolved inset — see the header note on
      why `env()` needs a laid-out probe rather than a read. Rendered by both
@@ -353,6 +364,44 @@ export function PhoneStickyBar({
   if (pinned) {
     const mountFrame = (frame: React.ReactNode) =>
       portalTarget ? createPortal(frame, portalTarget) : frame;
+    if (glass) {
+      return (
+        <>
+          <div ref={anchorRef} aria-hidden="true" className="h-0" />
+          {insetProbe}
+          {mountFrame(
+            /* Keyed so the account flag landing mounts this fresh: reused, the
+               tabs keep an indicator that was measured in the other layout. */
+            <div key="glass" ref={frameRef} className="pointer-events-none fixed inset-x-0 top-0 z-30">
+              {/* The inset is padding on the bubble, not on `barRef`: the
+                  scroller already reserves it, so the spacer must not. */}
+              <div
+                className="pm-glass pm-glass-hang pointer-events-auto relative z-[1] mx-3"
+                style={{ paddingTop: "env(safe-area-inset-top, 0px)" }}
+              >
+                <div ref={barRef} className={className}>
+                  {children}
+                </div>
+              </div>
+              {gap}
+              <div
+                ref={lowerRef}
+                className="pm-glass-row"
+                data-away={hidden && !holdLower ? "" : undefined}
+                inert={hidden && !holdLower ? true : undefined}
+              >
+                {lower}
+              </div>
+            </div>,
+          )}
+          <div
+            aria-hidden="true"
+            className="pm-sticky-spacer"
+            style={{ height: `calc(${height + lowerHeight}px + var(--pm-pull, 0px))` }}
+          />
+        </>
+      );
+    }
     return (
       <>
         {/* Still here, and still in the flow: `settle` measures `stuck` off it

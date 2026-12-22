@@ -75,7 +75,7 @@ export function SettingsLedger({ variant = "web" }: { variant?: LedgerVariant })
 
   return (
     <>
-      <LedgerSection label="Privacy">
+      <LedgerSection variant={variant} label="Privacy">
         <LedgerRow
           label="Leaderboard"
           state={account.hideFromLeaderboard ? "Hidden" : "Visible"}
@@ -195,7 +195,7 @@ export function SettingsLedger({ variant = "web" }: { variant?: LedgerVariant })
         <BlockedRow variant={variant} open={privacy.isOpen("blocked")} onToggle={() => privacy.toggle("blocked")} />
       </LedgerSection>
 
-      <LedgerSection label="Notifications">
+      <LedgerSection variant={variant} label="Notifications">
         <NotificationsRow
           variant={variant}
           open={notifications.isOpen("push")}
@@ -203,7 +203,7 @@ export function SettingsLedger({ variant = "web" }: { variant?: LedgerVariant })
         />
       </LedgerSection>
 
-      <LedgerSection label="Taste">
+      <LedgerSection variant={variant} label="Taste">
         <LedgerRow
           label="Favorite cuisine"
           state={account.favoriteCuisine ?? "Not set"}

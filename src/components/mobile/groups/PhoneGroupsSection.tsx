@@ -53,12 +53,12 @@ export function PhoneGroupsSection({ to }: { to: (href: string) => string }) {
   return (
     <section className="mx-4 mt-6" aria-label="Groups">
       <div className="flex items-center justify-between pb-2.5">
-        <h2 className="font-display text-[26px] font-bold tracking-tight text-zinc-900">Groups</h2>
+        <h2 className="font-display text-[20px] font-semibold tracking-tight text-zinc-900">Groups</h2>
         <Link
           href={to("/m/groups/new")}
-          className={`flex min-h-11 items-center rounded-full bg-pm-orange px-4 font-mono text-[11px] font-bold text-[#F7F4EC] shadow-[0_2px_0_#8f3f14] transition-transform active:scale-[0.97] ${FOCUS}`}
+          className={`flex min-h-11 items-center rounded-full bg-pm-grey-tint px-4 text-sm font-medium text-zinc-900 transition-transform active:scale-[0.97] ${FOCUS}`}
         >
-          + New group
+          New group
         </Link>
       </div>
       {data?.invites.map((inv) => (
@@ -71,7 +71,7 @@ export function PhoneGroupsSection({ to }: { to: (href: string) => string }) {
             type="button"
             disabled={busy === inv.id}
             onClick={() => answer(inv.id, "accept")}
-            className={`min-h-11 rounded-full bg-pm-orange px-4 text-[13px] font-bold text-[#F7F4EC] shadow-[0_3px_0_#8f3f14] disabled:opacity-60 ${FOCUS}`}
+            className={`min-h-11 rounded-full bg-pm-orange px-4 text-[13px] font-bold text-[#F7F4EC] disabled:opacity-60 ${FOCUS}`}
           >
             Join
           </button>

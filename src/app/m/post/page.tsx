@@ -1,5 +1,6 @@
 "use client";
 
+import { BACK_CLASS, BackMark } from "@/components/BackMark";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -816,10 +817,9 @@ export default function PhonePost() {
             <button
               type="button"
               onClick={() => (index === 0 ? leave() : go(index - 1))}
-              className="flex min-h-11 items-center gap-1 rounded-full px-3 text-sm font-medium text-pm-grey-text transition-colors hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pm-orange"
+              className={BACK_CLASS}
             >
-              <ChevronIcon className="h-4 w-4 rotate-180" />
-              {index === 0 ? "Cancel" : "Back"}
+              <BackMark label={index === 0 ? "Cancel" : "Back"} />
             </button>
 
             {/* Always here now. The pickers still answer themselves on tap, but

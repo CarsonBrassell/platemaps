@@ -1,5 +1,6 @@
 "use client";
 
+import { BACK_CLASS, BackMark } from "@/components/BackMark";
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useLeaderboardNudgeAccess, useAuth } from "@/lib/auth";
@@ -283,8 +284,8 @@ export function PhoneGroupScreen({ id }: { id: string }) {
   }
 
   const back = (
-    <Link href="/m/friends" aria-label="Back to Friends" className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-pm-grey-tint text-lg ${FOCUS}`}>
-      &#8249;
+    <Link href="/m/friends" aria-label="Back to Friends" className={BACK_CLASS}>
+      <BackMark />
     </Link>
   );
   const top = (

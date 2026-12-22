@@ -31,7 +31,7 @@ import { getClockSnapshot, getServerClockSnapshot, subscribeToClock } from "@/li
  * Still client-rendered, because which day it is depends on the clock and the
  * homepage is prerendered; a server render would freeze the day at build time.
  */
-export function OpenStatePill({ hours }: { hours: Hours }) {
+export function OpenStatePill({ hours, plain = false }: { hours: Hours; /** Text only, no pill: the phone restaurant page. */ plain?: boolean }) {
   const now = useSyncExternalStore(subscribeToClock, getClockSnapshot, getServerClockSnapshot);
 
   // Pre-mount placeholder holds the pill's height so the card doesn't reflow.
@@ -43,7 +43,11 @@ export function OpenStatePill({ hours }: { hours: Hours }) {
   if (!label) return null;
 
   return (
-    <span className="inline-flex items-center rounded-full bg-pm-grey-tint px-3 py-1.5 font-mono text-xs font-medium text-pm-grey-text">
+    <span
+      className={`inline-flex items-center font-mono text-xs font-medium text-pm-grey-text ${
+        plain ? "h-7" : "rounded-full bg-pm-grey-tint px-3 py-1.5"
+      }`}
+    >
       {label}
     </span>
   );

@@ -9,9 +9,18 @@ import { useAuth, useForMeAccess } from "@/lib/auth";
  *
  * For me accounts only (lib/forMeGate.ts): everyone else, and the server-rendered page, get nothing, so the
  * cached restaurant pages are unchanged. The routes behind it check the same list.
- * `chip` is the round white button over the phone hero photo; `row` is the labelled pill on the web page.
+ * `chip` is the bare bookmark in the phone page's top row; `row` is the labelled pill on the web page.
  */
-export function SaveRestaurantButton({ restaurantId, variant }: { restaurantId: string; variant: "chip" | "row" }) {
+export function SaveRestaurantButton({
+  restaurantId,
+  variant,
+  onPhoto = false,
+}: {
+  restaurantId: string;
+  variant: "chip" | "row";
+  /** `chip` sitting on the hero photo: white instead of orange. */
+  onPhoto?: boolean;
+}) {
   const forMe = useForMeAccess();
   const { account } = useAuth();
   const userId = account?.id;
@@ -59,7 +68,11 @@ export function SaveRestaurantButton({ restaurantId, variant }: { restaurantId: 
         aria-label={label}
         aria-pressed={saved}
         onClick={toggle}
-        className="absolute right-3 top-[max(0.75rem,env(safe-area-inset-top))] inline-flex h-11 w-11 items-center justify-center rounded-full bg-white/95 text-pm-orange transition-transform active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pm-orange"
+        className={`-mr-3 inline-flex h-11 w-11 items-center justify-center rounded-sm transition-opacity active:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 ${
+          onPhoto
+            ? "text-white drop-shadow-[0_1px_2px_rgba(0,0,0,0.6)] focus-visible:outline-white"
+            : "text-pm-orange focus-visible:outline-pm-orange"
+        }`}
       >
         <BookmarkIcon filled={saved} className="h-5 w-5" />
       </button>

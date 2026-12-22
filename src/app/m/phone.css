@@ -303,6 +303,13 @@ html.pm-lock-scroll .pm-phone-content {
   padding-top: env(safe-area-inset-top);
 }
 
+/* A screen that opens on a photo runs it behind the clock, so the inset is not
+   spent here; the photo's own controls clear it. Not spent rather than cancelled
+   with a negative margin, for the reason given at the map rule above. */
+.pm-phone-content:has(.pm-photo-top) {
+  padding-top: 0;
+}
+
 /*
  * Desktop framing.
  *
@@ -962,5 +969,91 @@ html.pm-lock-scroll .pm-phone-content {
   .pm-checkin-fade,
   .pm-checkin-rise {
     animation: none;
+  }
+}
+
+/*
+ * --- Glass bars ------------------------------------------------------------
+ *
+ * The see-through tab bar and feed bubble (lib/forMeGate.ts isGlassBarsUser;
+ * DESIGN.md, "Glass bars"). Warm tint over a blur, a hairline of light on the
+ * edge, one soft shadow. The tint is as thin as it can be with 11px labels
+ * still clearing 4.5:1 over a black photo, so do not lower it without measuring.
+ */
+.pm-glass {
+  background: rgb(240 234 221 / 0.66);
+  -webkit-backdrop-filter: blur(20px) saturate(1.7) brightness(1.08);
+  backdrop-filter: blur(20px) saturate(1.7) brightness(1.08);
+  box-shadow:
+    inset 0 1px 0.5px rgb(255 255 255 / 0.75),
+    inset 0 -1px 0.5px rgb(255 255 255 / 0.28),
+    0 0 0 0.5px rgb(70 55 30 / 0.13),
+    0 8px 24px rgb(35 25 10 / 0.18);
+}
+
+/* 11px orange text sits on this one, so it carries more tint. */
+.pm-glass-thick {
+  background: rgb(242 236 224 / 0.82);
+}
+
+.pm-glass-night {
+  background: rgb(35 32 25 / 0.72);
+  -webkit-backdrop-filter: blur(20px) saturate(1.8);
+  backdrop-filter: blur(20px) saturate(1.8);
+}
+
+/* Hangs from the screen's top edge: round below, no light line above. */
+.pm-glass-hang {
+  border-radius: 0 0 32px 32px;
+  box-shadow:
+    inset 0 -1px 0.5px rgb(255 255 255 / 0.8),
+    0 0 0 0.5px rgb(70 55 30 / 0.13),
+    0 8px 24px rgb(35 25 10 / 0.16);
+}
+.pm-glass-night.pm-glass-hang {
+  box-shadow:
+    inset 0 -1px 0.5px rgb(255 255 255 / 0.3),
+    0 8px 24px rgb(0 0 0 / 0.3);
+}
+
+.pm-glass-lens {
+  background: rgb(255 255 255 / 0.72);
+}
+
+/* New / Trending and Near me, floating under the bubble. The fade is on each
+   bubble, not on the row: a half-faded parent switches off its children's blur. */
+.pm-glass-row {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  padding: 0 12px;
+}
+.pm-glass-row > * {
+  margin-top: 8px;
+  pointer-events: auto;
+  transition:
+    opacity 0.2s ease-out,
+    transform 0.2s ease-out;
+}
+.pm-glass-row[data-away] > * {
+  opacity: 0;
+  transform: translateY(-12px);
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pm-glass-row > * {
+    transition: none;
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .pm-glass {
+    background: #ede8dc;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  .pm-glass-night {
+    background: #232019;
   }
 }

@@ -7,7 +7,7 @@ import { NavDot, NotificationCount } from "@/components/NavDot";
 import { COACH_KEYS } from "@/components/MobileNav";
 import { useNavMorph } from "@/components/mobile/NavMorph";
 import { useNavAlerts } from "@/lib/navAlerts";
-import { useAuth } from "@/lib/auth";
+import { useAuth, useGlassBars } from "@/lib/auth";
 import { useGroupChatUnread } from "@/lib/useGroupChatUnread";
 import { OPEN_BROWSING } from "@/lib/signInGate";
 import { HomeIcon, CompassIcon, UsersIcon, UserIcon, PlusIcon } from "@/components/icons";
@@ -291,6 +291,10 @@ function StripNav({ to, isCurrent, dotFor, showCreate, slots }: VariantProps) {
  * `--phone-nav-space` in phone.css pays for.
  * ------------------------------------------------------------------------ */
 function ArcNav({ to, isCurrent, dotFor, showCreate, slots, postCurrent }: VariantProps) {
+  /* The glass version (lib/forMeGate.ts, phone.css "Glass bars"): same slots and
+     same Morph, see-through capsule, a white lens behind the current tab, and the
+     + inside the row as a white disc so nothing breaks the capsule's outline. */
+  const glass = useGlassBars();
   /* The active tab drives the orange "Morph" (NavMorph.tsx): matter flows from
      the old icon to the new one and the real icon + the nav-kick land at the
      end, replacing the old kick-on-tap. Colour follows `lit`, which lags the
@@ -314,7 +318,11 @@ function ArcNav({ to, isCurrent, dotFor, showCreate, slots, postCurrent }: Varia
         data-coach={COACH_KEYS[item.href]}
         className={`flex min-h-12 flex-1 flex-col items-center justify-center gap-0.5 text-[11px] font-medium ${
           morph.instant ? "" : "transition-colors"
-        } ${FOCUS} ${morph.lit === key ? "text-pm-orange-text" : "text-pm-grey-text"}`}
+        } ${FOCUS} ${glass ? `rounded-full ${current ? "pm-glass-lens" : ""}` : ""} ${
+          glass
+            ? morph.lit === key ? "text-[#9a3a0f]" : "text-[#2b261d]"
+            : morph.lit === key ? "text-pm-orange-text" : "text-pm-grey-text"
+        }`}
       >
         <span
           data-nav-icon={key}
@@ -336,11 +344,13 @@ function ArcNav({ to, isCurrent, dotFor, showCreate, slots, postCurrent }: Varia
     >
       <div
         ref={attachRow}
-        className="pointer-events-auto relative mx-auto max-w-lg rounded-full bg-pm-grey-tint px-2 py-1.5"
+        className={`pointer-events-auto relative mx-auto max-w-lg rounded-full ${
+          glass ? "pm-glass p-1.5" : "bg-pm-grey-tint px-2 py-1.5"
+        }`}
       >
         {/* Raised, and centred on the bar's own top edge rather than the
             viewport — the bar is inset, so those are not the same line. */}
-        {showCreate && (
+        {showCreate && !glass && (
           <Link
             href={to(CREATE.href)}
             aria-label={CREATE.label}
@@ -361,8 +371,22 @@ function ArcNav({ to, isCurrent, dotFor, showCreate, slots, postCurrent }: Varia
 
         <div className="flex items-stretch">
           {slots.slice(0, 2).map(slot)}
-          {/* Holds the gap the raised button sits in. */}
-          <div className="w-16 shrink-0" aria-hidden="true" />
+          {glass && showCreate ? (
+            /* No data-nav-icon: the Morph lands cream dots on an orange disc,
+               which would vanish on this white one, so Post lights instantly. */
+            <Link
+              href={to(CREATE.href)}
+              aria-label={CREATE.label}
+              data-coach="post"
+              onClick={() => morph.tap("post")}
+              className={`pm-glass-lens mx-1.5 flex h-12 w-12 shrink-0 items-center justify-center rounded-full text-pm-orange transition-transform active:scale-95 ${FOCUS}`}
+            >
+              <PlusIcon className="h-[22px] w-[22px]" />
+            </Link>
+          ) : (
+            /* Holds the gap the raised button sits in. */
+            <div className="w-16 shrink-0" aria-hidden="true" />
+          )}
           {slots.slice(2).map(slot)}
         </div>
         {morph.overlay}

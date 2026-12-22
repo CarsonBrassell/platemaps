@@ -55,6 +55,8 @@ export type Account = {
   /** Set only for the accounts that see the Invite card on Friends. Mirrors AccountJson. */
   referrals?: true;
   profileV2?: true;
+  /** Set only for the accounts that get the glass phone bars. Mirrors AccountJson. */
+  glassBars?: true;
   /** Set only for admin accounts (lib/adminGate.ts). Mirrors AccountJson. */
   admin?: true;
 };
@@ -627,6 +629,15 @@ export function useDiscoverModesAccess(): boolean {
  */
 export function useLeaderboardNudgeAccess(): boolean {
   const flagged = useAuth().account?.leaderboardNudges === true;
+  return useHydrated() && flagged;
+}
+
+/**
+ * Whether this viewer gets the glass bars on the phone app (lib/forMeGate.ts).
+ * Hydration-gated like the others; false draws exactly what everyone else has.
+ */
+export function useGlassBars(): boolean {
+  const flagged = useAuth().account?.glassBars === true;
   return useHydrated() && flagged;
 }
 

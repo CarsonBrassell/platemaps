@@ -21,8 +21,11 @@ import { ChevronIcon } from "@/components/icons";
  * **Grouping is white-on-tan, not an outline.** The section is a tan field and
  * each row a white tile with 2px of that field showing between them. DESIGN.md
  * bans borders and hairlines; what separates these rows is ground, the same
- * device the whole app groups with, just at row scale. Do not "tidy" the seams
- * into a divider.
+ * device the whole app groups with, just at row scale.
+ *
+ * **The phone is the exception:** there the rows are one plain list split by
+ * hairlines (Calvin, 2026-12-21). At 390px the tiles read as boxes inside a box
+ * inside a card.
  *
  * Note the inversion: on /account these sit inside the profile's white card, so
  * the field is tan and the tiles are white. That is the same figure/ground
@@ -40,20 +43,30 @@ const FOCUS =
  */
 export type LedgerVariant = "web" | "phone";
 
-/** One tan field under a mono section label. */
+/** A mono section label over its rows: a tan field on the web, a plain list on the phone. */
 export function LedgerSection({
   label,
   children,
   className = "",
+  variant = "web",
 }: {
   label: string;
   children: ReactNode;
   className?: string;
+  variant?: LedgerVariant;
 }) {
   return (
     <section className={`mb-6 ${className}`}>
       <p className="mono-label mb-2 text-zinc-500">{label}</p>
-      <div className="space-y-0.5 rounded-2xl bg-pm-grey-tint/50 p-1.5">{children}</div>
+      <div
+        className={
+          variant === "phone"
+            ? "divide-y divide-pm-grey-tint"
+            : "space-y-0.5 rounded-2xl bg-pm-grey-tint/50 p-1.5"
+        }
+      >
+        {children}
+      </div>
     </section>
   );
 }
@@ -118,13 +131,15 @@ export function LedgerRow({
   const panelId = useId();
 
   return (
-    <div className="rounded-[10px] bg-white">
+    <div className={variant === "phone" ? "" : "rounded-[10px] bg-white"}>
       <button
         type="button"
         aria-expanded={open}
         aria-controls={panelId}
         onClick={onToggle}
-        className={`flex min-h-11 w-full items-center justify-between gap-3 rounded-[10px] px-3.5 py-2.5 text-left ${FOCUS}`}
+        className={`flex min-h-11 w-full items-center justify-between gap-3 text-left ${
+          variant === "phone" ? "rounded-sm py-3" : "rounded-[10px] px-3.5 py-2.5"
+        } ${FOCUS}`}
       >
         <span
           className={`font-medium text-zinc-800 ${variant === "phone" ? "text-[15px]" : "text-sm"}`}
@@ -150,7 +165,7 @@ export function LedgerRow({
       </button>
 
       {open && (
-        <div id={panelId} className="px-3.5 pb-3.5">
+        <div id={panelId} className={variant === "phone" ? "pb-4" : "px-3.5 pb-3.5"}>
           {description && (
             <p
               className={`mb-3 leading-snug text-zinc-500 ${
@@ -180,7 +195,7 @@ export function LedgerActionRow({
   variant?: LedgerVariant;
 }) {
   return (
-    <div className="rounded-[10px] bg-white px-3.5 py-3">
+    <div className={variant === "phone" ? "py-3.5" : "rounded-[10px] bg-white px-3.5 py-3"}>
       <div className="flex min-h-5 items-center justify-between gap-3">
         <span
           className={`font-medium text-zinc-800 ${variant === "phone" ? "text-[15px]" : "text-sm"}`}

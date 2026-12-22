@@ -215,7 +215,7 @@ export function AccountLedger({ variant = "web" }: { variant?: LedgerVariant }) 
 
   return (
     <>
-    <LedgerSection label="Account">
+    <LedgerSection variant={variant} label="Account">
       {/* --- Email ---------------------------------------------------------
           First, because it outranks everything under it: a username can be
           changed back and a password can be reset, and both of those go
@@ -545,7 +545,7 @@ export function AccountLedger({ variant = "web" }: { variant?: LedgerVariant }) 
             {signIn.note}
           </p>
         )}
-        <LedgerSection label="Sign-in methods">
+        <LedgerSection variant={variant} label="Sign-in methods">
           {signIn.providers.map((provider) => {
             const name = PROVIDER_NAME[provider];
             const identity = connected(provider);
