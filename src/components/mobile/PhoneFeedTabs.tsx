@@ -71,8 +71,7 @@ export function PhoneFeedTabs({
   onDark?: boolean;
   /** Inside the glass bubble: equal thirds, an underline the width of the word,
       and "Friends" for short so the search and bell fit beside it. No white
-      lens: that is the bottom nav's and New / Trending's, and this row sits
-      right between them. */
+      lens: that is the bottom nav's. */
   glass?: boolean;
 }) {
   /* text-base, not the web's text-sm: these are read at arm's length, and the

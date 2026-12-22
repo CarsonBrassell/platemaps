@@ -172,8 +172,9 @@ export function PhoneStickyBar({
   /**
    * Pinned only. No ground of its own: the first tier is a see-through bubble
    * hanging from the top edge of the screen (its glass is what sits behind the
-   * clock), and the second floats over the feed. Both leave together on the way
-   * down and return on the way up, except while a field in them has the keyboard.
+   * clock). It leaves on the way down and returns on the way up, except while a
+   * field in it has the keyboard. `lower` is not drawn: a second row belongs
+   * inside the bubble.
    */
   glass?: boolean;
   /**
@@ -417,14 +418,13 @@ export function PhoneStickyBar({
                 </button>
               )}
               {gap}
-              <div ref={lowerRef}>{lower}</div>
             </div>,
           )}
           <div
             aria-hidden="true"
             className="pm-sticky-spacer"
             style={{
-              height: `calc(${height + lowerHeight}px - var(--pm-glass-lift, 0px) + var(--pm-pull, 0px))`,
+              height: `calc(${height}px - var(--pm-glass-lift, 0px) + var(--pm-pull, 0px))`,
             }}
           />
         </>

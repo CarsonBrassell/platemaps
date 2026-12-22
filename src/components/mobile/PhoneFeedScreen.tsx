@@ -11,7 +11,7 @@ import { OfflineBanner, EndOfFeed } from "@/components/feed/EmptyFeedState";
 import { FeedLoadMore } from "@/components/feed/FeedLoadMore";
 import { UtensilsIcon, CompassIcon, WifiOffIcon, PlusIcon } from "@/components/icons";
 import type { FeedTab, Post } from "@/components/feed/types";
-import { FeedSortSwitch } from "@/components/feed/FeedSortSwitch";
+import { FeedSortSwitch, FeedSortWords } from "@/components/feed/FeedSortSwitch";
 import { NearbyChip } from "@/components/feed/NearbyChip";
 import { NearbyFeedGate } from "@/components/feed/NearbyFeedGate";
 import { FEED_SORT_DEFAULT, type FeedSort } from "@/lib/feedSort";
@@ -637,14 +637,7 @@ export function PhoneFeedScreen() {
         glass={glass}
         search={glass ? { open: searchOpen, close: () => setSearchOpen(false) } : undefined}
         lower={
-          glass ? (
-            tab === "discover" ? (
-              <div className="pm-glass-pills">
-                <FeedSortSwitch active={sort} onChange={handleSortChange} glass />
-                <NearbyChip on={nearbyOn} onToggle={handleNearbyToggle} glass />
-              </div>
-            ) : null
-          ) : (
+          glass ? null : (
           <div className="pt-0.5">
             <PhoneFeedSearch
               leading={
@@ -662,6 +655,7 @@ export function PhoneFeedScreen() {
         }
       >
         {glass ? (
+          <>
           <div className="relative flex items-stretch px-2 pb-1.5">
             <div className="pm-glass-tabs flex min-w-0 flex-1" inert={searchOpen ? true : undefined}>
               <PhoneFeedTabs active={tab} onChange={setTab} glass />
@@ -695,6 +689,20 @@ export function PhoneFeedScreen() {
               onSearch={setRestaurantFilter}
             />
           </div>
+          {/* The bubble's second line, Feed only: New / Trending in the middle and
+              near me under the bell. It folds away on Friends and during a search
+              (phone.css). */}
+          <div
+            className="pm-glass-order"
+            data-on={tab === "discover" ? "" : undefined}
+            inert={tab !== "discover" || searchOpen ? true : undefined}
+          >
+            <FeedSortWords active={sort} onChange={handleSortChange} />
+            <div className="absolute right-3 top-0">
+              <NearbyChip on={nearbyOn} onToggle={handleNearbyToggle} glass />
+            </div>
+          </div>
+          </>
         ) : (
         <div className="px-4">
           {/* The Pizza on Pearl free ticket, while the event is on

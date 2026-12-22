@@ -46,12 +46,13 @@ export function NearbyChip({
 }: {
   on: boolean;
   onToggle: () => void;
-  /** Its own see-through circle over the feed (phone.css, "Glass bars"). */
+  /** On the second line of the feed's top bubble, under the bell: a bare pin. */
   glass?: boolean;
 }) {
   if (glass) {
-    /* The circle opens into its label (phone.css): the label is always in the
-       tree at zero width, so turning it on and off are the same move. */
+    /* The label opens to the pin's left (phone.css), so the pin never moves. It
+       is always in the tree at zero width, so on and off are the same move. Dark
+       ink, not orange: small orange text is too faint on the bar over a photo. */
     return (
       <button
         type="button"
@@ -59,29 +60,29 @@ export function NearbyChip({
         aria-label={on ? "Near me" : `Only show plates within ${NEARBY_RADIUS_MI} mi`}
         onClick={onToggle}
         data-on={on ? "" : undefined}
-        className="pm-glass pm-glass-thick pm-near inline-flex h-10 shrink-0 items-center whitespace-nowrap rounded-full font-mono text-[11px] font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pm-orange"
+        className="pm-near inline-flex h-11 shrink-0 items-center whitespace-nowrap rounded-full text-[12px] font-semibold text-[#3b3325] focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-pm-orange"
       >
-        <span className="relative inline-flex h-10 w-10 shrink-0 items-center justify-center">
+        <span aria-hidden="true" className="pm-near-label">
+          Near me
+        </span>
+        <span className="relative inline-flex h-11 w-11 shrink-0 items-center justify-center">
           {on && (
             <>
               <span
                 aria-hidden="true"
-                className="pm-near-burst pointer-events-none absolute inset-1.5 rounded-full border-2 border-pm-orange"
+                className="pm-near-burst pointer-events-none absolute inset-2.5 rounded-full border-2 border-pm-orange"
               />
               <span
                 aria-hidden="true"
-                className="nearby-radar-ring pointer-events-none absolute inset-1.5 rounded-full border-[1.5px] border-pm-orange"
+                className="nearby-radar-ring pointer-events-none absolute inset-2.5 rounded-full border-[1.5px] border-pm-orange"
               />
             </>
           )}
           {/* The filled pin fades in over the outline one, so it fills up. */}
-          <span className="pm-near-pin relative block h-5 w-5">
-            <PinIcon className="absolute inset-0 h-5 w-5 text-pm-grey-text" />
-            <PinIcon filled className="pm-near-fill absolute inset-0 h-5 w-5 text-pm-orange" />
+          <span className="pm-near-pin relative block h-[18px] w-[18px]">
+            <PinIcon className="pm-near-line absolute inset-0 h-full w-full text-[#3b3325]" />
+            <PinIcon filled className="pm-near-fill absolute inset-0 h-full w-full text-pm-orange" />
           </span>
-        </span>
-        <span aria-hidden="true" className="pm-near-label text-[#8a300a]">
-          Near me
         </span>
       </button>
     );

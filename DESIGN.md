@@ -168,13 +168,15 @@ tan chip treatment, and do not reuse their colours anywhere else.
      MapSearch uses, selected one underlined in orange. See the comment at its
      call site in `src/app/feed/page.tsx`.
 - **Glass bars.** On the phone app the tab bar, the feed's
-  tab bubble and New / Trending are see-through (`.pm-glass*` in `phone.css`,
+  top bubble are see-through (`.pm-glass*` in `phone.css`,
   switched by `GLASS_BARS` in `lib/forMeGate.ts`). This is the one place a
   blur, a light edge and a soft shadow are allowed, because these bars float over
   photos. The + stays the raised orange disc without its cream ring. In the
-  bottom bar and New / Trending the current one sits on a white lens; Feed /
-  Friends / Map is marked by an orange underline the width of the word, so the
-  two switches at the top never look alike. The feed bubble hangs from the top edge behind the
+  bottom bar the current one sits on a white lens; Feed / Friends / Map is
+  marked by an orange underline the width of the word. On Feed the bubble has a
+  second line: New / Trending as plain centred words in the same sans, smaller
+  and quieter than the tabs above, the current one semibold, and near me as a bare pin under the bell. No pills, tracks or
+  flame there, and nothing floats under the bubble. The feed bubble hangs from the top edge behind the
   clock and leaves with the scroll, all but its rounded edge. Search turns the
   bubble itself into a floating pill with a round close button beside it. This
   replaces the tan bar and cream header described above. On the

@@ -1090,7 +1090,7 @@ html.pm-lock-scroll .pm-phone-content {
     0 4px 14px rgb(120 45 5 / 0.32);
 }
 
-/* The bubble and the pills under it leave and return as one piece. A transform,
+/* The bubble leaves and returns as one piece. A transform,
    never opacity: a half-faded parent switches off its children's blur. The 32px
    is the shadow's reach. */
 .pm-glass-frame {
@@ -1112,26 +1112,50 @@ html.pm-lock-scroll .pm-phone-content {
   transform: translateY(calc(14px - var(--pm-inset) - var(--pm-row, 0px)));
   transition-duration: 0.24s;
 }
-.pm-glass-frame[data-away] .pm-glass-pills > * {
-  opacity: 0;
-  visibility: hidden;
-  transition: opacity 0.12s linear, visibility 0s linear 0.12s;
-}
 .pm-glass-frame[data-away] .pm-glass-row {
   opacity: 0;
   visibility: hidden;
   transition: opacity 0.12s linear, visibility 0s linear 0.12s;
 }
-/* The pills fade one by one: fading their parent would switch off their blur. */
-.pm-glass-pills {
+/* The bubble's second line, New / Trending and near me. Its height is part of the
+   row, so the bar's own measuring covers it. */
+.pm-glass-row:has(> .pm-glass-order[data-on]) {
+  --pm-order: 32px;
+}
+.pm-glass-order {
+  position: relative;
   display: flex;
   justify-content: center;
-  gap: 8px;
-  padding: 8px 12px 0;
+  height: var(--pm-order, 0px);
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    height 0.24s cubic-bezier(0.2, 0.8, 0.3, 1),
+    opacity 0.1s linear,
+    visibility 0s linear 0.1s;
 }
-.pm-glass-pills > * {
-  pointer-events: auto;
-  transition: opacity 0.22s ease-out 0.06s;
+.pm-glass-order[data-on] {
+  opacity: 1;
+  visibility: inherit;
+  transition:
+    height 0.24s cubic-bezier(0.2, 0.8, 0.3, 1),
+    opacity 0.2s ease-out 0.08s,
+    visibility 0s;
+}
+/* The buttons keep 44px of height by reaching past the line above and below. */
+.pm-glass-order > * {
+  margin-top: -11px;
+}
+.pm-glass-word {
+  display: inline-grid;
+  justify-items: center;
+}
+.pm-glass-word::after {
+  content: attr(data-word) / "";
+  height: 0;
+  overflow: hidden;
+  visibility: hidden;
+  font-weight: 600;
 }
 
 /* Search: the bubble lets go of the top edge and shrinks into a floating pill.
@@ -1181,8 +1205,15 @@ html.pm-lock-scroll .pm-phone-content {
 }
 .pm-glass-frame[data-search] .pm-glass-row {
   margin-right: -58px;
-  margin-bottom: calc(var(--pm-pill-h) - 50px);
+  /* The second line keeps its height and fades, and the margin takes it back, so
+     the row still measures the same and the feed underneath stays put. */
+  margin-bottom: calc(var(--pm-pill-h) - 50px - var(--pm-order, 0px));
   translate: 0 calc((var(--pm-pill-h) - 44px) / 2);
+}
+.pm-glass-frame[data-search] .pm-glass-order {
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.1s linear, visibility 0s linear 0.1s;
 }
 
 .pm-glass-tabs {
@@ -1286,8 +1317,7 @@ html.pm-lock-scroll .pm-phone-content {
   scale: 0.9;
 }
 
-/* Near me: the circle opens into its label and the switch beside it glides over
-   to make room, because the row is centred. The pin hops once and fills. */
+/* Near me: the pin hops once and fills, and its label opens to the left of it. */
 .pm-near:active {
   transform: scale(0.92);
 }
@@ -1297,17 +1327,21 @@ html.pm-lock-scroll .pm-phone-content {
   opacity: 0;
   transition:
     max-width 0.3s cubic-bezier(0.4, 0, 0.2, 1),
-    padding 0.3s cubic-bezier(0.4, 0, 0.2, 1),
     opacity 0.12s linear;
 }
 .pm-near[data-on] .pm-near-label {
   max-width: 62px;
   opacity: 1;
-  padding-right: 14px;
+  margin-right: -6px;
   transition:
     max-width 0.5s var(--pm-spring),
-    padding 0.3s cubic-bezier(0.2, 0.8, 0.3, 1),
     opacity 0.22s ease-out 0.12s;
+}
+/* No room for it beside New / Trending on the narrowest phones. */
+@media (max-width: 349px) {
+  .pm-near-label {
+    display: none;
+  }
 }
 .pm-near-fill {
   opacity: 0;
@@ -1315,6 +1349,12 @@ html.pm-lock-scroll .pm-phone-content {
   transition:
     opacity 0.16s linear,
     transform 0.42s var(--pm-spring);
+}
+.pm-near-line {
+  transition: opacity 0.16s linear;
+}
+.pm-near[data-on] .pm-near-line {
+  opacity: 0;
 }
 .pm-near[data-on] .pm-near-fill {
   opacity: 1;
@@ -1344,6 +1384,7 @@ html.pm-lock-scroll .pm-phone-content {
   .pm-glass-frame *,
   .pm-near-label,
   .pm-near[data-on] .pm-near-label,
+  .pm-near-line,
   .pm-near-fill {
     transition: none !important;
   }
