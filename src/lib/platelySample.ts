@@ -346,3 +346,20 @@ export function balancedPick(rows: SamplePlace[], alts: Parsed[], n: number, tas
   for (let k = 0; out.length < n && k < n; k++) for (const l of lists) if (l[k] && out.length < n) out.push(l[k]);
   return out;
 }
+
+
+/**
+ * Is what they typed clearly not about food? Only an unmistakable pattern says yes (arithmetic, a greeting, a few
+ * trivia stock phrases) and only when no dish or cuisine was found, so a craving with an odd or misspelled food word
+ * ("birriaa", "what's good for brunch") always goes to the normal search.
+ */
+export function offTopicKind(text: string, parsed: Parsed): "math" | "greet" | "other" | null {
+  if (parsed.dish || parsed.cuisine) return null;
+  const s = text.toLowerCase().trim();
+  if (/^[\d\s+\-*/x×÷=().,%^]+$/.test(s) && /\d/.test(s)) return "math";
+  if (/\d\s*(?:[+*/×÷^=]|-|x|plus|minus|times|divided by|over)\s*\d/.test(s)) return "math";
+  if (/\b(?:calculate|square root|equals|how much is \d|what(?:'s| is) \d)/.test(s)) return "math";
+  if (/^(?:hi+|hello+|hey+|yo|sup|howdy|good (?:morning|evening|afternoon)|how are you|what'?s up|thanks?|thank you)[\s!.?]*$/.test(s)) return "greet";
+  if (/\b(?:weather|tell me a joke|capital of|president|meaning of life|who are you|your name|what time is it|stock price|homework|write (?:me )?(?:a|an) (?:poem|essay|story))\b/.test(s)) return "other";
+  return null;
+}

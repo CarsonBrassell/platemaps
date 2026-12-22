@@ -3,6 +3,8 @@
  * repeats the one it used last, so two searches in a row sound different. Pure data and a tiny picker, no React.
  */
 const POOLS = {
+  offTopic: ["Ha, I only do food! Math and trivia aren't my thing. What are you craving?", "That's above my plate grade. I only know food. What sounds good?", "I'm all about eating, not answers! Tell me what you're craving.", "Nope, I'm just a plate who knows restaurants. What are you hungry for?", "Food is the only thing I'm smart about. What are you craving?"],
+  greet: ["Hi hi! What are you craving?", "Hey! Tell me what sounds good.", "Hello! Hungry? Tell me what you're craving.", "Hey there! What should we eat?"],
   think: ["Hmm, let me think about that…", "Ooh, give me a second to think…", "Hmmm… reading your craving…", "Let me chew on that for a sec…", "Okay, okay, thinking…"],
   limit: ["That's your 10 prompts for today. Come back tomorrow and I'll find you more!", "10 prompts used up for today. I'll be back at it tomorrow!", "I'm out of prompts for today. Come find me tomorrow!", "That's the daily 10! Tomorrow I'm all yours again."],
   cuisine: ["Only {x} kitchens. Everything else goes.", "{x} only. Say goodbye to the rest!", "Clearing out everything that isn't {x}…", "Keeping the {x} kitchens, dropping the rest.", "If it isn't {x}, it's out."],

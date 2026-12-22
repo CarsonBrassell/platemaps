@@ -15,7 +15,7 @@ import type { Map as MapLibreMap } from "maplibre-gl";
 import type { MapRestaurant } from "@/components/RestaurantMap";
 import { PlatelyChar, foodFor, foodFromText, type FoodKind, type Mood } from "@/components/mobile/PlatelyChar";
 import { line as sayLine } from "@/lib/platelyLines";
-import { CENTER, DISTANCE_STOPS, MAX_QUESTIONS, PRICE_BANDS, TARGET, altLabel, balancedPick, cravingPrice, dishMatches, isAddOn, matchedItems, fitAny, parseCravings, pickQuestion, samplePlaces, type Parsed, type Question, type SamplePlace, type Taste } from "@/lib/platelySample";
+import { offTopicKind, CENTER, DISTANCE_STOPS, MAX_QUESTIONS, PRICE_BANDS, TARGET, altLabel, balancedPick, cravingPrice, dishMatches, isAddOn, matchedItems, fitAny, parseCravings, pickQuestion, samplePlaces, type Parsed, type Question, type SamplePlace, type Taste } from "@/lib/platelySample";
 import { nearbyReal, realPlaces, type RealDish, type RealRow } from "@/lib/platelyReal";
 import { flavorPick } from "@/lib/platelySample";
 
@@ -393,11 +393,15 @@ export function PlatelyAsk({ finale = 6, demo = false, onClose, autoQ, real = fa
 
   const run = async (query: string) => {
     const id = ++runId.current; foodRef.current = null;
+    // Clearly not food ("what's 6 + 9"): answer at once, no scan and no model call (nothing is spent, so nothing goes uncounted).
+    { const k = offTopicKind(query, parseCravings(query)[0]); if (k) { setText(""); say(k === "greet" ? "hello" : "shrug", sayLine(k === "greet" ? "greet" : "offTopic"), "Food only"); setPhase("idle"); return; } }
     setPhase("working"); say("think", sayLine("think"), "Reading your craving");
     // Haiku reads the sentence when it is available (signed in, key set, under the daily cap); otherwise the built-in parser does.
     const res = await aiParse(query); if (id !== runId.current) return;
     if (res && "limited" in res) { setLeft(0); say("hello", sayLine("limit"), "Daily limit reached"); setPhase("idle"); return; }
     const ai = res; if (ai && ai.remaining !== null) setLeft(ai.remaining);
+    // Haiku looked and found no food in it (the call was already counted against the limits): same friendly answer, no scan.
+    if (ai && ai.alts.length === 0 && !parseCravings(query)[0].dish && !parseCravings(query)[0].cuisine) { setText(""); say("shrug", sayLine("offTopic"), "Food only"); setPhase("idle"); return; }
     if (ai) tasteRef.current = { likes: ai.taste?.likes ?? tasteRef.current?.likes ?? [], dislikes: ai.taste?.dislikes ?? tasteRef.current?.dislikes ?? [], want: ai.want };
     const heat = /\b(spicy|extra hot)\b/i.test(query); const alts = ai && ai.alts.length ? ai.alts.map((x) => (heat ? { ...x, spicy: true } : x)) : parseCravings(query); const multi = alts.length > 1; const parsed: Parsed = alts[0];
     let missing: string[] = [];
