@@ -119,6 +119,9 @@ tan chip treatment, and do not reuse their colours anywhere else.
   Selected = `bg-pm-orange text-[#F7F4EC]`; unselected = `bg-pm-grey-tint
   text-pm-grey-text`. The global nav is the one exception and takes no fill at
   all — see rank 1 below.
+- **Back is never a pill or a circle** on the phone. It is a chevron and a word in
+  ink, straight on the page: `BACK_CLASS` and `BackMark` in `BackMark.tsx`. Over
+  a photo, move it above the photo rather than giving it a fill.
 - **Control hierarchy — three ranks, never interchangeable.** Controls that
   share one look read as one menu, so each rank has its own:
   1. *Global nav* — one menu in two bodies, by reach. From `xl` it is the

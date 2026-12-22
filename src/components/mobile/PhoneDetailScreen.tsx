@@ -148,7 +148,12 @@ export function PhoneDetailScreen({
 
   return (
     <div>
-      <PhoneDetailHero restaurant={restaurant} score={plateScore} backHref={backHref} />
+      <PhoneDetailHero
+        restaurant={restaurant}
+        score={plateScore}
+        backHref={backHref}
+        postHref={postHref}
+      />
 
       {/* The hero owns its own padding because its photo is full-bleed;
           everything below it is a card on the cream, inset by the same 16px the

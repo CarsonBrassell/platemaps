@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { BACK_CLASS, BackMark } from "@/components/BackMark";
 import { useQueryParams } from "@/lib/queryString";
 import { AccountLedger } from "@/components/account/AccountLedger";
 import { SettingsLedger } from "@/components/account/SettingsLedger";
@@ -13,7 +14,7 @@ import { useAuth } from "@/lib/auth";
 const SUPPORT_MAILTO = "mailto:helloplatemaps@gmail.com";
 
 const ROW_CLASS =
-  "flex min-h-11 items-center justify-between gap-3 rounded-[10px] bg-white px-3.5 py-2.5 text-[15px] font-medium text-zinc-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pm-orange";
+  "flex min-h-11 items-center justify-between gap-3 py-3 text-[15px] font-medium text-zinc-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pm-orange";
 
 /**
  * Settings, phone version — the twin of the web `/account/settings` page, and
@@ -30,10 +31,8 @@ const ROW_CLASS =
  * review has to be able to *find* the last of those. A screen with a URL is
  * findable and linkable; a sheet is neither.
  *
- * The profile is the only way in, which is why Back is a plain row at the top
- * rather than a chip floating on artwork — there is no photo here for a chip
- * to float on, and a 44px tan pill on the cream is the same control the detail
- * screen's chip is, minus the scrim it does not need.
+ * The profile is the only way in, so Back names it and sits at the top as plain
+ * text. The rows are one list split by hairlines, not boxes inside a box.
  */
 export function PhoneSettingsScreen() {
   const { isSignedIn, loading, signOut } = useAuth();
@@ -52,25 +51,12 @@ export function PhoneSettingsScreen() {
   return (
     <div className="min-h-dvh">
       <div className="mx-4 overflow-hidden rounded-2xl bg-white">
-        <div className="px-4 pb-6 pt-[max(0.75rem,env(safe-area-inset-top))]">
+        <div className="px-4 pb-6 pt-2">
           <Link
             href={to("/m/account")}
-            className="mb-4 inline-flex min-h-11 items-center gap-1.5 rounded-full bg-pm-grey-tint px-4 text-sm font-medium text-pm-grey-text transition-transform active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pm-orange"
+            className={`mb-2 ${BACK_CLASS}`}
           >
-            <svg
-              width="14"
-              height="14"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2.5"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              aria-hidden="true"
-            >
-              <path d="M15 18l-6-6 6-6" />
-            </svg>
-            Profile
+            <BackMark label="Profile" />
           </Link>
 
           <h1 className="font-display mb-1 text-[22px] font-semibold leading-tight tracking-tight text-zinc-900">
@@ -125,7 +111,7 @@ export function PhoneSettingsScreen() {
               the /m twins, so they open in the app instead of on the desktop
               site, and Back returns here. Contact is a mailto, which iOS hands
               to whichever mail app the person has set up. */}
-          <LedgerSection label="Support &amp; legal" className="mb-0 mt-8">
+          <LedgerSection variant="phone" label="Support &amp; legal" className="mb-0 mt-8">
             <a href={SUPPORT_MAILTO} className={ROW_CLASS}>
               Contact &amp; support
               <ChevronIcon className="h-3.5 w-3.5 shrink-0 text-zinc-400" />

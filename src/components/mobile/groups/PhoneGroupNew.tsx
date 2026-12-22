@@ -1,5 +1,6 @@
 "use client";
 
+import { BACK_CLASS, BackMark } from "@/components/BackMark";
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -88,9 +89,9 @@ export function PhoneGroupNew() {
   return (
     <div className="min-h-dvh px-4 pb-64">
       <div className="flex items-center gap-2 pb-2 pt-4">
-        <Link href="/m/friends" aria-label="Back to Friends" className={`flex h-11 w-11 items-center justify-center rounded-full bg-pm-grey-tint text-lg ${FOCUS}`}>
-          &#8249;
-        </Link>
+        <Link href="/m/friends" aria-label="Back to Friends" className={BACK_CLASS}>
+      <BackMark />
+    </Link>
         <h1 className="font-display text-[22px] font-semibold tracking-tight text-zinc-900">New group</h1>
       </div>
 

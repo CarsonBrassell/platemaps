@@ -2,11 +2,12 @@
 
 import { SaveRestaurantButton } from "@/components/SaveRestaurantButton";
 import { SendToGroupButton } from "@/components/mobile/groups/SendToGroupButton";
+import { BACK_CLASS, BackMark } from "@/components/BackMark";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import type { Restaurant } from "@/data/restaurantTypes";
 import { OpenStatePill } from "@/components/OpenStatePill";
-import { RestaurantPhoto, PostFirstPlate, photoCredit } from "@/components/RestaurantPhoto";
+import { RestaurantPhoto, photoCredit } from "@/components/RestaurantPhoto";
 import { StarRating } from "@/components/StarRating";
 import { mapsHref } from "@/lib/format";
 import { EMPTY_PLATE_SCORE, plateScoreLabel, type PlateScore } from "@/lib/plateScore";
@@ -40,9 +41,8 @@ import { milesBetween, formatMiles } from "@/lib/geo";
  *   that card expanding. The name stays *below* the photo: laid over it, a
  *   Fraunces name has to survive whatever the photograph is doing behind it, and
  *   the answer is always a scrim, which is a gradient this system doesn't have.
- * - **Back is a floating chip, not a text link above the fold.** It is the one
- *   control on this screen with nowhere else to live, so it sits in the top-left
- *   thumb arc over the photo, 44px tall, and stays inside `/m`.
+ * - **Back is plain text above the photo.** It was a white chip floating on it;
+ *   on the cream it needs no fill to stay readable (Calvin, 2026-12-21).
  * - **The numbers sit in a white card.** The name and metadata read fine
  *   directly on the cream, but the score block's two caption levels do not —
  *   `zinc-500`/`zinc-400` clear 4.5:1 on white only (AGENTS.md). Putting the
@@ -53,12 +53,15 @@ export function PhoneDetailHero({
   restaurant,
   score = EMPTY_PLATE_SCORE,
   backHref,
+  postHref,
 }: {
   restaurant: Restaurant;
   score?: PlateScore;
   /** Fallback when this tab has no history to go back to — always inside
    *  `/m`, and carrying `?nav=` while the nav variants are live. */
   backHref: string;
+  /** The composer, holding this restaurant: where "Add a photo" goes. */
+  postHref: string;
 }) {
   const router = useRouter();
 
@@ -81,21 +84,10 @@ export function PhoneDetailHero({
 
   return (
     <section>
-      <div className="relative aspect-[16/10] w-full bg-[var(--pm-tone-1)]">
-        <RestaurantPhoto
-          photo={restaurant.photo}
-          photoAlt={restaurant.photoAlt}
-          /* Full viewport width on a handset; the 390px desktop preview column
-             (phone.css) is the other case. Same pair the discover card uses. */
-          sizes="(min-width: 480px) 390px, 100vw"
-          /* The hero of the screen — never lazy-loaded. */
-          priority
-          fallback={<PostFirstPlate />}
-        />
-
-        {/* `env(safe-area-inset-top)` because the root layout opts into
-            `viewport-fit=cover` — without it this chip sits under the notch on
-            the phones this version is being built for. */}
+      {/* Back, Add a photo and Save are plain text and icons on the cream, above
+          the photo instead of floating on it, so none of them needs a bubble to
+          stay readable. The shell already clears the notch (phone.css). */}
+      <div className="flex min-h-14 items-center gap-3 px-4">
         <Link
           href={backHref}
           /* Same history-aware logic as the web back link: when this tab has
@@ -110,42 +102,50 @@ export function PhoneDetailHero({
               router.back();
             }
           }}
-          className="absolute left-3 top-[max(0.75rem,env(safe-area-inset-top))] inline-flex min-h-11 items-center gap-1.5 rounded-full bg-white/95 px-4 text-sm font-medium text-zinc-900 transition-transform active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pm-orange"
+          className={BACK_CLASS}
         >
-          <svg
-            width="14"
-            height="14"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2.5"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            aria-hidden="true"
-          >
-            <path d="M15 18l-6-6 6-6" />
-          </svg>
-          Back
+          <BackMark />
         </Link>
-        <SaveRestaurantButton restaurantId={restaurant.id} variant="chip" />
-
-        {/* Yelp requires attribution wherever their photo appears. The chip
-            marks the photo; the *link* back to the business lives in the
-            disclosure line below, where it can be a real 44px target instead of
-            a 10px label floating on an image. */}
-        {credit && (
-          <span className="absolute bottom-2.5 right-2.5 whitespace-nowrap rounded-full bg-white/85 px-1.5 py-0.5 font-mono text-[10px] text-zinc-600">
-            Photo: {credit}
-          </span>
+        <span className="flex-1" />
+        {!restaurant.photo && (
+          <Link
+            href={postHref}
+            className="inline-flex min-h-11 items-center rounded-sm text-sm font-semibold text-pm-orange-text transition-opacity active:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pm-orange"
+          >
+            Add a photo
+          </Link>
         )}
+        <SaveRestaurantButton restaurantId={restaurant.id} variant="chip" />
       </div>
 
-      <p className="px-4 pt-2 text-[11px] leading-tight text-pm-grey-text">
-        The most-upvoted photo here becomes the restaurant&apos;s main photo.
-      </p>
+      {/* No photo, no photo-sized hole: about 99% of restaurants have none. */}
+      {restaurant.photo && (
+        <div className="relative aspect-[16/10] w-full bg-[var(--pm-tone-1)]">
+          <RestaurantPhoto
+            photo={restaurant.photo}
+            photoAlt={restaurant.photoAlt}
+            /* Full viewport width on a handset; the 390px desktop preview column
+               (phone.css) is the other case. Same pair the discover card uses. */
+            sizes="(min-width: 480px) 390px, 100vw"
+            /* The hero of the screen — never lazy-loaded. */
+            priority
+            fallback={null}
+          />
 
-      <div className="px-4 pt-2">
-        <div className="mt-1.5 flex items-start justify-between gap-2">
+          {/* Yelp requires attribution wherever their photo appears. The chip
+              marks the photo; the *link* back to the business lives in the
+              disclosure line below, where it can be a real 44px target instead of
+              a 10px label floating on an image. */}
+          {credit && (
+            <span className="absolute bottom-2.5 right-2.5 whitespace-nowrap rounded-full bg-white/85 px-1.5 py-0.5 font-mono text-[10px] text-zinc-600">
+              Photo: {credit}
+            </span>
+          )}
+        </div>
+      )}
+
+      <div className={`px-4 ${restaurant.photo ? "pt-3.5" : ""}`}>
+        <div className="flex items-start justify-between gap-2">
           <h1 className="font-display min-w-0 text-[26px] font-semibold leading-tight tracking-tight text-zinc-900">
             {restaurant.name}
           </h1>
@@ -170,8 +170,8 @@ export function PhoneDetailHero({
           </p>
         )}
 
-        <div className="mt-3">
-          <OpenStatePill hours={restaurant.hours ?? null} />
+        <div className="mt-1">
+          <OpenStatePill plain hours={restaurant.hours ?? null} />
         </div>
 
         {/* Both numbers, and neither can be read as the other: the plate score
@@ -180,16 +180,16 @@ export function PhoneDetailHero({
         <div className="mt-3 rounded-2xl bg-white px-5 py-4">
           <div className="flex flex-wrap items-end gap-x-5 gap-y-3">
             {score.percent !== null && (
-              <div>
+              <div className="flex items-center gap-4">
                 <span className="font-mono text-4xl font-bold leading-none tabular-nums text-pm-orange">
                   {score.percent}%
                 </span>
-                <p className="mt-1.5 font-mono text-[11px] leading-tight text-zinc-500">
-                  {PLATE_SCORE_CAPTION}
-                  <span className="block text-zinc-500">
+                <p className="text-sm leading-snug text-zinc-700">
+                  <span className="block first-letter:uppercase">{PLATE_SCORE_CAPTION}</span>
+                  <span className="block font-mono text-xs tabular-nums text-zinc-500">
                     {score.ratingCount.toLocaleString()}{" "}
-                    {score.ratingCount === 1 ? "rating" : "ratings"} across{" "}
-                    {score.dishCount} {score.dishCount === 1 ? "plate" : "plates"}
+                    {score.ratingCount === 1 ? "rating" : "ratings"} · {score.dishCount}{" "}
+                    {score.dishCount === 1 ? "plate" : "plates"}
                   </span>
                 </p>
               </div>
@@ -229,25 +229,27 @@ export function PhoneDetailHero({
           {/* Where the blend comes from, and Yelp's link-back, spelled out once.
               The link is padded to the 44px floor rather than left as an 11px
               hit target. */}
-          <p className="mt-3 font-mono text-[11px] leading-relaxed text-zinc-500">
-            {SHOW_BLEND_STARS &&
-              "Star rating is a weighted blend of Yelp and Google reviews, not PlateMaps ratings."}
-            {/* Only when the photo is actually theirs. The star blend has its
-                own sentence above; this link is the photo credit. */}
-            {credit === "Yelp" && restaurant.yelpUrl && (
-              <>
-                {SHOW_BLEND_STARS && " "}
-                <a
-                  href={restaurant.yelpUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex min-h-11 items-center rounded-full underline decoration-zinc-300 underline-offset-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pm-orange"
-                >
-                  Photo via Yelp
-                </a>
-              </>
-            )}
-          </p>
+          {(SHOW_BLEND_STARS || (credit === "Yelp" && restaurant.yelpUrl)) && (
+            <p className="mt-3 font-mono text-[11px] leading-relaxed text-zinc-500">
+              {SHOW_BLEND_STARS &&
+                "Star rating is a weighted blend of Yelp and Google reviews, not PlateMaps ratings."}
+              {/* Only when the photo is actually theirs. The star blend has its
+                  own sentence above; this link is the photo credit. */}
+              {credit === "Yelp" && restaurant.yelpUrl && (
+                <>
+                  {SHOW_BLEND_STARS && " "}
+                  <a
+                    href={restaurant.yelpUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex min-h-11 items-center rounded-full underline decoration-zinc-300 underline-offset-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pm-orange"
+                  >
+                    Photo via Yelp
+                  </a>
+                </>
+              )}
+            </p>
+          )}
         </div>
       </div>
     </section>

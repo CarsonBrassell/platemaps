@@ -1,5 +1,6 @@
 "use client";
 
+import { BACK_CLASS, BackMark } from "@/components/BackMark";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import type { ReactNode } from "react";
@@ -31,7 +32,7 @@ export function PhoneLegalFrame({
 
   return (
     <div className="min-h-dvh pb-8">
-      <div className="px-4 pt-[max(0.75rem,env(safe-area-inset-top))]">
+      <div className="px-4 pt-2">
         <Link
           href={fallbackHref}
           onClick={(e) => {
@@ -40,22 +41,9 @@ export function PhoneLegalFrame({
               router.back();
             }
           }}
-          className="inline-flex min-h-11 items-center gap-1.5 rounded-full bg-pm-grey-tint px-4 text-sm font-medium text-pm-grey-text transition-transform active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pm-orange"
+          className={BACK_CLASS}
         >
-          <svg
-            width="14"
-            height="14"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2.5"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            aria-hidden="true"
-          >
-            <path d="M15 18l-6-6 6-6" />
-          </svg>
-          Back
+          <BackMark />
         </Link>
       </div>
       {children}

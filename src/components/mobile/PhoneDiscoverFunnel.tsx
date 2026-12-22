@@ -1,5 +1,6 @@
 "use client";
 
+import { BackMark } from "@/components/BackMark";
 import { CoverImage } from "@/components/CoverImage";
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -850,7 +851,7 @@ export function PhoneDiscoverFunnel() {
                 onOpenPost={() => setExpanded(false)}
                 openingView={{ lat: center.lat, lng: center.lng, zoom: 12 }}
               />
-              <button type="button" onClick={() => setExpanded(false)} className="mono-label absolute right-4 top-[max(1rem,env(safe-area-inset-top))] z-20 min-h-11 rounded-full bg-black/75 px-5 text-[12px] font-semibold text-white focus-visible:outline-2 focus-visible:outline-pm-orange">
+              <button type="button" onClick={() => setExpanded(false)} className="mono-label absolute right-4 top-[max(1rem,env(safe-area-inset-top))] z-20 min-h-11 rounded-sm px-1 text-[12px] font-semibold text-white [text-shadow:0_1px_3px_#000,0_0_8px_#000] focus-visible:outline-2 focus-visible:outline-pm-orange">
                 Close map
               </button>
             </div>
@@ -902,7 +903,7 @@ export function PhoneDiscoverFunnel() {
                   {deck.length === 0 && <p className="col-span-2 text-sm text-pm-grey-text">Nothing matches that meal here. Go back.</p>}
                 </div>
                 <div className="mt-3 flex gap-2">
-                  <button type="button" onClick={() => setStep("meal")} className="mono-label min-h-12 w-24 rounded-full bg-white text-xs text-zinc-900 focus-visible:outline-2 focus-visible:outline-pm-orange">Back</button>
+                  <button type="button" onClick={() => setStep("meal")} className="inline-flex min-h-12 w-20 shrink-0 items-center gap-1 rounded-sm text-sm font-medium text-zinc-900 transition-opacity active:opacity-60 focus-visible:outline-2 focus-visible:outline-pm-orange"><BackMark /></button>
                   <button type="button" onClick={() => { setStep("range"); }} className="mono-label min-h-12 flex-1 rounded-full bg-pm-orange text-xs text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pm-orange">Next</button>
                 </div>
               </>
@@ -919,7 +920,7 @@ export function PhoneDiscoverFunnel() {
                 <p className="mt-2 font-mono text-sm text-zinc-900">Distance {miles} mi</p>
                 <input type="range" min={0.5} max={25} step={0.5} value={miles} onChange={(e) => setMiles(Number(e.target.value))} aria-label="Distance in miles" className="big w-full" />
                 <div className="mt-3 flex gap-2">
-                  <button type="button" onClick={() => setStep("cuisine")} className="mono-label min-h-12 w-24 rounded-full bg-white text-xs text-zinc-900 focus-visible:outline-2 focus-visible:outline-pm-orange">Back</button>
+                  <button type="button" onClick={() => setStep("cuisine")} className="inline-flex min-h-12 w-20 shrink-0 items-center gap-1 rounded-sm text-sm font-medium text-zinc-900 transition-opacity active:opacity-60 focus-visible:outline-2 focus-visible:outline-pm-orange"><BackMark /></button>
                   <button type="button" onClick={() => { setStep("dish"); }} className="mono-label min-h-12 flex-1 rounded-full bg-pm-orange text-xs text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pm-orange">Next</button>
                 </div>
               </>
@@ -940,7 +941,7 @@ export function PhoneDiscoverFunnel() {
                   })}
                 </div>
                 <div className="mt-3 flex gap-2">
-                  <button type="button" onClick={() => setStep("range")} className="mono-label min-h-12 w-24 rounded-full bg-white text-xs text-zinc-900 focus-visible:outline-2 focus-visible:outline-pm-orange">Back</button>
+                  <button type="button" onClick={() => setStep("range")} className="inline-flex min-h-12 w-20 shrink-0 items-center gap-1 rounded-sm text-sm font-medium text-zinc-900 transition-opacity active:opacity-60 focus-visible:outline-2 focus-visible:outline-pm-orange"><BackMark /></button>
                   <button type="button" onClick={() => { { const ns = Math.floor(Math.random() * 2 ** 31); setSeed(ns); setFocusId(rankScored(mapScored, mulberry32(ns))[0]?.r.id ?? null); } setStep("list"); }} className="mono-label min-h-12 flex-1 rounded-full bg-pm-orange text-xs text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pm-orange">Done</button>
                 </div>
               </>

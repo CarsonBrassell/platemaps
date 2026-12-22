@@ -966,9 +966,9 @@ export function CameraCapture({
             type="button"
             onClick={onClose}
             aria-label="Leave without posting"
-            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-pm-charcoal/55 text-white ring-1 ring-inset ring-white/15 backdrop-blur-md transition-colors hover:bg-pm-charcoal/75 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-sm text-white drop-shadow-[0_1px_3px_rgba(0,0,0,0.9)] transition-opacity active:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
           >
-            <CloseIcon className="h-5 w-5" />
+            <CloseIcon className="h-6 w-6" />
           </button>
 
           {/* The mode switch is a question about the next shot, so it belongs to

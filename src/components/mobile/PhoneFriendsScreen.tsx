@@ -295,22 +295,24 @@ export function PhoneFriendsScreen() {
                 <span className="sr-only">Loading</span>
               </div>
             ) : friends.length === 0 ? (
-              <div className="mx-4 mt-4 rounded-2xl bg-white px-6 py-12 text-center">
-                <span className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-[#F7F4EC]">
-                  <BrandMark className="h-10 w-auto" />
-                </span>
-                <p className="font-display text-lg font-semibold text-zinc-900">No friends yet</p>
-                <p className="mx-auto mt-1.5 max-w-[17rem] text-sm text-zinc-500">
-                  Search above to add someone, or tap a name on a plate in the feed. Their posts
-                  then show up in your Friend feed.
-                </p>
-                <Link
-                  href={to("/m/feed")}
-                  className={`mt-6 inline-flex min-h-11 items-center rounded-full bg-pm-orange px-6 text-sm font-semibold text-[#F7F4EC] transition-transform active:scale-[0.97] ${FOCUS}`}
-                >
-                  Go to the feed
-                </Link>
-              </div>
+              <section className="mx-4 mt-6" aria-label="Your friends">
+                <h2 className="font-display pb-2.5 text-[20px] font-semibold tracking-tight text-zinc-900">
+                  Your friends
+                </h2>
+                <div className="rounded-2xl bg-white px-4 py-4">
+                  <p className="font-display text-lg font-semibold text-zinc-900">No friends yet</p>
+                  <p className="mt-1 text-sm text-zinc-500">
+                    Search a name above, or tap someone in{" "}
+                    <Link
+                      href={to("/m/feed")}
+                      className={`rounded-sm underline decoration-zinc-300 underline-offset-2 ${FOCUS}`}
+                    >
+                      the feed
+                    </Link>
+                    .
+                  </p>
+                </div>
+              </section>
             ) : (
               account && (
                 weeklyPending ? null : (
