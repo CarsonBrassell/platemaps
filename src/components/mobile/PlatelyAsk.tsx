@@ -8,13 +8,16 @@
  * invented (lib/platelySample.ts); the matching rules are the ones the real version must keep.
  */
 import dynamic from "next/dynamic";
-import { ensureLocationPermission, geoPermission } from "@/lib/geoClient";
+import { currentPosition, ensureLocationPermission, geoPermission } from "@/lib/geoClient";
+import { milesBetween } from "@/lib/geo";
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type RefObject } from "react";
 import type { Map as MapLibreMap } from "maplibre-gl";
 import type { MapRestaurant } from "@/components/RestaurantMap";
 import { PlatelyChar, foodFor, foodFromText, type FoodKind, type Mood } from "@/components/mobile/PlatelyChar";
 import { line as sayLine } from "@/lib/platelyLines";
-import { CENTER, DISTANCE_STOPS, MAX_QUESTIONS, PRICE_BANDS, TARGET, altLabel, balancedPick, cravingPrice, dishMatches, fitAny, parseCravings, pickQuestion, samplePlaces, type Parsed, type Question, type SamplePlace } from "@/lib/platelySample";
+import { CENTER, DISTANCE_STOPS, MAX_QUESTIONS, PRICE_BANDS, TARGET, altLabel, balancedPick, cravingPrice, dishMatches, fitAny, parseCravings, pickQuestion, samplePlaces, type Parsed, type Question, type SamplePlace, type Taste } from "@/lib/platelySample";
+import { nearbyReal, realPlaces, type RealDish, type RealRow } from "@/lib/platelyReal";
+import { flavorPick } from "@/lib/platelySample";
 
 const RestaurantMap = dynamic(() => import("@/components/RestaurantMap").then((m) => m.RestaurantMap), {
   ssr: false,
@@ -245,13 +248,13 @@ function FxCanvas({ fx, getMap }: { fx: RefObject<Fx>; getMap: () => MapLibreMap
 }
 
 /** Asks the server to read the craving with Haiku. Null on any failure, so the caller falls back to the local parser. */
-async function aiParse(text: string): Promise<{ alts: Parsed[]; reply: string; remaining: number | null } | { limited: true } | null> {
+async function aiParse(text: string): Promise<{ alts: Parsed[]; reply: string; remaining: number | null; want: string[]; taste: { likes: string[]; dislikes: string[] } | null } | { limited: true } | null> {
   try {
     const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), 6000);
     const r = await fetch("/api/plately/parse", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text }), signal: ctl.signal });
-    clearTimeout(t); if (r.status === 429) return { limited: true }; if (!r.ok) return null;
-    const j = await r.json() as { alts?: Parsed[]; reply?: string; remaining?: number };
-    return Array.isArray(j.alts) ? { alts: j.alts, reply: j.reply ?? "", remaining: typeof j.remaining === "number" ? j.remaining : null } : null;
+    clearTimeout(t); if (r.status === 429) { const j429 = await r.json().catch(() => null) as { code?: string } | null; return j429?.code === "limit" ? { limited: true } : null; } if (!r.ok) return null;
+    const j = await r.json() as { alts?: Parsed[]; reply?: string; remaining?: number; want?: string[]; taste?: { likes: string[]; dislikes: string[] } | null };
+    return Array.isArray(j.alts) ? { alts: j.alts, reply: j.reply ?? "", remaining: typeof j.remaining === "number" ? j.remaining : null, want: Array.isArray(j.want) ? j.want : [], taste: j.taste ?? null } : null;
   } catch { return null; }
 }
 
@@ -273,8 +276,10 @@ const toMap = (p: SamplePlace): MapRestaurant => ({ id: p.id, name: p.name, lat:
 
 type Winner = { p: SamplePlace; dish: string; price: number | null; via?: "name" | "cuisine" | "menu" | null; word: string | null; terms: string[]; tag?: string };
 
-export function PlatelyAsk({ finale = 6, demo = false, onClose, autoQ }: { finale?: number; demo?: boolean; onClose?: () => void; autoQ?: string }) {
-  const all = useMemo(() => samplePlaces(), []);
+export function PlatelyAsk({ finale = 6, demo = false, onClose, autoQ, real = false }: { finale?: number; demo?: boolean; onClose?: () => void; autoQ?: string; real?: boolean }) {
+  // Invented places for the sample, or the app's real restaurants and menus when `real` is set.
+  const [all, setAll] = useState<SamplePlace[]>(() => (real ? [] : samplePlaces()));
+  const [ready, setReady] = useState(!real);
   const [alive, setAlive] = useState<SamplePlace[]>(all);
   const aliveRef = useRef<SamplePlace[]>(all);
   const ctl = useRef<Ctl | null>(null);
@@ -299,8 +304,9 @@ export function PlatelyAsk({ finale = 6, demo = false, onClose, autoQ }: { final
   const [sel, setSel] = useState<Winner | null>(null);
   const [reaching, setReaching] = useState(false);
   const [anim, setAnim] = useState<string | null>(null);
+  const tasteRef = useRef<Taste | null>(null); // their flavor lean (own wheel) plus what Haiku thinks this craving wants
   const [left, setLeft] = useState<number | null>(null); // prompts left today; null when it is not counted (signed out, no key)
-  useEffect(() => { fetch("/api/plately/parse").then((r) => (r.ok ? r.json() : null)).then((j: { remaining?: number } | null) => { if (j && typeof j.remaining === "number") setLeft(j.remaining); }).catch(() => {}); }, []);
+  useEffect(() => { fetch("/api/plately/parse").then((r) => (r.ok ? r.json() : null)).then((j: { remaining?: number; taste?: { likes: string[]; dislikes: string[] } | null } | null) => { if (j && typeof j.remaining === "number") setLeft(j.remaining); if (j?.taste) tasteRef.current = { ...j.taste, want: [] }; }).catch(() => {}); }, []);
   const selRef = useRef<Winner | null>(null);
   const popRef = useRef<HTMLButtonElement>(null);
   const bearIdx = useRef(0);
@@ -316,6 +322,38 @@ export function PlatelyAsk({ finale = 6, demo = false, onClose, autoQ }: { final
 
   const setAliveBoth = (rows: SamplePlace[]) => { aliveRef.current = rows; fx.current.pts = rows.map((p) => ({ lng: p.lng, lat: p.lat })); setAlive(rows); };
   useEffect(() => { fx.current.pts = all.map((p) => ({ lng: p.lng, lat: p.lat })); }, [all]);
+  // Real mode: the nearest places with a menu, loaded once. The matching itself is the same code the sample runs.
+  useEffect(() => {
+    if (!real) return;
+    let off = false;
+    (async () => {
+      setLine("One sec, I'm pulling up the real menus…"); setStatus("Loading restaurants");
+      try {
+        // Where the person is: opening Plately is the explained ask (the module asks once per device). Outside San Diego, or
+        // with location off, he works from North Park so the map is never empty.
+        if ((await ensureLocationPermission()) === "granted") {
+          const fix = await new Promise<{ lat: number; lng: number } | null>((res) => currentPosition({ timeout: 8000, maximumAge: 300_000 }, (p) => res(p), () => res(null)));
+          if (fix && milesBetween(fix, { lat: 32.7415, lng: -117.1297 }) < 60) { CENTER.lat = fix.lat; CENTER.lng = fix.lng; }
+        }
+        const d = (await (await fetch("/api/restaurants")).json()) as { restaurants?: RealRow[] };
+        const near = nearbyReal(d.restaurants ?? [], CENTER, 8, 700);
+        const menus: Record<string, RealDish[]> = {};
+        for (let i = 0; i < near.length && !off; i += 100) {
+          const ids = near.slice(i, i + 100).map((r) => r.id);
+          const m = (await (await fetch(`/api/restaurants/dishes?ids=${ids.join(",")}`)).json()) as { dishes?: Record<string, RealDish[]> };
+          Object.assign(menus, m.dishes ?? {});
+        }
+        if (off) return;
+        const rows = realPlaces(near, menus);
+        if (rows.length < 20) throw new Error("too few");
+        aliveRef.current = rows; setAlive(rows); setAll(rows); setReady(true); ctl.current?.map()?.jumpTo({ center: [CENTER.lng, CENTER.lat], zoom: zoomForMiles(6.6) });
+        setLine("Hi! I'm Plately. What are you craving?"); setStatus("Ready");
+      } catch {
+        if (!off) { setLine("I couldn't load the restaurants just now. Close me and try again in a moment."); setStatus("Couldn't load"); }
+      }
+    })();
+    return () => { off = true; };
+  }, [real]);
   const say = (m: Mood, l: string, s?: string, f?: FoodKind | null) => { setMood(m); setFood(f !== undefined ? f : foodRef.current); setLine(l); if (s) setStatus(s); };
 
   /** Plately sticks a hand out and moves the map: his arm reaches over it for as long as the camera is moving. */
@@ -357,6 +395,7 @@ export function PlatelyAsk({ finale = 6, demo = false, onClose, autoQ }: { final
     const res = await aiParse(query); if (id !== runId.current) return;
     if (res && "limited" in res) { setLeft(0); say("hello", sayLine("limit"), "Daily limit reached"); setPhase("idle"); return; }
     const ai = res; if (ai && ai.remaining !== null) setLeft(ai.remaining);
+    if (ai) tasteRef.current = { likes: ai.taste?.likes ?? tasteRef.current?.likes ?? [], dislikes: ai.taste?.dislikes ?? tasteRef.current?.dislikes ?? [], want: ai.want };
     const alts = ai && ai.alts.length ? ai.alts : parseCravings(query); const multi = alts.length > 1; const parsed: Parsed = alts[0];
     let missing: string[] = [];
     const merged: Parsed = multi ? { ...parsed, cuisine: null, cuisineLabel: null, dish: null, dishLabel: null, terms: alts.map(altLabel), band: null } : parsed;
@@ -462,21 +501,21 @@ export function PlatelyAsk({ finale = 6, demo = false, onClose, autoQ }: { final
     }
     fx.current.range = null;
     if (aliveRef.current.length === 0) { say("shrug", sayLine("none"), "0 exact matches"); setPhase("done"); return; }
-    const ranked = balancedPick(aliveRef.current, alts, aliveRef.current.length);
+    const ranked = balancedPick(aliveRef.current, alts, aliveRef.current.length, tasteRef.current);
     if (ranked.length > TARGET) {
       say("phone", sayLine("rank", { n: TARGET }), "Ranking by plate score and distance");
-      const keep = new Set(balancedPick(aliveRef.current, alts, TARGET).map((p) => p.id));
+      const keep = new Set(balancedPick(aliveRef.current, alts, TARGET, tasteRef.current).map((p) => p.id));
       await eliminate((p) => keep.has(p.id), (p) => ranked.findIndex((x) => x.id === p.id) * 120, ranked.length * 120);
       frameLeft(1100); await sleep(500);
     }
-    const final = balancedPick(aliveRef.current, alts, TARGET);
+    const final = balancedPick(aliveRef.current, alts, TARGET, tasteRef.current);
     const rows = makeRows(final, alts, multi);
     const note = (missing.length ? `Nothing for ${missing.join(" or ")}, so these are all ${alts.map(altLabel).filter((l) => !missing.includes(l)).join(" or ")}. ` : "") + (final.length === TARGET ? sayLine("done5", { n: TARGET }) : (final.length === 1 ? sayLine("done1") : sayLine("doneN", { n: final.length })));
     await reveal(final, rows, note, id);
   };
 
   const makeRows = (final: SamplePlace[], alts: ReturnType<typeof parseCravings>, multi: boolean): Winner[] => final.map((p) => {
-    const f = fitAny(p, alts); const a = alts[f.alt >= 0 ? f.alt : 0]; const d = a.dish || a.terms.length ? f.best : p.menu[0];
+    const f = fitAny(p, alts); const a = alts[f.alt >= 0 ? f.alt : 0]; const d = flavorPick(p, alts, tasteRef.current).item ?? (a.dish || a.terms.length ? f.best : p.menu[0]);
     return { p, dish: d?.name ?? p.menu[0].name, price: d?.price ?? null, via: f.via, word: a.dish, terms: a.terms, tag: multi ? altLabel(a) : undefined };
   });
 
@@ -605,7 +644,7 @@ export function PlatelyAsk({ finale = 6, demo = false, onClose, autoQ }: { final
     return () => clearTimeout(t);
   }, [phase, dir]);
 
-  const send = () => { const v = text.replace(/\s+/g, " ").trim(); if (v.length < 2 || !/[a-z0-9\u00c0-\u024f]/i.test(v) || phase !== "idle") return; if (left === 0) { say("hello", sayLine("limit"), "Daily limit reached"); return; } void (async () => {
+  const send = () => { if (!ready) return; const v = text.replace(/\s+/g, " ").trim(); if (v.length < 2 || !/[a-z0-9\u00c0-\u024f]/i.test(v) || phase !== "idle") return; if (left === 0) { say("hello", sayLine("limit"), "Daily limit reached"); return; } void (async () => {
     // Plately needs to know where you are: ask again if location is off (the system prompt if iOS never got an answer), and say where to turn it on if iOS already blocked it.
     if ((await geoPermission()) !== "granted" && (await ensureLocationPermission()) === "denied") { say("hello", "I need your location to find places near you. Turn it on in Settings → PlateMaps → Location, then ask me again!", "Location is off"); return; }
     setText(""); void run(v);

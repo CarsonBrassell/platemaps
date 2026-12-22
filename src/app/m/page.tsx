@@ -1,4 +1,4 @@
-import { PhoneDiscoverFunnel } from "@/components/mobile/PhoneDiscoverFunnel";
+import { PlatelyDiscover } from "@/components/mobile/PlatelyEntry";
 
 /*
  * Phone Discover. A static shell: everything the funnel shows is read in the
@@ -7,5 +7,5 @@ import { PhoneDiscoverFunnel } from "@/components/mobile/PhoneDiscoverFunnel";
  * `/m?q=<term>` still arrives from the feed's search and seeds the search box.
  */
 export default function PhoneDiscover() {
-  return <PhoneDiscoverFunnel />;
+  return <PlatelyDiscover />;
 }
