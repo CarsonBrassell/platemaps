@@ -1,8 +1,7 @@
 "use client";
 
-import { useLayoutEffect, useRef } from "react";
 import { FEED_SORTS, type FeedSort } from "@/lib/feedSort";
-import { MOTION_EASE, prefersReducedMotion } from "@/lib/tabMotion";
+import { useSlidingPill } from "@/lib/useSlidingPill";
 import { FlameIcon } from "@/components/icons";
 
 /** The same brick-red `RestaurantMap.tsx`'s `heatColorForPercent` gives a
@@ -40,57 +39,7 @@ export function FeedSortSwitch({
   /** Its own see-through bubble over the feed (phone.css, "Glass bars"). */
   glass?: boolean;
 }) {
-  const trackRef = useRef<HTMLDivElement | null>(null);
-  const pillRef = useRef<HTMLSpanElement | null>(null);
-  const btns = useRef(new Map<string, HTMLButtonElement>());
-  const placed = useRef(false);
-
-  /* The white segment glides (220ms) to the selected option. It is sized to the
-     option instantly and moved FLIP-style with transform only: the pill is
-     given its final left/width, then animated from the previous visual
-     rectangle (translateX + scaleX) back to identity, so it rests undistorted
-     and a second tap mid-glide restarts from where the pill currently is. */
-  useLayoutEffect(() => {
-    const pill = pillRef.current;
-    const track = trackRef.current;
-    if (!pill || !track) return;
-    const place = () => {
-      const el = btns.current.get(active);
-      if (!el) return;
-      const before = placed.current ? pill.getBoundingClientRect() : null;
-      pill.getAnimations().forEach((a) => a.cancel());
-      pill.style.left = `${el.offsetLeft}px`;
-      pill.style.width = `${el.offsetWidth}px`;
-      pill.style.opacity = "1";
-      placed.current = true;
-      if (!before || before.width === 0 || prefersReducedMotion()) return;
-      const after = pill.getBoundingClientRect();
-      const dx = before.left - after.left;
-      const sx = before.width / after.width;
-      if (Math.abs(dx) < 0.5 && Math.abs(sx - 1) < 0.01) return;
-      pill.animate(
-        [
-          { transform: `translateX(${dx}px) scaleX(${sx})` },
-          { transform: "translateX(0) scaleX(1)" },
-        ],
-        { duration: 220, easing: MOTION_EASE },
-      );
-    };
-    place();
-    let initial = true;
-    const ro = new ResizeObserver(() => {
-      /* Observing fires once straight away; that is not a resize. */
-      if (initial) {
-        initial = false;
-        return;
-      }
-      /* A re-measure from a size change must snap, not glide. */
-      placed.current = false;
-      place();
-    });
-    ro.observe(track);
-    return () => ro.disconnect();
-  }, [active]);
+  const { trackRef, pillRef, item } = useSlidingPill(active);
 
   return (
     <div
@@ -111,10 +60,7 @@ export function FeedSortSwitch({
         return (
           <button
             key={sort.value}
-            ref={(el) => {
-              if (el) btns.current.set(sort.value, el);
-              else btns.current.delete(sort.value);
-            }}
+            ref={item(sort.value)}
             type="button"
             role="tab"
             aria-selected={on}

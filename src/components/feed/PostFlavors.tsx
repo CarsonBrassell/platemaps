@@ -24,6 +24,7 @@ export function PostFlavors({
   mode,
   lift = false,
   top = false,
+  glass = false,
 }: {
   postId: string;
   mode: "photo" | "block";
@@ -31,6 +32,8 @@ export function PostFlavors({
   top?: boolean;
   /** Photo mode: sit above the name/price footer a meal collage prints along its foot. */
   lift?: boolean;
+  /** Photo mode: glass, for the phone's plate sheet, where it sits with the glass X. */
+  glass?: boolean;
 }) {
   const [open, setOpen] = useState(false);
   const [data, setData] = useState<Flavors | null>(null);
@@ -96,7 +99,7 @@ export function PostFlavors({
       onClick={openOverlay}
       className={
         mode === "photo"
-          ? `absolute ${top ? "top-3" : lift ? "bottom-16" : "bottom-3"} left-3 z-20 min-h-9 rounded-full bg-[#F7F4EC] px-4 font-mono text-[11px] font-medium uppercase tracking-[.14em] text-zinc-900 after:absolute after:-inset-x-1.5 after:-inset-y-1 after:content-[''] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pm-orange`
+          ? `absolute ${top ? "top-3" : lift ? "bottom-16" : "bottom-3"} left-3 z-20 min-h-9 rounded-full ${glass ? "pm-glass" : "bg-[#F7F4EC]"} px-4 font-mono text-[11px] font-medium uppercase tracking-[.14em] text-zinc-900 after:absolute after:-inset-x-1.5 after:-inset-y-1 after:content-[''] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pm-orange`
           : "relative min-h-9 rounded-full bg-pm-grey-tint px-4 font-mono text-[11px] font-medium uppercase tracking-[.14em] text-zinc-900 after:absolute after:-inset-x-1.5 after:-inset-y-1 after:content-[''] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pm-orange"
       }
     >

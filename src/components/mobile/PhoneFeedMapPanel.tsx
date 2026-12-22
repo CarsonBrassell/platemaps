@@ -155,9 +155,12 @@ export function PhoneFeedMapPanel({
   onHeart,
   onOpenPost,
   openingView,
+  underGlassBar = false,
 }: {
   /** Where to open when this device has no remembered fix; see RestaurantMap. Omitted on /m/feed. */
   openingView?: { lat: number; lng: number; zoom: number };
+  /** The light glass bar covers the top of the map, so the clock sits on that, not on the tiles. */
+  underGlassBar?: boolean;
   /** The feed backing the bubbles — null while it is still loading. */
   posts: Post[] | null;
   source: "discover" | "friends";
@@ -177,9 +180,10 @@ export function PhoneFeedMapPanel({
   /* The night map runs under the status bar, where black clock text vanishes.
      This panel is mounted exactly while the map tab is open (HIG #3). */
   useEffect(() => {
+    if (underGlassBar) return;
     void setStatusBarOnDark(true);
     return () => void setStatusBarOnDark(false);
-  }, []);
+  }, [underGlassBar]);
 
   // The map's backdrop. Restaurants and menus used to arrive in one
   // `Promise.all` here, but the menus now depend on `posts` — only a
@@ -416,7 +420,7 @@ export function PhoneFeedMapPanel({
             starts below the status bar, and the control has to follow it down
             or the two collide again on exactly the devices that have a notch.
             Change one, change the other. */}
-        <div className="h-full [&>div]:h-full [&_.map-fun-tiles]:h-full [&_.map-fun-tiles]:rounded-none [&_.maplibregl-ctrl-top-left]:pt-[calc(3.5rem+env(safe-area-inset-top))]">
+        <div className="pm-map-glass h-full [&>div]:h-full [&_.map-fun-tiles]:h-full [&_.map-fun-tiles]:rounded-none [&_.maplibregl-ctrl-top-left]:pt-[calc(3.5rem+env(safe-area-inset-top))]">
           {/* The provider is what makes every push the map makes land in /m —
               see mapRouter above. It wraps only the map, so nothing else on the
               screen navigates through a rewritten router. */}
@@ -449,18 +453,17 @@ export function PhoneFeedMapPanel({
           </MapErrorBoundary>
         </div>
 
-        {/* The Discover/Friends switch: bottom-left, on a dark glass track,
-            active side filled cream.
+        {/* The Discover/Friends switch: bottom-left, in the same light glass as
+            the bars above and below it, a white lens on the active side.
 
             **This is a phone-only departure from AGENTS.md**, which names this
             control the one sanctioned exception to the rank-3 rule and gives it
             the screen tabs' clothes — bare labels over a lit orange bar —
             because "no track survives on the night tiles". That reasoning was
             about a *tan* track: a cream-world object that wandered onto the map.
-            A translucent near-black track is not that. It is the same material
-            as the tiles it sits on, so it reads as part of the map rather than
-            as a chip dropped on it, and the cream fill on the active side does
-            the work the orange bar was standing in for.
+            Glass is not that: the map shows through it, and it is what every
+            other bar on this screen is made of. It was near-black until
+            2026-12-21, when Calvin asked for white.
 
             The web `/feed` map keeps the bare-label treatment, so AGENTS.md's
             rule still describes what ships there. Update that bullet if this
@@ -478,11 +481,11 @@ export function PhoneFeedMapPanel({
             sitting below it — at a plain `bottom-4` this would be underneath
             the nav bubble. `--phone-nav-space` is the same number the nav
             reserves elsewhere, so the switch tracks it if the nav changes. */}
-        <div className="absolute left-4 z-10 bottom-[calc(var(--phone-nav-space)+0.25rem)]">
+        <div className="absolute left-3 z-10 bottom-[calc(var(--phone-nav-space)+0.25rem)]">
           <div
             role="tablist"
             aria-label="Map data source"
-            className="inline-flex items-center gap-1 rounded-full bg-black/45 p-1 backdrop-blur-md"
+            className="pm-glass inline-flex items-center gap-1 rounded-full p-1"
           >
             {(["discover", "friends"] as const).map((value) => {
               const on = source === value;
@@ -496,8 +499,8 @@ export function PhoneFeedMapPanel({
                   /* Sentence case, not the mono uppercase the bare-label version
                      wore: on a filled pill the label is a button, and the small
                      caps read as a section heading sitting on one. */
-                  className={`inline-flex min-h-11 items-center rounded-full px-4 text-[13px] font-medium capitalize transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pm-orange ${
-                    on ? "bg-[#F7F4EC] text-zinc-900" : "text-[#d3dae1]"
+                  className={`inline-flex min-h-11 items-center rounded-full px-4 text-[13px] capitalize transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pm-orange ${
+                    on ? "pm-glass-lens font-semibold text-[#17140f]" : "font-medium text-[#2b261d]"
                   }`}
                 >
                   {value}

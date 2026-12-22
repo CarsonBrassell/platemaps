@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { avatarPalette, initials } from "@/lib/format";
 import { VerifiedBadge } from "@/components/VerifiedBadge";
 import { askForPushInContext } from "@/lib/pushClient";
@@ -61,6 +61,91 @@ function writeList<T>(key: string, list: T[]) {
   } catch {
     /* Memory only — see readList. */
   }
+}
+
+/** `rest`: in its place on the page. `away`: scrolled past. `shown`: a glass pill under the camera. */
+type RowState = "rest" | "away" | "shown";
+
+/** How far the glass reaches past the row on every side (`.pm-find-row` in phone.css). */
+const PILL_PAD = 3;
+
+/**
+ * The search row leaves with the page on the way down and comes back as a glass
+ * pill on any scroll up, until its own place on the page is in view again. It
+ * is one element throughout, so a search being typed survives the change.
+ *
+ * It scrolls off by itself and only sticks once it is out of sight: a row that
+ * stuck first and then slid away would flash glass at every scroll down.
+ */
+function useFloatingRow() {
+  const anchorRef = useRef<HTMLDivElement>(null);
+  const rowRef = useRef<HTMLDivElement>(null);
+  const [state, setState] = useState<RowState>("rest");
+  const now = useRef<RowState>("rest");
+
+  const go = useCallback((next: RowState) => {
+    now.current = next;
+    setState(next);
+  }, []);
+
+  useEffect(() => {
+    const anchor = anchorRef.current;
+    const row = rowRef.current;
+    const scroller = anchor?.closest<HTMLElement>(".pm-phone-content");
+    if (!anchor || !row || !scroller) return;
+    let last = scroller.scrollTop;
+    let frame = 0;
+
+    const settle = () => {
+      frame = 0;
+      const y = scroller.scrollTop;
+      const delta = y - last;
+      const flow = anchor.getBoundingClientRect().top - scroller.getBoundingClientRect().top;
+      /* Where the pill holds. Read back from CSS, which is what knows the inset. */
+      const pin = parseFloat(getComputedStyle(scroller).paddingTop) + parseFloat(getComputedStyle(row).top);
+
+      if (flow - PILL_PAD >= pin) {
+        go("rest");
+      } else if (row.contains(document.activeElement) && document.activeElement instanceof HTMLInputElement) {
+        /* The field being typed in never leaves. */
+        go("shown");
+      } else if (now.current === "rest") {
+        if (flow + row.offsetHeight < 0) go("away");
+      } else if (delta < 0) {
+        go("shown");
+      } else if (delta < 4) {
+        /* The tail of a flick reports stray pixels; let them add up first. */
+        return;
+      } else {
+        go("away");
+      }
+      last = y;
+    };
+    const onScroll = () => {
+      if (!frame) frame = requestAnimationFrame(settle);
+    };
+    scroller.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      scroller.removeEventListener("scroll", onScroll);
+      if (frame) cancelAnimationFrame(frame);
+    };
+  }, [go]);
+
+  /* Recent and suggested people open under the row's place on the page, so
+     tapping the pill's field goes there. Its button only has to be in view. */
+  const onFocus = useCallback(
+    (e: React.FocusEvent) => {
+      if (now.current === "rest") return;
+      if (e.target instanceof HTMLInputElement) {
+        rowRef.current?.closest(".pm-phone-content")?.scrollTo({ top: 0 });
+      } else {
+        go("shown");
+      }
+    },
+    [go],
+  );
+
+  return { anchorRef, rowRef, state, onFocus };
 }
 
 /**
@@ -131,6 +216,7 @@ export function PhoneFindFriends({
   const contactsOn = account?.contactsAvailable === true;
   const setQuery = onQueryChange;
   const searchRef = useRef<HTMLInputElement>(null);
+  const { anchorRef, rowRef, state: rowState, onFocus: onRowFocus } = useFloatingRow();
   // Null until the plugin has answered; the row waits rather than flashing in.
   const [contactsSupport, setContactsSupport] = useState<ContactsSupport | null>(null);
   const [contactsOpen, setContactsOpen] = useState(false);
@@ -288,16 +374,28 @@ export function PhoneFindFriends({
   const profileHref = (id: string) => `/m/u/${id}?from=friends`;
 
   return (
+    /* No box of its own: the row can only stick for as long as its parent is
+       tall, and that has to be the whole screen. */
     <div
-      className="px-4"
-      onFocus={() => setFocused(true)}
+      className="contents"
+      onFocus={(e) => {
+        // From the floating pill only the field opens the lists: they sit above
+        // what is on screen, so the Requests button must not push it down.
+        if (rowState === "rest" || e.target instanceof HTMLInputElement) setFocused(true);
+      }}
       onBlur={(e) => {
         // Moving focus to a row inside this block (tapping a recent name)
         // must not collapse the list out from under the tap.
         if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setFocused(false);
       }}
     >
-      <div className="mb-2 flex items-center gap-2">
+      <div ref={anchorRef} aria-hidden="true" />
+      <div
+        ref={rowRef}
+        data-row={rowState}
+        onFocus={onRowFocus}
+        className={`pm-find-row mx-4 mb-2 flex items-center gap-2 ${rowState === "rest" ? "" : "pm-glass pm-glass-thick"}`}
+      >
       <div
         className={`flex min-h-11 min-w-0 flex-1 items-center gap-2.5 rounded-full bg-white px-4 focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-pm-orange`}
       >
@@ -351,6 +449,7 @@ export function PhoneFindFriends({
       {trailing}
       </div>
 
+      <div className="px-4">
       {trimmed ? (
         <ul className="mb-2 flex flex-col gap-2" aria-busy={waiting}>
           {shown.length === 0 ? (
@@ -475,6 +574,7 @@ export function PhoneFindFriends({
           )}
         </>
       )}
+      </div>
 
       {contactsOpen && contactsOn && contactsSupport !== null && contactsSupport !== "unsupported" && (
         <PhoneContactsSheet

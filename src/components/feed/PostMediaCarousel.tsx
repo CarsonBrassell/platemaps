@@ -81,6 +81,7 @@ export function PostMediaCarousel({
   dishName,
   restaurant,
   lazy = false,
+  countClass = "top-2.5",
 }: {
   media: PostMedia[];
   dishName?: string;
@@ -90,6 +91,9 @@ export function PostMediaCarousel({
       for 30 photos the moment the app opens, and the two on screen queue
       behind the 28 that are not. */
   lazy?: boolean;
+  /** Where the slide count sits. A photo running behind the clock moves it down
+      and lifts it over the shade up there. */
+  countClass?: string;
 }) {
   const trackRef = useRef<HTMLDivElement>(null);
   const [index, setIndex] = useState(0);
@@ -201,7 +205,7 @@ export function PostMediaCarousel({
             </button>
           )}
 
-          <div className="absolute right-2.5 top-2.5 rounded-full bg-white/95 px-2 py-0.5 font-mono text-[11px] font-medium tabular-nums text-zinc-700">
+          <div className={`absolute right-2.5 ${countClass} rounded-full bg-white/95 px-2 py-0.5 font-mono text-[11px] font-medium tabular-nums text-zinc-700`}>
             {index + 1}/{media.length}
           </div>
 

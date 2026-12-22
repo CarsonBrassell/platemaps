@@ -1,9 +1,10 @@
 "use client";
 
-import { BACK_CLASS, BackMark } from "@/components/BackMark";
+import { BACK_CLASS, BACK_ON_PHOTO_CLASS, BackMark } from "@/components/BackMark";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { CloseIcon } from "@/components/icons";
 import { useExitAnimation } from "@/lib/useExitAnimation";
+import { useOnPhone } from "@/lib/useOnPhone";
 
 const FOCUSABLE =
   'a[href],button:not([disabled]),textarea:not([disabled]),input:not([disabled]),select:not([disabled]),[tabindex]:not([tabindex="-1"])';
@@ -118,6 +119,8 @@ export function Dialog({
   headerAside,
   headerBelow,
   background,
+  look,
+  headerFloat,
 }: {
   title: string;
   onClose: () => void;
@@ -136,7 +139,22 @@ export function Dialog({
    * read as a block outlined in white; the sheet has to *be* the block.
    */
   background?: string;
+  /**
+   * Phone app only; the web dialog ignores it (phone.css, "Glass sheets").
+   * `glass`: the sheet floats as see-through glass, off every edge.
+   * `photo`: the content starts with a photo, so there is no header band. The
+   * close button floats on it in glass (a `screen`'s Back sits on it in white and
+   * scrolls away with it) and the footer floats over the content as a glass pill.
+   * The title stays for screen readers; the content must show it itself.
+   */
+  look?: "glass" | "photo";
+  /** Phone app only: a switch that floats under the header, content passing beneath it. */
+  headerFloat?: ReactNode;
 }) {
+  const onPhone = useOnPhone();
+  const glass = onPhone && look === "glass";
+  const photo = onPhone && look === "photo";
+  const float = onPhone ? headerFloat : undefined;
   const panelRef = useRef<HTMLDivElement>(null);
   const { closing, requestClose: onClose, exitEndProps } = useExitAnimation(onCloseProp);
   /** Set when a swipe threw the panel away: it keeps sliding from where the
@@ -328,7 +346,11 @@ export function Dialog({
 
   return (
     <div
-      className={`fixed inset-0 z-50 flex bg-pm-charcoal/45 backdrop-blur-[2px] ${closing ? "animate-fade-out" : "animate-fade-in"} ${WRAP_CLASS[variant]}`}
+      className={`fixed inset-0 z-50 flex ${
+        glass
+          ? `pm-scrim ${closing ? "pm-scrim-out" : ""}`
+          : `bg-pm-charcoal/45 backdrop-blur-[2px] ${closing ? "animate-fade-out" : "animate-fade-in"}`
+      } ${WRAP_CLASS[variant]}`}
       onMouseDown={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
@@ -338,13 +360,13 @@ export function Dialog({
         role="dialog"
         aria-modal="true"
         aria-labelledby={headingId}
-        className={
+        className={`${
           closing && !thrown
             ? PANEL_CLASS[variant].replace(/\S*animate-(sheet|dialog)-in/g, "").trim() +
               " " +
               PANEL_EXIT_CLASS[variant]
             : PANEL_CLASS[variant]
-        }
+        } ${glass ? "pm-glass pm-glass-sheet" : ""} ${photo ? `relative overflow-hidden ${variant === "screen" ? "" : "pm-photo-sheet"}` : ""}`}
         {...exitEndProps}
         style={{
           background,
@@ -362,71 +384,124 @@ export function Dialog({
             overlay is dismissed with an X on the right. Same button, opposite
             ends, because they mean different things — one goes back to where
             you were, the other closes something on top of it. */}
-        <div
-          className={`shrink-0 border-b px-5 pb-3 ${
-            variant === "screen"
-              ? /* The panel is `fixed inset-0`, and the native shell draws under
-                   the status bar, so without this the back arrow, the title and
-                   the comment count all sit behind the clock and the Dynamic
-                   Island. `.pm-phone-content` pads the /m scroller for the same
-                   reason, but an overlay is not inside that scroller and has to
-                   ask for the inset itself. `max()` leaves the plain 12px on
-                   anything without a notch — every browser, and the desktop
-                   phone frame. */
-                "border-zinc-200/70 bg-[#F7F4EC]/95 pt-[max(0.75rem,env(safe-area-inset-top))] backdrop-blur-sm"
-              : background
-                ? "border-zinc-900/10 pt-3"
-                : "border-zinc-100 pt-3"
-          }`}
-        >
-          <div className="mx-auto flex w-full max-w-2xl items-center gap-3">
-            {variant === "screen" && (
-              <button
-                type="button"
-                onClick={onClose}
-                aria-label={`Back from ${title}`}
-                /* The word as well as the chevron. A bare chevron read as
-                   decoration here and people left the comments by swiping. */
-                className={BACK_CLASS}
-              >
-                <BackMark />
-              </button>
-            )}
-
-            <h2
-              id={headingId}
-              className="min-w-0 flex-1 truncate font-display text-base font-semibold text-zinc-900"
-            >
+        {photo ? (
+          <>
+            <h2 id={headingId} className="sr-only">
               {title}
             </h2>
-
-            {headerAside}
-
+            {/* Above the flavors panel (z-30), which covers the photo it sits on. */}
             {variant !== "screen" && (
               <button
                 type="button"
                 onClick={onClose}
                 aria-label={`Close ${title}`}
-                className="-mr-2 flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-zinc-500 transition-colors hover:bg-zinc-100 hover:text-zinc-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pm-orange"
+                className="pm-glass absolute right-3 top-3 z-[35] flex h-11 w-11 items-center justify-center rounded-full text-[#2b261d] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pm-orange"
               >
                 <CloseIcon className="h-5 w-5" />
               </button>
             )}
-          </div>
+          </>
+        ) : (
+          <div
+            className={`shrink-0 px-5 pb-3 ${float || glass ? "" : "border-b"} ${
+              variant === "screen"
+                ? /* The panel is `fixed inset-0`, and the native shell draws under
+                     the status bar, so without this the back arrow, the title and
+                     the comment count all sit behind the clock and the Dynamic
+                     Island. `.pm-phone-content` pads the /m scroller for the same
+                     reason, but an overlay is not inside that scroller and has to
+                     ask for the inset itself. `max()` leaves the plain 12px on
+                     anything without a notch — every browser, and the desktop
+                     phone frame. */
+                  "border-zinc-200/70 bg-[#F7F4EC]/95 pt-[max(0.75rem,env(safe-area-inset-top))] backdrop-blur-sm"
+                : background
+                  ? "border-zinc-900/10 pt-3"
+                  : "border-zinc-100 pt-3"
+            }`}
+          >
+            <div className="mx-auto flex w-full max-w-2xl items-center gap-3">
+              {variant === "screen" && (
+                <button
+                  type="button"
+                  onClick={onClose}
+                  aria-label={`Back from ${title}`}
+                  /* The word as well as the chevron. A bare chevron read as
+                     decoration here and people left the comments by swiping. */
+                  className={BACK_CLASS}
+                >
+                  <BackMark />
+                </button>
+              )}
 
-          {headerBelow && <div className="mx-auto w-full max-w-2xl">{headerBelow}</div>}
+              <h2
+                id={headingId}
+                className="min-w-0 flex-1 truncate font-display text-base font-semibold text-zinc-900"
+              >
+                {title}
+              </h2>
+
+              {headerAside}
+
+              {variant !== "screen" && (
+                <button
+                  type="button"
+                  onClick={onClose}
+                  aria-label={`Close ${title}`}
+                  className={`-mr-2 flex h-11 w-11 shrink-0 items-center justify-center rounded-full transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pm-orange ${
+                    glass ? "text-[#2b261d]" : "text-zinc-500 hover:bg-zinc-100 hover:text-zinc-800"
+                  }`}
+                >
+                  <CloseIcon className="h-5 w-5" />
+                </button>
+              )}
+            </div>
+
+            {headerBelow && <div className="mx-auto w-full max-w-2xl">{headerBelow}</div>}
+          </div>
+        )}
+
+        {float && (
+          <div className="relative z-10 h-0 shrink-0">
+            <div className="pm-float-fade pointer-events-none absolute inset-x-0 top-0 flex justify-center px-3">
+              <div className="pointer-events-auto max-w-full">{float}</div>
+            </div>
+          </div>
+        )}
+
+        <div
+          className={`min-h-0 flex-1 overflow-y-auto overscroll-contain ${photo ? "relative" : ""} ${float ? "pt-12" : ""}`}
+        >
+          {photo && variant === "screen" && (
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label={`Back from ${title}`}
+              className={`${BACK_ON_PHOTO_CLASS} absolute left-4 top-[max(0.25rem,env(safe-area-inset-top))] z-20`}
+            >
+              <BackMark />
+            </button>
+          )}
+          {children}
+          {/* Room for the footer floating over the end of the content. */}
+          {photo && footer && <div aria-hidden="true" className="h-28" />}
         </div>
 
-        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">{children}</div>
+        {photo && footer && (
+          <div className="pm-glass pm-glass-dock absolute inset-x-3 bottom-[max(0.75rem,calc(env(safe-area-inset-bottom)-0.5rem))] z-[35] rounded-[29px] p-1.5">
+            {footer}
+          </div>
+        )}
 
-        {footer && (
+        {!photo && footer && (
           <div
             className={`shrink-0 border-t px-5 py-3 ${
               variant === "screen"
                 ? "border-zinc-200/70 bg-[#F7F4EC] pb-[max(0.75rem,env(safe-area-inset-bottom))]"
                 : background
                   ? "border-zinc-900/10"
-                  : "border-zinc-100 bg-white"
+                  : glass
+                    ? "border-zinc-900/10"
+                    : "border-zinc-100 bg-white"
             }`}
           >
             <div className="mx-auto w-full max-w-2xl">{footer}</div>

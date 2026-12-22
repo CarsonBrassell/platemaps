@@ -468,6 +468,7 @@ export function PhoneFeedScreen() {
               onVote={handleVote}
               onHeart={handleHeart}
               onOpenPost={openPost}
+              underGlassBar={glass}
             />
           </div>
 
@@ -498,13 +499,14 @@ export function PhoneFeedScreen() {
             }`}
           >
             {glass ? (
-              /* The same bubble in night glass. No search in it: the map has its
-                 own field, which needs the map's ref (note below). */
-              <div className="pm-glass pm-glass-night pm-glass-hang pointer-events-auto">
+              /* The same bubble as over the feed (Calvin, 2026-12-21: light glass
+                 on the map too, not black). No search in it: the map has its own
+                 field, which needs the map's ref (note below). */
+              <div className="pm-glass pm-glass-hang pointer-events-auto">
                 <div className="flex items-stretch px-2 pb-1.5">
-                  <PhoneFeedTabs active={tab} onChange={setTab} onDark glass />
-                  <GlassDivider onDark />
-                  <NotificationCenter className="mx-1 !text-[#F7F4EC]" />
+                  <PhoneFeedTabs active={tab} onChange={setTab} glass />
+                  <GlassDivider />
+                  <NotificationCenter className="mx-1 !text-[#2b261d]" />
                 </div>
               </div>
             ) : (
@@ -961,11 +963,11 @@ function PhoneFeedState({
 }
 
 /** The thin line between the feed tabs and the icons in the glass bubble. */
-function GlassDivider({ onDark = false }: { onDark?: boolean }) {
+function GlassDivider() {
   return (
     <span
       aria-hidden="true"
-      className={`mx-1 h-6 w-px shrink-0 self-center ${onDark ? "bg-white/25" : "bg-[#463719]/25"}`}
+      className="mx-1 h-6 w-px shrink-0 self-center bg-[#463719]/25"
     />
   );
 }

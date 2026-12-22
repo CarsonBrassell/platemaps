@@ -27,7 +27,7 @@ import "@/components/mobile/rivals.css";
  * list. Pass someone and it is a loud orange banner with sparks; pass nobody
  * and it is a quieter one naming the next friend and how many plates it takes.
  *
- * It never blocks: it sits at the top of the frame, has no backdrop, dismisses
+ * It never blocks: it sits just above the tab bar, clear of the +, has no backdrop, dismisses
  * itself after a few seconds and on any tap. Every failure — signed out, no
  * friends, a dropped request — means nothing is drawn.
  */
@@ -145,7 +145,7 @@ export function PhoneRivalToast() {
         <div
           key={toast.key}
           role="status"
-          className={`rival-toast rival-toast--${toast.kind} ${leaving ? "rival-toast--out" : ""}`}
+          className={`rival-toast rival-toast--${toast.kind} ${toast.kind === "chase" ? "pm-glass pm-glass-thick" : ""} ${leaving ? "rival-toast--out" : ""}`}
         >
           {toast.kind === "passed" && (
             <span aria-hidden className="rival-sparks">

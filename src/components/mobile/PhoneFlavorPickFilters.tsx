@@ -1,12 +1,13 @@
 "use client";
 
 import { useEffect, useId, useState } from "react";
+import { useSlidingPill } from "@/lib/useSlidingPill";
 
 /**
  * Filters on Discover's "Based on your flavor profile" picks (Calvin 2026-12-14): distance, dish price, and quick bite
  * or sit-down. A Filters pill opens this sheet; applying sends the choice to POST /api/account/flavor-picks, which
- * runs the same formula narrowed first, so the cards stay ranked by taste. Local filters wear the segmented tan
- * track with a white selected segment (DESIGN.md). For me accounts only while it is tried out.
+ * runs the same formula narrowed first, so the cards stay ranked by taste. The sheet floats as glass (phone.css,
+ * "Glass sheets"), so its tracks are a tint on that glass and not the tan fill, with the same sliding white lens. For me accounts only while it is tried out.
  */
 export type PickFilters = { miles: number | null; price: "lo" | "mid" | "hi" | null; kind: "quick" | "sit" | null };
 export const NO_PICK_FILTERS: PickFilters = { miles: null, price: null, kind: null };
@@ -38,21 +39,29 @@ export function activePickFilters(f: PickFilters): { key: keyof PickFilters; lab
 }
 
 function Track<T>({ label, options, value, onPick }: { label: string; options: { v: T; label: string }[]; value: T; onPick: (v: T) => void }) {
+  const { trackRef, pillRef, item } = useSlidingPill(options.find((o) => o.v === value)?.label ?? "");
   return (
     <div className="mt-4">
-      <p className="mono-label mb-1.5 text-[11px] text-pm-grey-text">{label}</p>
-      <div role="radiogroup" aria-label={label} className="flex gap-0.5 rounded-full bg-pm-grey-tint p-1">
+      <p className="mono-label mb-1.5 text-[11px] text-[#4f4839]">{label}</p>
+      <div ref={trackRef} role="radiogroup" aria-label={label} className="relative flex gap-0.5 rounded-full bg-[rgb(90_70_40/0.13)] p-1">
+        <span
+          ref={pillRef}
+          aria-hidden="true"
+          className="pointer-events-none absolute bottom-1 top-1 rounded-full bg-white opacity-0"
+          style={{ transformOrigin: "left center" }}
+        />
         {options.map((o) => {
           const on = o.v === value;
           return (
             <button
               key={o.label}
+              ref={item(o.label)}
               type="button"
               role="radio"
               aria-checked={on}
               onClick={() => onPick(o.v)}
-              className={`min-h-11 flex-1 rounded-full px-2 text-[13px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pm-orange ${
-                on ? "bg-white font-semibold text-zinc-900" : "text-zinc-600"
+              className={`relative z-10 min-h-11 flex-1 whitespace-nowrap rounded-full px-1 text-[13px] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pm-orange ${
+                on ? "font-semibold text-zinc-900" : "text-[#2b261d]"
               }`}
             >
               {o.label}
@@ -91,7 +100,7 @@ export function PickFiltersSheet({
   }, [onClose]);
   return (
     <div
-      className="animate-fade-in fixed inset-0 z-[60] flex items-end justify-center overflow-hidden bg-pm-charcoal/45"
+      className="pm-scrim fixed inset-0 z-[60] flex items-end justify-center overflow-hidden"
       onMouseDown={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
@@ -100,9 +109,9 @@ export function PickFiltersSheet({
         role="dialog"
         aria-modal="true"
         aria-labelledby={headingId}
-        className="animate-sheet-in flex w-full max-w-[34rem] flex-col rounded-t-2xl bg-[#F7F4EC] px-5 pb-[max(1rem,env(safe-area-inset-bottom))]"
+        className="pm-glass pm-glass-sheet animate-sheet-in flex flex-col px-5 pb-5"
       >
-        <span className="mx-auto mt-2.5 h-1 w-10 shrink-0 rounded-full bg-pm-grey-tint" aria-hidden="true" />
+        <span className="mx-auto mt-2.5 h-1 w-10 shrink-0 rounded-full bg-[rgb(60_45_20/0.28)]" aria-hidden="true" />
         <h2 id={headingId} className="mt-3 font-display text-[22px] font-semibold leading-tight text-zinc-900">
           Filters
         </h2>

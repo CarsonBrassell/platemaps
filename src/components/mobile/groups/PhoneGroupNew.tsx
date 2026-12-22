@@ -189,16 +189,16 @@ export function PhoneGroupNew() {
         Points come from your posts and challenges. Likes don&apos;t count.
       </p>
 
-      <div className="fixed inset-x-0 bottom-[var(--phone-nav-space,72px)] z-10 mx-auto max-w-[390px] px-4 pb-3">
+      <div className="pm-glass pm-glass-thick fixed inset-x-3 bottom-[calc(var(--phone-nav-space,72px)+8px)] z-10 mx-auto max-w-[366px] rounded-[33px] p-2">
         {!name.trim() && (
-          <p id="g-start-hint" className="mb-1.5 text-center font-mono text-[11px] font-medium text-pm-charcoal">Name your group to create it.</p>
+          <p id="g-start-hint" className="mb-[7px] mt-0.5 text-center font-mono text-[11px] font-medium text-[#17140f]">Name your group to create it.</p>
         )}
         <button
           type="button"
           disabled={busy || !name.trim()}
           aria-describedby="g-start-hint"
           onClick={create}
-          className={`font-display min-h-[50px] w-full rounded-full bg-pm-orange text-[17px] font-bold text-[#F7F4EC] shadow-[0_4px_0_#8f3f14] disabled:opacity-50 ${FOCUS}`}
+          className={`font-display min-h-[50px] w-full rounded-full bg-pm-orange text-[17px] font-bold text-[#F7F4EC] disabled:opacity-50 ${FOCUS}`}
         >
           Create group
         </button>

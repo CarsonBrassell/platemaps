@@ -1004,12 +1004,6 @@ html.pm-lock-scroll .pm-phone-content {
   background: rgb(242 236 224 / 0.82);
 }
 
-.pm-glass-night {
-  background: rgb(35 32 25 / 0.72);
-  -webkit-backdrop-filter: blur(20px) saturate(1.8);
-  backdrop-filter: blur(20px) saturate(1.8);
-}
-
 /* How far the hanging row rises into the safe area, closer to the camera pill.
  * The row's 44px of tap height ends up just touching the pill; the words inside it
  * keep about 12px clear. Phones with no notch have a 20px inset that is all clock,
@@ -1028,9 +1022,47 @@ html.pm-lock-scroll .pm-phone-content {
     0 0 0 0.5px rgb(70 55 30 / 0.12),
     0 8px 24px rgb(35 25 10 / 0.16);
 }
-.pm-glass-night {
-  --shine-line: 0.36;
-  --shine-glow: 0.13;
+
+/* MapLibre builds the zoom and locate buttons itself, so they cannot wear the
+   class. `!important` because the web map's night look (globals.css) uses it. */
+.pm-map-glass .maplibregl-ctrl-group {
+  border: 0;
+  border-radius: 23px;
+  background: rgb(240 234 221 / 0.66) !important;
+  -webkit-backdrop-filter: blur(20px) saturate(1.7) brightness(1.08);
+  backdrop-filter: blur(20px) saturate(1.7) brightness(1.08);
+  box-shadow:
+    inset 0 2px 1px -1px rgb(255 255 255 / 0.95),
+    inset 0 -2px 1px -1px rgb(255 255 255 / 0.95),
+    inset 0 11px 9px -9px rgb(255 255 255 / 0.8),
+    inset 0 -11px 9px -9px rgb(255 255 255 / 0.8),
+    0 8px 24px rgb(0 0 0 / 0.3) !important;
+}
+.pm-map-glass .maplibregl-ctrl-top-left .maplibregl-ctrl {
+  margin-left: 12px;
+}
+.pm-map-glass .maplibregl-ctrl-group button {
+  width: 46px;
+  height: 46px;
+  background: transparent !important;
+}
+.pm-map-glass .maplibregl-ctrl-group button + button {
+  border-top: 1px solid rgb(43 38 29 / 0.16) !important;
+}
+.pm-map-glass .maplibregl-ctrl-group button .maplibregl-ctrl-icon {
+  filter: none;
+}
+.pm-map-glass .map-locate-btn {
+  color: #2b261d;
+}
+.pm-map-glass .map-locate-btn[data-state="locating"] {
+  color: #8a3510;
+}
+.pm-map-glass .map-locate-btn[data-state="ready"] {
+  color: #0b5480;
+}
+.pm-map-glass .map-locate-btn:disabled {
+  color: #6f685a;
 }
 
 .pm-glass-lens {
@@ -1310,13 +1342,170 @@ html.pm-lock-scroll .pm-phone-content {
   }
 }
 
+/*
+ * --- Glass sheets, menus and docks -----------------------------------------
+ *
+ * The same glass for things that come up over a screen (DESIGN.md, "Glass bars").
+ * Always worn with `.pm-glass`. Long text sits on these, so they carry much more
+ * tint than a bar. Small grey text on them is #4f4839, not zinc-500.
+ */
+.pm-glass-sheet {
+  background: rgb(243 238 227 / 0.88);
+  -webkit-backdrop-filter: blur(40px) saturate(1.7) brightness(1.08);
+  backdrop-filter: blur(40px) saturate(1.7) brightness(1.08);
+  flex: 1 1 0%;
+  width: auto;
+  max-width: none;
+  margin: 0 8px 8px;
+  border-radius: 34px;
+}
+
+/* The dim behind one. The color fades in, never the opacity, and it has no blur
+   of its own: either would leave the sheet's glass with nothing to blur. */
+.pm-scrim {
+  background: rgb(35 32 25 / 0.32);
+  animation: pm-scrim-in 0.2s ease-out;
+}
+.pm-scrim-out {
+  background: transparent;
+  animation: none;
+  transition: background-color 0.18s ease-in;
+}
+@keyframes pm-scrim-in {
+  from { background-color: transparent; }
+}
+
+/* The ... menus and small popups. */
+.pm-glass-menu {
+  background: rgb(243 238 227 / 0.88);
+  border-radius: 22px;
+  padding: 6px;
+}
+
+/* A text field and its button, floating over what scrolls under them. */
+.pm-glass-dock {
+  background: rgb(243 238 227 / 0.86);
+}
+
+/* Behind a switch that floats under a plain cream header: the list fades out
+   before it reaches the header, so no half-cut words show above the switch. */
+.pm-float-fade {
+  padding-bottom: 14px;
+  background: linear-gradient(#f7f4ec 40%, rgb(247 244 236 / 0));
+}
+
+/* --- Glass: plates, dishes and upvoters --- */
+
+/* A sheet that floats 8px up has to travel its height plus that gap and its
+   shadow, or a strip of it waits at the bottom edge before and after. */
+.pm-glass-sheet.animate-sheet-in,
+.pm-float-sheet.animate-sheet-in {
+  animation-name: pm-float-sheet-in;
+}
+.pm-glass-sheet.animate-sheet-out,
+.pm-float-sheet.animate-sheet-out {
+  animation-name: pm-float-sheet-out;
+}
+@keyframes pm-float-sheet-in {
+  from { transform: translateY(calc(100% + 40px)); }
+}
+@keyframes pm-float-sheet-out {
+  to { transform: translateY(calc(100% + 40px)); }
+}
+
+/* The dish sheet's glass is a layer behind its content, not the sheet itself:
+   a blur on the sheet would trap the Report dialog that opens inside it. */
+.pm-glass-back {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+}
+
+.pm-photo-sheet {
+  border-top-left-radius: 34px;
+  border-top-right-radius: 34px;
+}
+
+/* The dock is the field: a second fill inside it reads as a box in a box. */
+.pm-glass-dock input {
+  background: transparent;
+  outline: none;
+}
+/* So the focus ring goes around the dock too. */
+.pm-glass-dock:has(input:focus-visible) {
+  outline: 2px solid var(--pm-orange);
+}
+.pm-glass-dock input::placeholder {
+  color: #4f4839;
+}
+
+/* --- Glass: friends and groups --- */
+
+/* Challenges / Feed / Chat scrolls with the page, then holds just below the
+   camera. The scroller already spends the inset, so this is only the extra gap
+   a phone without one needs to keep off the screen's edge. */
+.pm-group-switch {
+  top: max(0px, 8px - env(safe-area-inset-top, 0px));
+}
+/* In chat the messages fade out before they reach it, up through the clock. */
+.pm-group-fade {
+  position: absolute;
+  z-index: -1;
+  inset: calc(-8px - env(safe-area-inset-top, 0px)) -16px -16px;
+  background: linear-gradient(#f7f4ec calc(100% - 44px), rgb(247 244 236 / 0));
+}
+
+/* The friend search row and its floating pill (useFloatingRow in
+   PhoneFindFriends). The glass is all border: it reaches out around the row, so
+   nothing inside moves when it comes or goes. */
+.pm-find-row {
+  top: max(-1 * min(var(--pm-glass-lift), 7px), 6px - env(safe-area-inset-top, 0px));
+  border-radius: 25px;
+  transition: background-color 0.2s ease-out, box-shadow 0.2s ease-out;
+}
+.pm-find-row > * {
+  transition: background-color 0.2s ease-out;
+}
+.pm-find-row:not([data-row="rest"]) {
+  position: sticky;
+  z-index: 30;
+  margin: -3px 12px 5px;
+  padding: 3px 4px;
+  transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.3, 1);
+}
+.pm-find-row[data-row="away"] {
+  transform: translateY(calc(-100% - env(safe-area-inset-top, 0px) - 32px));
+  transition-duration: 0.24s;
+}
+.pm-find-row:not([data-row="rest"]) > * {
+  position: relative;
+  background: transparent;
+}
+.pm-find-row:not([data-row="rest"]) > button::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  height: 22px;
+  width: 1px;
+  background: rgb(60 50 30 / 0.25);
+}
+.pm-find-row:not([data-row="rest"]) input::placeholder {
+  color: #4f4839;
+}
+@media (prefers-reduced-motion: reduce) {
+  .pm-find-row,
+  .pm-find-row > * {
+    transition: none !important;
+  }
+}
+
+/* --- Glass: end --- */
+
 @media (prefers-reduced-transparency: reduce) {
-  .pm-glass {
-    background: #ede8dc;
+  .pm-glass,
+  .pm-map-glass .maplibregl-ctrl-group {
+    background: #ede8dc !important;
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
-  }
-  .pm-glass-night {
-    background: #232019;
   }
 }

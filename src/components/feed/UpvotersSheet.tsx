@@ -38,6 +38,9 @@ export function UpvotersSheet({
   const { account } = useAuth();
   const pathname = usePathname();
   const onPhone = pathname?.startsWith("/m") ?? false;
+  /* Glass on the phone: whatever is behind it can be dark, so the small text
+     carries more ink than it needs on the web's white sheet. */
+  const muted = onPhone ? "text-[#4f4839]" : "text-zinc-500";
   const [people, setPeople] = useState<Upvoter[] | null>(null);
   const [anonymous, setAnonymous] = useState(0);
   const [failed, setFailed] = useState(false);
@@ -83,14 +86,15 @@ export function UpvotersSheet({
       <Dialog
         title="Upvoted by"
         variant="sheet"
+        look="glass"
         onClose={onClose}
         headerBelow={
           subject || count !== undefined ? (
-            <p className="truncate pt-0.5 font-mono text-[11px] uppercase tracking-[0.06em] tabular-nums text-zinc-500">
+            <p className={`truncate pt-0.5 font-mono text-[11px] uppercase tracking-[0.06em] tabular-nums ${muted}`}>
               {subject}
               {subject && count !== undefined && " · "}
               {count !== undefined && (
-                <span className="font-medium text-pm-orange-text">
+                <span className={`font-medium ${onPhone ? "text-[#7a2b06]" : "text-pm-orange-text"}`}>
                   {count} {count === 1 ? "upvote" : "upvotes"}
                 </span>
               )}
@@ -111,7 +115,7 @@ export function UpvotersSheet({
               <span className="sr-only">Loading who upvoted this</span>
             </div>
           ) : people.length === 0 && anonymous === 0 ? (
-            <p className="px-5 py-8 text-center text-sm text-zinc-500">No upvotes yet.</p>
+            <p className={`px-5 py-8 text-center text-sm ${muted}`}>No upvotes yet.</p>
           ) : (
             <ul className="py-1">
               {people.map((p) => (
@@ -141,10 +145,10 @@ export function UpvotersSheet({
                         {p.name}
                       </span>
                       {p.isFriend && (
-                        <span className="mono-label block text-zinc-500">Friend</span>
+                        <span className={`mono-label block ${muted}`}>Friend</span>
                       )}
                     </span>
-                    <span className="shrink-0 font-mono text-[11px] tabular-nums text-zinc-500">
+                    <span className={`shrink-0 font-mono text-[11px] tabular-nums ${muted}`}>
                       {relativeTime(p.createdAt)}
                     </span>
                   </Link>

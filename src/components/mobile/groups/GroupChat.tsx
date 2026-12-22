@@ -181,7 +181,8 @@ function MessageSheet({
   const vh = typeof window === "undefined" ? 800 : window.innerHeight;
   const at = sheet.at ?? { top: vh / 2, bottom: vh / 2, left: (vw - W) / 2, right: (vw + W) / 2, colLeft: 0, colRight: vw };
   const left = Math.min(Math.max(at.colLeft + 4, sheet.m.mine ? at.right - W : at.left), at.colRight - W - 4);
-  const below = at.bottom + 6 + 240 < vh;
+  // Room for the longest step, so picking Report never runs the reasons off the screen.
+  const below = at.bottom + 6 + (sheet.m.mine ? 120 : 330) < vh;
   const pos: React.CSSProperties = below ? { left, top: at.bottom + 6, width: W } : { left, bottom: vh - at.top + 6, width: W };
   // Portaled to <body>: an ancestor with a transform would otherwise make `fixed` relative to itself.
   return createPortal(
@@ -193,7 +194,7 @@ function MessageSheet({
         aria-label="Message options"
         tabIndex={-1}
         style={pos}
-        className="fixed z-50 rounded-2xl bg-zinc-900 p-1.5 text-white outline-none"
+        className="pm-glass pm-glass-menu fixed z-50 text-[#17140f] outline-none"
       >
         {sheet.step === "menu" && (
           <div>
@@ -205,16 +206,16 @@ function MessageSheet({
                   setBusy(true);
                   await onDelete();
                 }}
-                className={`${row} text-[#ff9b8a]`}
+                className={`${row} text-[#a3190f]`}
               >
                 Delete message
               </button>
             ) : (
-              <button type="button" onClick={() => setStep("reason")} className={`${row} text-white`}>
+              <button type="button" onClick={() => setStep("reason")} className={row}>
                 Report message
               </button>
             )}
-            <button type="button" onClick={onClose} className={`${row} text-zinc-400`}>
+            <button type="button" onClick={onClose} className={`${row} text-[#4f4839]`}>
               Cancel
             </button>
           </div>
@@ -235,19 +236,19 @@ function MessageSheet({
                     setBusy(false);
                     if (!ok) setErr("That didn’t go through. Try again.");
                   }}
-                  className={`${row} text-white disabled:opacity-60`}
+                  className={`${row} disabled:opacity-60`}
                 >
                   {r.label}
                 </button>
               ))}
             </div>
-            {err && <p role="alert" className="px-3 py-1.5 text-[13px] text-[#ff9b8a]">{err}</p>}
+            {err && <p role="alert" className="px-3 py-1.5 text-[13px] text-[#a3190f]">{err}</p>}
           </>
         )}
         {sheet.step === "done" && (
           <>
             <p className="px-3 py-3 text-[14px]">Thanks. We&apos;ll take a look at it.</p>
-            <button type="button" onClick={onClose} className={`${row} text-zinc-400`}>
+            <button type="button" onClick={onClose} className={`${row} text-[#4f4839]`}>
               Done
             </button>
           </>
@@ -258,7 +259,10 @@ function MessageSheet({
   );
 }
 
-/** Chat tab of a group: messages, spot cards, game lines, the composer pinned above the nav, and the suggest-a-spot sheet. */
+/** A line above the composer. The messages run behind it, so it brings its own glass. */
+const NOTE = "pm-glass pm-glass-thick rounded-2xl px-3 py-1 text-center text-[#2b261d]";
+
+/** Chat tab of a group: messages, spot cards, game lines, the composer floating above the nav, and the suggest-a-spot sheet. */
 export function GroupChat({ groupId, groupName, youId }: { groupId: string; groupName: string; youId?: string }) {
   const [messages, setMessages] = useState<ChatMessage[] | null>(null);
   const [events, setEvents] = useState<ChatEvent[]>([]);
@@ -508,14 +512,17 @@ export function GroupChat({ groupId, groupName, youId }: { groupId: string; grou
       )}
       <div ref={bottom} aria-hidden="true" />
 
-      {/* Pinned above the bottom nav. --phone-nav-space is the nav's own height plus its gap. */}
+      {/* Floats above the bottom nav, messages passing under it. --phone-nav-space is the nav's own height plus its gap. */}
       <div
-        className="fixed inset-x-0 bottom-0 z-30 bg-[#F7F4EC] px-3 pt-1.5"
-        style={{ paddingBottom: "calc(var(--phone-nav-space) + 6px)" }}
+        className="pointer-events-none fixed inset-x-0 bottom-0 z-30 flex flex-col items-center gap-1.5 px-3"
+        style={{ paddingBottom: "calc(var(--phone-nav-space) + 8px)" }}
       >
-        {error && <p role="alert" className="mb-1 px-1 text-center text-[12px] text-zinc-700">{error}</p>}
+        {error && <p role="alert" className={`${NOTE} text-[12px]`}>{error}</p>}
+        {text.length > MAX_CHAT_CHARS - 60 && (
+          <p className={`${NOTE} self-end font-mono text-[11px]`}>{text.length}/{MAX_CHAT_CHARS}</p>
+        )}
         <form
-          className="flex items-center gap-[7px]"
+          className="pm-glass pm-glass-thick pointer-events-auto flex w-full items-center gap-1 rounded-full p-[5px]"
           onSubmit={(e) => {
             e.preventDefault();
             void send();
@@ -524,7 +531,7 @@ export function GroupChat({ groupId, groupName, youId }: { groupId: string; grou
           <button
             type="button"
             onClick={() => setSuggest(true)}
-            className={`flex min-h-11 shrink-0 items-center gap-[5px] whitespace-nowrap rounded-full bg-pm-orange-tint pl-[9px] pr-[11px] text-[12px] font-bold text-pm-orange-text ${FOCUS}`}
+            className={`flex min-h-11 shrink-0 items-center gap-[5px] whitespace-nowrap rounded-full pl-2.5 pr-2 text-[12px] font-bold text-[#8a3510] ${FOCUS}`}
           >
             <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth={1.9} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
               <path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z" />
@@ -538,10 +545,10 @@ export function GroupChat({ groupId, groupName, youId }: { groupId: string; grou
             value={text}
             maxLength={MAX_CHAT_CHARS}
             onChange={(e) => setText(e.target.value)}
-            placeholder={`Message ${groupName}`}
+            placeholder="Message"
             autoComplete="off"
             enterKeyHint="send"
-            className={`min-h-11 min-w-0 flex-1 rounded-full bg-white px-3 text-base placeholder:text-zinc-500 ${FOCUS}`}
+            className={`min-h-11 min-w-0 flex-1 rounded-full bg-white/70 px-3 text-base placeholder:text-[#4f4839] ${FOCUS}`}
           />
           <button
             type="submit"
@@ -554,9 +561,6 @@ export function GroupChat({ groupId, groupName, youId }: { groupId: string; grou
             </svg>
           </button>
         </form>
-        {text.length > MAX_CHAT_CHARS - 60 && (
-          <p className="mt-0.5 text-right font-mono text-[10px] text-pm-grey-text">{text.length}/{MAX_CHAT_CHARS}</p>
-        )}
       </div>
 
       {suggest && <SuggestSpotSheet groupName={groupName} onClose={() => setSuggest(false)} onSend={sendSpot} />}

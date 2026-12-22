@@ -1,9 +1,10 @@
 "use client";
 
 import { BACK_CLASS, BackMark } from "@/components/BackMark";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useLeaderboardNudgeAccess, useAuth } from "@/lib/auth";
+import { GlassSwitch } from "@/components/mobile/GlassSwitch";
 import { TIER_LABEL, type GroupFeedPost, type GroupMemberView, type GroupView, type SlotView } from "@/lib/groupChallenges";
 import { Bubble, BubbleLink, BubbleStack, PersonLink } from "./GroupBubbles";
 import { GroupChat } from "./GroupChat";
@@ -241,7 +242,15 @@ export function PhoneGroupScreen({ id }: { id: string }) {
     };
   }, [access, tab, id]);
 
+  /** Sits where the switch does on the page; above the screen once the switch is holding under the camera. */
+  const switchAnchor = useRef<HTMLDivElement>(null);
   function setTab(t: Tab) {
+    // Scrolled into one section, the next opens at its own start. Chat goes to its newest message itself.
+    const scroller = switchAnchor.current?.closest<HTMLElement>(".pm-phone-content");
+    if (scroller && switchAnchor.current) {
+      const past = switchAnchor.current.getBoundingClientRect().top - scroller.getBoundingClientRect().top - parseFloat(getComputedStyle(scroller).paddingTop);
+      if (past < 0) scroller.scrollTop += past;
+    }
     setTabState(t);
     if (t === "chat") setChatUnread(0);
     window.history.replaceState(null, "", t === "challenges" ? window.location.pathname + window.location.search : `#${t}`);
@@ -470,28 +479,29 @@ export function PhoneGroupScreen({ id }: { id: string }) {
   }
 
   /* ---------------- Live round (Draft A) ---------------- */
-  const tabBtn = (t: Tab, label: string) => (
-    <button
-      type="button"
-      role="tab"
-      id={`group-tab-${t}`}
-      aria-selected={tab === t}
-      aria-controls="group-tabpanel"
-      onClick={() => setTab(t)}
-      className={`min-h-11 flex-1 rounded-full text-[13px] font-bold ${tab === t ? "bg-pm-charcoal text-[#F7F4EC]" : "text-pm-grey-text"} ${FOCUS}`}
-    >
-      {label}
-      {t === "chat" && chatUnread > 0 && tab !== "chat" && (
-        <span className="ml-1.5 inline-flex min-w-[18px] items-center justify-center rounded-full bg-pm-orange px-1.5 py-[2px] align-middle font-mono text-[10px] font-bold leading-none text-[#F7F4EC]">
-          {chatUnread > 99 ? "99+" : chatUnread}
-          <span className="sr-only"> unread</span>
-        </span>
-      )}
-    </button>
-  );
+  const sections = [
+    { value: "challenges" as const, label: "Challenges" },
+    { value: "feed" as const, label: "Feed" },
+    {
+      value: "chat" as const,
+      label: (
+        <>
+          Chat
+          {chatUnread > 0 && tab !== "chat" && (
+            <span className="inline-flex min-w-[18px] items-center justify-center rounded-full bg-pm-orange px-1.5 py-[3px] text-[10px] font-bold leading-none text-[#F7F4EC]">
+              {chatUnread > 99 ? "99+" : chatUnread}
+              <span className="sr-only"> unread</span>
+            </span>
+          )}
+        </>
+      ),
+    },
+  ].map((o) => ({ ...o, id: `group-tab-${o.value}`, controls: "group-tabpanel" }));
 
   return (
     <div className="min-h-dvh px-4 pb-10">
+      {/* Over the chat's fade, which reaches up past the switch, and over the composer so an open menu covers it. */}
+      <div className="relative z-[31]">
       <div className="flex items-center gap-2 pb-2 pt-4">
         {back}
         <h1 className="font-display min-w-0 flex-1 truncate text-[22px] font-semibold tracking-tight text-zinc-900">{group.name}</h1>
@@ -507,12 +517,12 @@ export function PhoneGroupScreen({ id }: { id: string }) {
         <div className="mb-2 rounded-2xl bg-pm-charcoal px-3 py-2 text-[12.5px] font-semibold text-[#F7F4EC]">&#127869; {group.stake.line}</div>
       )}
 
-      <div className={tab === "chat" ? "sticky top-[env(safe-area-inset-top)] z-20 -mx-4 mb-1 bg-[#F7F4EC] px-4 pb-2 pt-1" : "mb-3"}>
-      <div role="tablist" aria-label="Group sections" className="flex rounded-full bg-pm-grey-tint p-1">
-        {tabBtn("challenges", "Challenges")}
-        {tabBtn("feed", "Feed")}
-        {tabBtn("chat", "Chat")}
       </div>
+
+      <div ref={switchAnchor} aria-hidden="true" />
+      <div className="pm-group-switch pointer-events-none sticky z-20 mb-3 flex justify-center">
+        {tab === "chat" && <div aria-hidden="true" className="pm-group-fade" />}
+        <GlassSwitch label="Group sections" options={sections} active={tab} onChange={setTab} className="pointer-events-auto" />
       </div>
 
       <div role="tabpanel" id="group-tabpanel" aria-labelledby={`group-tab-${tab}`}>

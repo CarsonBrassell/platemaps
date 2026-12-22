@@ -177,7 +177,17 @@ tan chip treatment, and do not reuse their colours anywhere else.
   two switches at the top never look alike. The feed bubble hangs from the top edge behind the
   clock and leaves with the scroll, all but its rounded edge. Search turns the
   bubble itself into a floating pill with a round close button beside it. This
-  replaces the tan bar and cream header described above.
+  replaces the tan bar and cream header described above. On the
+  Map tab the same light glass carries the top bar, the Discover / Friends
+  switch, search, zoom and locate (`.pm-map-glass`); the tiles stay night.
+- **Glass on every other phone screen.** The bar joined to the top edge is
+  Feed's alone; no other screen has glass touching that edge. Elsewhere the look
+  comes in pieces that float: a small capsule with a sliding white lens for a few
+  views (`GlassSwitch`), sheets and popups (`.pm-glass-sheet` over `.pm-scrim`,
+  `.pm-glass-menu`), a comment or message field (`.pm-glass-dock`), and round
+  buttons on photos. Glass is for what floats over content. Cards and rows on
+  cream stay white, and Back stays a plain word, white when it sits on a photo.
+  `Dialog` wears it through `look` and `headerFloat`, which the website ignores.
 - Photo areas: 10–14px radius, inset from the card edge (`m-2/2.5` +
   `rounded-[10px]`/`rounded-xl`) so both radii stay visible.
 - Inputs: tan fills (`bg-pm-grey-tint/60`), no borders; focus is the standard

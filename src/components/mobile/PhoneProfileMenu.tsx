@@ -25,7 +25,7 @@ import { ReportButton } from "@/components/feed/ReportButton";
  */
 
 const ROW =
-  "flex min-h-11 w-full items-center rounded-xl px-3 text-left text-sm font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pm-orange";
+  "flex min-h-11 w-full items-center rounded-2xl px-3 text-left text-[15px] font-medium focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-pm-orange";
 
 export function PhoneProfileMenu({ userId, name }: { userId: string; name: string }) {
   const { account, isSignedIn } = useAuth();
@@ -100,7 +100,9 @@ export function PhoneProfileMenu({ userId, name }: { userId: string; name: strin
   }
 
   return (
-    <div ref={rootRef} className="absolute right-2 top-2 z-10">
+    /* The report sheet opens from in here, so while it is up this has to stand
+       over the tab bar, or the bar covers its Send button. */
+    <div ref={rootRef} className="absolute right-2 top-2 z-10 has-[[role=dialog]]:z-50">
       <button
         type="button"
         aria-label="More"
@@ -116,8 +118,12 @@ export function PhoneProfileMenu({ userId, name }: { userId: string; name: strin
         </svg>
       </button>
       {open && (
-        <div className="absolute right-0 top-12 w-48 rounded-2xl bg-white p-1 ring-1 ring-zinc-900/10">
-          <button type="button" onClick={share} className={`${ROW} text-zinc-900`}>
+        <div className="absolute right-0 top-[50px] w-[212px] p-1.5">
+          {/* The glass is a layer behind the rows, not their parent: a blurred
+              parent would trap the report sheet, which opens from in here,
+              inside this small box. */}
+          <span aria-hidden="true" className="pm-glass pm-glass-menu absolute inset-0 -z-10" />
+          <button type="button" onClick={share} className={`${ROW} text-[#17140f]`}>
             <span role="status">{copied ? "Link copied" : "Share profile"}</span>
           </button>
           <ReportButton
@@ -125,10 +131,10 @@ export function PhoneProfileMenu({ userId, name }: { userId: string; name: strin
             targetId={userId}
             authorId={userId}
             currentUserId={account?.id ?? null}
-            className={`${ROW} text-zinc-900`}
+            className={`${ROW} text-[#17140f]`}
           />
           {isSignedIn && !isSelf && blocked !== null && (
-            <button type="button" onClick={toggleBlock} className={`${ROW} text-red-700`}>
+            <button type="button" onClick={toggleBlock} className={`${ROW} text-[#9f1515]`}>
               {blocked ? "Unblock" : "Block"}
             </button>
           )}
