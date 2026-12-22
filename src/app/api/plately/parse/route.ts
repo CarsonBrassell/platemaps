@@ -1,3 +1,4 @@
+import { spendOk } from "@/lib/spendGuard";
 import { NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/session";
 import { limitOrReject } from "@/lib/rateLimit";
@@ -47,6 +48,8 @@ export async function POST(req: Request) {
   const text = typeof (body as { text?: unknown })?.text === "string" ? (body as { text: string }).text.replace(/\s+/g, " ").trim() : "";
   if (text.length < 2 || text.length > 120) return NextResponse.json({ error: "Bad request." }, { status: 400 });
 
+  // The spend guard counts every paid call and trips a breaker when the count is abnormal; the app then falls back to the local parser.
+  if (!(await spendOk("anthropic"))) return NextResponse.json({ code: "unavailable" }, { status: 503 });
   const out = await parseWithHaiku(text);
   if (!out) return NextResponse.json({ code: "unavailable" }, { status: 503 });
   return NextResponse.json({ ...out, remaining: await remainingFor(user.id) });
