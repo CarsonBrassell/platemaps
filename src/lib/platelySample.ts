@@ -7,6 +7,7 @@
  *    actually splits what is left (options that remove nobody are not offered).
  *  - Unknown is not a match.
  */
+import { SPICY_RE } from "@/lib/dishWords";
 import { milesBetween } from "@/lib/geo";
 import { flavorsIn } from "@/lib/flavorWheelLive";
 
@@ -220,6 +221,11 @@ export const isAddOn = (m: SampleItem) => /\b(upgrade|add[- ]?ons?|extras?|subst
 
 /** The dishes of this place that answer one craving: the named dish, or the free words, never add-ons. */
 export function matchedItems(p: SamplePlace, a: Parsed): SampleItem[] {
+  const out = matchedItemsAny(p, a);
+  // "spicy wings": only the wings the menu itself calls hot (name or section), not every wing on it.
+  return a.spicy && out.length ? out.filter((m) => SPICY_RE.test(m.name) || SPICY_RE.test(m.section)) : out;
+}
+function matchedItemsAny(p: SamplePlace, a: Parsed): SampleItem[] {
   const d = a.dish ? DISHES.find((x) => x.word === a.dish) : null;
   const termRes = a.terms.map((t) => new RegExp(`\\b${t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}`, "i"));
   if (!d && !termRes.length) return [];
@@ -230,7 +236,7 @@ export function fitPlace(p: SamplePlace, parsed: Parsed): { ok: boolean; best: S
   const d = parsed.dish ? DISHES.find((x) => x.word === parsed.dish)! : null;
   const termRes = parsed.terms.map((t) => new RegExp(`\\b${t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}`, "i"));
   const matches = (m: SampleItem) => (d ? d.re.test(m.name) || d.re.test(m.section) : termRes.some((r) => r.test(m.name) || r.test(m.section)));
-  const hit = p.menu.filter((m) => !isAddOn(m) && matches(m));
+  const hit = p.menu.filter((m) => !isAddOn(m) && matches(m) && (!parsed.spicy || SPICY_RE.test(m.name) || SPICY_RE.test(m.section)));
   const best = [...hit].sort((a, b) => b.price - a.price)[0] ?? null;
   const share = hit.length / Math.max(1, p.menu.length);
   const nameHit = d ? d.re.test(p.name) : termRes.some((r) => r.test(p.name));

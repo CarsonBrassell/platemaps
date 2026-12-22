@@ -17,6 +17,9 @@ export type NameRead = { kind: "scored" | "partial" | "unknown" | "skip"; s: num
 type Rule = { re: RegExp; ax: Record<string, number>; core?: boolean; wrap?: boolean; soft?: boolean };
 const W = (words: string) => new RegExp(`\\b(?:${words})\\b`, "i");
 
+/** Words that say a dish is hot (also used by Ask Plately to honor "spicy wings"). */
+export const SPICY_RE = W("spicy|scorchin\\w*|blazin\\w*|atomic|hot (?:tenders?|wings?|chicken|sauce|salsa|peppers?|links?|cheetos|fries|honey)|red hot|diabla|diablo|jalapenos?|habanero|buffalo|szechuan|sichuan|mala|vindaloo|nashville|ghost pepper|sriracha|fuego|picante|picoso|arrabbiata|arrabiata|kung pao|hot chicken|hot wings|serrano|enchilados?|chile de arbol|flamin|inferno|volcano|dynamite|firecracker|cajun|hot link|hot cheetos|takis|gochujang|tteokbokki|buldak|harissa|peri peri|piri piri|jerk|aguachile|chili oil|chilli|hot & spicy|hot and spicy|xxx hot|extra hot|chamoy|tajin|pica");
+
 /** core = names the food itself; wrap = names only the vehicle; neither = a modifier that adds to a core. */
 const RULES: Rule[] = [
   // proteins
@@ -57,7 +60,7 @@ const RULES: Rule[] = [
   { core: true, re: W("pancakes?|hotcakes?|waffles?|french toast|omelet|omelette|benedict|breakfast|desayuno|chilaquiles|huevos|scramble|brunch|avocado toast|granola|oatmeal|avena|acai|açai|yogurt|cereal|hash|biscuits and gravy|biscuits & gravy|breakfast burrito"), ax: { brunch: 7 } },
   { re: W("pancakes?|hotcakes?|waffles?|french toast|crepes?"), ax: { sweet: 5, buttery: 4 } },
   // modifiers
-  { re: W("spicy|scorchin\\w*|blazin\\w*|atomic|hot (?:tenders?|wings?|chicken|sauce|salsa|peppers?|links?|cheetos|fries|honey)|red hot|diabla|diablo|jalapenos?|habanero|buffalo|szechuan|sichuan|mala|vindaloo|nashville|ghost pepper|sriracha|fuego|picante|picoso|arrabbiata|arrabiata|kung pao|hot chicken|hot wings|serrano|enchilados?|chile de arbol|flamin|inferno|volcano|dynamite|firecracker|cajun|hot link|hot cheetos|takis|gochujang|tteokbokki|buldak|harissa|peri peri|piri piri|jerk|aguachile|chili oil|chilli|hot & spicy|hot and spicy|xxx hot|extra hot|chamoy|tajin|pica"), ax: { spicy: 6 } },
+  { re: SPICY_RE, ax: { spicy: 6 } },
   { re: W("curry|masala|tikka|biryani|tandoori|korma|vindaloo|shawarma|jerk|mole|cinnamon|canela|chai|pumpkin spice|turmeric|garam|berbere|ras el hanout|five spice|kabsa|gyros?|kofta|kafta|kebabs?|kabobs?|saag|palak|vindaloo|madras|rendang|massaman|panang|adobo|churros?|horchata|snickerdoodle|gingerbread|pumpkin|falafel|zaatar|za'atar|sumac|cumin|al pastor|pastor|adobada|birria|pho"), ax: { warmspice: 5 } },
   { re: W("honey|miel|teriyaki|maple|caramel|cajeta|dulce de leche|chocolate|sweet|dulce|glazed|candied|orange chicken|general tso\\w*|sweet and sour|sweet & sour|hoisin|unagi|eel sauce|katsu sauce|bbq|barbecue|barbeque|mango|agave|syrup|nutella|oreo|vanilla|marshmallow|sesame chicken|honey walnut|tamarind|tamarindo|jam|jelly|pb&j|pbj|pb j|char siu|bulgogi|galbi|kalbi|hawaiian|pineapple|pina|piña"), ax: { sweet: 5 } },
   { re: W("orange (?:chicken|tofu|beef|shrimp|pork|cauliflower|peel)|sesame (?:chicken|tofu|beef)|general tso\\w*|sweet (?:and|&) sour \\w+|honey walnut \\w+|lemon chicken|walnut shrimp"), ax: { fried: 6, sweet: 6 } },

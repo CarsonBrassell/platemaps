@@ -332,8 +332,10 @@ export function PlatelyAsk({ finale = 6, demo = false, onClose, autoQ, real = fa
       try {
         // Where the person is: opening Plately is the explained ask (the module asks once per device). Outside San Diego, or
         // with location off, he works from North Park so the map is never empty.
-        if ((await ensureLocationPermission()) === "granted") {
-          const fix = await new Promise<{ lat: number; lng: number } | null>((res) => currentPosition({ timeout: 8000, maximumAge: 300_000 }, (p) => res(p), () => res(null)));
+        const perm = await Promise.race([ensureLocationPermission(), new Promise<"timeout">((r) => setTimeout(() => r("timeout"), 6000))]);
+        if (perm === "granted" || perm === "denied") locState.current = perm;
+        if (perm === "granted") {
+          const fix = await new Promise<{ lat: number; lng: number } | null>((res) => { setTimeout(() => res(null), 5000); currentPosition({ timeout: 5000, maximumAge: 300_000 }, (p) => res(p), () => res(null)); });
           if (fix && milesBetween(fix, { lat: 32.7415, lng: -117.1297 }) < 60) { CENTER.lat = fix.lat; CENTER.lng = fix.lng; }
         }
         const d = (await (await fetch("/api/restaurants")).json()) as { restaurants?: RealRow[] };
@@ -397,7 +399,7 @@ export function PlatelyAsk({ finale = 6, demo = false, onClose, autoQ, real = fa
     if (res && "limited" in res) { setLeft(0); say("hello", sayLine("limit"), "Daily limit reached"); setPhase("idle"); return; }
     const ai = res; if (ai && ai.remaining !== null) setLeft(ai.remaining);
     if (ai) tasteRef.current = { likes: ai.taste?.likes ?? tasteRef.current?.likes ?? [], dislikes: ai.taste?.dislikes ?? tasteRef.current?.dislikes ?? [], want: ai.want };
-    const alts = ai && ai.alts.length ? ai.alts : parseCravings(query); const multi = alts.length > 1; const parsed: Parsed = alts[0];
+    const heat = /\b(spicy|extra hot)\b/i.test(query); const alts = ai && ai.alts.length ? ai.alts.map((x) => (heat ? { ...x, spicy: true } : x)) : parseCravings(query); const multi = alts.length > 1; const parsed: Parsed = alts[0];
     let missing: string[] = [];
     const merged: Parsed = multi ? { ...parsed, cuisine: null, cuisineLabel: null, dish: null, dishLabel: null, terms: alts.map(altLabel), band: null } : parsed;
     const priceOf = multi ? (p: SamplePlace) => { const a = fitAny(p, alts).alt; return cravingPrice(p, a >= 0 ? alts[a].dish : null, a >= 0 ? alts[a].terms : []); } : undefined;
@@ -648,12 +650,18 @@ export function PlatelyAsk({ finale = 6, demo = false, onClose, autoQ, real = fa
     return () => clearTimeout(t);
   }, [phase, dir]);
 
-  const send = () => { if (!ready) return; const v = text.replace(/\s+/g, " ").trim(); if (v.length < 2 || !/[a-z0-9\u00c0-\u024f]/i.test(v) || phase !== "idle") return; if (left === 0) { say("hello", sayLine("limit"), "Daily limit reached"); return; } void (async () => {
+  const locState = useRef<"granted" | "denied" | null>(null); // set when real mode asked for location on open
+  const pending = useRef<string | null>(null);              // a craving typed while the menus were still loading
+  const send = () => { const v = text.replace(/\s+/g, " ").trim(); if (v.length < 2 || !/[a-z0-9\u00c0-\u024f]/i.test(v) || phase !== "idle") return; if (left === 0) { say("hello", sayLine("limit"), "Daily limit reached"); return; }
+    if (!ready) { pending.current = v; setText(""); setAsked(v); say("think", "One sec, pulling up the menus. I'll start right away!", "Loading restaurants"); return; }
+    void (async () => {
+    if (locState.current === "granted") { setText(""); void run(v); return; }
     // Plately needs to know where you are: ask again if location is off (the system prompt if iOS never got an answer), and say where to turn it on if iOS already blocked it.
     if ((await geoPermission()) !== "granted" && (await ensureLocationPermission()) === "denied") { say("hello", "I need your location to find places near you. Turn it on in Settings → PlateMaps → Location, then ask me again!", "Location is off"); return; }
     setText(""); void run(v);
   })(); };
   useEffect(() => { if (!autoQ) return; const t = setTimeout(() => { void run(autoQ); }, 2200); return () => clearTimeout(t); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (ready && pending.current) { const v = pending.current; pending.current = null; void run(v); } }, [ready]); // eslint-disable-line react-hooks/exhaustive-deps
   const reset = () => { runId.current++; location.reload(); };
 
   /** Hover, focus or a touch on a result turns its dot green on the map and eases the camera to it, like the quiz. */
