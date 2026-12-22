@@ -20,5 +20,5 @@ export default async function PlatelySample({ searchParams }: { searchParams: Pr
       </div>
     );
   }
-  return <PlatelyAsk finale={Math.min(6, Math.max(0, Number(finale) || 0))} demo={!!demo} autoQ={q?.slice(0, 120)} />;
+  return <PlatelyAsk finale={Math.min(6, Math.max(0, Number(finale) || 6))} demo={!!demo} autoQ={q?.slice(0, 120)} />;
 }
