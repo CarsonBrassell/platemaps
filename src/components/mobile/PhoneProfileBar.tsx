@@ -10,8 +10,8 @@ export type ProfileStop = "you" | "posts" | "saved";
  * The floating glass bar on your own Profile tab: You, Posts, Saved and
  * Settings (Calvin, 2026-12-22). It is the capsule Friends' search bar is
  * (`.pm-find-row`), so it holds below the camera while the plates slide under
- * it. You and Posts are one pair, both about you; a hairline sets Saved apart
- * from them (his ask) and another stands before the gear.
+ * it. You and Posts are one pair, both about you; one hairline sets Saved apart
+ * from them. It is the only one: none before the gear (his call, same day).
  *
  * Each word sits in the middle of its third and the count hangs off its corner,
  * so the underline only has to travel whole thirds to land centred under the
@@ -37,7 +37,6 @@ export function PhoneProfileBar({
   ];
   if (saved !== null) tabs.push({ id: "saved", label: "Saved", n: saved, under: 42 });
   const at = Math.max(0, tabs.findIndex((t) => t.id === stop));
-  const line = <span aria-hidden="true" className="h-[22px] w-px shrink-0 bg-[#3c301e]/25" />;
 
   return (
     /* data-keep-wheel: a tap up here leaves an open flavor family open, so the
@@ -48,7 +47,7 @@ export function PhoneProfileBar({
           const on = id === stop;
           return (
             <div key={id} role="presentation" className="flex min-w-0 flex-1 items-center">
-              {id === "saved" && <span className="-mr-px flex">{line}</span>}
+              {id === "saved" && <span aria-hidden="true" className="-mr-px h-[22px] w-px shrink-0 bg-[#3c301e]/25" />}
               <button
                 type="button"
                 role="tab"
@@ -80,7 +79,6 @@ export function PhoneProfileBar({
           />
         </span>
       </div>
-      {line}
       <Link
         href={settingsHref}
         aria-label="Settings"
