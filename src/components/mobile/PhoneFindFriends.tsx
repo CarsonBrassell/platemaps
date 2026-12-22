@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { avatarPalette, initials } from "@/lib/format";
 import { VerifiedBadge } from "@/components/VerifiedBadge";
 import { askForPushInContext } from "@/lib/pushClient";
@@ -63,91 +63,6 @@ function writeList<T>(key: string, list: T[]) {
   }
 }
 
-/** `rest`: in its place on the page. `away`: scrolled past. `shown`: a glass pill under the camera. */
-type RowState = "rest" | "away" | "shown";
-
-/** How far the glass reaches past the row on every side (`.pm-find-row` in phone.css). */
-const PILL_PAD = 3;
-
-/**
- * The search row leaves with the page on the way down and comes back as a glass
- * pill on any scroll up, until its own place on the page is in view again. It
- * is one element throughout, so a search being typed survives the change.
- *
- * It scrolls off by itself and only sticks once it is out of sight: a row that
- * stuck first and then slid away would flash glass at every scroll down.
- */
-function useFloatingRow() {
-  const anchorRef = useRef<HTMLDivElement>(null);
-  const rowRef = useRef<HTMLDivElement>(null);
-  const [state, setState] = useState<RowState>("rest");
-  const now = useRef<RowState>("rest");
-
-  const go = useCallback((next: RowState) => {
-    now.current = next;
-    setState(next);
-  }, []);
-
-  useEffect(() => {
-    const anchor = anchorRef.current;
-    const row = rowRef.current;
-    const scroller = anchor?.closest<HTMLElement>(".pm-phone-content");
-    if (!anchor || !row || !scroller) return;
-    let last = scroller.scrollTop;
-    let frame = 0;
-
-    const settle = () => {
-      frame = 0;
-      const y = scroller.scrollTop;
-      const delta = y - last;
-      const flow = anchor.getBoundingClientRect().top - scroller.getBoundingClientRect().top;
-      /* Where the pill holds. Read back from CSS, which is what knows the inset. */
-      const pin = parseFloat(getComputedStyle(scroller).paddingTop) + parseFloat(getComputedStyle(row).top);
-
-      if (flow - PILL_PAD >= pin) {
-        go("rest");
-      } else if (row.contains(document.activeElement) && document.activeElement instanceof HTMLInputElement) {
-        /* The field being typed in never leaves. */
-        go("shown");
-      } else if (now.current === "rest") {
-        if (flow + row.offsetHeight < 0) go("away");
-      } else if (delta < 0) {
-        go("shown");
-      } else if (delta < 4) {
-        /* The tail of a flick reports stray pixels; let them add up first. */
-        return;
-      } else {
-        go("away");
-      }
-      last = y;
-    };
-    const onScroll = () => {
-      if (!frame) frame = requestAnimationFrame(settle);
-    };
-    scroller.addEventListener("scroll", onScroll, { passive: true });
-    return () => {
-      scroller.removeEventListener("scroll", onScroll);
-      if (frame) cancelAnimationFrame(frame);
-    };
-  }, [go]);
-
-  /* Recent and suggested people open under the row's place on the page, so
-     tapping the pill's field goes there. Its button only has to be in view. */
-  const onFocus = useCallback(
-    (e: React.FocusEvent) => {
-      if (now.current === "rest") return;
-      if (e.target instanceof HTMLInputElement) {
-        rowRef.current?.closest(".pm-phone-content")?.scrollTo({ top: 0 });
-      } else {
-        go("shown");
-      }
-    },
-    [go],
-  );
-
-  return { anchorRef, rowRef, state, onFocus };
-}
-
 /**
  * Find someone to friend — a typeahead over every member, from the first
  * letter. PhoneFriendsScreen's own box only filters the friends you already
@@ -202,7 +117,7 @@ export function PhoneFindFriends({
   /** Controlled by the screen, which hides the leaderboard while it is non-empty. */
   query: string;
   onQueryChange: (q: string) => void;
-  /** Sits beside the field in the same row (the Requests pill). */
+  /** Sits beside the field in the same row (the Requests button). */
   trailing?: ReactNode;
   viewerId: string;
   friends: FriendLite[];
@@ -216,7 +131,7 @@ export function PhoneFindFriends({
   const contactsOn = account?.contactsAvailable === true;
   const setQuery = onQueryChange;
   const searchRef = useRef<HTMLInputElement>(null);
-  const { anchorRef, rowRef, state: rowState, onFocus: onRowFocus } = useFloatingRow();
+  const rowRef = useRef<HTMLDivElement>(null);
   // Null until the plugin has answered; the row waits rather than flashing in.
   const [contactsSupport, setContactsSupport] = useState<ContactsSupport | null>(null);
   const [contactsOpen, setContactsOpen] = useState(false);
@@ -379,9 +294,12 @@ export function PhoneFindFriends({
     <div
       className="contents"
       onFocus={(e) => {
-        // From the floating pill only the field opens the lists: they sit above
-        // what is on screen, so the Requests button must not push it down.
-        if (rowState === "rest" || e.target instanceof HTMLInputElement) setFocused(true);
+        const inField = e.target instanceof HTMLInputElement;
+        // Requests sits in the bar too, and opening the lists from it would push
+        // the page down under a sheet.
+        if (inField || !rowRef.current?.contains(e.target)) setFocused(true);
+        // The lists open under the bar's place on the page, not under the bar.
+        if (inField) rowRef.current?.closest(".pm-phone-content")?.scrollTo({ top: 0 });
       }}
       onBlur={(e) => {
         // Moving focus to a row inside this block (tapping a recent name)
@@ -389,19 +307,13 @@ export function PhoneFindFriends({
         if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setFocused(false);
       }}
     >
-      <div ref={anchorRef} aria-hidden="true" />
-      <div
-        ref={rowRef}
-        data-row={rowState}
-        onFocus={onRowFocus}
-        className={`pm-find-row mx-4 mb-2 flex items-center gap-2 ${rowState === "rest" ? "" : "pm-glass pm-glass-thick"}`}
-      >
-      <div
-        className={`flex min-h-11 min-w-0 flex-1 items-center gap-2.5 rounded-full bg-white px-4 focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-pm-orange`}
-      >
+      {/* One glass bar: it starts under the title and holds below the camera
+          for the rest of the page. */}
+      <div ref={rowRef} className="pm-find-row pm-glass sticky z-30 mx-3 mb-3 flex items-center">
+      <div className="flex min-h-11 min-w-0 flex-1 items-center gap-2.5 pl-4 pr-3">
         <svg
-          width="16"
-          height="16"
+          width="18"
+          height="18"
           viewBox="0 0 24 24"
           fill="none"
           stroke="currentColor"
@@ -433,14 +345,14 @@ export function PhoneFindFriends({
           autoCorrect="off"
           spellCheck={false}
           enterKeyHint="search"
-          className="min-w-0 flex-1 bg-transparent text-[16px] text-zinc-900 placeholder:text-zinc-500 focus:outline-none [&::-webkit-search-cancel-button]:hidden"
+          className="min-w-0 flex-1 bg-transparent text-[16px] text-zinc-900 placeholder:text-[#4a4132] focus:outline-none [&::-webkit-search-cancel-button]:hidden"
         />
         {query && (
           <button
             type="button"
             onClick={() => setQuery("")}
             aria-label="Clear search"
-            className={`-mr-1.5 flex h-11 w-8 shrink-0 items-center justify-center rounded-full text-zinc-500 transition-colors ${FOCUS}`}
+            className={`-mr-1.5 flex h-11 w-8 shrink-0 items-center justify-center rounded-full text-[#4a4132] transition-colors ${FOCUS}`}
           >
             <CloseIcon />
           </button>

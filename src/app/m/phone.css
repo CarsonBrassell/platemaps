@@ -1558,48 +1558,27 @@ html.pm-lock-scroll .pm-phone-content {
   background: linear-gradient(#f7f4ec calc(100% - 44px), rgb(247 244 236 / 0));
 }
 
-/* The friend search row and its floating pill (useFloatingRow in
-   PhoneFindFriends). The glass is all border: it reaches out around the row, so
-   nothing inside moves when it comes or goes. */
+/* Friends' search bar: one glass capsule holding the field and Requests. It
+   sits under the title, then holds just below the camera as the page scrolls.
+   The leaderboard's black strip passes under it, so it carries a little more
+   tint than the feed's: at 0.74 its text still clears 4.5:1 there. */
 .pm-find-row {
-  top: max(-1 * min(var(--pm-glass-lift), 7px), 6px - env(safe-area-inset-top, 0px));
-  border-radius: 25px;
-  transition: background-color 0.2s ease-out, box-shadow 0.2s ease-out;
-}
-.pm-find-row > * {
-  transition: background-color 0.2s ease-out;
-}
-.pm-find-row:not([data-row="rest"]) {
-  position: sticky;
-  z-index: 30;
-  margin: -3px 12px 5px;
+  --pm-glass-tint: rgb(240 234 221 / 0.74);
+  top: max(0px, 8px - env(safe-area-inset-top, 0px));
   padding: 3px 4px;
-  transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.3, 1);
+  border-radius: 25px;
 }
-.pm-find-row[data-row="away"] {
-  transform: translateY(calc(-100% - env(safe-area-inset-top, 0px) - 32px));
-  transition-duration: 0.24s;
+.pm-find-row:has(input:focus-visible) {
+  outline: 2px solid var(--pm-orange);
+  outline-offset: 2px;
 }
-.pm-find-row:not([data-row="rest"]) > * {
-  position: relative;
-  background: transparent;
-}
-.pm-find-row:not([data-row="rest"]) > button::before {
-  content: "";
-  position: absolute;
-  left: 0;
-  height: 22px;
-  width: 1px;
-  background: rgb(60 50 30 / 0.25);
-}
-.pm-find-row:not([data-row="rest"]) input::placeholder {
-  color: #4f4839;
-}
-@media (prefers-reduced-motion: reduce) {
-  .pm-find-row,
-  .pm-find-row > * {
-    transition: none !important;
-  }
+
+/* A place ("2nd") in the feed's rating heat. The light end stays at 3:1 on white. */
+.pm-rank-heat {
+  background: linear-gradient(100deg, #dc7230, #c9591f 45%, #a92d12);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
 }
 
 /* --- Glass: end --- */

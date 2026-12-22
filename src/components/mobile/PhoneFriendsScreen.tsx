@@ -22,8 +22,9 @@ import { askForPushInContext } from "@/lib/pushClient";
  * pending requests, `/api/friends/respond` to answer one, `DELETE /api/friends`
  * to remove someone. Nothing about the graph is reimplemented here.
  *
- * Top to bottom: the title; one row holding the search/add field and the
- * Requests pill (which opens `PhoneRequestsSheet`); then the leaderboard — a
+ * Top to bottom: the title; one glass bar holding the search/add field and
+ * Requests (which opens `PhoneRequestsSheet`), which stays below the camera as
+ * the page scrolls; the invite row; groups; then the leaderboard — a
  * podium, the chase strip, and the rest of the ranking in one list. Friends
  * are only ever shown as that one ranking, so there is no second "Your friends"
  * list; removing someone lives behind the leaderboard's Manage toggle.
@@ -192,19 +193,19 @@ export function PhoneFriendsScreen() {
     }
   }
 
-  /* The pill's badge is what is waiting on *you*; sent requests do not count. */
+  /* The number is what is waiting on *you*; sent requests do not count. */
   const waiting = incoming.length;
 
-  const requestsPill = (
+  const requestsButton = (
     <button
       type="button"
       onClick={() => setSheetOpen(true)}
       aria-haspopup="dialog"
-      className={`flex min-h-11 shrink-0 items-center gap-2 rounded-full bg-white px-4 text-sm font-semibold text-zinc-900 transition-transform active:scale-[0.97] ${FOCUS}`}
+      className={`relative flex min-h-11 shrink-0 items-center gap-2 rounded-full px-3.5 text-sm font-semibold text-zinc-900 before:absolute before:left-0 before:h-6 before:w-px before:bg-[#46371940] ${FOCUS}`}
     >
       Requests
       {waiting > 0 && (
-        <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-pm-orange px-1.5 font-mono text-[11px] font-semibold leading-none text-[#F7F4EC]">
+        <span className="font-mono text-sm font-bold leading-none text-[#7f2e0a]">
           {waiting}
           <span className="sr-only"> waiting on you</span>
         </span>
@@ -276,7 +277,7 @@ export function PhoneFriendsScreen() {
             onSent={load}
             query={query}
             onQueryChange={setQuery}
-            trailing={requestsPill}
+            trailing={requestsButton}
           />
 
           {/* Invite a friend, 15 points each: gated inside the card (lib/forMeGate.ts isReferralUser). */}
