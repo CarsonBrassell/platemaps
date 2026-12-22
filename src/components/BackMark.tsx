@@ -10,6 +10,10 @@
 export const BACK_CLASS =
   "inline-flex min-h-11 shrink-0 items-center gap-1 rounded-sm pr-2 text-sm font-medium text-zinc-900 transition-opacity active:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pm-orange";
 
+/** The same control sitting on a photo: white, with a shadow to hold on a light one. */
+export const BACK_ON_PHOTO_CLASS =
+  "inline-flex min-h-11 shrink-0 items-center gap-1 rounded-sm pr-2 text-sm font-semibold text-white drop-shadow-[0_1px_2px_rgba(0,0,0,0.6)] transition-opacity active:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white";
+
 export function BackMark({ label = "Back" }: { label?: string }) {
   return (
     <>

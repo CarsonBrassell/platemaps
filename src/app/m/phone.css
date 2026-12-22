@@ -303,6 +303,13 @@ html.pm-lock-scroll .pm-phone-content {
   padding-top: env(safe-area-inset-top);
 }
 
+/* A screen that opens on a photo runs it behind the clock, so the inset is not
+   spent here; the photo's own controls clear it. Not spent rather than cancelled
+   with a negative margin, for the reason given at the map rule above. */
+.pm-phone-content:has(.pm-photo-top) {
+  padding-top: 0;
+}
+
 /*
  * Desktop framing.
  *

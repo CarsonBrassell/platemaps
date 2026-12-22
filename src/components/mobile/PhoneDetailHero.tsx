@@ -2,14 +2,16 @@
 
 import { SaveRestaurantButton } from "@/components/SaveRestaurantButton";
 import { SendToGroupButton } from "@/components/mobile/groups/SendToGroupButton";
-import { BACK_CLASS, BackMark } from "@/components/BackMark";
+import { BACK_CLASS, BACK_ON_PHOTO_CLASS, BackMark } from "@/components/BackMark";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { useEffect, useRef } from "react";
 import type { Restaurant } from "@/data/restaurantTypes";
 import { OpenStatePill } from "@/components/OpenStatePill";
 import { RestaurantPhoto, photoCredit } from "@/components/RestaurantPhoto";
 import { StarRating } from "@/components/StarRating";
 import { mapsHref } from "@/lib/format";
+import { setStatusBarOnDark } from "@/lib/nativeChrome";
 import { EMPTY_PLATE_SCORE, plateScoreLabel, type PlateScore } from "@/lib/plateScore";
 import {
   BLEND_CAPTION,
@@ -41,8 +43,8 @@ import { milesBetween, formatMiles } from "@/lib/geo";
  *   that card expanding. The name stays *below* the photo: laid over it, a
  *   Fraunces name has to survive whatever the photograph is doing behind it, and
  *   the answer is always a scrim, which is a gradient this system doesn't have.
- * - **Back is plain text above the photo.** It was a white chip floating on it;
- *   on the cream it needs no fill to stay readable (Calvin, 2026-12-21).
+ * - **Back is plain text, on the photo when there is one.** No chip: white over
+ *   a short shade, or ink on the cream (Calvin, 2026-12-21).
  * - **The numbers sit in a white card.** The name and metadata read fine
  *   directly on the cream, but the score block's two caption levels do not —
  *   `zinc-500`/`zinc-400` clear 4.5:1 on white only (AGENTS.md). Putting the
@@ -64,6 +66,24 @@ export function PhoneDetailHero({
   postHref: string;
 }) {
   const router = useRouter();
+  const onPhoto = Boolean(restaurant.photo);
+  const topRef = useRef<HTMLDivElement>(null);
+
+  /* The photo runs under the iPhone clock, so the clock goes white while the
+     photo is behind it and back to dark once the cream has scrolled up. */
+  useEffect(() => {
+    const top = topRef.current;
+    if (!onPhoto || !top) return;
+    const watch = new IntersectionObserver(
+      ([entry]) => void setStatusBarOnDark(entry.isIntersecting),
+      { rootMargin: "0px 0px -95% 0px" },
+    );
+    watch.observe(top);
+    return () => {
+      watch.disconnect();
+      void setStatusBarOnDark(false);
+    };
+  }, [onPhoto]);
 
   /* Who to credit, if anyone — derived from the photo's host so the label
      can never disagree with the file it sits on. Null for a diner's own
@@ -84,65 +104,78 @@ export function PhoneDetailHero({
 
   return (
     <section>
-      {/* Back, Add a photo and Save are plain text and icons on the cream, above
-          the photo instead of floating on it, so none of them needs a bubble to
-          stay readable. The shell already clears the notch (phone.css). */}
-      <div className="flex min-h-14 items-center gap-3 px-4">
-        <Link
-          href={backHref}
-          /* Same history-aware logic as the web back link: when this tab has
-             a previous page, `router.back()` returns to it — filters and
-             scroll position included, since that state lives in the browser
-             rather than anything rebuilt here. Only a tab with nowhere to go
-             back to (a restaurant link opened directly, or in a new tab)
-             falls through to `backHref`, the plain `/m` root. */
-          onClick={(e) => {
-            if (typeof window !== "undefined" && window.history.length > 1) {
-              e.preventDefault();
-              router.back();
-            }
-          }}
-          className={BACK_CLASS}
-        >
-          <BackMark />
-        </Link>
-        <span className="flex-1" />
-        {!restaurant.photo && (
-          <Link
-            href={postHref}
-            className="inline-flex min-h-11 items-center rounded-sm text-sm font-semibold text-pm-orange-text transition-opacity active:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pm-orange"
-          >
-            Add a photo
-          </Link>
+      {/* With a photo, the photo is the top of the screen, behind the clock
+          (`pm-photo-top` in phone.css), and Back and Save sit on it in white
+          over the same shade the feed card uses. Without one, the same row
+          sits on the cream. No bubbles either way. */}
+      <div
+        ref={topRef}
+        className={onPhoto ? "pm-photo-top relative aspect-[16/10] w-full bg-[var(--pm-tone-1)]" : ""}
+      >
+        {onPhoto && (
+          <>
+            <RestaurantPhoto
+              photo={restaurant.photo}
+              photoAlt={restaurant.photoAlt}
+              /* Full viewport width on a handset; the 390px desktop preview column
+                 (phone.css) is the other case. Same pair the discover card uses. */
+              sizes="(min-width: 480px) 390px, 100vw"
+              /* The hero of the screen — never lazy-loaded. */
+              priority
+              fallback={null}
+            />
+
+            {/* Yelp requires attribution wherever their photo appears. The chip
+                marks the photo; the *link* back to the business lives in the
+                disclosure line below, where it can be a real 44px target instead of
+                a 10px label floating on an image. */}
+            {credit && (
+              <span className="absolute bottom-2.5 right-2.5 whitespace-nowrap rounded-full bg-white/85 px-1.5 py-0.5 font-mono text-[10px] text-zinc-600">
+                Photo: {credit}
+              </span>
+            )}
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-x-0 top-0 h-[calc(5.5rem+env(safe-area-inset-top))]"
+              style={{ background: "linear-gradient(rgba(0,0,0,.55), rgba(0,0,0,0))" }}
+            />
+          </>
         )}
-        <SaveRestaurantButton restaurantId={restaurant.id} variant="chip" />
-      </div>
-
-      {/* No photo, no photo-sized hole: about 99% of restaurants have none. */}
-      {restaurant.photo && (
-        <div className="relative aspect-[16/10] w-full bg-[var(--pm-tone-1)]">
-          <RestaurantPhoto
-            photo={restaurant.photo}
-            photoAlt={restaurant.photoAlt}
-            /* Full viewport width on a handset; the 390px desktop preview column
-               (phone.css) is the other case. Same pair the discover card uses. */
-            sizes="(min-width: 480px) 390px, 100vw"
-            /* The hero of the screen — never lazy-loaded. */
-            priority
-            fallback={null}
-          />
-
-          {/* Yelp requires attribution wherever their photo appears. The chip
-              marks the photo; the *link* back to the business lives in the
-              disclosure line below, where it can be a real 44px target instead of
-              a 10px label floating on an image. */}
-          {credit && (
-            <span className="absolute bottom-2.5 right-2.5 whitespace-nowrap rounded-full bg-white/85 px-1.5 py-0.5 font-mono text-[10px] text-zinc-600">
-              Photo: {credit}
-            </span>
+        <div
+          className={`flex min-h-14 items-center gap-3 px-4 ${
+            onPhoto ? "absolute inset-x-0 top-[env(safe-area-inset-top)]" : ""
+          }`}
+        >
+          <Link
+            href={backHref}
+            /* Same history-aware logic as the web back link: when this tab has
+               a previous page, `router.back()` returns to it — filters and
+               scroll position included, since that state lives in the browser
+               rather than anything rebuilt here. Only a tab with nowhere to go
+               back to (a restaurant link opened directly, or in a new tab)
+               falls through to `backHref`, the plain `/m` root. */
+            onClick={(e) => {
+              if (typeof window !== "undefined" && window.history.length > 1) {
+                e.preventDefault();
+                router.back();
+              }
+            }}
+            className={onPhoto ? BACK_ON_PHOTO_CLASS : BACK_CLASS}
+          >
+            <BackMark />
+          </Link>
+          <span className="flex-1" />
+          {!onPhoto && (
+            <Link
+              href={postHref}
+              className="inline-flex min-h-11 items-center rounded-sm text-sm font-semibold text-pm-orange-text transition-opacity active:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pm-orange"
+            >
+              Add a photo
+            </Link>
           )}
+          <SaveRestaurantButton restaurantId={restaurant.id} variant="chip" onPhoto={onPhoto} />
         </div>
-      )}
+      </div>
 
       <div className={`px-4 ${restaurant.photo ? "pt-3.5" : ""}`}>
         <div className="flex items-start justify-between gap-2">

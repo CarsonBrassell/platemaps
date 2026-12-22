@@ -120,8 +120,9 @@ tan chip treatment, and do not reuse their colours anywhere else.
   text-pm-grey-text`. The global nav is the one exception and takes no fill at
   all — see rank 1 below.
 - **Back is never a pill or a circle** on the phone. It is a chevron and a word in
-  ink, straight on the page: `BACK_CLASS` and `BackMark` in `BackMark.tsx`. Over
-  a photo, move it above the photo rather than giving it a fill.
+  ink, straight on the page: `BACK_CLASS` and `BackMark` in `BackMark.tsx`. On
+  a photo it is white (`BACK_ON_PHOTO_CLASS`) over the feed card's top shade,
+  still with no fill.
 - **Control hierarchy — three ranks, never interchangeable.** Controls that
   share one look read as one menu, so each rank has its own:
   1. *Global nav* — one menu in two bodies, by reach. From `xl` it is the
