@@ -66,6 +66,7 @@ export function PhoneProfileCard({
   wheel,
   personality,
   settingsHref,
+  own = !!settingsHref,
   why,
   onChangePhoto,
   photoBusy,
@@ -74,6 +75,9 @@ export function PhoneProfileCard({
   /** Your own profile (Calvin, 2026-12-14: same card as everyone else's): a
    *  settings button takes the menu's corner, and there is no Add friend. */
   settingsHref?: string;
+  /** Your own profile when something above the card already holds Settings
+   *  (PhoneProfileBar): neither the gear nor the menu is drawn. */
+  own?: boolean;
   /** The personality reading, when the caller has its own (the owner's
    *  second-person `read`); otherwise the third-person line below. */
   why?: string;
@@ -117,7 +121,7 @@ export function PhoneProfileCard({
         >
           <SettingsIcon className="h-5 w-5" />
         </Link>
-      ) : (
+      ) : own ? null : (
         <PhoneProfileMenu userId={profile.id} name={profile.name} />
       )}
 
@@ -198,7 +202,10 @@ export function PhoneProfileCard({
 
           Points are the one number a profile prints. There is deliberately no
           friend or follower total beside it. */}
-      <div className="mx-auto mt-4 grid max-w-[260px] grid-cols-2 divide-x divide-[#ece6dc]">
+      <div className="mx-auto mt-4 relative grid max-w-[260px] grid-cols-2">
+        {/* Its own element: as a border on the points it followed the tap
+            target's round corners and bent. */}
+        <span aria-hidden="true" className="absolute inset-y-0.5 left-1/2 w-px bg-[#e2d9c8]" />
         <RankLadderButton
           points={points}
           name={profile.name}
@@ -209,14 +216,14 @@ export function PhoneProfileCard({
           <span className="mono-label mt-1.5 block text-zinc-500">Rank</span>
         </RankLadderButton>
         <div className="px-3">
-          <p className="font-mono text-[24px] font-semibold leading-none tabular-nums text-pm-orange">
+          <p className="pm-rank-heat mx-auto w-fit font-mono text-[28px] font-bold leading-[24px] tracking-[-0.05em] tabular-nums">
             {formatPoints(points)}
           </p>
           <p className="mono-label mt-1.5 text-zinc-500">Plate Points</p>
         </div>
       </div>
 
-      {!settingsHref && (
+      {!own && (
         <div className="mt-4 empty:hidden">
           <PhoneProfileFriendButton userId={profile.id} compact />
         </div>
@@ -267,7 +274,7 @@ export function PhoneProfileCard({
               </p>
             </>
           )}
-          {hasWheel && wheel && <FlavorConstellation data={wheel} />}
+          {hasWheel && wheel && <FlavorConstellation data={wheel} fit={own} />}
         </div>
       )}
     </section>

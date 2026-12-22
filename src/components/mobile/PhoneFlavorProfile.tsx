@@ -1,12 +1,13 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { PhoneProfileBar, type ProfileStop } from "@/components/mobile/PhoneProfileBar";
 import { PhoneProfileCard } from "@/components/mobile/PhoneProfileCard";
 import { ProfileShelves, useRollCallArrival, type ShelfPost } from "@/components/ProfileShelves";
 import { BookmarkIcon } from "@/components/icons";
-import { dishKey, useProfileSaved } from "@/components/ProfileSaved";
+import { dishKey, useProfileSaved, type ProfileTab } from "@/components/ProfileSaved";
 import { useSurfaceHref } from "@/lib/surfaceHref";
 import { useAuth, useProfileV2Access } from "@/lib/auth";
 import type { FlavorWheel } from "@/lib/flavorWheelSnapshots";
@@ -128,26 +129,80 @@ export function PhoneFlavorProfile({ settingsHref, footer }: { settingsHref: str
   };
   /* Calvin 2026-12-14: the dish suggestions live on Discover ("Based on your flavor profile") now, not the profile. Flip to bring them back. */
   const SHOW_TRY_NEXT_ON_PROFILE = false;
+  /* The bar at the top holds You, Posts and Saved. `tab` is which list the plates
+     area shows; `stop` is which word is underlined, and it follows the scroll:
+     You while the card fills the screen, then the list once the plates do. */
+  const [tab, setTab] = useState<ProfileTab>(savedCtx?.initial ?? "posts");
+  const [atPlates, setAtPlates] = useState(false);
+  const stop: ProfileStop = atPlates ? tab : "you";
+  const barRef = useRef<HTMLDivElement>(null);
+  const platesRef = useRef<HTMLDivElement>(null);
+  /* A tap has already said where it is going, so the scroll it starts stays quiet. */
+  const quietUntil = useRef(0);
+  const signedIn = !!account;
+  useEffect(() => {
+    const scroller = platesRef.current?.closest<HTMLElement>(".pm-phone-content");
+    if (!scroller) return;
+    const follow = () => {
+      const plates = platesRef.current;
+      if (!plates || performance.now() < quietUntil.current) return;
+      const y = scroller.scrollTop;
+      const atEnd = y > 8 && y + scroller.clientHeight >= scroller.scrollHeight - 2;
+      setAtPlates(atEnd || (y > 8 && plates.getBoundingClientRect().top < window.innerHeight * 0.5));
+    };
+    scroller.addEventListener("scroll", follow, { passive: true });
+    return () => scroller.removeEventListener("scroll", follow);
+  }, [signedIn]);
+  const pick = (next: ProfileStop) => {
+    quietUntil.current = performance.now() + 900;
+    setAtPlates(next !== "you");
+    if (next !== "you") setTab(next);
+    requestAnimationFrame(() => {
+      const plates = platesRef.current, bar = barRef.current?.firstElementChild;
+      const scroller = plates?.closest<HTMLElement>(".pm-phone-content");
+      if (!plates || !bar || !scroller) return;
+      const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const gap = plates.getBoundingClientRect().top - bar.getBoundingClientRect().bottom - 10;
+      scroller.scrollTo({ top: next === "you" ? 0 : scroller.scrollTop + gap, behavior: calm ? "auto" : "smooth" });
+    });
+  };
   const nextShown = (data?.next ?? []).filter((d) => !tried.has(triedKey(d)) && !savedCtx?.passed?.has(dishKey(d.dish, d.spot)));
   if (!account) return null;
 
   return (
-    <div className="min-h-dvh bg-[#F7F4EC] pb-8 pt-2">
+    <div className="min-h-dvh bg-[#F7F4EC] pb-8">
+      {/* `contents`, so the bar sticks for the length of the page, not of this box. */}
+      <div ref={barRef} className="contents">
+        <PhoneProfileBar
+          stop={stop}
+          onPick={pick}
+          posts={myPosts.length}
+          saved={savedCtx ? savedCtx.items.length : null}
+          settingsHref={settingsHref}
+        />
+      </div>
       {/* The same card and plate mosaic everyone else's profile uses
-          (/m/u/[id]; Calvin, 2026-12-14). Yours swaps the ⋯ menu for
-          settings, drops Add friend, and reads your personality to you. */}
+          (/m/u/[id]; Calvin, 2026-12-14). On yours Settings is in the bar, there
+          is no Add friend, and it reads your personality to you. */}
+      {/* Padding, not a margin: it would collapse into the card's own. */}
+      <div className="pt-2.5">
       <PhoneProfileCard
+        own
         profile={{ id: account.id, name: account.name, avatarUrl: account.avatarUrl ?? undefined, points: arrival.displayPoints }}
         wheel={data}
         personality={eater ? { key: eater.key, name: eater.name } : null}
         why={eater?.read}
-        settingsHref={settingsHref}
       />
+      </div>
 
-      <div className="mx-4 mt-6">
+      <div ref={platesRef} className="mx-4 mt-2.5">
+        {postsReady && myPosts.length === 0 && tab === "posts" && (
+          <p className="py-8 text-center text-sm text-pm-grey-text">No plates yet. Tap the plus to post your first one.</p>
+        )}
         <ProfileShelves
           tab
           mosaic
+          activeTab={tab}
           posts={myPosts}
           arrival={arrival}
           onCommentAdded={(postId, comment) =>
@@ -268,8 +323,8 @@ export function PhoneFlavorProfile({ settingsHref, footer }: { settingsHref: str
         </section>
       )}
 
-      <div className="pt-5">
-        <button type="button" onClick={signOut} className="min-h-11 w-full rounded-full bg-white px-4 text-sm font-medium text-pm-grey-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pm-orange">
+      <div>
+        <button type="button" onClick={signOut} className="mx-auto block min-h-11 rounded-full px-5 text-sm font-semibold text-pm-orange-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pm-orange">
           Log out
         </button>
         {footer}

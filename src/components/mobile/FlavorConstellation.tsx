@@ -69,7 +69,7 @@ type SpokeOv = { len: number; lit: boolean; op: number; top: boolean; hot: boole
  * the `before` wheel's length to `data`'s). The arcs, lengths, colours and
  * labels are `draw()` exactly as the profile uses it.
  */
-function mount(svg: SVGSVGElement, note: HTMLDivElement, data: FlavorWheel, flash?: FlavorFlashSpec) {
+function mount(svg: SVGSVGElement, note: HTMLDivElement, data: FlavorWheel, flash?: FlavorFlashSpec, fit?: boolean) {
   const store = { get: () => { try { return localStorage.getItem(HINT_KEY); } catch { return "1"; } }, set: () => { try { localStorage.setItem(HINT_KEY, "1"); } catch { /* private mode */ } } };
   const scoreOf = new Map(data.wheel.map(([n, s]) => [n, s]));
   const maxS = Math.max(0.01, ...data.wheel.map(([, s]) => s));
@@ -284,6 +284,33 @@ function mount(svg: SVGSVGElement, note: HTMLDivElement, data: FlavorWheel, flas
     return e;
   };
 
+  /* `fit`: at rest the box closes in on what is drawn, since the rays only
+     reach as far as the scores do and the rest was blank card. It eases out to
+     the full sky as a family opens, and stays there while one swaps for another. */
+  const FULL = [-85, -85, 580, 580];
+  let restBox: number[] | null = null, hold = false;
+  function frame(ft: number) {
+    if (!fit || flash) return;
+    if (ft === 0 && !hold && !anim) {
+      /* Only what can be seen: the tap areas are transparent and reach further. */
+      let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+      svg.querySelectorAll<SVGGraphicsElement>("path,circle,line,rect,text").forEach((n) => {
+        const hidden = (a: string) => { const v = n.getAttribute(a); return v == null || v === "none" || v === "transparent"; };
+        if (n.tagName !== "text" && hidden("fill") && hidden("stroke")) return;
+        const b = n.getBBox(), m = n.getCTM(), v = svg.getCTM();
+        if (!m || !v || !(b.width || b.height)) return;
+        const to = v.inverse().multiply(m);
+        for (const [px, py] of [[b.x, b.y], [b.x + b.width, b.y], [b.x, b.y + b.height], [b.x + b.width, b.y + b.height]]) {
+          const q = new DOMPoint(px, py).matrixTransform(to);
+          x0 = Math.min(x0, q.x); y0 = Math.min(y0, q.y); x1 = Math.max(x1, q.x); y1 = Math.max(y1, q.y);
+        }
+      });
+      if (x1 > x0 && y1 > y0) restBox = [x0 - 8, y0 - 8, x1 - x0 + 16, y1 - y0 + 16];
+    }
+    const from = restBox ?? FULL, t = hold ? 1 : ft;
+    svg.setAttribute("viewBox", from.map((v, i) => v + (FULL[i] - v) * t).join(" "));
+  }
+
   function draw(vis: Vis[], rot: number, fo: number | null, ft: number, moving: boolean) {
     svg.replaceChildren();
     const L = layout(vis, rot, fo), staticCollapsed = !moving && ft === 0;
@@ -423,8 +450,8 @@ function mount(svg: SVGSVGElement, note: HTMLDivElement, data: FlavorWheel, flas
     /* At rest the hint is one small centred line tucked under the wheel, with
        no rule and no strip of its own (Calvin, 2026-11-28). The ruled strip
        comes back with a family's numbers once one is open. */
-    note.className = focus == null ? NOTE_REST : NOTE_OPEN;
-    if (focus == null) { note.innerHTML = "Tap a family to see its stars"; return; }
+    note.className = focus != null ? NOTE_OPEN : fit ? "" : NOTE_REST;
+    if (focus == null) { note.innerHTML = fit ? "" : "Tap a family to see its stars"; return; }
     const f = focus === ALL ? { word: "all flavors", col: INK, tiers: [0, 1, 2].map((t) => S.filter((x) => x.t === t).map((x) => x.s)) } : fams[focus], stars = f.tiers.flat(), got = stars.filter((s) => s.on).length, pct = Math.round((got / stars.length) * 100);
     const nextReg = f.tiers[1].find((s) => !s.on && f.tiers[0].some((b) => b.on && b.name === PAR[s.name])) ?? f.tiers[1].find((s) => !s.on);
     const names = ["Basics", "Regional", "Rare"];
@@ -445,19 +472,19 @@ function mount(svg: SVGSVGElement, note: HTMLDivElement, data: FlavorWheel, flas
       const p = Math.min(1, (now - st) / D), e = ease(p);
       cur = from.map((a, i) => ({ w: a.w + (tgt[i].w - a.w) * e, len: a.len + (tgt[i].len - a.len) * e, lab: a.lab + (tgt[i].lab - a.lab) * e, wd: a.wd + (tgt[i].wd - a.wd) * e }));
       rot = r0 + (r1 - r0) * e;
-      if (p < 1) { draw(cur, rot, fo, t0 + (t1 - t0) * e, true); anim = requestAnimationFrame(step); }
+      if (p < 1) { draw(cur, rot, fo, t0 + (t1 - t0) * e, true); frame(t0 + (t1 - t0) * e); anim = requestAnimationFrame(step); }
       else { anim = 0; if (done) done(); else settle(); }
     };
     anim = requestAnimationFrame(step);
   }
-  function settle() { draw(cur, rot, focus, focus == null ? 0 : 1, false); info(); }
+  function settle() { draw(cur, rot, focus, focus == null ? 0 : 1, false); hold = false; frame(focus == null ? 0 : 1); info(); }
   function go(to: number | null) {
     if (anim) return;
-    if (focus != null && to != null && to !== focus) tween(null, () => tween(to));
+    if (focus != null && to != null && to !== focus) { hold = true; tween(null, () => tween(to)); }
     else if (to !== focus) tween(to);
   }
   /* while something is open, a tap anywhere that isn't one of the wheel's own targets folds it */
-  const away = (e: MouseEvent) => { const h = (e.target as Element | null)?.closest?.("[aria-label]"); if (focus != null && !(h && h !== svg && (!h.isConnected || svg.contains(h)))) go(null); };
+  const away = (e: MouseEvent) => { if ((e.target as Element | null)?.closest?.("[data-keep-wheel]")) return; const h = (e.target as Element | null)?.closest?.("[aria-label]"); if (focus != null && !(h && h !== svg && (!h.isConnected || svg.contains(h)))) go(null); };
   if (flash) {
     /* The overlay owns the clock; the wheel draws the instant it is handed. Nothing here is tappable. */
     const paint = () => draw(cur, 0, null, 0, true);
@@ -474,13 +501,23 @@ function mount(svg: SVGSVGElement, note: HTMLDivElement, data: FlavorWheel, flas
 const NOTE_REST = "-mt-3 text-center text-[12px] text-zinc-500";
 const NOTE_OPEN = "min-h-11 border-t border-[#efe6d4] pt-2.5 text-[13px] text-[#665c4e]";
 
-export function FlavorConstellation({ data, flash }: { data: FlavorWheel; flash?: FlavorFlashSpec }) {
+export function FlavorConstellation({
+  data,
+  flash,
+  fit,
+}: {
+  data: FlavorWheel;
+  flash?: FlavorFlashSpec;
+  /** Trim the empty space around the wheel at rest, and the line under it (the
+   *  wheel's own middle already says to tap). */
+  fit?: boolean;
+}) {
   const svgRef = useRef<SVGSVGElement>(null);
   const noteRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (!svgRef.current || !noteRef.current) return;
-    return mount(svgRef.current, noteRef.current, data, flash);
-  }, [data, flash]);
+    return mount(svgRef.current, noteRef.current, data, flash, fit);
+  }, [data, flash, fit]);
   return (
     <div>
       <style>{`
@@ -493,7 +530,7 @@ export function FlavorConstellation({ data, flash }: { data: FlavorWheel; flash?
         @media (prefers-reduced-motion: reduce){.pmc-sweep,.pmc-hintarc,.pmc-ctrA,.pmc-ctrB,.pmc-tw{animation:none}.pmc-ctrB,.pmc-flow{opacity:0}.pmc-flow{animation:none}}
       `}</style>
       <svg ref={svgRef} viewBox="-85 -85 580 580" className="my-1 block h-auto w-full" style={{ touchAction: "manipulation", overflow: flash ? "visible" : undefined }} role="img" aria-label={`Flavor constellation: ${data.wheel.slice(0, 3).map(([n]) => n).join(", ")} lead`} />
-      <div ref={noteRef} className={NOTE_REST} aria-live="polite" />
+      <div ref={noteRef} className={fit ? "" : NOTE_REST} aria-live="polite" />
     </div>
   );
 }

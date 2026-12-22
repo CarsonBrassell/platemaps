@@ -911,10 +911,13 @@ function PlateTile({
             <VoteArrowUpIcon className="h-3.5 w-3.5 shrink-0" />
             {post.upvoteCount}
           </span>
-          <span className="inline-flex items-center gap-1">
-            <ChatIcon className="h-3.5 w-3.5 shrink-0" />
-            {comments}
-          </span>
+          {/* No bubble at zero: it said nothing on most tiles (Calvin, 2026-12-22). */}
+          {comments > 0 && (
+            <span className="inline-flex items-center gap-1">
+              <ChatIcon className="h-3.5 w-3.5 shrink-0" />
+              {comments}
+            </span>
+          )}
           {percent && <span className="ml-auto font-semibold text-pm-orange-text">{percent}</span>}
         </span>
       ) : (
@@ -976,6 +979,7 @@ export function ProfileShelves({
   sheetExtra,
   tab,
   mosaic,
+  activeTab,
 }: {
   posts: ShelfPost[];
   /** The public profile's big/small mosaic for the archive (Calvin, 2026-12-14:
@@ -986,6 +990,9 @@ export function ProfileShelves({
   sheetExtra?: (post: ShelfPost) => ReactNode;
   /** Frameless photo tiles with a counts tab (see `PlateTile`). */
   tab?: boolean;
+  /** Posts or Saved, when the caller draws the tabs itself (PhoneProfileBar).
+   *  Left out, this draws its own. */
+  activeTab?: ProfileTab;
   /**
    * A comment written from the detail sheet, handed up to whoever owns
    * `posts` — this component does not own that array and cannot patch it.
@@ -1054,7 +1061,8 @@ export function ProfileShelves({
   /* Dev-preview only: null outside a ProfileSavedContext provider. */
   const savedCtx = useProfileSaved();
   const router = useRouter();
-  const [profileTab, setProfileTab] = useState<ProfileTab>(savedCtx?.initial ?? "posts");
+  const [ownTab, setProfileTab] = useState<ProfileTab>(savedCtx?.initial ?? "posts");
+  const profileTab = activeTab ?? ownTab;
 
   const open = (post: ShelfPost) => {
     setOpenId(post.id);
@@ -1064,7 +1072,9 @@ export function ProfileShelves({
     markPostRead(post.id);
   };
 
-  if (posts.length === 0) return null;
+  /* Saved is its own list, so having no plates must not hide it. */
+  const onSaved = !!savedCtx && !!activeTab && profileTab === "saved";
+  if (posts.length === 0 && !onSaved) return null;
 
   return (
     /**
@@ -1081,8 +1091,8 @@ export function ProfileShelves({
      * label out here on the ground is `--pm-grey-text`. Labels *inside* a
      * card are on white and stay `zinc-500`.
      */
-    <section aria-label="Your plates" className="mb-6">
-      {all.length > 0 && (
+    <section aria-label={onSaved ? "Saved" : "Your plates"} className={activeTab ? "mb-3" : "mb-6"}>
+      {(all.length > 0 || onSaved) && (
         <>
           {/* Section labels carry the separation, since the shape rules give
               them nothing else to work with: grouping here is white-on-cream
@@ -1095,7 +1105,7 @@ export function ProfileShelves({
               in globals.css and hard-sets `font-weight: 500`, so a
               `font-semibold` here would be silently dropped (AGENTS.md). The
               step up is colour and spacing, which is all that is on offer. */}
-          {savedCtx ? (
+          {activeTab ? null : savedCtx ? (
             <ProfileTabs tab={profileTab} onChange={setProfileTab} posts={all.length} saved={savedCtx.items.length} />
           ) : (
             <p className="mono-label mb-2.5 text-zinc-900">
@@ -1153,6 +1163,7 @@ export function ProfileShelves({
               onChange={archive.setExpanded}
               controls="profile-archive"
               moreLabel="See more"
+              plain={mosaic}
             />
           )}
             </>
@@ -1344,6 +1355,7 @@ export function PublicProfilePlates({
           expanded={plates.expanded}
           onChange={plates.setExpanded}
           controls="profile-plates"
+          plain={mosaic}
         />
       )}
       {/* The phone profile opens a plate as the feed's card, not the sheet

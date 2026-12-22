@@ -193,7 +193,10 @@ tan chip treatment, and do not reuse their colours anywhere else.
   buttons on photos, and Friends' search bar (`.pm-find-row`): one capsule with
   the field and Requests that starts under the title and holds below the camera
   as the page scrolls. The Friends board's This week / All time is two plain
-  words, the current one bold, with no capsule. Glass is for what floats over content. Cards and rows on
+  words, the current one bold, with no capsule. Your own Profile has the same
+  capsule at the top (`PhoneProfileBar`): You and Posts as a pair, a hairline,
+  Saved, a hairline, the settings gear. The orange underline slides to the
+  picked word and follows the scroll. Glass is for what floats over content. Cards and rows on
   cream stay white, and Back stays a plain word, white when it sits on a photo.
   `Dialog` wears it through `look` and `headerFloat`, which the website ignores.
 - Photo areas: 10–14px radius, inset from the card edge (`m-2/2.5` +
