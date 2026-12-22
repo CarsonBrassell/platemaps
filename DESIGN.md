@@ -179,7 +179,8 @@ tan chip treatment, and do not reuse their colours anywhere else.
   bubble itself into a floating pill with a round close button beside it. This
   replaces the tan bar and cream header described above. On the
   Map tab the same light glass carries the top bar, the Discover / Friends
-  switch, search, zoom and locate (`.pm-map-glass`); the tiles stay night.
+  switch, search, zoom and locate (`.pm-map-glass`), tinted
+  until it is the same cream as over the feed. The tiles stay night.
 - **Glass on every other phone screen.** The bar joined to the top edge is
   Feed's alone; no other screen has glass touching that edge. Elsewhere the look
   comes in pieces that float: a small capsule with a sliding white lens for a few

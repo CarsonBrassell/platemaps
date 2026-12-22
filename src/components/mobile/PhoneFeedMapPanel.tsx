@@ -10,6 +10,7 @@ import {
 import type { MapRestaurant } from "@/components/RestaurantMap";
 import { EMPTY_PLATE_SCORE } from "@/lib/plateScore";
 import { setStatusBarOnDark } from "@/lib/nativeChrome";
+import { useSlidingPill } from "@/lib/useSlidingPill";
 import { PhoneMapSearch } from "./PhoneMapSearch";
 import type { Dish } from "@/data/dishes";
 import type { Post } from "@/components/feed/types";
@@ -176,6 +177,7 @@ export function PhoneFeedMapPanel({
   onOpenPost: (postId: string | null) => void;
 }) {
   const router = useRouter();
+  const { trackRef, pillRef, item } = useSlidingPill(source);
 
   /* The night map runs under the status bar, where black clock text vanishes.
      This panel is mounted exactly while the map tab is open (HIG #3). */
@@ -454,15 +456,16 @@ export function PhoneFeedMapPanel({
         </div>
 
         {/* The Discover/Friends switch: bottom-left, in the same light glass as
-            the bars above and below it, a white lens on the active side.
+            the bars above and below it, a white lens that slides to the active
+            side, as in New / Trending.
 
             **This is a phone-only departure from AGENTS.md**, which names this
             control the one sanctioned exception to the rank-3 rule and gives it
             the screen tabs' clothes — bare labels over a lit orange bar —
             because "no track survives on the night tiles". That reasoning was
             about a *tan* track: a cream-world object that wandered onto the map.
-            Glass is not that: the map shows through it, and it is what every
-            other bar on this screen is made of. It was near-black until
+            Glass is not that: it is what every other bar on this screen is
+            made of. It was near-black until
             2026-12-21, when Calvin asked for white.
 
             The web `/feed` map keeps the bare-label treatment, so AGENTS.md's
@@ -483,15 +486,23 @@ export function PhoneFeedMapPanel({
             reserves elsewhere, so the switch tracks it if the nav changes. */}
         <div className="absolute left-3 z-10 bottom-[calc(var(--phone-nav-space)+0.25rem)]">
           <div
+            ref={trackRef}
             role="tablist"
             aria-label="Map data source"
-            className="pm-glass inline-flex items-center gap-1 rounded-full p-1"
+            className="pm-glass relative inline-flex items-center gap-1 rounded-full p-1"
           >
+            <span
+              ref={pillRef}
+              aria-hidden="true"
+              className="pointer-events-none absolute bottom-1 top-1 rounded-full bg-white opacity-0"
+              style={{ transformOrigin: "left center" }}
+            />
             {(["discover", "friends"] as const).map((value) => {
               const on = source === value;
               return (
                 <button
                   key={value}
+                  ref={item(value)}
                   type="button"
                   role="tab"
                   aria-selected={on}
@@ -499,8 +510,8 @@ export function PhoneFeedMapPanel({
                   /* Sentence case, not the mono uppercase the bare-label version
                      wore: on a filled pill the label is a button, and the small
                      caps read as a section heading sitting on one. */
-                  className={`inline-flex min-h-11 items-center rounded-full px-4 text-[13px] capitalize transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pm-orange ${
-                    on ? "pm-glass-lens font-semibold text-[#17140f]" : "font-medium text-[#2b261d]"
+                  className={`relative z-10 inline-flex min-h-11 items-center rounded-full px-4 text-[13px] capitalize transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pm-orange ${
+                    on ? "font-semibold text-[#17140f]" : "font-medium text-[#2b261d]"
                   }`}
                 >
                   {value}

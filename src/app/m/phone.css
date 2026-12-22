@@ -984,7 +984,7 @@ html.pm-lock-scroll .pm-phone-content {
  * still clearing 4.5:1 over a black photo, so do not lower it without measuring.
  */
 .pm-glass {
-  background: rgb(240 234 221 / 0.66);
+  background: var(--pm-glass-tint, rgb(240 234 221 / 0.66));
   -webkit-backdrop-filter: blur(20px) saturate(1.7) brightness(1.08);
   backdrop-filter: blur(20px) saturate(1.7) brightness(1.08);
   --shine: 255 255 255;
@@ -1023,12 +1023,19 @@ html.pm-lock-scroll .pm-phone-content {
     0 8px 24px rgb(35 25 10 / 0.16);
 }
 
+/* Over the night tiles the usual tint goes grey and brown, so while the map is up
+   every bar carries enough of it to land on the cream it has over the feed
+   (Calvin, 2026-12-21). Bottom bar included. */
+.pm-phone-shell:has(.pm-map-glass) {
+  --pm-glass-tint: rgb(250 246 236 / 0.98);
+}
+
 /* MapLibre builds the zoom and locate buttons itself, so they cannot wear the
    class. `!important` because the web map's night look (globals.css) uses it. */
 .pm-map-glass .maplibregl-ctrl-group {
   border: 0;
   border-radius: 23px;
-  background: rgb(240 234 221 / 0.66) !important;
+  background: var(--pm-glass-tint) !important;
   -webkit-backdrop-filter: blur(20px) saturate(1.7) brightness(1.08);
   backdrop-filter: blur(20px) saturate(1.7) brightness(1.08);
   box-shadow:
@@ -1044,6 +1051,10 @@ html.pm-lock-scroll .pm-phone-content {
 .pm-map-glass .maplibregl-ctrl-group button {
   width: 46px;
   height: 46px;
+}
+/* :hover too, or the web's dark hover sticks after a tap. */
+.pm-map-glass .maplibregl-ctrl-group button,
+.pm-map-glass .map-fun-tiles .maplibregl-ctrl-group button:hover {
   background: transparent !important;
 }
 .pm-map-glass .maplibregl-ctrl-group button + button {
