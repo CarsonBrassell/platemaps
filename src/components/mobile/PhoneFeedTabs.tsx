@@ -71,7 +71,8 @@ export function PhoneFeedTabs({
   onDark?: boolean;
   /** Inside the glass bubble: equal thirds, an underline the width of the word,
       and "Friends" for short so the search and bell fit beside it. No white
-      lens: that is the bottom nav's. */
+      lens: that is the bottom nav's. The words are Fraunces, the bar's one bit
+      of brand; New / Trending under them stays sans so it does not compete. */
   glass?: boolean;
 }) {
   /* text-base, not the web's text-sm: these are read at arm's length, and the
@@ -103,7 +104,7 @@ export function PhoneFeedTabs({
       ref={listRef}
       role="tablist"
       aria-label="Feed filter"
-      className={glass ? "relative flex min-w-0 flex-1 text-[15px]" : "relative flex items-center gap-5 text-base"}
+      className={glass ? "font-display relative flex min-w-0 flex-1 text-[17px]" : "relative flex items-center gap-5 text-base"}
     >
       {glass && (
         <span
@@ -113,7 +114,7 @@ export function PhoneFeedTabs({
         >
           <span
             ref={lineRef}
-            className="h-[3px] rounded-full bg-pm-orange transition-[width] duration-[240ms] ease-[cubic-bezier(0.2,0.8,0.3,1)] motion-reduce:transition-none"
+            className="h-[3px] shrink-0 rounded-full bg-pm-orange transition-[width] duration-[240ms] ease-[cubic-bezier(0.2,0.8,0.3,1)] motion-reduce:transition-none"
           />
         </span>
       )}
@@ -144,7 +145,7 @@ export function PhoneFeedTabs({
               glass && !onDark
                 ? on
                   ? "font-bold text-[#17140f]"
-                  : "font-medium text-[#2b261d]"
+                  : "font-semibold text-[#2b261d]"
                 : onDark
                 ? /* Cream for the active tab and the switch's own muted
                      `#d3dae1` for the rest, so the two controls floating on the
