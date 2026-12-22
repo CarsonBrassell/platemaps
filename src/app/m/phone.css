@@ -975,19 +975,27 @@ html.pm-lock-scroll .pm-phone-content {
 /*
  * --- Glass bars ------------------------------------------------------------
  *
- * The see-through tab bar and feed bubble (lib/forMeGate.ts isGlassBarsUser;
- * DESIGN.md, "Glass bars"). Warm tint over a blur, a hairline of light on the
- * edge, one soft shadow. The tint is as thin as it can be with 11px labels
+ * The see-through tab bar and feed bubble (lib/forMeGate.ts GLASS_BARS;
+ * DESIGN.md, "Glass bars"). Warm tint over a blur, light along the edge, one
+ * soft shadow. The light is measured off iOS: a hairline at the rim, then a long
+ * glow fading inward, along the top and bottom only and gone by the sides. That
+ * is what the negative spreads do: they pull each inset shadow off the sides.
+ * The tint is as thin as it can be with 11px labels
  * still clearing 4.5:1 over a black photo, so do not lower it without measuring.
  */
 .pm-glass {
   background: rgb(240 234 221 / 0.66);
   -webkit-backdrop-filter: blur(20px) saturate(1.7) brightness(1.08);
   backdrop-filter: blur(20px) saturate(1.7) brightness(1.08);
+  --shine: 255 255 255;
+  --shine-line: 0.95;
+  --shine-glow: 0.8;
   box-shadow:
-    inset 0 1px 0.5px rgb(255 255 255 / 0.75),
-    inset 0 -1px 0.5px rgb(255 255 255 / 0.28),
-    0 0 0 0.5px rgb(70 55 30 / 0.13),
+    inset 0 2px 1px -1px rgb(var(--shine) / var(--shine-line)),
+    inset 0 -2px 1px -1px rgb(var(--shine) / var(--shine-line)),
+    inset 0 11px 9px -9px rgb(var(--shine) / var(--shine-glow)),
+    inset 0 -11px 9px -9px rgb(var(--shine) / var(--shine-glow)),
+    0 0 0 0.5px rgb(70 55 30 / 0.12),
     0 8px 24px rgb(35 25 10 / 0.18);
 }
 
@@ -1002,48 +1010,303 @@ html.pm-lock-scroll .pm-phone-content {
   backdrop-filter: blur(20px) saturate(1.8);
 }
 
-/* Hangs from the screen's top edge: round below, no light line above. */
+/* How far the hanging row rises into the safe area, closer to the camera pill.
+ * The row's 44px of tap height ends up just touching the pill; the words inside it
+ * keep about 12px clear. Phones with no notch have a 20px inset that is all clock,
+ * so there it is 0. */
+.pm-phone-shell {
+  --pm-glass-lift: clamp(0px, env(safe-area-inset-top, 0px) - 20px, 13px);
+}
+
+/* Hangs from the screen's top edge: round below, no light above. */
 .pm-glass-hang {
+  padding-top: calc(env(safe-area-inset-top, 0px) - var(--pm-glass-lift));
   border-radius: 0 0 32px 32px;
   box-shadow:
-    inset 0 -1px 0.5px rgb(255 255 255 / 0.8),
-    0 0 0 0.5px rgb(70 55 30 / 0.13),
+    inset 0 -2px 1px -1px rgb(var(--shine) / var(--shine-line)),
+    inset 0 -14px 11px -11px rgb(var(--shine) / var(--shine-glow)),
+    0 0 0 0.5px rgb(70 55 30 / 0.12),
     0 8px 24px rgb(35 25 10 / 0.16);
 }
-.pm-glass-night.pm-glass-hang {
-  box-shadow:
-    inset 0 -1px 0.5px rgb(255 255 255 / 0.3),
-    0 8px 24px rgb(0 0 0 / 0.3);
+.pm-glass-night {
+  --shine-line: 0.36;
+  --shine-glow: 0.13;
 }
 
 .pm-glass-lens {
   background: rgb(255 255 255 / 0.72);
 }
 
-/* New / Trending and Near me, floating under the bubble. The fade is on each
-   bubble, not on the row: a half-faded parent switches off its children's blur. */
-.pm-glass-row {
+/* The + stays the loudest thing on the bar: orange to the rim, lifted a little. */
+.pm-glass-plus {
+  box-shadow:
+    inset 0 2px 1px -1px rgb(255 255 255 / 0.6),
+    inset 0 -2px 1px -1px rgb(255 255 255 / 0.4),
+    inset 0 12px 10px -9px rgb(255 255 255 / 0.3),
+    inset 0 -12px 10px -9px rgb(255 255 255 / 0.18),
+    0 4px 14px rgb(120 45 5 / 0.32);
+}
+
+/* The bubble and the pills under it leave and return as one piece. A transform,
+   never opacity: a half-faded parent switches off its children's blur. The 32px
+   is the shadow's reach. */
+.pm-glass-frame {
+  --pm-spring: cubic-bezier(0.34, 1.3, 0.5, 1);
+  transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.3, 1);
+}
+@supports (transition-timing-function: linear(0, 1)) {
+  .pm-glass-frame {
+    --pm-spring: linear(
+      0, 0.032, 0.117 6.1%, 0.445 15.6%, 0.744 24.6%, 0.908 31.4%, 1.003 38.4%,
+      1.037 44.4%, 1.044 51%, 1.03 60.4%, 1.006 74.3%, 0.999 86%, 1
+    );
+  }
+}
+/* Scrolled away: up until only a 14px lip of the bubble sticks out of the top of
+ * the screen, enough to say it is still there. The row fades, or the tabs would
+ * pass behind the clock and the camera pill on the way. */
+.pm-glass-frame[data-away] {
+  transform: translateY(calc(14px - var(--pm-inset) - var(--pm-row, 0px)));
+  transition-duration: 0.24s;
+}
+.pm-glass-frame[data-away] .pm-glass-pills > * {
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.12s linear, visibility 0s linear 0.12s;
+}
+.pm-glass-frame[data-away] .pm-glass-row {
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.12s linear, visibility 0s linear 0.12s;
+}
+/* The pills fade one by one: fading their parent would switch off their blur. */
+.pm-glass-pills {
   display: flex;
   justify-content: center;
   gap: 8px;
-  padding: 0 12px;
+  padding: 8px 12px 0;
 }
-.pm-glass-row > * {
-  margin-top: 8px;
+.pm-glass-pills > * {
+  pointer-events: auto;
+  transition: opacity 0.22s ease-out 0.06s;
+}
+
+/* Search: the bubble lets go of the top edge and shrinks into a floating pill.
+ * The tabs and bell shrink away from the magnifier outwards, it slides over to
+ * lead the pill, and the close button pops out beside it. The space the padding
+ * gives up becomes margin, so nothing under the bubble moves; and the row is
+ * widened by what the pill loses, so nothing inside it reflows on the way. */
+.pm-glass-frame {
+  --pm-inset: calc(env(safe-area-inset-top, 0px) - var(--pm-glass-lift));
+  /* The search pill is solid, so it keeps clear of the camera where the bare
+     words need not, and gives the difference back in height: its bottom edge
+     lands where the bubble's was. */
+  --pm-pill-top: max(env(safe-area-inset-top, 0px) - min(var(--pm-glass-lift), 7px), 6px);
+  --pm-pill-h: calc(50px + var(--pm-inset) - var(--pm-pill-top));
+  --pm-out: cubic-bezier(0.2, 0.85, 0.25, 1);
+  --pm-glide: cubic-bezier(0.5, 0, 0.15, 1);
+}
+.pm-glass-frame .pm-glass-hang {
+  display: flow-root;
+  transition:
+    margin 0.4s var(--pm-out),
+    padding 0.4s var(--pm-out),
+    border-radius 0.4s var(--pm-out),
+    background-color 0.3s ease-out,
+    box-shadow 0.3s ease-out;
+}
+.pm-glass-frame[data-search] .pm-glass-hang {
+  margin-top: var(--pm-pill-top);
+  margin-right: 70px;
+  padding-top: 0;
+  border-radius: 25px;
+  background-color: rgb(255 255 255 / 0.8);
+  box-shadow:
+    inset 0 2px 1px -1px rgb(var(--shine) / var(--shine-line)),
+    inset 0 -2px 1px -1px rgb(var(--shine) / var(--shine-line)),
+    inset 0 11px 9px -9px rgb(var(--shine) / var(--shine-glow)),
+    inset 0 -11px 9px -9px rgb(var(--shine) / var(--shine-glow)),
+    0 0 0 0.5px rgb(70 55 30 / 0.12),
+    0 8px 24px rgb(35 25 10 / 0.18);
+}
+.pm-glass-row {
+  transition:
+    opacity 0.2s ease-out 0.06s,
+    visibility 0s,
+    margin 0.4s var(--pm-out),
+    translate 0.4s var(--pm-out);
+}
+.pm-glass-frame[data-search] .pm-glass-row {
+  margin-right: -58px;
+  margin-bottom: calc(var(--pm-pill-h) - 50px);
+  translate: 0 calc((var(--pm-pill-h) - 44px) / 2);
+}
+
+.pm-glass-tabs {
+  transition: opacity 0.22s ease-out 0.1s;
+}
+.pm-glass-tabs [role="tab"],
+.pm-glass-end {
+  transition:
+    opacity 0.22s ease-out 0.1s,
+    scale 0.42s var(--pm-spring) 0.06s,
+    translate 0.42s var(--pm-spring) 0.06s;
+}
+.pm-glass-frame[data-search] .pm-glass-tabs {
+  opacity: 0;
+  transition: opacity 0.14s linear 0.06s;
+}
+.pm-glass-frame[data-search] .pm-glass-tabs [role="tab"],
+.pm-glass-frame[data-search] .pm-glass-end {
+  opacity: 0;
+  scale: 0.35;
+  translate: 26px 0;
+  transition:
+    opacity 0.12s linear var(--pm-d, 0s),
+    scale 0.16s ease-in var(--pm-d, 0s),
+    translate 0.16s ease-in var(--pm-d, 0s);
+}
+.pm-glass-frame[data-search] .pm-glass-end {
+  translate: -16px 0;
+}
+.pm-glass-tabs [role="tab"]:nth-of-type(2) {
+  --pm-d: 0.035s;
+}
+.pm-glass-tabs [role="tab"]:nth-of-type(1) {
+  --pm-d: 0.07s;
+}
+
+.pm-glass-find {
+  transition:
+    translate 0.4s var(--pm-out),
+    scale 0.15s ease-out;
+}
+.pm-glass-frame[data-search] .pm-glass-find {
+  translate: var(--pm-slide, 0px) 0;
+  transition:
+    translate 0.46s var(--pm-glide) 0.04s,
+    scale 0.15s ease-out;
+}
+
+.pm-glass-field {
+  position: absolute;
+  top: 0;
+  left: 50px;
+  right: 70px;
+  height: 44px;
+  opacity: 0;
+  translate: 24px 0;
+  pointer-events: none;
+  caret-color: var(--pm-orange);
+  transition: opacity 0.1s linear, translate 0.2s ease-in;
+}
+.pm-glass-field > input::-webkit-search-cancel-button {
+  display: none;
+}
+.pm-glass-frame[data-search] .pm-glass-field {
+  opacity: 1;
+  translate: 0 0;
   pointer-events: auto;
   transition:
-    opacity 0.2s ease-out,
-    transform 0.2s ease-out;
+    opacity 0.2s ease-out 0.3s,
+    translate 0.4s var(--pm-out) 0.26s;
 }
-.pm-glass-row[data-away] > * {
+
+/* Above the bubble: the row in there is wider than the pill and would take the tap. */
+.pm-glass-close {
+  position: absolute;
+  z-index: 2;
+  top: var(--pm-pill-top);
+  right: 12px;
+  width: var(--pm-pill-h);
+  height: var(--pm-pill-h);
   opacity: 0;
-  transform: translateY(-12px);
+  scale: 0.3;
+  translate: -34px 0;
   pointer-events: none;
+  transition:
+    opacity 0.12s linear 0.06s,
+    scale 0.24s ease-in,
+    translate 0.24s ease-in;
+}
+.pm-glass-frame[data-search] .pm-glass-close {
+  opacity: 1;
+  scale: 1;
+  translate: 0 0;
+  pointer-events: auto;
+  transition:
+    opacity 0.1s linear 0.1s,
+    scale 0.48s var(--pm-spring) 0.1s,
+    translate 0.48s var(--pm-spring) 0.1s;
+}
+.pm-glass-frame[data-search] .pm-glass-close:active {
+  scale: 0.9;
+}
+
+/* Near me: the circle opens into its label and the switch beside it glides over
+   to make room, because the row is centred. The pin hops once and fills. */
+.pm-near:active {
+  transform: scale(0.92);
+}
+.pm-near-label {
+  max-width: 0;
+  overflow: hidden;
+  opacity: 0;
+  transition:
+    max-width 0.3s cubic-bezier(0.4, 0, 0.2, 1),
+    padding 0.3s cubic-bezier(0.4, 0, 0.2, 1),
+    opacity 0.12s linear;
+}
+.pm-near[data-on] .pm-near-label {
+  max-width: 62px;
+  opacity: 1;
+  padding-right: 14px;
+  transition:
+    max-width 0.5s var(--pm-spring),
+    padding 0.3s cubic-bezier(0.2, 0.8, 0.3, 1),
+    opacity 0.22s ease-out 0.12s;
+}
+.pm-near-fill {
+  opacity: 0;
+  transform: scale(0.3);
+  transition:
+    opacity 0.16s linear,
+    transform 0.42s var(--pm-spring);
+}
+.pm-near[data-on] .pm-near-fill {
+  opacity: 1;
+  transform: none;
+}
+.pm-near[data-on] .pm-near-pin {
+  animation: pm-near-hop 0.56s cubic-bezier(0.3, 0.7, 0.3, 1);
+}
+.pm-near-burst {
+  opacity: 0;
+  animation: pm-near-burst 0.6s cubic-bezier(0.1, 0.7, 0.3, 1) 0.16s;
+}
+@keyframes pm-near-hop {
+  0% { transform: none; }
+  18% { transform: translateY(1px) scale(1.12, 0.84); }
+  46% { transform: translateY(-9px) scale(0.94, 1.1); }
+  72% { transform: translateY(0) scale(1.14, 0.86); }
+  100% { transform: none; }
+}
+@keyframes pm-near-burst {
+  0% { opacity: 0.9; transform: scale(0.4); }
+  100% { opacity: 0; transform: scale(2.1); }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .pm-glass-row > * {
-    transition: none;
+  .pm-glass-frame,
+  .pm-glass-frame *,
+  .pm-near-label,
+  .pm-near[data-on] .pm-near-label,
+  .pm-near-fill {
+    transition: none !important;
+  }
+  .pm-near[data-on] .pm-near-pin,
+  .pm-near-burst {
+    animation: none;
   }
 }
 

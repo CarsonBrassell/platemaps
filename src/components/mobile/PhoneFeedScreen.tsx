@@ -2,13 +2,14 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import { useAuth, useGlassBars } from "@/lib/auth";
+import { useAuth } from "@/lib/auth";
+import { GLASS_BARS } from "@/lib/forMeGate";
 import { usePostFeed } from "@/components/feed/usePostFeed";
 import { CommentsScreen } from "@/components/feed/CommentsScreen";
 import { FeedSkeleton } from "@/components/feed/FeedSkeleton";
 import { OfflineBanner, EndOfFeed } from "@/components/feed/EmptyFeedState";
 import { FeedLoadMore } from "@/components/feed/FeedLoadMore";
-import { CloseIcon, UtensilsIcon, CompassIcon, WifiOffIcon, PlusIcon } from "@/components/icons";
+import { UtensilsIcon, CompassIcon, WifiOffIcon, PlusIcon } from "@/components/icons";
 import type { FeedTab, Post } from "@/components/feed/types";
 import { FeedSortSwitch } from "@/components/feed/FeedSortSwitch";
 import { NearbyChip } from "@/components/feed/NearbyChip";
@@ -82,7 +83,7 @@ const EAGER_CARDS = 2;
 export function PhoneFeedScreen() {
   const { account, isSignedIn } = useAuth();
   /* The see-through bars (lib/forMeGate.ts, phone.css "Glass bars"). */
-  const glass = useGlassBars();
+  const glass = GLASS_BARS;
   const [searchOpen, setSearchOpen] = useState(false);
 
   /* The feed is the launch view, matching `/feed` — see PhoneFeedTabs for the
@@ -499,7 +500,7 @@ export function PhoneFeedScreen() {
             {glass ? (
               /* The same bubble in night glass. No search in it: the map has its
                  own field, which needs the map's ref (note below). */
-              <div className="pm-glass pm-glass-night pm-glass-hang pointer-events-auto pt-[env(safe-area-inset-top,0px)]">
+              <div className="pm-glass pm-glass-night pm-glass-hang pointer-events-auto">
                 <div className="flex items-stretch px-2 pb-1.5">
                   <PhoneFeedTabs active={tab} onChange={setTab} onDark glass />
                   <GlassDivider onDark />
@@ -632,21 +633,15 @@ export function PhoneFeedScreen() {
           <PhonePullToRefresh onRefresh={reloadFeed} disabled={commentsPostId !== null || flashOpen} />
         }
         glass={glass}
-        holdLower={searchOpen}
+        search={glass ? { open: searchOpen, close: () => setSearchOpen(false) } : undefined}
         lower={
           glass ? (
-            <PhoneFeedSearch
-              glassOpen={{ open: searchOpen, setOpen: setSearchOpen }}
-              leading={
-                tab === "discover" ? (
-                  <>
-                    <FeedSortSwitch active={sort} onChange={handleSortChange} glass />
-                    <NearbyChip on={nearbyOn} onToggle={handleNearbyToggle} glass />
-                  </>
-                ) : null
-              }
-              onSearch={setRestaurantFilter}
-            />
+            tab === "discover" ? (
+              <div className="pm-glass-pills">
+                <FeedSortSwitch active={sort} onChange={handleSortChange} glass />
+                <NearbyChip on={nearbyOn} onToggle={handleNearbyToggle} glass />
+              </div>
+            ) : null
           ) : (
           <div className="pt-0.5">
             <PhoneFeedSearch
@@ -665,20 +660,38 @@ export function PhoneFeedScreen() {
         }
       >
         {glass ? (
-          <div className="flex items-stretch px-2 pb-1.5">
-            <PhoneFeedTabs active={tab} onChange={setTab} glass />
-            <GlassDivider />
+          <div className="relative flex items-stretch px-2 pb-1.5">
+            <div className="pm-glass-tabs flex min-w-0 flex-1" inert={searchOpen ? true : undefined}>
+              <PhoneFeedTabs active={tab} onChange={setTab} glass />
+              <GlassDivider />
+            </div>
             <button
               type="button"
-              onClick={() => setSearchOpen((v) => !v)}
-              aria-label={searchOpen ? "Close search" : "Search the feed"}
+              onClick={(event) => {
+                if (searchOpen) {
+                  event.currentTarget.parentElement?.querySelector("input")?.focus();
+                  return;
+                }
+                /* How far the magnifier has to slide to lead the pill. */
+                const from = event.currentTarget;
+                from.style.setProperty("--pm-slide", `${2 - from.offsetLeft}px`);
+                setSearchOpen(true);
+              }}
+              aria-label="Search the feed"
               aria-expanded={searchOpen}
-              className="flex h-11 w-12 shrink-0 items-center justify-center rounded-full text-[#2b261d] transition-transform active:scale-90 focus-visible:outline-2 focus-visible:outline-pm-orange motion-reduce:transition-none"
+              className="pm-glass-find relative z-[1] flex h-11 w-12 shrink-0 items-center justify-center rounded-full text-[#2b261d] active:scale-90 focus-visible:outline-2 focus-visible:outline-pm-orange"
             >
-              {searchOpen ? <CloseIcon className="h-5 w-5" /> : <SearchGlyph className="h-[21px] w-[21px]" />}
+              <SearchGlyph className="h-[21px] w-[21px]" />
             </button>
-            <NotificationCenter className="mx-1" />
-            <TicketButton />
+            <div className="pm-glass-end flex shrink-0" inert={searchOpen ? true : undefined}>
+              <NotificationCenter className="mx-1" />
+              <TicketButton />
+            </div>
+            <PhoneFeedSearch
+              glassOpen={{ open: searchOpen, setOpen: setSearchOpen }}
+              value={restaurantFilter}
+              onSearch={setRestaurantFilter}
+            />
           </div>
         ) : (
         <div className="px-4">

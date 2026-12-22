@@ -49,13 +49,51 @@ export function NearbyChip({
   /** Its own see-through circle over the feed (phone.css, "Glass bars"). */
   glass?: boolean;
 }) {
+  if (glass) {
+    /* The circle opens into its label (phone.css): the label is always in the
+       tree at zero width, so turning it on and off are the same move. */
+    return (
+      <button
+        type="button"
+        aria-pressed={on}
+        aria-label={on ? "Near me" : `Only show plates within ${NEARBY_RADIUS_MI} mi`}
+        onClick={onToggle}
+        data-on={on ? "" : undefined}
+        className="pm-glass pm-glass-thick pm-near inline-flex h-10 shrink-0 items-center whitespace-nowrap rounded-full font-mono text-[11px] font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pm-orange"
+      >
+        <span className="relative inline-flex h-10 w-10 shrink-0 items-center justify-center">
+          {on && (
+            <>
+              <span
+                aria-hidden="true"
+                className="pm-near-burst pointer-events-none absolute inset-1.5 rounded-full border-2 border-pm-orange"
+              />
+              <span
+                aria-hidden="true"
+                className="nearby-radar-ring pointer-events-none absolute inset-1.5 rounded-full border-[1.5px] border-pm-orange"
+              />
+            </>
+          )}
+          {/* The filled pin fades in over the outline one, so it fills up. */}
+          <span className="pm-near-pin relative block h-5 w-5">
+            <PinIcon className="absolute inset-0 h-5 w-5 text-pm-grey-text" />
+            <PinIcon filled className="pm-near-fill absolute inset-0 h-5 w-5 text-pm-orange" />
+          </span>
+        </span>
+        <span aria-hidden="true" className="pm-near-label text-[#8a300a]">
+          Near me
+        </span>
+      </button>
+    );
+  }
+
   return (
     <button
       type="button"
       aria-pressed={on}
       aria-label={on ? undefined : `Only show plates within ${NEARBY_RADIUS_MI} mi`}
       onClick={onToggle}
-      className={`inline-flex h-10 min-h-10 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full pl-0 ${glass ? `pm-glass pm-glass-thick ${on ? "pr-3.5" : "pr-0"}` : "pr-2"} font-mono text-[11px] font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pm-orange ${
+      className={`inline-flex h-10 min-h-10 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full pl-0 pr-2 font-mono text-[11px] font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pm-orange ${
         on ? "text-pm-orange-text" : "text-pm-grey-text hover:text-zinc-900"
       }`}
     >

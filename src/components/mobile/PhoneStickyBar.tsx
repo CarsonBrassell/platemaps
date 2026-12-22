@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import { CloseIcon } from "@/components/icons";
 
 /**
  * A control row that stays at the top of the screen and gets out of the way:
@@ -147,7 +148,7 @@ export function PhoneStickyBar({
   gap,
   lower,
   glass = false,
-  holdLower = false,
+  search,
 }: {
   children: React.ReactNode;
   className?: string;
@@ -171,12 +172,16 @@ export function PhoneStickyBar({
   /**
    * Pinned only. No ground of its own: the first tier is a see-through bubble
    * hanging from the top edge of the screen (its glass is what sits behind the
-   * clock), and the second floats over the feed. The bubble therefore never
-   * leaves; only the lower tier hides on the way down and returns on the way up.
+   * clock), and the second floats over the feed. Both leave together on the way
+   * down and return on the way up, except while a field in them has the keyboard.
    */
   glass?: boolean;
-  /** Glass only: keep the lower tier in place, e.g. while a search is open. */
-  holdLower?: boolean;
+  /**
+   * Glass only. While open, the bubble lets go of the top edge and shrinks into
+   * a floating search pill, with a round close button beside it (phone.css).
+   * The button is drawn here because glass inside glass has nothing to blur.
+   */
+  search?: { open: boolean; close: () => void };
 }) {
   const anchorRef = useRef<HTMLDivElement>(null);
   const barRef = useRef<HTMLDivElement>(null);
@@ -314,6 +319,14 @@ export function PhoneStickyBar({
 
       if (delta < 4) return;
 
+      /* Glass only: opening the keyboard can nudge the scroller, and the field
+         being typed in must not slide off with the bar. */
+      const typing = document.activeElement;
+      if (glass && typing instanceof HTMLInputElement && frameBox?.contains(typing)) {
+        last = y;
+        return;
+      }
+
       setHidden(true);
       last = y;
     };
@@ -372,32 +385,47 @@ export function PhoneStickyBar({
           {mountFrame(
             /* Keyed so the account flag landing mounts this fresh: reused, the
                tabs keep an indicator that was measured in the other layout. */
-            <div key="glass" ref={frameRef} className="pointer-events-none fixed inset-x-0 top-0 z-30">
+            <div
+              key="glass"
+              ref={frameRef}
+              data-away={hidden ? "" : undefined}
+              data-search={search?.open && !hidden ? "" : undefined}
+              className="pm-glass-frame pointer-events-none fixed inset-x-0 top-0 z-30"
+              style={{ "--pm-row": `${height}px` } as React.CSSProperties}
+            >
               {/* The inset is padding on the bubble, not on `barRef`: the
-                  scroller already reserves it, so the spacer must not. */}
+                  scroller already reserves it, so the spacer must not. Away,
+                  the bubble's bottom edge stays on screen, and tapping that
+                  edge brings the rest back. */}
               <div
                 className="pm-glass pm-glass-hang pointer-events-auto relative z-[1] mx-3"
-                style={{ paddingTop: "env(safe-area-inset-top, 0px)" }}
+                onClick={hidden ? () => setHidden(false) : undefined}
               >
-                <div ref={barRef} className={className}>
+                <div ref={barRef} className={`pm-glass-row ${className ?? ""}`}>
                   {children}
                 </div>
               </div>
+              {search && (
+                <button
+                  type="button"
+                  onClick={search.close}
+                  aria-label="Close search"
+                  inert={search.open && !hidden ? undefined : true}
+                  className="pm-glass pm-glass-close flex items-center justify-center rounded-full text-[#2b261d] focus-visible:outline-2 focus-visible:outline-pm-orange"
+                >
+                  <CloseIcon className="h-5 w-5" />
+                </button>
+              )}
               {gap}
-              <div
-                ref={lowerRef}
-                className="pm-glass-row"
-                data-away={hidden && !holdLower ? "" : undefined}
-                inert={hidden && !holdLower ? true : undefined}
-              >
-                {lower}
-              </div>
+              <div ref={lowerRef}>{lower}</div>
             </div>,
           )}
           <div
             aria-hidden="true"
             className="pm-sticky-spacer"
-            style={{ height: `calc(${height + lowerHeight}px + var(--pm-pull, 0px))` }}
+            style={{
+              height: `calc(${height + lowerHeight}px - var(--pm-glass-lift, 0px) + var(--pm-pull, 0px))`,
+            }}
           />
         </>
       );

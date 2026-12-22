@@ -87,8 +87,9 @@ export function PhoneFeedSearch({
   leading?: ReactNode;
   value?: string;
   onSearch?: (term: string) => void;
-  /** Glass bars only: the button lives in the top bubble, so the screen owns
-      whether the field is open, and the field takes the switch's place. */
+  /** Glass bars only: this is just the field, laid over the top bubble's row.
+      The magnifier and the close button are the bubble's, so the screen owns
+      whether it is open. */
   glassOpen?: { open: boolean; setOpen: (open: boolean) => void };
 }) {
   const [ownOpen, setOwnOpen] = useState(false);
@@ -100,9 +101,12 @@ export function PhoneFeedSearch({
 
   /* Focus follows the disclosure — a field that appears and does not take the
      caret costs a second tap on a phone, where the keyboard is the point. */
+  const glass = glassOpen !== undefined;
   useEffect(() => {
-    if (open) inputRef.current?.focus();
-  }, [open]);
+    /* preventScroll in the glass build: the field is still flying into place. */
+    if (open) inputRef.current?.focus({ preventScroll: glass });
+    else if (glass) inputRef.current?.blur();
+  }, [open, glass]);
 
   /* Reseeded when the term changes from outside — a Clear on the summary chip,
      or the filters being reset. Compared against the last value seen rather
@@ -153,11 +157,52 @@ export function PhoneFeedSearch({
     router.push(`/m?${QUERY_PARAM}=${encodeURIComponent(q)}`);
   }
 
+  const field = (
+    <>
+      {!glass && <SearchGlyph className="shrink-0 text-pm-grey-text" />}
+      <input
+        ref={inputRef}
+        type="search"
+        value={term}
+        onChange={(event) => setTerm(event.target.value)}
+        onKeyDown={(event) => {
+          if (event.key === "Escape") setOpen(false);
+        }}
+        enterKeyHint="search"
+        autoComplete="off"
+        placeholder={
+          glass
+            ? "Search plates, places…"
+            : onSearch
+              ? "Search plates, places, comments…"
+              : "Search restaurants, cuisines…"
+        }
+        aria-label={onSearch ? "Search the feed" : "Search restaurants"}
+        /* 16px, not the 14 the rest of this row would suggest: iOS Safari
+           zooms the whole page in when a focused field sets below 16px,
+           and a screen that jumps scale on a tap reads as a bug. */
+        className="min-h-11 w-full min-w-0 bg-transparent text-[16px] text-zinc-900 placeholder:text-pm-grey-text focus:outline-none"
+      />
+    </>
+  );
+
+  /* The glass build: always mounted, so it can fade both ways as the bubble
+     turns into the search pill. Motion is in phone.css. */
+  if (glassOpen) {
+    return (
+      <form
+        role="search"
+        onSubmit={submit}
+        inert={open ? undefined : true}
+        className="pm-glass-field"
+      >
+        {field}
+      </form>
+    );
+  }
+
   return (
     <>
-      {glassOpen ? (
-        !open && leading
-      ) : (
       <div className="flex items-center justify-between gap-3 px-4">
         {/* Holds the left side even on the tabs that have no sort switch, so
             the button sits in the same place on every tab rather than jumping
@@ -201,7 +246,6 @@ export function PhoneFeedSearch({
           )}
         </button>
       </div>
-      )}
 
       {/* Padding, not margin, on all sides of the field: the pinned bar
           measures this tier with offsetHeight, which a margin is not part of,
@@ -211,30 +255,13 @@ export function PhoneFeedSearch({
           4px outside it, wider than the cards below and nearly touching the
           top of the first one. */}
       {open && (
-        <div className={glassOpen ? "w-full" : "px-4 pb-2 pt-2"}>
+        <div className="px-4 pb-2 pt-2">
         <form
           role="search"
           onSubmit={submit}
           className="flex items-center gap-2 rounded-full border-2 border-transparent bg-white py-0.5 pl-4 pr-2 focus-within:border-pm-orange"
         >
-          <SearchGlyph className="shrink-0 text-pm-grey-text" />
-          <input
-            ref={inputRef}
-            type="search"
-            value={term}
-            onChange={(event) => setTerm(event.target.value)}
-            onKeyDown={(event) => {
-              if (event.key === "Escape") setOpen(false);
-            }}
-            enterKeyHint="search"
-            autoComplete="off"
-            placeholder={onSearch ? "Search plates, places, comments…" : "Search restaurants, cuisines…"}
-            aria-label={onSearch ? "Search the feed" : "Search restaurants"}
-            /* 16px, not the 14 the rest of this row would suggest: iOS Safari
-               zooms the whole page in when a focused field sets below 16px,
-               and a screen that jumps scale on a tap reads as a bug. */
-            className="min-h-11 w-full min-w-0 bg-transparent text-[16px] text-zinc-900 placeholder:text-pm-grey-text focus:outline-none"
-          />
+          {field}
         </form>
         </div>
       )}
