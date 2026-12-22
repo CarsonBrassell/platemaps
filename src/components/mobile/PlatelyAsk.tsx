@@ -271,7 +271,7 @@ const toMap = (p: SamplePlace): MapRestaurant => ({ id: p.id, name: p.name, lat:
 
 type Winner = { p: SamplePlace; dish: string; price: number | null; via?: "name" | "cuisine" | "menu" | null; word: string | null; terms: string[]; tag?: string };
 
-export function PlatelyAsk({ finale = 0, demo = false }: { finale?: number; demo?: boolean }) {
+export function PlatelyAsk({ finale = 6, demo = false }: { finale?: number; demo?: boolean }) {
   const all = useMemo(() => samplePlaces(), []);
   const [alive, setAlive] = useState<SamplePlace[]>(all);
   const aliveRef = useRef<SamplePlace[]>(all);
