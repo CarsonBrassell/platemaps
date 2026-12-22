@@ -12,7 +12,7 @@ import { ensureLocationPermission, geoPermission } from "@/lib/geoClient";
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type RefObject } from "react";
 import type { Map as MapLibreMap } from "maplibre-gl";
 import type { MapRestaurant } from "@/components/RestaurantMap";
-import { PlatelyChar, foodFor, type FoodKind, type Mood } from "@/components/mobile/PlatelyChar";
+import { PlatelyChar, foodFor, foodFromText, type FoodKind, type Mood } from "@/components/mobile/PlatelyChar";
 import { line as sayLine } from "@/lib/platelyLines";
 import { CENTER, DISTANCE_STOPS, MAX_QUESTIONS, PRICE_BANDS, TARGET, altLabel, balancedPick, cravingPrice, dishMatches, fitAny, parseCravings, pickQuestion, samplePlaces, type Parsed, type Question, type SamplePlace } from "@/lib/platelySample";
 
@@ -286,6 +286,7 @@ export function PlatelyAsk({ finale = 6, demo = false, onClose, autoQ }: { final
   const [line, setLine] = useState("Hi! I'm Plately. What are you craving?");
   const [mood, setMood] = useState<Mood>("hello");
   const [food, setFood] = useState<FoodKind | null>(null);
+  const foodRef = useRef<FoodKind | null>(null); // the dish he pulled out, so he can cheer with it at the end
   const [status, setStatus] = useState("Ready");
   const [text, setText] = useState("");
   const [asked, setAsked] = useState<string | null>(null);
@@ -315,7 +316,7 @@ export function PlatelyAsk({ finale = 6, demo = false, onClose, autoQ }: { final
 
   const setAliveBoth = (rows: SamplePlace[]) => { aliveRef.current = rows; fx.current.pts = rows.map((p) => ({ lng: p.lng, lat: p.lat })); setAlive(rows); };
   useEffect(() => { fx.current.pts = all.map((p) => ({ lng: p.lng, lat: p.lat })); }, [all]);
-  const say = (m: Mood, l: string, s?: string, f?: FoodKind | null) => { setMood(m); setFood(f ?? null); setLine(l); if (s) setStatus(s); };
+  const say = (m: Mood, l: string, s?: string, f?: FoodKind | null) => { setMood(m); setFood(f !== undefined ? f : foodRef.current); setLine(l); if (s) setStatus(s); };
 
   /** Plately sticks a hand out and moves the map: his arm reaches over it for as long as the camera is moving. */
   const reachFor = (ms: number) => { setReaching(true); setTimeout(() => setReaching(false), ms + 200); };
@@ -347,10 +348,10 @@ export function PlatelyAsk({ finale = 6, demo = false, onClose, autoQ }: { final
     }
   };
 
-  const ask = (qq: Question, dishLabel?: string | null) => new Promise<string>((res) => { setQ(qq); setPick(null); say(qq.id === "distance" ? "measure" : qq.id === "price" ? "coin" : "ask", qq.id === "distance" ? sayLine("askDistance") : qq.id === "cuisine" && qq.ask.startsWith("What kind") ? sayLine("askCuisine") : qq.id === "price" ? (dishLabel ? sayLine("askPriceDish", { x: dishLabel }) : sayLine("askPrice")) : qq.ask, "Waiting on you"); setPhase("asking"); answer.current = res; fx.current.sweep = false; });
+  const ask = (qq: Question, dishLabel?: string | null) => new Promise<string>((res) => { setQ(qq); setPick(null); say(qq.id === "distance" ? "paper" : qq.id === "price" ? "coin" : "menu", qq.id === "distance" ? sayLine("askDistance") : qq.id === "cuisine" && qq.ask.startsWith("What kind") ? sayLine("askCuisine") : qq.id === "price" ? (dishLabel ? sayLine("askPriceDish", { x: dishLabel }) : sayLine("askPrice")) : qq.ask, "Waiting on you"); setPhase("asking"); answer.current = res; fx.current.sweep = false; });
 
   const run = async (query: string) => {
-    const id = ++runId.current;
+    const id = ++runId.current; foodRef.current = null;
     setPhase("working"); say("think", sayLine("think"), "Reading your craving");
     // Haiku reads the sentence when it is available (signed in, key set, under the daily cap); otherwise the built-in parser does.
     const res = await aiParse(query); if (id !== runId.current) return;
@@ -363,8 +364,9 @@ export function PlatelyAsk({ finale = 6, demo = false, onClose, autoQ }: { final
     setAsked(query); setPhase("working"); setQ(null); setSel(null); selRef.current = null; fx.current.sweep = true;
     setChips(multi ? alts.map(altLabel) : [parsed.cuisineLabel, parsed.dishLabel, ...parsed.terms, parsed.band ? "cheap" : null].filter(Boolean) as string[]);
     const what = parsed.dishLabel ?? parsed.terms.join(" ");
-    const fk = !multi ? foodFor(parsed.dish) : null; // a dish he can draw: he pulls it out of his hand
-    if (fk) say("food", sayLine("food", { x: parsed.dishLabel ?? "" }), "Reading your craving", fk); else say("think", sayLine("think"), "Reading your craving");
+    const fk = !multi ? (foodFor(parsed.dish) ?? foodFromText(query)) : null; foodRef.current = fk; setFood(fk); // a dish he can draw: he pulls it out of his hand
+    if (parsed.spicy || /\b(spicy|hot sauce|fire|heat)\b/i.test(query)) { say("hot", sayLine("hot"), "Reading your craving"); await sleep(1700); if (id !== runId.current) return; }
+    if (fk) say("food", sayLine("food", { x: parsed.dishLabel ?? query.trim().toLowerCase().slice(0, 24) }), "Reading your craving", fk); else say("think", sayLine("think"), "Reading your craving");
     if (!fk) reachFor(1200);
     dir.go({ lng: CENTER.lng, lat: CENTER.lat, z: zoomForMiles(6.6), b: 0 }, 3.2);
     await sleep(fk ? 2100 : 1500);
@@ -420,7 +422,7 @@ export function PlatelyAsk({ finale = 6, demo = false, onClose, autoQ }: { final
       asks.push(qq.id);
       const v = await ask(qq, merged.dishLabel);
       if (id !== runId.current) return;
-      say("nod", sayLine("ack")); await sleep(750); if (id !== runId.current) return;
+      say("nod", sayLine("ack")); await sleep(1100); if (id !== runId.current) return;
       setPhase("working"); setQ(null); fx.current.sweep = true; fx.current.flares = [];
       if (qq.id === "distance") {
         const stop = DISTANCE_STOPS.find((d) => d.value === v)!;
@@ -482,7 +484,7 @@ export function PlatelyAsk({ finale = 6, demo = false, onClose, autoQ }: { final
   const reveal = async (final: SamplePlace[], rows: Winner[], note: string, id: number) => {
     dir.stop(); fx.current.sweep = false; fx.current.range = null;
     setWinners(rows); setPhase("done");
-    say("cheer", note, `${final.length} exact matches`);
+    say("cheer", note, `${final.length} exact matches`, foodRef.current);
     await sleep(120);
     const m = ctl.current?.map();
     const f = fx.current; const live = () => id === runId.current;
@@ -534,12 +536,13 @@ export function PlatelyAsk({ finale = 6, demo = false, onClose, autoQ }: { final
       dir.breathe(true); // the sway rides on top of every lean
       for (let i = 0; i < final.length; i++) {
         const sg = i % 2 ? 1 : -1;
+        setMood(i % 2 ? "cheer" : "idea"); setLine(`Number ${i + 1}: ${rows[i].p.name}`); // the bulb lights on every other pick
         if (home) dir.go({ lng: home.lng + (final[i].lng - home.lng) * 0.5, lat: home.lat + (final[i].lat - home.lat) * 0.5, z: home.z + 1.1, b: sg * 14 }, 2.0);
         await sleep(STEP * 0.55); if (!live()) return;
         dir.nudge({ b: -sg * 8, z: 0.25 }, 1.4); // mid-lean the camera keeps turning and creeps in
         await sleep(STEP * 0.45); if (!live()) return;
       }
-      dir.breathe(false);
+      dir.breathe(false); setMood("cheer"); setLine(note);
       if (home) { dir.go({ ...home, z: home.z - 0.35, b: -5 }, 1.6); await sleep(800); if (!live()) return; dir.go(home, 1.8); }
       await sleep(1500); dir.stop();
     } else if (finale === 3) {
@@ -675,7 +678,7 @@ export function PlatelyAsk({ finale = 6, demo = false, onClose, autoQ }: { final
 
         {/* Floating card, Plately perched on its edge */}
         <div className="absolute inset-x-2.5 bottom-3 flex flex-col rounded-[28px] bg-white shadow-[0_10px_40px_rgba(0,0,0,.35)]" data-plcard={phase === "done" ? "done" : phase === "asking" ? "ask" : phase === "working" ? "work" : "idle"} style={{ height: phase === "done" ? "52%" : phase === "asking" ? 196 : phase === "working" ? 176 : 244, transition: phase === "done" ? "height 1s cubic-bezier(.34,1.35,.5,1)" : "height .8s cubic-bezier(.3,.8,.3,1)" }}>
-          <PlatelyChar halo food={food} style={anim ? { animation: anim } : undefined} mood={reaching && phase === "working" && mood !== "paper" ? "reach" : mood} className={`pointer-events-none absolute right-5 ${phase === "done" ? "-top-[112px] h-[126px] w-[112px]" : "-top-[128px] h-[144px] w-[128px]"}`} />
+          <PlatelyChar halo food={food} style={anim ? { animation: anim } : undefined} mood={reaching && phase === "working" && (mood === "drive" || mood === "circle") ? "reach" : mood} className={`pointer-events-none absolute right-5 ${phase === "done" ? "-top-[112px] h-[126px] w-[112px]" : "-top-[128px] h-[144px] w-[128px]"}`} />
           {phase !== "done" ? (
             <div className="flex min-h-0 flex-1 flex-col px-3.5 pb-3.5 pt-3.5">
               <div key={line} className="w-fit max-w-[92%] rounded-2xl rounded-bl-sm bg-[#F7F4EC] px-4 py-3 font-display text-base font-semibold leading-tight text-zinc-900" style={{ animation: "plIn .4s both" }}>{line}</div>
