@@ -173,10 +173,8 @@ tan chip treatment, and do not reuse their colours anywhere else.
   blur, a light edge and a soft shadow are allowed, because these bars float over
   photos. The + stays the raised orange disc without its cream ring. In the
   bottom bar the current one sits on a white lens; Feed / Friends / Map is
-  marked by an orange underline the width of the word, and is set in Fraunces
-  (17px, 700 when current, 600 otherwise): these are screen titles, and the
-  lettering is what makes the bar PlateMaps. On Feed the bubble has a
-  second line: New / Trending in the system sans, smaller and quieter than the
+  marked by an orange underline the width of the word. On Feed the bubble has a
+  second line: New / Trending in the same sans, smaller and quieter than the
   tabs above, each with a 15px line mark; the current one is semibold and its
   mark turns orange and moves once. Near me is a bare pin beside them that opens
   into its name when on, and the three stay centred as one group. No pills,
