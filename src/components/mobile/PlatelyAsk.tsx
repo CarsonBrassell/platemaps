@@ -15,6 +15,7 @@ import type { MapRestaurant } from "@/components/RestaurantMap";
 import { PlatelyChar, foodFor, type FoodKind, type Mood } from "@/components/mobile/PlatelyChar";
 import { line as sayLine } from "@/lib/platelyLines";
 import { CENTER, DISTANCE_STOPS, MAX_QUESTIONS, PRICE_BANDS, TARGET, altLabel, balancedPick, cravingPrice, dishMatches, fitAny, parseCravings, pickQuestion, samplePlaces, type Parsed, type Question, type SamplePlace, type Taste } from "@/lib/platelySample";
+import { nearbyReal, realPlaces, type RealDish, type RealRow } from "@/lib/platelyReal";
 import { flavorPick } from "@/lib/platelySample";
 
 const RestaurantMap = dynamic(() => import("@/components/RestaurantMap").then((m) => m.RestaurantMap), {
@@ -274,8 +275,10 @@ const toMap = (p: SamplePlace): MapRestaurant => ({ id: p.id, name: p.name, lat:
 
 type Winner = { p: SamplePlace; dish: string; price: number | null; via?: "name" | "cuisine" | "menu" | null; word: string | null; terms: string[]; tag?: string };
 
-export function PlatelyAsk({ finale = 0, demo = false, onClose, autoQ }: { finale?: number; demo?: boolean; onClose?: () => void; autoQ?: string }) {
-  const all = useMemo(() => samplePlaces(), []);
+export function PlatelyAsk({ finale = 0, demo = false, onClose, autoQ, real = false }: { finale?: number; demo?: boolean; onClose?: () => void; autoQ?: string; real?: boolean }) {
+  // Invented places for the sample, or the app's real restaurants and menus when `real` is set.
+  const [all, setAll] = useState<SamplePlace[]>(() => (real ? [] : samplePlaces()));
+  const [ready, setReady] = useState(!real);
   const [alive, setAlive] = useState<SamplePlace[]>(all);
   const aliveRef = useRef<SamplePlace[]>(all);
   const ctl = useRef<Ctl | null>(null);
@@ -317,6 +320,32 @@ export function PlatelyAsk({ finale = 0, demo = false, onClose, autoQ }: { final
 
   const setAliveBoth = (rows: SamplePlace[]) => { aliveRef.current = rows; fx.current.pts = rows.map((p) => ({ lng: p.lng, lat: p.lat })); setAlive(rows); };
   useEffect(() => { fx.current.pts = all.map((p) => ({ lng: p.lng, lat: p.lat })); }, [all]);
+  // Real mode: the nearest places with a menu, loaded once. The matching itself is the same code the sample runs.
+  useEffect(() => {
+    if (!real) return;
+    let off = false;
+    (async () => {
+      setLine("One sec, I'm pulling up the real menus…"); setStatus("Loading restaurants");
+      try {
+        const d = (await (await fetch("/api/restaurants")).json()) as { restaurants?: RealRow[] };
+        const near = nearbyReal(d.restaurants ?? [], CENTER, 8, 700);
+        const menus: Record<string, RealDish[]> = {};
+        for (let i = 0; i < near.length && !off; i += 100) {
+          const ids = near.slice(i, i + 100).map((r) => r.id);
+          const m = (await (await fetch(`/api/restaurants/dishes?ids=${ids.join(",")}`)).json()) as { dishes?: Record<string, RealDish[]> };
+          Object.assign(menus, m.dishes ?? {});
+        }
+        if (off) return;
+        const rows = realPlaces(near, menus);
+        if (rows.length < 20) throw new Error("too few");
+        aliveRef.current = rows; setAlive(rows); setAll(rows); setReady(true);
+        setLine("Hi! I'm Plately. What are you craving?"); setStatus("Ready");
+      } catch {
+        if (!off) { setLine("I couldn't load the restaurants just now. Close me and try again in a moment."); setStatus("Couldn't load"); }
+      }
+    })();
+    return () => { off = true; };
+  }, [real]);
   const say = (m: Mood, l: string, s?: string, f?: FoodKind | null) => { setMood(m); setFood(f ?? null); setLine(l); if (s) setStatus(s); };
 
   /** Plately sticks a hand out and moves the map: his arm reaches over it for as long as the camera is moving. */
@@ -600,7 +629,7 @@ export function PlatelyAsk({ finale = 0, demo = false, onClose, autoQ }: { final
     return () => clearTimeout(t);
   }, [phase, dir]);
 
-  const send = () => { const v = text.replace(/\s+/g, " ").trim(); if (v.length < 2 || !/[a-z0-9\u00c0-\u024f]/i.test(v) || phase !== "idle") return; if (left === 0) { say("hello", sayLine("limit"), "Daily limit reached"); return; } void (async () => {
+  const send = () => { if (!ready) return; const v = text.replace(/\s+/g, " ").trim(); if (v.length < 2 || !/[a-z0-9\u00c0-\u024f]/i.test(v) || phase !== "idle") return; if (left === 0) { say("hello", sayLine("limit"), "Daily limit reached"); return; } void (async () => {
     // Plately needs to know where you are: ask again if location is off (the system prompt if iOS never got an answer), and say where to turn it on if iOS already blocked it.
     if ((await geoPermission()) !== "granted" && (await ensureLocationPermission()) === "denied") { say("hello", "I need your location to find places near you. Turn it on in Settings → PlateMaps → Location, then ask me again!", "Location is off"); return; }
     setText(""); void run(v);
