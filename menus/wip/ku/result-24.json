@@ -1,0 +1,2782 @@
+[
+ {
+  "restaurantId": "ku-n2703830985",
+  "name": "Chipotle",
+  "priceStatus": "full_with_prices",
+  "population": "ok",
+  "winningMethod": "headless Chrome load of chipotle.com store order page; decoded the store online-menu JSON the page loaded",
+  "sourceUrl": "https://www.chipotle.com/order/build/burrito?restaurant=24",
+  "priceSource": "own",
+  "identity": {
+   "matched": true,
+   "evidence": "branch page on locations.chipotle.com returned 200 for this address; store 24 record loaded by the order page: [{\"addressType\": \"MAIN\", \"addressLine1\": \"911 Massachusetts St Ste A\", \"addressLine2\": \" \", \"locality\": \"Lawrence\", \"administrativeArea\": \"KS\", \"postalCode\": \"66044-2874\", \"subAdministrativeArea\": \"Douglas\", \"countryCode\": \"US\", \"latitude\": 38.967069"
+  },
+  "totalSeconds": 38,
+  "refusals": [],
+  "failureReason": null,
+  "dishes": [
+   {
+    "name": "Chicken Burrito",
+    "price": "$8.45",
+    "section": "Burritos"
+   },
+   {
+    "name": "Smoked Brisket Burrito",
+    "price": "$12.50",
+    "section": "Burritos"
+   },
+   {
+    "name": "Steak Burrito",
+    "price": "$10.45",
+    "section": "Burritos"
+   },
+   {
+    "name": "Carnitas Burrito",
+    "price": "$9.20",
+    "section": "Burritos"
+   },
+   {
+    "name": "Beef Barbacoa Burrito",
+    "price": "$10.45",
+    "section": "Burritos"
+   },
+   {
+    "name": "Sofritas Burrito",
+    "price": "$8.45",
+    "section": "Burritos"
+   },
+   {
+    "name": "Veggie Burrito",
+    "price": "$8.45",
+    "section": "Burritos"
+   },
+   {
+    "name": "Chicken Bowl",
+    "price": "$8.45",
+    "section": "Burrito Bowls"
+   },
+   {
+    "name": "Steak Bowl",
+    "price": "$10.45",
+    "section": "Burrito Bowls"
+   },
+   {
+    "name": "Carnitas Bowl",
+    "price": "$9.20",
+    "section": "Burrito Bowls"
+   },
+   {
+    "name": "Beef Barbacoa Bowl",
+    "price": "$10.45",
+    "section": "Burrito Bowls"
+   },
+   {
+    "name": "Sofritas Bowl",
+    "price": "$8.45",
+    "section": "Burrito Bowls"
+   },
+   {
+    "name": "Veggie Bowl",
+    "price": "$8.45",
+    "section": "Burrito Bowls"
+   },
+   {
+    "name": "Smoked Brisket Bowl",
+    "price": "$12.50",
+    "section": "Burrito Bowls"
+   },
+   {
+    "name": "Chicken Quesadilla",
+    "price": "$9.00",
+    "section": "Quesadillas"
+   },
+   {
+    "name": "Steak Quesadilla",
+    "price": "$11.00",
+    "section": "Quesadillas"
+   },
+   {
+    "name": "Carnitas Quesadilla",
+    "price": "$9.75",
+    "section": "Quesadillas"
+   },
+   {
+    "name": "Beef Barbacoa Quesadilla",
+    "price": "$11.00",
+    "section": "Quesadillas"
+   },
+   {
+    "name": "Sofritas Quesadilla",
+    "price": "$9.00",
+    "section": "Quesadillas"
+   },
+   {
+    "name": "Cheese Only Quesadilla",
+    "price": "$9.00",
+    "section": "Quesadillas"
+   },
+   {
+    "name": "Smoked Brisket Quesadilla",
+    "price": "$13.05",
+    "section": "Quesadillas"
+   },
+   {
+    "name": "Chicken Salad",
+    "price": "$8.45",
+    "section": "Salads"
+   },
+   {
+    "name": "Steak Salad",
+    "price": "$10.45",
+    "section": "Salads"
+   },
+   {
+    "name": "Carnitas Salad",
+    "price": "$9.20",
+    "section": "Salads"
+   },
+   {
+    "name": "Beef Barbacoa Salad",
+    "price": "$10.45",
+    "section": "Salads"
+   },
+   {
+    "name": "Sofritas Salad",
+    "price": "$8.45",
+    "section": "Salads"
+   },
+   {
+    "name": "Veggie Salad",
+    "price": "$8.45",
+    "section": "Salads"
+   },
+   {
+    "name": "Smoked Brisket Salad",
+    "price": "$12.50",
+    "section": "Salads"
+   },
+   {
+    "name": "Chicken Taco",
+    "price": "$3.50",
+    "section": "Tacos"
+   },
+   {
+    "name": "Steak Taco",
+    "price": "$4.20",
+    "section": "Tacos"
+   },
+   {
+    "name": "Carnitas Taco",
+    "price": "$3.70",
+    "section": "Tacos"
+   },
+   {
+    "name": "Beef Barbacoa Taco",
+    "price": "$4.20",
+    "section": "Tacos"
+   },
+   {
+    "name": "Sofritas Taco",
+    "price": "$3.50",
+    "section": "Tacos"
+   },
+   {
+    "name": "Veggie Taco",
+    "price": "$3.50",
+    "section": "Tacos"
+   },
+   {
+    "name": "Smoked Brisket Taco",
+    "price": "$5.00",
+    "section": "Tacos"
+   },
+   {
+    "name": "Family Meal - Chicken",
+    "price": "$45.00",
+    "section": "Family Meals"
+   },
+   {
+    "name": "Family Meal - Steak",
+    "price": "$56.00",
+    "section": "Family Meals"
+   },
+   {
+    "name": "Family Meal - Sofritas",
+    "price": "$45.00",
+    "section": "Family Meals"
+   },
+   {
+    "name": "Family Meal - Beef Barbacoa",
+    "price": "$56.00",
+    "section": "Family Meals"
+   },
+   {
+    "name": "Family Meal - Carnitas",
+    "price": "$50.00",
+    "section": "Family Meals"
+   },
+   {
+    "name": "Family Meal - Smoked Brisket",
+    "price": "$68.00",
+    "section": "Family Meals"
+   },
+   {
+    "name": "Chicken Kids Build Your Own",
+    "price": "$5.10",
+    "section": "Kid's Meals"
+   },
+   {
+    "name": "Steak Kids Build Your Own",
+    "price": "$5.10",
+    "section": "Kid's Meals"
+   },
+   {
+    "name": "Carnitas Kids Build Your Own",
+    "price": "$5.10",
+    "section": "Kid's Meals"
+   },
+   {
+    "name": "Beef Barbacoa Kids Build Your Own",
+    "price": "$5.10",
+    "section": "Kid's Meals"
+   },
+   {
+    "name": "Sofritas Kids Build Your Own",
+    "price": "$5.10",
+    "section": "Kid's Meals"
+   },
+   {
+    "name": "Guacamole Kids Build Your Own",
+    "price": "$5.10",
+    "section": "Kid's Meals"
+   },
+   {
+    "name": "Queso Blanco Kids Build Your Own",
+    "price": "$5.10",
+    "section": "Kid's Meals"
+   },
+   {
+    "name": "Smoked Brisket Kids Build Your Own",
+    "price": "$5.10",
+    "section": "Kid's Meals"
+   },
+   {
+    "name": "Cheese Only Kids Quesadilla",
+    "price": "$4.15",
+    "section": "Kid's Meals"
+   },
+   {
+    "name": "Chicken Kids Quesadilla",
+    "price": "$4.70",
+    "section": "Kid's Meals"
+   },
+   {
+    "name": "Steak Kids Quesadilla",
+    "price": "$4.70",
+    "section": "Kid's Meals"
+   },
+   {
+    "name": "Carnitas Kids Quesadilla",
+    "price": "$4.70",
+    "section": "Kid's Meals"
+   },
+   {
+    "name": "Beef Barbacoa Kids Quesadilla",
+    "price": "$4.70",
+    "section": "Kid's Meals"
+   },
+   {
+    "name": "Sofritas Kids Quesadilla",
+    "price": "$4.70",
+    "section": "Kid's Meals"
+   },
+   {
+    "name": "Guacamole Kids Quesadilla",
+    "price": "$4.70",
+    "section": "Kid's Meals"
+   },
+   {
+    "name": "Smoked Brisket Kids Quesadilla",
+    "price": "$4.70",
+    "section": "Kid's Meals"
+   },
+   {
+    "name": "2 Large Chips & 3 Large Sides",
+    "price": "$17.50",
+    "section": "Family Meals"
+   },
+   {
+    "name": "Chips",
+    "price": "$1.75",
+    "section": "Sides"
+   },
+   {
+    "name": "Chili Lime Chips",
+    "price": "$2.25",
+    "section": "Sides"
+   },
+   {
+    "name": "Chips & Guacamole",
+    "price": "$4.60",
+    "section": "Sides"
+   },
+   {
+    "name": "Chili Lime Chips & Guacamole",
+    "price": "$5.10",
+    "section": "Sides"
+   },
+   {
+    "name": "Chips & Fresh Tomato Salsa",
+    "price": "$2.10",
+    "section": "Sides"
+   },
+   {
+    "name": "Chips & Tomatillo-Green Chili Salsa",
+    "price": "$2.10",
+    "section": "Sides"
+   },
+   {
+    "name": "Chips & Tomatillo-Red Chili Salsa",
+    "price": "$2.10",
+    "section": "Sides"
+   },
+   {
+    "name": "Chips & Roasted Chili-Corn Salsa",
+    "price": "$2.10",
+    "section": "Sides"
+   },
+   {
+    "name": "Chili Lime Chips & Fresh Tomato Salsa",
+    "price": "$2.60",
+    "section": "Sides"
+   },
+   {
+    "name": "Chili Lime Chips & Tomatillo-Green Chili Salsa",
+    "price": "$2.60",
+    "section": "Sides"
+   },
+   {
+    "name": "Chili Lime Chips & Tomatillo-Red Chili Salsa",
+    "price": "$2.60",
+    "section": "Sides"
+   },
+   {
+    "name": "Chili Lime Chips & Roasted Chili-Corn Salsa",
+    "price": "$2.60",
+    "section": "Sides"
+   },
+   {
+    "name": "Side of Guacamole",
+    "price": "$2.85",
+    "section": "Sides"
+   },
+   {
+    "name": "Side of Queso Blanco",
+    "price": "$2.85",
+    "section": "Sides"
+   },
+   {
+    "name": "Chips & Queso Blanco",
+    "price": "$4.60",
+    "section": "Sides"
+   },
+   {
+    "name": "Chili Lime Chips & Queso Blanco",
+    "price": "$5.10",
+    "section": "Sides"
+   },
+   {
+    "name": "Fresh Tomato Salsa",
+    "price": "$2.15",
+    "section": "Sides"
+   },
+   {
+    "name": "Roasted Chili-Corn Salsa",
+    "price": "$2.15",
+    "section": "Sides"
+   },
+   {
+    "name": "Tomatillo-Green Chili Salsa",
+    "price": "$2.15",
+    "section": "Sides"
+   },
+   {
+    "name": "Tomatillo-Red Chili Salsa",
+    "price": "$2.15",
+    "section": "Sides"
+   },
+   {
+    "name": "Soda/Iced Tea",
+    "price": "$2.80",
+    "section": "Drinks"
+   },
+   {
+    "name": "Tractor Organic Lemonade",
+    "price": "$2.80",
+    "section": "Drinks"
+   },
+   {
+    "name": "Tractor Organic Mandarin Agua Fresca",
+    "price": "$2.80",
+    "section": "Drinks"
+   },
+   {
+    "name": "Tractor Organic Berry Agua Fresca",
+    "price": "$2.80",
+    "section": "Drinks"
+   },
+   {
+    "name": "Tractor Organic Watermelon Limeade",
+    "price": "$2.80",
+    "section": "Drinks"
+   },
+   {
+    "name": "Jarritos Mango",
+    "price": "$3.45",
+    "section": "Drinks"
+   },
+   {
+    "name": "Jarritos Guava",
+    "price": "$3.45",
+    "section": "Drinks"
+   },
+   {
+    "name": "Apple Juice",
+    "price": "$3.50",
+    "section": "Drinks"
+   },
+   {
+    "name": "San Pellegrino Sparkling",
+    "price": "$3.00",
+    "section": "Drinks"
+   },
+   {
+    "name": "Mexican Coca-Cola",
+    "price": "$3.45",
+    "section": "Drinks"
+   },
+   {
+    "name": "Mexican Sprite",
+    "price": "$3.45",
+    "section": "Drinks"
+   },
+   {
+    "name": "Coke Zero",
+    "price": "$3.45",
+    "section": "Drinks"
+   },
+   {
+    "name": "Open Water Still",
+    "price": "$3.15",
+    "section": "Drinks"
+   },
+   {
+    "name": "Poppi Orange",
+    "price": "$3.20",
+    "section": "Drinks"
+   },
+   {
+    "name": "Poppi Strawberry Lemon",
+    "price": "$3.20",
+    "section": "Drinks"
+   }
+  ],
+  "closedConfidence": null
+ },
+ {
+  "restaurantId": "ku-n9691047532",
+  "name": "Chipotle",
+  "priceStatus": "full_with_prices",
+  "population": "ok",
+  "winningMethod": "headless Chrome load of chipotle.com store order page; decoded the store online-menu JSON the page loaded",
+  "sourceUrl": "https://www.chipotle.com/order/build/burrito?restaurant=378",
+  "priceSource": "own",
+  "identity": {
+   "matched": true,
+   "evidence": "branch page on locations.chipotle.com returned 200 for this address; store 378 record loaded by the order page: [{\"addressType\": \"MAIN\", \"addressLine1\": \"4000 W 6th St Ste I\", \"addressLine2\": \" \", \"locality\": \"Lawrence\", \"administrativeArea\": \"KS\", \"postalCode\": \"66049-3205\", \"subAdministrativeArea\": \"Douglas\", \"countryCode\": \"US\", \"latitude\": 38.972643, \"long"
+  },
+  "totalSeconds": 19,
+  "refusals": [],
+  "failureReason": null,
+  "dishes": [
+   {
+    "name": "Chicken Burrito",
+    "price": "$9.50",
+    "section": "Burritos"
+   },
+   {
+    "name": "Smoked Brisket Burrito",
+    "price": "$13.55",
+    "section": "Burritos"
+   },
+   {
+    "name": "Steak Burrito",
+    "price": "$11.50",
+    "section": "Burritos"
+   },
+   {
+    "name": "Carnitas Burrito",
+    "price": "$10.25",
+    "section": "Burritos"
+   },
+   {
+    "name": "Beef Barbacoa Burrito",
+    "price": "$11.50",
+    "section": "Burritos"
+   },
+   {
+    "name": "Sofritas Burrito",
+    "price": "$9.50",
+    "section": "Burritos"
+   },
+   {
+    "name": "Veggie Burrito",
+    "price": "$9.50",
+    "section": "Burritos"
+   },
+   {
+    "name": "Chicken Bowl",
+    "price": "$9.50",
+    "section": "Burrito Bowls"
+   },
+   {
+    "name": "Steak Bowl",
+    "price": "$11.50",
+    "section": "Burrito Bowls"
+   },
+   {
+    "name": "Carnitas Bowl",
+    "price": "$10.25",
+    "section": "Burrito Bowls"
+   },
+   {
+    "name": "Beef Barbacoa Bowl",
+    "price": "$11.50",
+    "section": "Burrito Bowls"
+   },
+   {
+    "name": "Sofritas Bowl",
+    "price": "$9.50",
+    "section": "Burrito Bowls"
+   },
+   {
+    "name": "Veggie Bowl",
+    "price": "$9.50",
+    "section": "Burrito Bowls"
+   },
+   {
+    "name": "Smoked Brisket Bowl",
+    "price": "$13.55",
+    "section": "Burrito Bowls"
+   },
+   {
+    "name": "Chicken Quesadilla",
+    "price": "$10.05",
+    "section": "Quesadillas"
+   },
+   {
+    "name": "Steak Quesadilla",
+    "price": "$12.05",
+    "section": "Quesadillas"
+   },
+   {
+    "name": "Carnitas Quesadilla",
+    "price": "$10.80",
+    "section": "Quesadillas"
+   },
+   {
+    "name": "Beef Barbacoa Quesadilla",
+    "price": "$12.05",
+    "section": "Quesadillas"
+   },
+   {
+    "name": "Sofritas Quesadilla",
+    "price": "$10.05",
+    "section": "Quesadillas"
+   },
+   {
+    "name": "Cheese Only Quesadilla",
+    "price": "$10.05",
+    "section": "Quesadillas"
+   },
+   {
+    "name": "Smoked Brisket Quesadilla",
+    "price": "$14.10",
+    "section": "Quesadillas"
+   },
+   {
+    "name": "Chicken Salad",
+    "price": "$9.50",
+    "section": "Salads"
+   },
+   {
+    "name": "Steak Salad",
+    "price": "$11.50",
+    "section": "Salads"
+   },
+   {
+    "name": "Carnitas Salad",
+    "price": "$10.25",
+    "section": "Salads"
+   },
+   {
+    "name": "Beef Barbacoa Salad",
+    "price": "$11.50",
+    "section": "Salads"
+   },
+   {
+    "name": "Sofritas Salad",
+    "price": "$9.50",
+    "section": "Salads"
+   },
+   {
+    "name": "Veggie Salad",
+    "price": "$9.50",
+    "section": "Salads"
+   },
+   {
+    "name": "Smoked Brisket Salad",
+    "price": "$13.55",
+    "section": "Salads"
+   },
+   {
+    "name": "Chicken Taco",
+    "price": "$3.50",
+    "section": "Tacos"
+   },
+   {
+    "name": "Steak Taco",
+    "price": "$4.60",
+    "section": "Tacos"
+   },
+   {
+    "name": "Carnitas Taco",
+    "price": "$4.10",
+    "section": "Tacos"
+   },
+   {
+    "name": "Beef Barbacoa Taco",
+    "price": "$4.60",
+    "section": "Tacos"
+   },
+   {
+    "name": "Sofritas Taco",
+    "price": "$3.50",
+    "section": "Tacos"
+   },
+   {
+    "name": "Veggie Taco",
+    "price": "$3.50",
+    "section": "Tacos"
+   },
+   {
+    "name": "Smoked Brisket Taco",
+    "price": "$5.40",
+    "section": "Tacos"
+   },
+   {
+    "name": "Family Meal - Chicken",
+    "price": "$52.00",
+    "section": "Family Meals"
+   },
+   {
+    "name": "Family Meal - Steak",
+    "price": "$63.00",
+    "section": "Family Meals"
+   },
+   {
+    "name": "Family Meal - Sofritas",
+    "price": "$52.00",
+    "section": "Family Meals"
+   },
+   {
+    "name": "Family Meal - Beef Barbacoa",
+    "price": "$63.00",
+    "section": "Family Meals"
+   },
+   {
+    "name": "Family Meal - Carnitas",
+    "price": "$57.00",
+    "section": "Family Meals"
+   },
+   {
+    "name": "Family Meal - Smoked Brisket",
+    "price": "$75.00",
+    "section": "Family Meals"
+   },
+   {
+    "name": "Chicken Kids Build Your Own",
+    "price": "$5.70",
+    "section": "Kid's Meals"
+   },
+   {
+    "name": "Steak Kids Build Your Own",
+    "price": "$5.70",
+    "section": "Kid's Meals"
+   },
+   {
+    "name": "Carnitas Kids Build Your Own",
+    "price": "$5.70",
+    "section": "Kid's Meals"
+   },
+   {
+    "name": "Beef Barbacoa Kids Build Your Own",
+    "price": "$5.70",
+    "section": "Kid's Meals"
+   },
+   {
+    "name": "Sofritas Kids Build Your Own",
+    "price": "$5.70",
+    "section": "Kid's Meals"
+   },
+   {
+    "name": "Guacamole Kids Build Your Own",
+    "price": "$5.70",
+    "section": "Kid's Meals"
+   },
+   {
+    "name": "Queso Blanco Kids Build Your Own",
+    "price": "$5.70",
+    "section": "Kid's Meals"
+   },
+   {
+    "name": "Smoked Brisket Kids Build Your Own",
+    "price": "$5.70",
+    "section": "Kid's Meals"
+   },
+   {
+    "name": "Cheese Only Kids Quesadilla",
+    "price": "$4.60",
+    "section": "Kid's Meals"
+   },
+   {
+    "name": "Chicken Kids Quesadilla",
+    "price": "$5.20",
+    "section": "Kid's Meals"
+   },
+   {
+    "name": "Steak Kids Quesadilla",
+    "price": "$5.20",
+    "section": "Kid's Meals"
+   },
+   {
+    "name": "Carnitas Kids Quesadilla",
+    "price": "$5.20",
+    "section": "Kid's Meals"
+   },
+   {
+    "name": "Beef Barbacoa Kids Quesadilla",
+    "price": "$5.20",
+    "section": "Kid's Meals"
+   },
+   {
+    "name": "Sofritas Kids Quesadilla",
+    "price": "$5.20",
+    "section": "Kid's Meals"
+   },
+   {
+    "name": "Guacamole Kids Quesadilla",
+    "price": "$5.20",
+    "section": "Kid's Meals"
+   },
+   {
+    "name": "Smoked Brisket Kids Quesadilla",
+    "price": "$5.20",
+    "section": "Kid's Meals"
+   },
+   {
+    "name": "2 Large Chips & 3 Large Sides",
+    "price": "$18.75",
+    "section": "Family Meals"
+   },
+   {
+    "name": "Chips",
+    "price": "$1.95",
+    "section": "Sides"
+   },
+   {
+    "name": "Chili Lime Chips",
+    "price": "$2.45",
+    "section": "Sides"
+   },
+   {
+    "name": "Chips & Guacamole",
+    "price": "$4.90",
+    "section": "Sides"
+   },
+   {
+    "name": "Chili Lime Chips & Guacamole",
+    "price": "$5.40",
+    "section": "Sides"
+   },
+   {
+    "name": "Chips & Fresh Tomato Salsa",
+    "price": "$2.30",
+    "section": "Sides"
+   },
+   {
+    "name": "Chips & Tomatillo-Green Chili Salsa",
+    "price": "$2.30",
+    "section": "Sides"
+   },
+   {
+    "name": "Chips & Tomatillo-Red Chili Salsa",
+    "price": "$2.30",
+    "section": "Sides"
+   },
+   {
+    "name": "Chips & Roasted Chili-Corn Salsa",
+    "price": "$2.30",
+    "section": "Sides"
+   },
+   {
+    "name": "Chili Lime Chips & Fresh Tomato Salsa",
+    "price": "$2.80",
+    "section": "Sides"
+   },
+   {
+    "name": "Chili Lime Chips & Tomatillo-Green Chili Salsa",
+    "price": "$2.80",
+    "section": "Sides"
+   },
+   {
+    "name": "Chili Lime Chips & Tomatillo-Red Chili Salsa",
+    "price": "$2.80",
+    "section": "Sides"
+   },
+   {
+    "name": "Chili Lime Chips & Roasted Chili-Corn Salsa",
+    "price": "$2.80",
+    "section": "Sides"
+   },
+   {
+    "name": "Side of Guacamole",
+    "price": "$2.95",
+    "section": "Sides"
+   },
+   {
+    "name": "Side of Queso Blanco",
+    "price": "$2.95",
+    "section": "Sides"
+   },
+   {
+    "name": "Chips & Queso Blanco",
+    "price": "$4.90",
+    "section": "Sides"
+   },
+   {
+    "name": "Chili Lime Chips & Queso Blanco",
+    "price": "$5.40",
+    "section": "Sides"
+   },
+   {
+    "name": "Fresh Tomato Salsa",
+    "price": "$2.35",
+    "section": "Sides"
+   },
+   {
+    "name": "Roasted Chili-Corn Salsa",
+    "price": "$2.35",
+    "section": "Sides"
+   },
+   {
+    "name": "Tomatillo-Green Chili Salsa",
+    "price": "$2.35",
+    "section": "Sides"
+   },
+   {
+    "name": "Tomatillo-Red Chili Salsa",
+    "price": "$2.35",
+    "section": "Sides"
+   },
+   {
+    "name": "Soda/Iced Tea",
+    "price": "$3.15",
+    "section": "Drinks"
+   },
+   {
+    "name": "Tractor Organic Lemonade",
+    "price": "$3.15",
+    "section": "Drinks"
+   },
+   {
+    "name": "Tractor Organic Mandarin Agua Fresca",
+    "price": "$3.15",
+    "section": "Drinks"
+   },
+   {
+    "name": "Tractor Organic Berry Agua Fresca",
+    "price": "$3.15",
+    "section": "Drinks"
+   },
+   {
+    "name": "Tractor Organic Watermelon Limeade",
+    "price": "$3.15",
+    "section": "Drinks"
+   },
+   {
+    "name": "Jarritos Mango",
+    "price": "$3.45",
+    "section": "Drinks"
+   },
+   {
+    "name": "Jarritos Guava",
+    "price": "$3.45",
+    "section": "Drinks"
+   },
+   {
+    "name": "Apple Juice",
+    "price": "$3.50",
+    "section": "Drinks"
+   },
+   {
+    "name": "San Pellegrino Sparkling",
+    "price": "$3.20",
+    "section": "Drinks"
+   },
+   {
+    "name": "Mexican Coca-Cola",
+    "price": "$3.45",
+    "section": "Drinks"
+   },
+   {
+    "name": "Mexican Sprite",
+    "price": "$3.45",
+    "section": "Drinks"
+   },
+   {
+    "name": "Coke Zero",
+    "price": "$3.45",
+    "section": "Drinks"
+   },
+   {
+    "name": "Open Water Still",
+    "price": "$3.15",
+    "section": "Drinks"
+   },
+   {
+    "name": "Poppi Orange",
+    "price": "$3.20",
+    "section": "Drinks"
+   },
+   {
+    "name": "Poppi Strawberry Lemon",
+    "price": "$3.20",
+    "section": "Drinks"
+   }
+  ],
+  "closedConfidence": null
+ },
+ {
+  "restaurantId": "ku-w218961835",
+  "name": "Chipotle",
+  "priceStatus": "full_with_prices",
+  "population": "ok",
+  "winningMethod": "headless Chrome load of chipotle.com store order page; decoded the store online-menu JSON the page loaded",
+  "sourceUrl": "https://www.chipotle.com/order/build/burrito?restaurant=2154",
+  "priceSource": "own",
+  "identity": {
+   "matched": true,
+   "evidence": "branch page on locations.chipotle.com returned 200 for this address; store 2154 record loaded by the order page: [{\"addressType\": \"MAIN\", \"addressLine1\": \"1420 W 23rd St\", \"addressLine2\": \" \", \"locality\": \"Lawrence\", \"administrativeArea\": \"KS\", \"postalCode\": \"66046-2738\", \"subAdministrativeArea\": \"Douglas\", \"countryCode\": \"US\", \"latitude\": 38.94318, \"longitude\""
+  },
+  "totalSeconds": 13,
+  "refusals": [],
+  "failureReason": null,
+  "dishes": [
+   {
+    "name": "Chicken Burrito",
+    "price": "$8.45",
+    "section": "Burritos"
+   },
+   {
+    "name": "Smoked Brisket Burrito",
+    "price": "$12.50",
+    "section": "Burritos"
+   },
+   {
+    "name": "Steak Burrito",
+    "price": "$10.45",
+    "section": "Burritos"
+   },
+   {
+    "name": "Carnitas Burrito",
+    "price": "$9.20",
+    "section": "Burritos"
+   },
+   {
+    "name": "Beef Barbacoa Burrito",
+    "price": "$10.45",
+    "section": "Burritos"
+   },
+   {
+    "name": "Sofritas Burrito",
+    "price": "$8.45",
+    "section": "Burritos"
+   },
+   {
+    "name": "Veggie Burrito",
+    "price": "$8.45",
+    "section": "Burritos"
+   },
+   {
+    "name": "Chicken Bowl",
+    "price": "$8.45",
+    "section": "Burrito Bowls"
+   },
+   {
+    "name": "Steak Bowl",
+    "price": "$10.45",
+    "section": "Burrito Bowls"
+   },
+   {
+    "name": "Carnitas Bowl",
+    "price": "$9.20",
+    "section": "Burrito Bowls"
+   },
+   {
+    "name": "Beef Barbacoa Bowl",
+    "price": "$10.45",
+    "section": "Burrito Bowls"
+   },
+   {
+    "name": "Sofritas Bowl",
+    "price": "$8.45",
+    "section": "Burrito Bowls"
+   },
+   {
+    "name": "Veggie Bowl",
+    "price": "$8.45",
+    "section": "Burrito Bowls"
+   },
+   {
+    "name": "Smoked Brisket Bowl",
+    "price": "$12.50",
+    "section": "Burrito Bowls"
+   },
+   {
+    "name": "Chicken Quesadilla",
+    "price": "$9.00",
+    "section": "Quesadillas"
+   },
+   {
+    "name": "Steak Quesadilla",
+    "price": "$11.00",
+    "section": "Quesadillas"
+   },
+   {
+    "name": "Carnitas Quesadilla",
+    "price": "$9.75",
+    "section": "Quesadillas"
+   },
+   {
+    "name": "Beef Barbacoa Quesadilla",
+    "price": "$11.00",
+    "section": "Quesadillas"
+   },
+   {
+    "name": "Sofritas Quesadilla",
+    "price": "$9.00",
+    "section": "Quesadillas"
+   },
+   {
+    "name": "Cheese Only Quesadilla",
+    "price": "$9.00",
+    "section": "Quesadillas"
+   },
+   {
+    "name": "Smoked Brisket Quesadilla",
+    "price": "$13.05",
+    "section": "Quesadillas"
+   },
+   {
+    "name": "Chicken Salad",
+    "price": "$8.45",
+    "section": "Salads"
+   },
+   {
+    "name": "Steak Salad",
+    "price": "$10.45",
+    "section": "Salads"
+   },
+   {
+    "name": "Carnitas Salad",
+    "price": "$9.20",
+    "section": "Salads"
+   },
+   {
+    "name": "Beef Barbacoa Salad",
+    "price": "$10.45",
+    "section": "Salads"
+   },
+   {
+    "name": "Sofritas Salad",
+    "price": "$8.45",
+    "section": "Salads"
+   },
+   {
+    "name": "Veggie Salad",
+    "price": "$8.45",
+    "section": "Salads"
+   },
+   {
+    "name": "Smoked Brisket Salad",
+    "price": "$12.50",
+    "section": "Salads"
+   },
+   {
+    "name": "Chicken Taco",
+    "price": "$3.50",
+    "section": "Tacos"
+   },
+   {
+    "name": "Steak Taco",
+    "price": "$4.20",
+    "section": "Tacos"
+   },
+   {
+    "name": "Carnitas Taco",
+    "price": "$3.70",
+    "section": "Tacos"
+   },
+   {
+    "name": "Beef Barbacoa Taco",
+    "price": "$4.20",
+    "section": "Tacos"
+   },
+   {
+    "name": "Sofritas Taco",
+    "price": "$3.50",
+    "section": "Tacos"
+   },
+   {
+    "name": "Veggie Taco",
+    "price": "$3.50",
+    "section": "Tacos"
+   },
+   {
+    "name": "Smoked Brisket Taco",
+    "price": "$5.00",
+    "section": "Tacos"
+   },
+   {
+    "name": "Family Meal - Chicken",
+    "price": "$45.00",
+    "section": "Family Meals"
+   },
+   {
+    "name": "Family Meal - Steak",
+    "price": "$56.00",
+    "section": "Family Meals"
+   },
+   {
+    "name": "Family Meal - Sofritas",
+    "price": "$45.00",
+    "section": "Family Meals"
+   },
+   {
+    "name": "Family Meal - Beef Barbacoa",
+    "price": "$56.00",
+    "section": "Family Meals"
+   },
+   {
+    "name": "Family Meal - Carnitas",
+    "price": "$50.00",
+    "section": "Family Meals"
+   },
+   {
+    "name": "Family Meal - Smoked Brisket",
+    "price": "$68.00",
+    "section": "Family Meals"
+   },
+   {
+    "name": "Chicken Kids Build Your Own",
+    "price": "$5.10",
+    "section": "Kid's Meals"
+   },
+   {
+    "name": "Steak Kids Build Your Own",
+    "price": "$5.10",
+    "section": "Kid's Meals"
+   },
+   {
+    "name": "Carnitas Kids Build Your Own",
+    "price": "$5.10",
+    "section": "Kid's Meals"
+   },
+   {
+    "name": "Beef Barbacoa Kids Build Your Own",
+    "price": "$5.10",
+    "section": "Kid's Meals"
+   },
+   {
+    "name": "Sofritas Kids Build Your Own",
+    "price": "$5.10",
+    "section": "Kid's Meals"
+   },
+   {
+    "name": "Guacamole Kids Build Your Own",
+    "price": "$5.10",
+    "section": "Kid's Meals"
+   },
+   {
+    "name": "Queso Blanco Kids Build Your Own",
+    "price": "$5.10",
+    "section": "Kid's Meals"
+   },
+   {
+    "name": "Smoked Brisket Kids Build Your Own",
+    "price": "$5.10",
+    "section": "Kid's Meals"
+   },
+   {
+    "name": "Cheese Only Kids Quesadilla",
+    "price": "$4.15",
+    "section": "Kid's Meals"
+   },
+   {
+    "name": "Chicken Kids Quesadilla",
+    "price": "$4.70",
+    "section": "Kid's Meals"
+   },
+   {
+    "name": "Steak Kids Quesadilla",
+    "price": "$4.70",
+    "section": "Kid's Meals"
+   },
+   {
+    "name": "Carnitas Kids Quesadilla",
+    "price": "$4.70",
+    "section": "Kid's Meals"
+   },
+   {
+    "name": "Beef Barbacoa Kids Quesadilla",
+    "price": "$4.70",
+    "section": "Kid's Meals"
+   },
+   {
+    "name": "Sofritas Kids Quesadilla",
+    "price": "$4.70",
+    "section": "Kid's Meals"
+   },
+   {
+    "name": "Guacamole Kids Quesadilla",
+    "price": "$4.70",
+    "section": "Kid's Meals"
+   },
+   {
+    "name": "Smoked Brisket Kids Quesadilla",
+    "price": "$4.70",
+    "section": "Kid's Meals"
+   },
+   {
+    "name": "2 Large Chips & 3 Large Sides",
+    "price": "$17.50",
+    "section": "Family Meals"
+   },
+   {
+    "name": "Chips",
+    "price": "$1.75",
+    "section": "Sides"
+   },
+   {
+    "name": "Chili Lime Chips",
+    "price": "$2.25",
+    "section": "Sides"
+   },
+   {
+    "name": "Chips & Guacamole",
+    "price": "$4.60",
+    "section": "Sides"
+   },
+   {
+    "name": "Chili Lime Chips & Guacamole",
+    "price": "$5.10",
+    "section": "Sides"
+   },
+   {
+    "name": "Chips & Fresh Tomato Salsa",
+    "price": "$2.10",
+    "section": "Sides"
+   },
+   {
+    "name": "Chips & Tomatillo-Green Chili Salsa",
+    "price": "$2.10",
+    "section": "Sides"
+   },
+   {
+    "name": "Chips & Tomatillo-Red Chili Salsa",
+    "price": "$2.10",
+    "section": "Sides"
+   },
+   {
+    "name": "Chips & Roasted Chili-Corn Salsa",
+    "price": "$2.10",
+    "section": "Sides"
+   },
+   {
+    "name": "Chili Lime Chips & Fresh Tomato Salsa",
+    "price": "$2.60",
+    "section": "Sides"
+   },
+   {
+    "name": "Chili Lime Chips & Tomatillo-Green Chili Salsa",
+    "price": "$2.60",
+    "section": "Sides"
+   },
+   {
+    "name": "Chili Lime Chips & Tomatillo-Red Chili Salsa",
+    "price": "$2.60",
+    "section": "Sides"
+   },
+   {
+    "name": "Chili Lime Chips & Roasted Chili-Corn Salsa",
+    "price": "$2.60",
+    "section": "Sides"
+   },
+   {
+    "name": "Side of Guacamole",
+    "price": "$2.85",
+    "section": "Sides"
+   },
+   {
+    "name": "Side of Queso Blanco",
+    "price": "$2.85",
+    "section": "Sides"
+   },
+   {
+    "name": "Chips & Queso Blanco",
+    "price": "$4.60",
+    "section": "Sides"
+   },
+   {
+    "name": "Chili Lime Chips & Queso Blanco",
+    "price": "$5.10",
+    "section": "Sides"
+   },
+   {
+    "name": "Fresh Tomato Salsa",
+    "price": "$2.15",
+    "section": "Sides"
+   },
+   {
+    "name": "Roasted Chili-Corn Salsa",
+    "price": "$2.15",
+    "section": "Sides"
+   },
+   {
+    "name": "Tomatillo-Green Chili Salsa",
+    "price": "$2.15",
+    "section": "Sides"
+   },
+   {
+    "name": "Tomatillo-Red Chili Salsa",
+    "price": "$2.15",
+    "section": "Sides"
+   },
+   {
+    "name": "Soda/Iced Tea",
+    "price": "$2.80",
+    "section": "Drinks"
+   },
+   {
+    "name": "Tractor Organic Lemonade",
+    "price": "$2.80",
+    "section": "Drinks"
+   },
+   {
+    "name": "Tractor Organic Mandarin Agua Fresca",
+    "price": "$2.80",
+    "section": "Drinks"
+   },
+   {
+    "name": "Tractor Organic Berry Agua Fresca",
+    "price": "$2.80",
+    "section": "Drinks"
+   },
+   {
+    "name": "Tractor Organic Watermelon Limeade",
+    "price": "$2.80",
+    "section": "Drinks"
+   },
+   {
+    "name": "Jarritos Mango",
+    "price": "$3.45",
+    "section": "Drinks"
+   },
+   {
+    "name": "Jarritos Guava",
+    "price": "$3.45",
+    "section": "Drinks"
+   },
+   {
+    "name": "Apple Juice",
+    "price": "$3.50",
+    "section": "Drinks"
+   },
+   {
+    "name": "San Pellegrino Sparkling",
+    "price": "$3.00",
+    "section": "Drinks"
+   },
+   {
+    "name": "Mexican Coca-Cola",
+    "price": "$3.45",
+    "section": "Drinks"
+   },
+   {
+    "name": "Mexican Sprite",
+    "price": "$3.45",
+    "section": "Drinks"
+   },
+   {
+    "name": "Coke Zero",
+    "price": "$3.45",
+    "section": "Drinks"
+   },
+   {
+    "name": "Open Water Still",
+    "price": "$3.15",
+    "section": "Drinks"
+   },
+   {
+    "name": "Poppi Orange",
+    "price": "$3.20",
+    "section": "Drinks"
+   },
+   {
+    "name": "Poppi Strawberry Lemon",
+    "price": "$3.20",
+    "section": "Drinks"
+   }
+  ],
+  "closedConfidence": null
+ },
+ {
+  "restaurantId": "ku-w219062498",
+  "name": "DQ Grill & Chill",
+  "priceStatus": "none",
+  "population": "ok",
+  "winningMethod": null,
+  "sourceUrl": null,
+  "priceSource": "none",
+  "identity": {
+   "matched": true,
+   "evidence": "allmenus listing: Dairy Queen, 2545 Iowa St, Lawrence KS 66046, (785) 842-9359 (says menu not currently available)"
+  },
+  "totalSeconds": 36,
+  "refusals": [
+   {
+    "host": "www.dairyqueen.com",
+    "kind": "403-botcheck"
+   },
+   {
+    "host": "www.doordash.com",
+    "kind": "403-botcheck"
+   }
+  ],
+  "failureReason": "dairyqueen.com answered a Cloudflare bot check (403) at triage; doordash.com store page answered 403 bot check (order.online is the same service, not tried); allmenus listing has no menu; 2 web searches found no other store-specific menu",
+  "dishes": [],
+  "closedConfidence": null
+ },
+ {
+  "restaurantId": "ku-w219195689",
+  "name": "DQ Grill & Chill",
+  "priceStatus": "none",
+  "population": "ok",
+  "winningMethod": null,
+  "sourceUrl": null,
+  "priceSource": "none",
+  "identity": {
+   "matched": true,
+   "evidence": "Children's Miracle Network store list (search result) gives Dairy Queen at 1835 Mass St., Lawrence KS 66044; a workstream.us job posting result gives the same address"
+  },
+  "totalSeconds": 10,
+  "refusals": [
+   {
+    "host": "www.dairyqueen.com",
+    "kind": "403-botcheck"
+   }
+  ],
+  "failureReason": "dairyqueen.com answered a Cloudflare bot check (403) at triage; doordash.com had already answered a bot check in this batch (order.online is the same service, not tried); allmenus Lawrence list has only the 2545 Iowa DQ; 1 web search found no other menu source for this store",
+  "dishes": [],
+  "closedConfidence": null
+ },
+ {
+  "restaurantId": "ku-n12470569179",
+  "name": "Hummus Republic",
+  "priceStatus": "menu_no_prices",
+  "population": "ok",
+  "winningMethod": "brand menu page on own site (national, not store-specific)",
+  "sourceUrl": "https://thehummusrepublic.com/hummus-republic-menu",
+  "priceSource": "own",
+  "identity": {
+   "matched": true,
+   "evidence": "Zabihah page lists Hummus Republic at 2000 W 31st St Suite D, Lawrence KS; Journal-World (Nov 2024) confirms a Lawrence store. CAUTION: brand's Lawrence location page now 404s, its sitemap location list has no Lawrence, and its location finder failed to load, so the branch may have closed"
+  },
+  "totalSeconds": 63,
+  "refusals": [
+   {
+    "host": "www.mapquest.com",
+    "kind": "202-botcheck"
+   },
+   {
+    "host": "macros.menu",
+    "kind": "429"
+   }
+  ],
+  "failureReason": null,
+  "dishes": [
+   {
+    "name": "Bowl",
+    "price": null,
+    "section": "Build Your Own"
+   },
+   {
+    "name": "Wrap",
+    "price": null,
+    "section": "Build Your Own"
+   },
+   {
+    "name": "Pita",
+    "price": null,
+    "section": "Build Your Own"
+   },
+   {
+    "name": "Greek Sandwich",
+    "price": null,
+    "section": "Sandwiches"
+   },
+   {
+    "name": "Spicy Chicken Sandwich",
+    "price": null,
+    "section": "Sandwiches"
+   },
+   {
+    "name": "Earth Burger",
+    "price": null,
+    "section": "Sandwiches"
+   },
+   {
+    "name": "Kid's Chicken Bowl",
+    "price": null,
+    "section": "Kid's Meal"
+   },
+   {
+    "name": "Kid's Chicken Sandwich",
+    "price": null,
+    "section": "Kid's Meal"
+   },
+   {
+    "name": "Pita Chips",
+    "price": null,
+    "section": "Sides & Specials"
+   },
+   {
+    "name": "Pita Chips & Hummus",
+    "price": null,
+    "section": "Sides & Specials"
+   },
+   {
+    "name": "Sweet Potato Fries",
+    "price": null,
+    "section": "Sides & Specials"
+   },
+   {
+    "name": "Hummus & Spreads",
+    "price": null,
+    "section": "Sides & Specials"
+   },
+   {
+    "name": "Falafel",
+    "price": null,
+    "section": "Sides & Specials"
+   },
+   {
+    "name": "Pita Bread",
+    "price": null,
+    "section": "Sides & Specials"
+   },
+   {
+    "name": "Street Style Fries",
+    "price": null,
+    "section": "Sides & Specials"
+   },
+   {
+    "name": "Side of Dolmades",
+    "price": null,
+    "section": "Sides & Specials"
+   },
+   {
+    "name": "Tahini Shake",
+    "price": null,
+    "section": "Drinks"
+   },
+   {
+    "name": "Lemonade",
+    "price": null,
+    "section": "Drinks"
+   },
+   {
+    "name": "Fountain Drink",
+    "price": null,
+    "section": "Drinks"
+   }
+  ],
+  "closedConfidence": null
+ },
+ {
+  "restaurantId": "ku-w219358864",
+  "name": "Slim Chickens",
+  "priceStatus": "full_with_prices",
+  "population": "ok",
+  "winningMethod": "headless Chrome load of the store's own order page on slimchickens.com; parsed the store menu JSON (Olo) it loaded",
+  "sourceUrl": "https://www.slimchickens.com/menu/slim-chickens-kansas-lawrence-wakarusa",
+  "priceSource": "own",
+  "identity": {
+   "matched": true,
+   "evidence": "brand location page /locations/ks/lawrence/701-wakarusa-dr/ is live: 701 Wakarusa Dr, Lawrence KS 66049, (785) 842-1276; store list entry 41441 'Lawrence (Wakarusa)' at the same address; menu JSON loaded for store 41441"
+  },
+  "totalSeconds": 105,
+  "refusals": [],
+  "failureReason": null,
+  "dishes": [
+   {
+    "name": "20pc Boneless Haul",
+    "price": "$12.00",
+    "section": "Boneless Haul"
+   },
+   {
+    "name": "Chick's Meal",
+    "price": "$9.59",
+    "section": "Tender & Wing Meals"
+   },
+   {
+    "name": "Classic Meal",
+    "price": "$10.99",
+    "section": "Tender & Wing Meals"
+   },
+   {
+    "name": "Slim's Meal",
+    "price": "$12.99",
+    "section": "Tender & Wing Meals"
+   },
+   {
+    "name": "Hungry Meal",
+    "price": "$15.79",
+    "section": "Tender & Wing Meals"
+   },
+   {
+    "name": "6 Wing Meal",
+    "price": "$12.89",
+    "section": "Tender & Wing Meals"
+   },
+   {
+    "name": "8 Wing Meal",
+    "price": "$14.79",
+    "section": "Tender & Wing Meals"
+   },
+   {
+    "name": "3 & 3 Meal",
+    "price": "$13.69",
+    "section": "Tender & Wing Meals"
+   },
+   {
+    "name": "5 & 5 Meal",
+    "price": "$16.69",
+    "section": "Tender & Wing Meals"
+   },
+   {
+    "name": "3 Tenders",
+    "price": "$6.49",
+    "section": "Tender & Wing Meals"
+   },
+   {
+    "name": "5 Tenders",
+    "price": "$9.89",
+    "section": "Tender & Wing Meals"
+   },
+   {
+    "name": "7 Tenders",
+    "price": "$12.79",
+    "section": "Tender & Wing Meals"
+   },
+   {
+    "name": "6 Wings",
+    "price": "$9.89",
+    "section": "Tender & Wing Meals"
+   },
+   {
+    "name": "8 Wings",
+    "price": "$11.79",
+    "section": "Tender & Wing Meals"
+   },
+   {
+    "name": "Dr Pepper® Blasted Chick's Meal",
+    "price": "$9.59",
+    "section": "Featuring Dr Pepper® Blasted Meals"
+   },
+   {
+    "name": "Dr Pepper® Blasted Classic Meal",
+    "price": "$10.99",
+    "section": "Featuring Dr Pepper® Blasted Meals"
+   },
+   {
+    "name": "Dr Pepper® Blasted Slim's Meal",
+    "price": "$12.99",
+    "section": "Featuring Dr Pepper® Blasted Meals"
+   },
+   {
+    "name": "Dr Pepper® Blasted Hungry Meal",
+    "price": "$15.79",
+    "section": "Featuring Dr Pepper® Blasted Meals"
+   },
+   {
+    "name": "Dr Pepper® Blasted 6 Wing Meal",
+    "price": "$12.89",
+    "section": "Featuring Dr Pepper® Blasted Meals"
+   },
+   {
+    "name": "Dr Pepper® Blasted 8 Wing Meal",
+    "price": "$14.79",
+    "section": "Featuring Dr Pepper® Blasted Meals"
+   },
+   {
+    "name": "Dr Pepper® Blasted 3 & 3 Meal",
+    "price": "$13.69",
+    "section": "Featuring Dr Pepper® Blasted Meals"
+   },
+   {
+    "name": "Dr Pepper® Blasted 5 & 5 Meal",
+    "price": "$16.69",
+    "section": "Featuring Dr Pepper® Blasted Meals"
+   },
+   {
+    "name": "Dr Pepper® Blasted 10 Piece Slim's Tender Bites Meal",
+    "price": "$11.89",
+    "section": "Featuring Dr Pepper® Blasted Meals"
+   },
+   {
+    "name": "Dr Pepper® Blasted 6 Piece Slim's Tender Bites Meal",
+    "price": "$9.29",
+    "section": "Featuring Dr Pepper® Blasted Meals"
+   },
+   {
+    "name": "10 Piece Slim's Tender Bites Meal",
+    "price": "$11.89",
+    "section": "Tender Bites"
+   },
+   {
+    "name": "6 Piece Slim's Tender Bites Meal",
+    "price": "$9.29",
+    "section": "Tender Bites"
+   },
+   {
+    "name": "10 Piece Slim's Tender Bites à la carte",
+    "price": "$8.89",
+    "section": "Tender Bites"
+   },
+   {
+    "name": "6 Piece Slim's Tender Bites à la carte",
+    "price": "$6.29",
+    "section": "Tender Bites"
+   },
+   {
+    "name": "Crispy Chicken Sandwich Meal",
+    "price": "$9.49",
+    "section": "Craft Sandwiches and Wraps"
+   },
+   {
+    "name": "Cayenne Ranch Chicken Sandwich Meal",
+    "price": "$10.49",
+    "section": "Craft Sandwiches and Wraps"
+   },
+   {
+    "name": "Chicken Club Sandwich Meal",
+    "price": "$11.99",
+    "section": "Craft Sandwiches and Wraps"
+   },
+   {
+    "name": "Slim's Wrap Meal",
+    "price": "$11.59",
+    "section": "Craft Sandwiches and Wraps"
+   },
+   {
+    "name": "Crispy Chicken Sandwich",
+    "price": "$6.19",
+    "section": "Craft Sandwiches and Wraps"
+   },
+   {
+    "name": "Cayenne Ranch Chicken Sandwich",
+    "price": "$7.49",
+    "section": "Craft Sandwiches and Wraps"
+   },
+   {
+    "name": "Chicken Club Sandwich",
+    "price": "$8.99",
+    "section": "Craft Sandwiches and Wraps"
+   },
+   {
+    "name": "Slim's Wrap",
+    "price": "$8.59",
+    "section": "Craft Sandwiches and Wraps"
+   },
+   {
+    "name": "Buffalo Mac & Cheese Bowl Meal",
+    "price": "$10.99",
+    "section": "Tender Mac Bowls"
+   },
+   {
+    "name": "Tender Mac & Cheese Bowl Meal",
+    "price": "$9.99",
+    "section": "Tender Mac Bowls"
+   },
+   {
+    "name": "Spicy Tender Mac & Cheese Bowl Meal",
+    "price": "$9.99",
+    "section": "Tender Mac Bowls"
+   },
+   {
+    "name": "Spicy Buffalo Mac & Cheese Bowl Meal",
+    "price": "$10.99",
+    "section": "Tender Mac Bowls"
+   },
+   {
+    "name": "Chicken & Waffles",
+    "price": "$11.99",
+    "section": "Chicken & Waffles"
+   },
+   {
+    "name": "Waffle Only",
+    "price": "$6.99",
+    "section": "Chicken & Waffles"
+   },
+   {
+    "name": "Slim's Salad",
+    "price": "$11.49",
+    "section": "Salads"
+   },
+   {
+    "name": "Reese's® Peanut Butter Brownie Jar",
+    "price": "$7.59",
+    "section": "Slim's Sweets"
+   },
+   {
+    "name": "Cherry Cheesecake Jar",
+    "price": "$7.59",
+    "section": "Slim's Sweets"
+   },
+   {
+    "name": "Nilla Banana Pudding Jar",
+    "price": "$7.59",
+    "section": "Slim's Sweets"
+   },
+   {
+    "name": "Chocolate Chip Brownie",
+    "price": "$2.39",
+    "section": "Slim's Sweets"
+   },
+   {
+    "name": "Jar Dessert 4 Pack",
+    "price": "$24.00",
+    "section": "Slim's Sweets"
+   },
+   {
+    "name": "OREO® Milkshake",
+    "price": "$4.69",
+    "section": "Hand-Spun Milkshakes"
+   },
+   {
+    "name": "Chocolate Milkshake",
+    "price": "$4.69",
+    "section": "Hand-Spun Milkshakes"
+   },
+   {
+    "name": "Strawberry Milkshake",
+    "price": "$4.69",
+    "section": "Hand-Spun Milkshakes"
+   },
+   {
+    "name": "Vanilla Milkshake",
+    "price": "$4.69",
+    "section": "Hand-Spun Milkshakes"
+   },
+   {
+    "name": "Kids Tender Bite Meal",
+    "price": "$6.29",
+    "section": "Kids Meals"
+   },
+   {
+    "name": "Kids Tender Meal",
+    "price": "$6.29",
+    "section": "Kids Meals"
+   },
+   {
+    "name": "Kids Mac",
+    "price": "$4.99",
+    "section": "Kids Meals"
+   },
+   {
+    "name": "Tailgate Pack",
+    "price": "$40.99",
+    "section": "Family Meals"
+   },
+   {
+    "name": "25 Tenders",
+    "price": "$44.99",
+    "section": "Party Trays"
+   },
+   {
+    "name": "20 Wings",
+    "price": "$29.99",
+    "section": "Party Trays"
+   },
+   {
+    "name": "50 Tender Bites",
+    "price": "$45.99",
+    "section": "Party Trays"
+   },
+   {
+    "name": "10 Tenders",
+    "price": "$18.99",
+    "section": "Party Trays"
+   },
+   {
+    "name": "10 Wings",
+    "price": "$16.99",
+    "section": "Party Trays"
+   },
+   {
+    "name": "Texas Toast Tray",
+    "price": "$6.99",
+    "section": "Party Trays"
+   },
+   {
+    "name": "Small Crowd Mac & Cheese",
+    "price": "$25.99",
+    "section": "Party Trays"
+   },
+   {
+    "name": "Small Crowd Potato Salad",
+    "price": "$21.99",
+    "section": "Party Trays"
+   },
+   {
+    "name": "Brownie Tray",
+    "price": "$18.99",
+    "section": "Party Trays"
+   },
+   {
+    "name": "Wrap Tray",
+    "price": "$43.99",
+    "section": "Party Trays"
+   },
+   {
+    "name": "Okra Tray",
+    "price": "$21.99",
+    "section": "Party Trays"
+   },
+   {
+    "name": "Veggie Wrap Tray",
+    "price": "$38.79",
+    "section": "Party Trays"
+   },
+   {
+    "name": "Coca-Cola®",
+    "price": "$2.49",
+    "section": "Drinks"
+   },
+   {
+    "name": "Diet Coke®",
+    "price": "$2.49",
+    "section": "Drinks"
+   },
+   {
+    "name": "Coke Zero",
+    "price": "$2.49",
+    "section": "Drinks"
+   },
+   {
+    "name": "Coca-Cola Cherry®",
+    "price": "$2.49",
+    "section": "Drinks"
+   },
+   {
+    "name": "Sprite®",
+    "price": "$2.49",
+    "section": "Drinks"
+   },
+   {
+    "name": "Dr Pepper®",
+    "price": "$2.49",
+    "section": "Drinks"
+   },
+   {
+    "name": "Dr Pepper® Zero",
+    "price": "$2.49",
+    "section": "Drinks"
+   },
+   {
+    "name": "Root Beer",
+    "price": "$2.49",
+    "section": "Drinks"
+   },
+   {
+    "name": "Fanta® Orange",
+    "price": "$2.49",
+    "section": "Drinks"
+   },
+   {
+    "name": "Sweet Tea",
+    "price": "$2.49",
+    "section": "Drinks"
+   },
+   {
+    "name": "Unsweet Tea",
+    "price": "$2.49",
+    "section": "Drinks"
+   },
+   {
+    "name": "Raspberry Tea",
+    "price": "$2.49",
+    "section": "Drinks"
+   },
+   {
+    "name": "Peach Tea",
+    "price": "$2.49",
+    "section": "Drinks"
+   },
+   {
+    "name": "Lemonade",
+    "price": "$2.49",
+    "section": "Drinks"
+   },
+   {
+    "name": "Bottled Water",
+    "price": "$2.50",
+    "section": "Drinks"
+   },
+   {
+    "name": "Gallon of Lemonade",
+    "price": "$10.49",
+    "section": "Drinks"
+   },
+   {
+    "name": "Gallon of Sweet Tea",
+    "price": "$6.49",
+    "section": "Drinks"
+   },
+   {
+    "name": "Gallon of Unsweet Tea",
+    "price": "$6.49",
+    "section": "Drinks"
+   },
+   {
+    "name": "Gallon of Peach Tea",
+    "price": "$6.49",
+    "section": "Drinks"
+   },
+   {
+    "name": "Gallon of Raspberry Tea",
+    "price": "$6.49",
+    "section": "Drinks"
+   },
+   {
+    "name": "Fries",
+    "price": "$2.99",
+    "section": "Delta Sides & Add-ons"
+   },
+   {
+    "name": "Mac & Cheese",
+    "price": "$3.59",
+    "section": "Delta Sides & Add-ons"
+   },
+   {
+    "name": "Fried Pickles",
+    "price": "$6.49",
+    "section": "Delta Sides & Add-ons"
+   },
+   {
+    "name": "Fried Mushrooms",
+    "price": "$6.49",
+    "section": "Delta Sides & Add-ons"
+   },
+   {
+    "name": "Fried Okra",
+    "price": "$6.49",
+    "section": "Delta Sides & Add-ons"
+   },
+   {
+    "name": "Potato Salad",
+    "price": "$3.49",
+    "section": "Delta Sides & Add-ons"
+   },
+   {
+    "name": "Side Salad",
+    "price": "$3.99",
+    "section": "Delta Sides & Add-ons"
+   },
+   {
+    "name": "Texas Toast",
+    "price": "$0.49",
+    "section": "Delta Sides & Add-ons"
+   },
+   {
+    "name": "100 Tender Bites",
+    "price": "$89.98",
+    "section": "Catering"
+   },
+   {
+    "name": "100 Tender Tray",
+    "price": "$165.99",
+    "section": "Catering"
+   },
+   {
+    "name": "100 Wing Tray",
+    "price": "$129.99",
+    "section": "Catering"
+   },
+   {
+    "name": "Chick's 3 Tender Box",
+    "price": "$10.99",
+    "section": "Catering"
+   },
+   {
+    "name": "Slim's 5 Tender Box",
+    "price": "$14.99",
+    "section": "Catering"
+   },
+   {
+    "name": "Crispy Chicken Sandwich Box",
+    "price": "$10.99",
+    "section": "Catering"
+   },
+   {
+    "name": "Slim's Wrap Box",
+    "price": "$12.99",
+    "section": "Catering"
+   },
+   {
+    "name": "Garden Salad Tray",
+    "price": "$27.49",
+    "section": "Catering"
+   },
+   {
+    "name": "Large Crowd Mac & Cheese",
+    "price": "$39.99",
+    "section": "Catering"
+   },
+   {
+    "name": "Large Crowd Potato Salad",
+    "price": "$35.99",
+    "section": "Catering"
+   },
+   {
+    "name": "Miss Vickie's Sea Salt Kettle Cooked Potato Chips",
+    "price": "$2.49",
+    "section": "Catering"
+   }
+  ],
+  "closedConfidence": null
+ },
+ {
+  "restaurantId": "ku-n8193050002",
+  "name": "Five Guys",
+  "priceStatus": "full_with_prices",
+  "population": "ok",
+  "winningMethod": "headless Chrome load of the store's order.fiveguys.com menu; parsed the store menu JSON (Olo) it loaded",
+  "sourceUrl": "https://order.fiveguys.com/location/lawrence/menu",
+  "priceSource": "own",
+  "identity": {
+   "matched": true,
+   "evidence": "brand location page restaurants.fiveguys.com/2040-w-31st-street (200) links this order page; order page shows FIVE GUYS LAWRENCE, 2040 31st Street Suite B, Lawrence KS 66046"
+  },
+  "totalSeconds": 23,
+  "refusals": [],
+  "failureReason": null,
+  "dishes": [
+   {
+    "name": "Hamburger",
+    "price": "$9.32",
+    "section": "Burgers"
+   },
+   {
+    "name": "Little Hamburger",
+    "price": "$7.22",
+    "section": "Burgers"
+   },
+   {
+    "name": "Cheeseburger",
+    "price": "$10.17",
+    "section": "Burgers"
+   },
+   {
+    "name": "Little Cheeseburger",
+    "price": "$8.07",
+    "section": "Burgers"
+   },
+   {
+    "name": "Bacon Burger",
+    "price": "$10.52",
+    "section": "Burgers"
+   },
+   {
+    "name": "Little Bacon Burger",
+    "price": "$8.42",
+    "section": "Burgers"
+   },
+   {
+    "name": "Bacon Cheeseburger",
+    "price": "$11.37",
+    "section": "Burgers"
+   },
+   {
+    "name": "Little Bacon Cheeseburger",
+    "price": "$9.27",
+    "section": "Burgers"
+   },
+   {
+    "name": "Hot Dog",
+    "price": "$6.27",
+    "section": "Hot Dogs"
+   },
+   {
+    "name": "Bacon Dog",
+    "price": "$7.47",
+    "section": "Hot Dogs"
+   },
+   {
+    "name": "Cheese Dog",
+    "price": "$7.12",
+    "section": "Hot Dogs"
+   },
+   {
+    "name": "Bacon Cheese Dog",
+    "price": "$8.32",
+    "section": "Hot Dogs"
+   },
+   {
+    "name": "Patty Melt",
+    "price": "$8.07",
+    "section": "Sandwiches"
+   },
+   {
+    "name": "Grilled Cheese Sandwich",
+    "price": "$5.84",
+    "section": "Sandwiches"
+   },
+   {
+    "name": "Veggie Sandwich",
+    "price": "$4.99",
+    "section": "Sandwiches"
+   },
+   {
+    "name": "BLT Sandwich",
+    "price": "$6.95",
+    "section": "Sandwiches"
+   },
+   {
+    "name": "Veggie Sandwich with Cheese",
+    "price": "$5.84",
+    "section": "Sandwiches"
+   },
+   {
+    "name": "Fries",
+    "price": "$4.69",
+    "section": "Fries"
+   },
+   {
+    "name": "Cajun Fries",
+    "price": "$4.69",
+    "section": "Fries"
+   },
+   {
+    "name": "Drink",
+    "price": "$2.79",
+    "section": "Drinks"
+   },
+   {
+    "name": "Bottled Water",
+    "price": "$1.99",
+    "section": "Drinks"
+   },
+   {
+    "name": "Bottled Simply Lemonade",
+    "price": "$3.19",
+    "section": "Drinks"
+   },
+   {
+    "name": "Bottled Coke",
+    "price": "$3.19",
+    "section": "Drinks"
+   },
+   {
+    "name": "Bottled Diet Coke",
+    "price": "$3.19",
+    "section": "Drinks"
+   },
+   {
+    "name": "Bottled Sprite",
+    "price": "$3.19",
+    "section": "Drinks"
+   },
+   {
+    "name": "Bottled Coke Zero Sugar",
+    "price": "$3.19",
+    "section": "Drinks"
+   },
+   {
+    "name": "Milkshake",
+    "price": "$5.89",
+    "section": "Shakes"
+   }
+  ],
+  "closedConfidence": null
+ },
+ {
+  "restaurantId": "ku-n11021349573",
+  "name": "Papa Murphy's",
+  "priceStatus": "menu_no_prices",
+  "population": "ok",
+  "winningMethod": "allmenus.com store listing (brand order site needs a location entry to show prices)",
+  "sourceUrl": "https://www.allmenus.com/ks/lawrence/628539-papa-murphys-pizza/menu/",
+  "priceSource": "directory",
+  "identity": {
+   "matched": true,
+   "evidence": "allmenus listing: Papa Murphy's Pizza, 650 Congressional Dr, Lawrence KS 66049, (785) 843-7272; brand location page for 650 Congressional Drive returned 200"
+  },
+  "totalSeconds": 45,
+  "refusals": [],
+  "failureReason": null,
+  "dishes": [
+   {
+    "name": "Cowboy",
+    "price": null,
+    "section": "Cheesy Stuffed Crust"
+   },
+   {
+    "name": "Papa's Favorite®",
+    "price": null,
+    "section": "Cheesy Stuffed Crust"
+   },
+   {
+    "name": "Chicken Bacon Artichoke",
+    "price": null,
+    "section": "Cheesy Stuffed Crust"
+   },
+   {
+    "name": "Papa's All Meat",
+    "price": null,
+    "section": "Cheesy Stuffed Crust"
+   },
+   {
+    "name": "Chicken Garlic",
+    "price": null,
+    "section": "Cheesy Stuffed Crust"
+   },
+   {
+    "name": "Create Your Own",
+    "price": null,
+    "section": "Create Your Own"
+   },
+   {
+    "name": "Create Your Own Calzone",
+    "price": null,
+    "section": "Create Your Own"
+   },
+   {
+    "name": "Dairy-Free Cheese Create Your Own",
+    "price": null,
+    "section": "Create Your Own"
+   },
+   {
+    "name": "Dairy-Free Cheese Create Your Own Calzone",
+    "price": null,
+    "section": "Create Your Own"
+   },
+   {
+    "name": "Create Your Own Crustless (Keto Friendly)",
+    "price": null,
+    "section": "Create Your Own"
+   },
+   {
+    "name": "Create Your Own Salad",
+    "price": null,
+    "section": "Create Your Own"
+   },
+   {
+    "name": "Pepperoni",
+    "price": null,
+    "section": "Specialty Pizzas"
+   },
+   {
+    "name": "Cheese",
+    "price": null,
+    "section": "Specialty Pizzas"
+   },
+   {
+    "name": "Cowboy",
+    "price": null,
+    "section": "Specialty Pizzas"
+   },
+   {
+    "name": "Papa's Favorite®",
+    "price": null,
+    "section": "Specialty Pizzas"
+   },
+   {
+    "name": "Chicken Bacon Artichoke",
+    "price": null,
+    "section": "Specialty Pizzas"
+   },
+   {
+    "name": "Papa's All Meat",
+    "price": null,
+    "section": "Specialty Pizzas"
+   },
+   {
+    "name": "Chicken Garlic",
+    "price": null,
+    "section": "Specialty Pizzas"
+   },
+   {
+    "name": "Hawaiian",
+    "price": null,
+    "section": "Specialty Pizzas"
+   },
+   {
+    "name": "Gourmet Vegetarian",
+    "price": null,
+    "section": "Specialty Pizzas"
+   },
+   {
+    "name": "Murphy's Combo",
+    "price": null,
+    "section": "Specialty Pizzas"
+   },
+   {
+    "name": "Herb Chicken Mediterranean",
+    "price": null,
+    "section": "Specialty Pizzas"
+   },
+   {
+    "name": "The Papa's Perfect",
+    "price": null,
+    "section": "Specialty Pizzas"
+   },
+   {
+    "name": "Garden Veggie",
+    "price": null,
+    "section": "Specialty Pizzas"
+   },
+   {
+    "name": "Rancher",
+    "price": null,
+    "section": "Specialty Pizzas"
+   },
+   {
+    "name": "Tuscan Chicken & Sausage",
+    "price": null,
+    "section": "Specialty Pizzas"
+   },
+   {
+    "name": "Thai Chicken",
+    "price": null,
+    "section": "Specialty Pizzas"
+   },
+   {
+    "name": "BBQ Chicken",
+    "price": null,
+    "section": "Specialty Pizzas"
+   },
+   {
+    "name": "Pepperoni & Mozzarella Calzone",
+    "price": "$9.09",
+    "section": "Calzones"
+   },
+   {
+    "name": "Chicken Garlic Calzone",
+    "price": "$10.19",
+    "section": "Calzones"
+   },
+   {
+    "name": "Create Your Own Calzone",
+    "price": null,
+    "section": "Calzones"
+   },
+   {
+    "name": "Dairy-Free Cheese Create Your Own Calzone",
+    "price": null,
+    "section": "Calzones"
+   },
+   {
+    "name": "Dairy-Free Cheese Create Your Own",
+    "price": null,
+    "section": "Dairy-Free Cheese"
+   },
+   {
+    "name": "Dairy-Free Cheese Create Your Own Calzone",
+    "price": null,
+    "section": "Dairy-Free Cheese"
+   },
+   {
+    "name": "Dairy-Free Cheese Pepperoni",
+    "price": null,
+    "section": "Dairy-Free Cheese"
+   },
+   {
+    "name": "Dairy-Free Cheese - Cheese",
+    "price": null,
+    "section": "Dairy-Free Cheese"
+   },
+   {
+    "name": "Dairy-Free Cheese Cowboy",
+    "price": null,
+    "section": "Dairy-Free Cheese"
+   },
+   {
+    "name": "Dairy-Free Papa's Favorite",
+    "price": null,
+    "section": "Dairy-Free Cheese"
+   },
+   {
+    "name": "Dairy-Free Cheese Chicken Bacon Artichoke",
+    "price": null,
+    "section": "Dairy-Free Cheese"
+   },
+   {
+    "name": "Dairy-Free Cheese Papa's All Meat",
+    "price": null,
+    "section": "Dairy-Free Cheese"
+   },
+   {
+    "name": "Dairy-Free Cheese Chicken Garlic",
+    "price": null,
+    "section": "Dairy-Free Cheese"
+   },
+   {
+    "name": "Dairy-Free Cheese Hawaiian",
+    "price": null,
+    "section": "Dairy-Free Cheese"
+   },
+   {
+    "name": "Dairy-Free Cheese Gourmet Vegetarian",
+    "price": null,
+    "section": "Dairy-Free Cheese"
+   },
+   {
+    "name": "Dairy-Free Cheese Murphy's Combo",
+    "price": null,
+    "section": "Dairy-Free Cheese"
+   },
+   {
+    "name": "Dairy-Free Cheese Herb Chicken Mediterranean",
+    "price": null,
+    "section": "Dairy-Free Cheese"
+   },
+   {
+    "name": "Dairy-Free Cheese Garden Veggie",
+    "price": null,
+    "section": "Dairy-Free Cheese"
+   },
+   {
+    "name": "Dairy-Free Cheese Tuscan Chicken & Sausage",
+    "price": null,
+    "section": "Dairy-Free Cheese"
+   },
+   {
+    "name": "Dairy-Free Cheese Thai Chicken",
+    "price": null,
+    "section": "Dairy-Free Cheese"
+   },
+   {
+    "name": "Dairy-Free Cheese Mini Murph® Pepperoni",
+    "price": "$7.69",
+    "section": "Dairy-Free Cheese"
+   },
+   {
+    "name": "Dairy-Free Cheese Mini Murph® Cheese",
+    "price": "$7.69",
+    "section": "Dairy-Free Cheese"
+   },
+   {
+    "name": "Dairy-Free Cheese Big Murphy's Stuffed",
+    "price": null,
+    "section": "Dairy-Free Cheese"
+   },
+   {
+    "name": "Dairy-Free Cheese Chicago-Style Stuffed",
+    "price": null,
+    "section": "Dairy-Free Cheese"
+   },
+   {
+    "name": "Dairy-Free Cheese 5-Meat Stuffed",
+    "price": null,
+    "section": "Dairy-Free Cheese"
+   },
+   {
+    "name": "Dairy-Free Cheese Chicken Bacon Stuffed",
+    "price": null,
+    "section": "Dairy-Free Cheese"
+   },
+   {
+    "name": "Create Your Own Stuffed",
+    "price": null,
+    "section": "Stuffed Pizzas"
+   },
+   {
+    "name": "Big Murphy's Stuffed",
+    "price": null,
+    "section": "Stuffed Pizzas"
+   },
+   {
+    "name": "Chicago-Style Stuffed",
+    "price": null,
+    "section": "Stuffed Pizzas"
+   },
+   {
+    "name": "5-Meat Stuffed",
+    "price": null,
+    "section": "Stuffed Pizzas"
+   },
+   {
+    "name": "Chicken Bacon Stuffed",
+    "price": null,
+    "section": "Stuffed Pizzas"
+   },
+   {
+    "name": "Mini Murph® Pepperoni",
+    "price": "$6.79",
+    "section": "Family Friendly"
+   },
+   {
+    "name": "Mini Murph® Cheese",
+    "price": "$6.79",
+    "section": "Family Friendly"
+   },
+   {
+    "name": "Dairy-Free Cheese Mini Murph® Pepperoni",
+    "price": "$7.69",
+    "section": "Family Friendly"
+   },
+   {
+    "name": "Dairy-Free Cheese Mini Murph® Cheese",
+    "price": "$7.69",
+    "section": "Family Friendly"
+   },
+   {
+    "name": "Create Your Own Crustless (Keto Friendly)",
+    "price": null,
+    "section": "Crustless Keto-Friendly Pizzas"
+   },
+   {
+    "name": "Cowboy (Keto Friendly)",
+    "price": null,
+    "section": "Crustless Keto-Friendly Pizzas"
+   },
+   {
+    "name": "Papa's All Meat (Keto Friendly)",
+    "price": null,
+    "section": "Crustless Keto-Friendly Pizzas"
+   },
+   {
+    "name": "Papa's Favorite (Keto Friendly)",
+    "price": null,
+    "section": "Crustless Keto-Friendly Pizzas"
+   },
+   {
+    "name": "Chicken Bacon Artichoke (Keto Friendly)",
+    "price": null,
+    "section": "Crustless Keto-Friendly Pizzas"
+   },
+   {
+    "name": "Gourmet Vegetarian (Keto Friendly)",
+    "price": null,
+    "section": "Crustless Keto-Friendly Pizzas"
+   },
+   {
+    "name": "Scratch-made 5-Cheese Bread",
+    "price": "$7.99",
+    "section": "Salads & Sides"
+   },
+   {
+    "name": "Garlic Knots",
+    "price": "$9.09",
+    "section": "Salads & Sides"
+   },
+   {
+    "name": "Create Your Own Salad",
+    "price": null,
+    "section": "Salads & Sides"
+   },
+   {
+    "name": "Garden Salad",
+    "price": "$7.99",
+    "section": "Salads & Sides"
+   },
+   {
+    "name": "Chicken Caesar Salad",
+    "price": "$7.99",
+    "section": "Salads & Sides"
+   },
+   {
+    "name": "Caesar Salad",
+    "price": "$7.99",
+    "section": "Salads & Sides"
+   },
+   {
+    "name": "Club Salad",
+    "price": "$7.99",
+    "section": "Salads & Sides"
+   },
+   {
+    "name": "Italian Salad",
+    "price": "$7.99",
+    "section": "Salads & Sides"
+   },
+   {
+    "name": "Mediterranean Salad",
+    "price": "$7.99",
+    "section": "Salads & Sides"
+   },
+   {
+    "name": "Chocolate Chip Cookie Dough",
+    "price": "$7.99",
+    "section": "Desserts & Drinks"
+   },
+   {
+    "name": "Cinnamon Wheel",
+    "price": "$7.99",
+    "section": "Desserts & Drinks"
+   },
+   {
+    "name": "2 Liter Pepsi® Product",
+    "price": null,
+    "section": "Desserts & Drinks"
+   }
+  ],
+  "closedConfidence": null
+ },
+ {
+  "restaurantId": "ku-w1313629173",
+  "name": "Whataburger",
+  "priceStatus": "none",
+  "population": "ok",
+  "winningMethod": null,
+  "sourceUrl": null,
+  "priceSource": "none",
+  "identity": {
+   "matched": true,
+   "evidence": "Official location page for Whataburger 707 W 23rd Street, Lawrence KS (triage); no dishes taken"
+  },
+  "totalSeconds": 79,
+  "refusals": [
+   {
+    "host": "stories.whataburger.com",
+    "kind": "403"
+   }
+  ],
+  "failureReason": "First attempt: whataburger.com store menu app rendered blank in headless Chrome twice, plain requests return an empty app shell, location page has no items, no allmenus listing, DoorDash bot check, no search left. Rerun: one WebSearch found only the location page, DoorDash (blocked) and third-party national price guides (not this store, not used); plain request to whataburger.com/nutrition gave the empty shell; browser load of whataburger.com/food/nutrition answered 403.",
+  "dishes": [],
+  "closedConfidence": null
+ }
+]

@@ -1,0 +1,1570 @@
+[
+ {
+  "restaurantId": "ku-w218961707",
+  "name": "23rd Street Brewery",
+  "priceStatus": "partial",
+  "population": "ok",
+  "winningMethod": "SinglePlatform page (pasta section only)",
+  "sourceUrl": "https://places.singleplatform.com/23rd-st-brewery/menu",
+  "priceSource": "directory",
+  "identity": {
+   "matched": true,
+   "evidence": "SinglePlatform shows 3512 W. Clinton Pkwy, Lawrence KS; own site shows 3512 Clinton Parkway, 785-856-2337"
+  },
+  "totalSeconds": 83,
+  "refusals": [
+   {
+    "host": "www.brew23.com",
+    "kind": "403"
+   },
+   {
+    "host": "order.online",
+    "kind": "403-botcheck"
+   },
+   {
+    "host": "www.ubereats.com",
+    "kind": "403-botcheck"
+   }
+  ],
+  "failureReason": "Own site answered 403 to plain request; one render worked but its menu page shows only a seasonal drink menu (a separate bar PDF lists drinks, not food). order.online showed a bot check (DoorDash family, not retried), Uber Eats 403 bot check. SinglePlatform has only the pasta section, undated.",
+  "dishes": [
+   {
+    "name": "The Bill Self",
+    "price": "$18.69",
+    "section": "Pasta"
+   },
+   {
+    "name": "Thai Chicken Pasta",
+    "price": "$17.59",
+    "section": "Pasta"
+   },
+   {
+    "name": "The K-Club",
+    "price": "$18.69",
+    "section": "Pasta"
+   },
+   {
+    "name": "Chicken Parmesan",
+    "price": "$17.59",
+    "section": "Pasta"
+   },
+   {
+    "name": "The David Beaty",
+    "price": "$18.69",
+    "section": "Pasta"
+   },
+   {
+    "name": "Max's Mac & Cheese",
+    "price": "$15.39",
+    "section": "Pasta"
+   },
+   {
+    "name": "Piper's Pip' N Hot Cajun Pasta",
+    "price": "$19.79",
+    "section": "Pasta"
+   }
+  ],
+  "closedConfidence": null
+ },
+ {
+  "restaurantId": "ku-w218961972",
+  "name": "El Potro",
+  "priceStatus": "full_with_prices",
+  "population": "ok",
+  "winningMethod": "allmenus directory page (from index)",
+  "sourceUrl": "https://www.allmenus.com/ks/lawrence/749226-el-potro-mexican-cafe-2/menu/",
+  "priceSource": "directory",
+  "identity": {
+   "matched": true,
+   "evidence": "allmenus address 3333 Iowa St, Lawrence KS matches; coordinates 38.92287,-95.26106 match"
+  },
+  "totalSeconds": 40,
+  "refusals": [],
+  "failureReason": null,
+  "dishes": [
+   {
+    "name": "#11 Enchilada De Jalapeno Cream Cheese",
+    "price": "$8.49",
+    "section": "Lunch Menu"
+   },
+   {
+    "name": "#12 Tomatillo Enchilada",
+    "price": "$7.99",
+    "section": "Lunch Menu"
+   },
+   {
+    "name": "#13 Picadillo Enchilada and Deep Fried Taco",
+    "price": "$7.99",
+    "section": "Lunch Menu"
+   },
+   {
+    "name": "#14 Okra Enchiladas",
+    "price": "$7.99",
+    "section": "Lunch Menu"
+   },
+   {
+    "name": "#15 Carnitas Enchilada Verde",
+    "price": "$7.99",
+    "section": "Lunch Menu"
+   },
+   {
+    "name": "#16 Enchilada Del Rio",
+    "price": "$8.49",
+    "section": "Lunch Menu"
+   },
+   {
+    "name": "#17 Enchilada La Gloria",
+    "price": "$8.99",
+    "section": "Lunch Menu"
+   },
+   {
+    "name": "#18 Enchilada Tapatia",
+    "price": "$7.99",
+    "section": "Lunch Menu"
+   },
+   {
+    "name": "#19 Fish Taco Veracruz",
+    "price": "$7.49",
+    "section": "Lunch Menu"
+   },
+   {
+    "name": "#20 Pollo Ixtapa",
+    "price": "$8.99",
+    "section": "Lunch Menu"
+   },
+   {
+    "name": "#21 Taco Al Carbon El Potro",
+    "price": "$7.99",
+    "section": "Lunch Menu"
+   },
+   {
+    "name": "#22 El Sabroso Burrito",
+    "price": "$8.99",
+    "section": "Lunch Menu"
+   },
+   {
+    "name": "#23 Fajita Enchilada",
+    "price": "$7.99",
+    "section": "Lunch Menu"
+   },
+   {
+    "name": "#24 Enchilada El Potro",
+    "price": "$7.99",
+    "section": "Lunch Menu"
+   },
+   {
+    "name": "#25 La Princesa",
+    "price": "$8.99",
+    "section": "Lunch Menu"
+   },
+   {
+    "name": "#26 El Huracan",
+    "price": "$8.99",
+    "section": "Lunch Menu"
+   },
+   {
+    "name": "#27 El Texano",
+    "price": "$8.99",
+    "section": "Lunch Menu"
+   },
+   {
+    "name": "#28 Pork Carnitas Tamale",
+    "price": "$7.99",
+    "section": "Lunch Menu"
+   },
+   {
+    "name": "#29 Verde Pork Tamale",
+    "price": "$7.99",
+    "section": "Lunch Menu"
+   },
+   {
+    "name": "#30 Flautas De Pollo Ranchero",
+    "price": "$8.49",
+    "section": "Lunch Menu"
+   },
+   {
+    "name": "#31 Authentic Mexican Chile Relleno and Bean Chalupa",
+    "price": "$8.49",
+    "section": "Lunch Menu"
+   },
+   {
+    "name": "#32 Tacos Al Carbon Authentic El Potro",
+    "price": "$8.49",
+    "section": "Lunch Menu"
+   },
+   {
+    "name": "#33 El Vaquero Tacos",
+    "price": "$8.49",
+    "section": "Lunch Menu"
+   },
+   {
+    "name": "#34 Taco Salad",
+    "price": "$8.99",
+    "section": "Lunch Menu"
+   },
+   {
+    "name": "#35 Shrimp Taco Del Rio",
+    "price": "$8.49",
+    "section": "Lunch Menu"
+   },
+   {
+    "name": "#36 Grilled Chicken and Grilled Steak Fajitas",
+    "price": "$9.99",
+    "section": "Lunch Menu"
+   },
+   {
+    "name": "#37 Burrito Alegre",
+    "price": "$7.99",
+    "section": "Lunch Menu"
+   },
+   {
+    "name": "#38 Burrito Ranchero",
+    "price": "$7.99",
+    "section": "Lunch Menu"
+   },
+   {
+    "name": "#39 Fajita Burrito",
+    "price": "$7.99",
+    "section": "Lunch Menu"
+   },
+   {
+    "name": "#40 Pork Carnitas Burrito",
+    "price": "$7.99",
+    "section": "Lunch Menu"
+   },
+   {
+    "name": "#41 Chille Verde Burrito",
+    "price": "$7.99",
+    "section": "Lunch Menu"
+   },
+   {
+    "name": "#42 Burrito California",
+    "price": "$7.99",
+    "section": "Lunch Menu"
+   },
+   {
+    "name": "#43 Fajita Chimichanga",
+    "price": "$8.49",
+    "section": "Lunch Menu"
+   },
+   {
+    "name": "#44 Seafood Chimichanga",
+    "price": "$8.99",
+    "section": "Lunch Menu"
+   },
+   {
+    "name": "#45 Chicken Ranchero Chimichanga",
+    "price": "$7.99",
+    "section": "Lunch Menu"
+   },
+   {
+    "name": "#46 Picadillo Beef Chimichanga",
+    "price": "$7.99",
+    "section": "Lunch Menu"
+   },
+   {
+    "name": "#47 Shredded Beef Chimichanga",
+    "price": "$7.99",
+    "section": "Lunch Menu"
+   },
+   {
+    "name": "#48 Pork Carnitas Chimichanga",
+    "price": "$7.99",
+    "section": "Lunch Menu"
+   },
+   {
+    "name": "#49 Fiesta Salad",
+    "price": "$7.99",
+    "section": "Lunch Menu"
+   },
+   {
+    "name": "#50 Seafood Salad",
+    "price": "$8.49",
+    "section": "Lunch Menu"
+   },
+   {
+    "name": "#51 Taco",
+    "price": "$7.99",
+    "section": "Lunch Menu"
+   },
+   {
+    "name": "#52 El Potro Salad",
+    "price": "$7.49",
+    "section": "Lunch Menu"
+   },
+   {
+    "name": "#53 Tacos Al Pastor",
+    "price": "$8.99",
+    "section": "Lunch Menu"
+   },
+   {
+    "name": "#54 Verde Plater",
+    "price": "$7.99",
+    "section": "Lunch Menu"
+   },
+   {
+    "name": "#55 Chimichanga Del Norte",
+    "price": "$8.99",
+    "section": "Lunch Menu"
+   },
+   {
+    "name": "#56 Fajita Salad",
+    "price": "$7.49",
+    "section": "Lunch Menu"
+   },
+   {
+    "name": "#57 Chimichanga La Gloria",
+    "price": "$8.99",
+    "section": "Lunch Menu"
+   },
+   {
+    "name": "#58 Burrito Poblano",
+    "price": "$8.49",
+    "section": "Lunch Menu"
+   },
+   {
+    "name": "#59 Barbacoa Taco",
+    "price": "$8.99",
+    "section": "Lunch Menu"
+   },
+   {
+    "name": "Soda",
+    "price": "$2.79",
+    "section": "Lunch Drinks"
+   },
+   {
+    "name": "Horchata",
+    "price": "$3.99",
+    "section": "Lunch Drinks"
+   },
+   {
+    "name": "Sopapillas",
+    "price": "$3.99",
+    "section": "Desserts"
+   },
+   {
+    "name": "Mexican Fried Ice Cream",
+    "price": "$4.49",
+    "section": "Desserts"
+   },
+   {
+    "name": "Mexican Churros",
+    "price": "$3.99",
+    "section": "Desserts"
+   },
+   {
+    "name": "Churros",
+    "price": "$4.49",
+    "section": "Desserts"
+   },
+   {
+    "name": "Flan",
+    "price": "$5.49",
+    "section": "Desserts"
+   },
+   {
+    "name": "Jalapeno Cream Cheese Enchilada",
+    "price": "$5.49",
+    "section": "El Potro A La Carta"
+   },
+   {
+    "name": "Picadillo Beef Enchilada",
+    "price": "$3.99",
+    "section": "El Potro A La Carta"
+   },
+   {
+    "name": "Chicken Ranchero Enchilada",
+    "price": "$3.99",
+    "section": "El Potro A La Carta"
+   },
+   {
+    "name": "Cheese and Onion Enchilada",
+    "price": "$3.49",
+    "section": "El Potro A La Carta"
+   },
+   {
+    "name": "Shredded Beef Enchilada",
+    "price": "$3.99",
+    "section": "El Potro A La Carta"
+   },
+   {
+    "name": "Deep-Fried Taco",
+    "price": "$3.99",
+    "section": "El Potro A La Carta"
+   },
+   {
+    "name": "Soft Taco",
+    "price": "$3.49",
+    "section": "El Potro A La Carta"
+   },
+   {
+    "name": "Crispy Taco",
+    "price": "$3.49",
+    "section": "El Potro A La Carta"
+   },
+   {
+    "name": "Fajita Taco Grilled Chicken",
+    "price": "$3.99",
+    "section": "El Potro A La Carta"
+   },
+   {
+    "name": "Fajita Taco Grilled Steak",
+    "price": "$4.49",
+    "section": "El Potro A La Carta"
+   },
+   {
+    "name": "Shrimp Taco Del Rio",
+    "price": "$5.25",
+    "section": "El Potro A La Carta"
+   },
+   {
+    "name": "Fish Taco Veracrus",
+    "price": "$5.25",
+    "section": "El Potro A La Carta"
+   },
+   {
+    "name": "Al Carbon Taco",
+    "price": "$3.99",
+    "section": "El Potro A La Carta"
+   },
+   {
+    "name": "Al Pastor Taco",
+    "price": "$3.99",
+    "section": "El Potro A La Carta"
+   },
+   {
+    "name": "Barbacoa Taco",
+    "price": "$3.99",
+    "section": "El Potro A La Carta"
+   },
+   {
+    "name": "Caldo De Pollo",
+    "price": "$5.49",
+    "section": "El Potro A La Carta"
+   },
+   {
+    "name": "Chimichangas",
+    "price": "$6.49",
+    "section": "El Potro A La Carta"
+   },
+   {
+    "name": "Chile Relleno",
+    "price": "$5.49",
+    "section": "El Potro A La Carta"
+   },
+   {
+    "name": "Burritos",
+    "price": "$5.99",
+    "section": "El Potro A La Carta"
+   },
+   {
+    "name": "Pork Carnitas Tamales",
+    "price": "$3.99",
+    "section": "El Potro A La Carta"
+   },
+   {
+    "name": "Chile Verde Pork Tamales",
+    "price": "$3.99",
+    "section": "El Potro A La Carta"
+   },
+   {
+    "name": "Corn Tortilla",
+    "price": "$1.99",
+    "section": "Side Orders"
+   },
+   {
+    "name": "Flour Tortilla",
+    "price": "$1.99",
+    "section": "Side Orders"
+   },
+   {
+    "name": "Mexican Rice",
+    "price": "$2.49",
+    "section": "Side Orders"
+   },
+   {
+    "name": "Refried Beans",
+    "price": "$2.49",
+    "section": "Side Orders"
+   },
+   {
+    "name": "Borracho Beans",
+    "price": "$2.49",
+    "section": "Side Orders"
+   },
+   {
+    "name": "Black Beans",
+    "price": "$2.49",
+    "section": "Side Orders"
+   },
+   {
+    "name": "Sour Cream",
+    "price": "$1.49",
+    "section": "Side Orders"
+   },
+   {
+    "name": "Guacamole",
+    "price": "$2.49",
+    "section": "Side Orders"
+   },
+   {
+    "name": "Pico de Gallo",
+    "price": "$1.49",
+    "section": "Side Orders"
+   },
+   {
+    "name": "Jalapeños Slices",
+    "price": "$1.49",
+    "section": "Side Orders"
+   },
+   {
+    "name": "French Fries",
+    "price": "$2.49",
+    "section": "Side Orders"
+   },
+   {
+    "name": "Queso Especial El Potro",
+    "price": "$2.49",
+    "section": "Side Orders"
+   },
+   {
+    "name": "Chile con Queso",
+    "price": "$2.49",
+    "section": "Side Orders"
+   },
+   {
+    "name": "Salsa To-Go",
+    "price": "$1.25",
+    "section": "Side Orders"
+   },
+   {
+    "name": "Salsa",
+    "price": "$5.99",
+    "section": "Side Orders"
+   },
+   {
+    "name": "Queso Special El Potro To-Go",
+    "price": "$5.49",
+    "section": "Side Orders"
+   },
+   {
+    "name": "Guacamole To-Go",
+    "price": "$7.49",
+    "section": "Side Orders"
+   },
+   {
+    "name": "Chips To-Go Small Bag",
+    "price": "$1.25",
+    "section": "Side Orders"
+   },
+   {
+    "name": "Chips To-Go Big Bag",
+    "price": "$5.99",
+    "section": "Side Orders"
+   },
+   {
+    "name": "Chorizo and Eggs",
+    "price": "$9.49",
+    "section": "Huevos"
+   },
+   {
+    "name": "Steak Fajita and Eggs",
+    "price": "$9.99",
+    "section": "Huevos"
+   },
+   {
+    "name": "Huevos Rancheros",
+    "price": "$9.49",
+    "section": "Huevos"
+   },
+   {
+    "name": "Fajita Special El Potro",
+    "price": "$18.99",
+    "section": "Fajitas"
+   },
+   {
+    "name": "Grilled Chicken Fajita",
+    "price": "$13.49",
+    "section": "Fajitas"
+   },
+   {
+    "name": "Steak Fajita",
+    "price": "$14.49",
+    "section": "Fajitas"
+   },
+   {
+    "name": "Grilled Shrimp Fajita",
+    "price": "$15.49",
+    "section": "Fajitas"
+   },
+   {
+    "name": "Veggie Fajita",
+    "price": "$10.99",
+    "section": "Fajitas"
+   },
+   {
+    "name": "Los Chicos Fajita",
+    "price": "$18.99",
+    "section": "Fajitas"
+   },
+   {
+    "name": "Galveston Fajita",
+    "price": "$17.49",
+    "section": "Fajitas"
+   },
+   {
+    "name": "Maya Fajita",
+    "price": "$17.49",
+    "section": "Fajitas"
+   },
+   {
+    "name": "Suprema Fajita",
+    "price": "$17.49",
+    "section": "Fajitas"
+   },
+   {
+    "name": "Cancun Fajitas",
+    "price": "$17.49",
+    "section": "Fajitas"
+   },
+   {
+    "name": "Fajitas Los Cabos",
+    "price": "$17.49",
+    "section": "Fajitas"
+   }
+  ],
+  "closedConfidence": null
+ },
+ {
+  "restaurantId": "ku-n4644982327",
+  "name": "Leeway Franks",
+  "priceStatus": "none",
+  "population": "closed",
+  "winningMethod": null,
+  "sourceUrl": null,
+  "priceSource": "none",
+  "identity": {
+   "matched": true,
+   "evidence": "Articles name Leeway Franks at 935 Iowa St., Lawrence"
+  },
+  "totalSeconds": 80,
+  "refusals": [
+   {
+    "host": "www.mapquest.com",
+    "kind": "202-botcheck"
+   }
+  ],
+  "failureReason": "Closed: Lawrence KS Times (2023-09-06) reported the restaurant closing end of September 2023; Lawrence Journal-World (2024-10-21) reported the follow-on Leeway Butcher at 935 Iowa St closing end of October 2024. Listed website leewayfrankslawrence.com is hijacked. allmenus and leewayfranks.com still show the old menu; not counted.",
+  "closedConfidence": "high",
+  "dishes": []
+ },
+ {
+  "restaurantId": "ku-n8232821775",
+  "name": "Pizza Shuttle",
+  "priceStatus": "full_with_prices",
+  "population": "ok",
+  "winningMethod": "SinglePlatform directory page",
+  "sourceUrl": "https://places.singleplatform.com/pizza-shuttle-3/menu",
+  "priceSource": "directory",
+  "identity": {
+   "matched": true,
+   "evidence": "Same name in Lawrence, phone 785-842-1212. SinglePlatform gives the older address 1601 W 23rd St; search results show the business's own locations page lists 711 W 23rd St #19 (moved)."
+  },
+  "totalSeconds": 35,
+  "refusals": [
+   {
+    "host": "pizza-shuttle.com",
+    "kind": "200-botcheck"
+   },
+   {
+    "host": "restaurantguru.com",
+    "kind": "503-botcheck"
+   }
+  ],
+  "failureReason": null,
+  "dishes": [
+   {
+    "name": "Two-fer",
+    "price": "$10.34",
+    "section": "Deals"
+   },
+   {
+    "name": "Three-fer",
+    "price": "$13.55",
+    "section": "Deals"
+   },
+   {
+    "name": "Four-fer",
+    "price": "$17.46",
+    "section": "Deals"
+   },
+   {
+    "name": "Big-fer",
+    "price": "$12.98",
+    "section": "Deals"
+   },
+   {
+    "name": "Large-fer",
+    "price": "$16.69",
+    "section": "Deals"
+   },
+   {
+    "name": "1-Topping Pizza",
+    "price": "$5.97",
+    "section": "Pizzas"
+   },
+   {
+    "name": "16 Oz. Soda",
+    "price": "$0.69",
+    "section": "Beverages"
+   },
+   {
+    "name": "Cheesesticks",
+    "price": "$4.36",
+    "section": "Sides"
+   },
+   {
+    "name": "32 Oz. Soda",
+    "price": "$1.15",
+    "section": "Beverages"
+   },
+   {
+    "name": "Cheese Pizza",
+    "price": "$5.97",
+    "section": "Pizzas"
+   },
+   {
+    "name": "The Wing Shuttle",
+    "price": "$6.89",
+    "section": "Pizzas"
+   },
+   {
+    "name": "Big Greek Shuttle",
+    "price": "$9.19",
+    "section": "Pizzas"
+   },
+   {
+    "name": "Paul's Curly Tail Shuttle",
+    "price": "$7.35",
+    "section": "Pizzas"
+   },
+   {
+    "name": "Chicken Bacon Ranch",
+    "price": "$7.35",
+    "section": "Pizzas"
+   },
+   {
+    "name": "Express Shuttle",
+    "price": "$6.89",
+    "section": "Pizzas"
+   },
+   {
+    "name": "BBQ Chicken",
+    "price": "$6.89",
+    "section": "Pizzas"
+   },
+   {
+    "name": "Farm Shuttle",
+    "price": "$7.35",
+    "section": "Pizzas"
+   },
+   {
+    "name": "Super Shuttle",
+    "price": "$7.81",
+    "section": "Pizzas"
+   },
+   {
+    "name": "Santa Fe Shuttle",
+    "price": "$7.35",
+    "section": "Pizzas"
+   },
+   {
+    "name": "Karen's BTO Shuttle",
+    "price": "$6.43",
+    "section": "Pizzas"
+   },
+   {
+    "name": "Cheeseburger Shuttle",
+    "price": "$6.89",
+    "section": "Pizzas"
+   },
+   {
+    "name": "Brandy B's Cheesesticks",
+    "price": "$5.05",
+    "section": "Sides"
+   },
+   {
+    "name": "Sweetsticks",
+    "price": "$5.05",
+    "section": "Sides"
+   },
+   {
+    "name": "2 Liter Bottle",
+    "price": "$2.30",
+    "section": "Beverages"
+   }
+  ],
+  "closedConfidence": null
+ },
+ {
+  "restaurantId": "ku-w214475238",
+  "name": "The Bottleneck",
+  "priceStatus": "none",
+  "population": "ok",
+  "winningMethod": null,
+  "sourceUrl": "https://thebottlenecklive.com/",
+  "priceSource": "none",
+  "identity": {
+   "matched": true,
+   "evidence": "thebottlenecklive.com is The Bottleneck music venue in Lawrence, listing upcoming shows"
+  },
+  "totalSeconds": 20,
+  "refusals": [],
+  "failureReason": "Live music venue with a bar. Own site lists shows and tickets only; no food or drink menu or menu links. No web search spent (batch quota kept for restaurants).",
+  "dishes": [],
+  "closedConfidence": null
+ },
+ {
+  "restaurantId": "ku-n2863476920",
+  "name": "Au Marché",
+  "priceStatus": "none",
+  "population": "not-a-restaurant",
+  "winningMethod": null,
+  "sourceUrl": "https://aumarche.com/pages/about",
+  "priceSource": "none",
+  "identity": {
+   "matched": true,
+   "evidence": "Site gives 931 Massachusetts St, Lawrence KS 66044, (785) 865-0876"
+  },
+  "totalSeconds": 22,
+  "refusals": [],
+  "failureReason": "European specialty grocery: its online shop (Shopify) sells packaged imported foods and gifts; home, About and Deli collection show no prepared food or deli-counter menu. Unsure whether it serves any counter food in store.",
+  "dishes": [],
+  "closedConfidence": null
+ },
+ {
+  "restaurantId": "ku-w218961825",
+  "name": "Fields and Ivy Brewery",
+  "priceStatus": "partial",
+  "population": "ok",
+  "winningMethod": "allmenus directory page",
+  "sourceUrl": "https://www.allmenus.com/ks/lawrence/831700-fields-ivy-brewery/menu/",
+  "priceSource": "directory",
+  "identity": {
+   "matched": true,
+   "evidence": "allmenus gives 706 East 23rd Street, Lawrence; own home page gives 706 E 23rd St"
+  },
+  "totalSeconds": 43,
+  "refusals": [
+   {
+    "host": "order.toasttab.com",
+    "kind": "403-botcheck"
+   },
+   {
+    "host": "www.menupix.com",
+    "kind": "403-botcheck"
+   },
+   {
+    "host": "fieldsandivy.com",
+    "kind": "gate"
+   }
+  ],
+  "failureReason": "Listing lacks the brick oven pizzas the brewery advertises. Own food menu is on Toast (403 bot check); own site has a 21+ age overlay so no further pages there were opened; menupix 403 bot check; DoorDash and Uber Eats already refused in this batch.",
+  "dishes": [
+   {
+    "name": "Beer Pretzels",
+    "price": "$11.00",
+    "section": "Starters"
+   },
+   {
+    "name": "Mozzarella Frita",
+    "price": "$11.00",
+    "section": "Starters"
+   },
+   {
+    "name": "Red Pepper Hummus",
+    "price": "$9.00",
+    "section": "Starters"
+   },
+   {
+    "name": "Cheesy Ancho Corn Dip",
+    "price": "$11.00",
+    "section": "Starters"
+   },
+   {
+    "name": "Fields & Ivy Wings",
+    "price": "$12.00",
+    "section": "Starters"
+   },
+   {
+    "name": "Fields & Ivy",
+    "price": "$8.00",
+    "section": "Local Greens"
+   },
+   {
+    "name": "Baby Kale",
+    "price": "$8.00",
+    "section": "Local Greens"
+   },
+   {
+    "name": "BLT Salad",
+    "price": "$8.00",
+    "section": "Local Greens"
+   },
+   {
+    "name": "Chopped Chicken",
+    "price": "$8.00",
+    "section": "Local Greens"
+   },
+   {
+    "name": "Southwest Chicken Sandwich",
+    "price": "$12.00",
+    "section": "Handhelds"
+   },
+   {
+    "name": "LFK Hot Chicken Sammie",
+    "price": "$12.00",
+    "section": "Handhelds"
+   },
+   {
+    "name": "F&I Burger",
+    "price": "$12.00",
+    "section": "Handhelds"
+   },
+   {
+    "name": "Strawberry Bruschetta",
+    "price": "$7.00",
+    "section": "Desserts"
+   },
+   {
+    "name": "Bourbon & Caramel Ice Cream Cookie Sandwich",
+    "price": "$10.00",
+    "section": "Desserts"
+   },
+   {
+    "name": "Beeramisu",
+    "price": "$8.00",
+    "section": "Desserts"
+   },
+   {
+    "name": "Kettle Chips",
+    "price": "$3.95",
+    "section": "Sides"
+   },
+   {
+    "name": "Beer Battered Fries",
+    "price": "$3.95",
+    "section": "Sides"
+   },
+   {
+    "name": "Sweet Potato Fries",
+    "price": "$3.95",
+    "section": "Sides"
+   },
+   {
+    "name": "Coleslaw",
+    "price": "$3.95",
+    "section": "Sides"
+   },
+   {
+    "name": "Edamame",
+    "price": "$3.95",
+    "section": "Sides"
+   },
+   {
+    "name": "1/2 Side House Salad",
+    "price": "$3.95",
+    "section": "Sides"
+   },
+   {
+    "name": "Fingerling Potatoes",
+    "price": "$3.95",
+    "section": "Sides"
+   }
+  ],
+  "closedConfidence": null
+ },
+ {
+  "restaurantId": "ku-n2864344835",
+  "name": "Merchants",
+  "priceStatus": "full_with_prices",
+  "population": "ok",
+  "winningMethod": "own site BentoBox menus page (one plain request)",
+  "sourceUrl": "https://www.merchantsonmass.com/menus/",
+  "priceSource": "own",
+  "identity": {
+   "matched": true,
+   "evidence": "Own site: Merchants Pub & Plate, 8th & Mass, downtown Lawrence, (785) 843-4111; allmenus lists it at 746 Massachusetts St"
+  },
+  "totalSeconds": 28,
+  "refusals": [],
+  "failureReason": null,
+  "dishes": [
+   {
+    "name": "Goat Cheese Dip",
+    "price": "$16.00",
+    "section": "Share"
+   },
+   {
+    "name": "Famous Brussels Sprouts",
+    "price": "$14.00",
+    "section": "Share"
+   },
+   {
+    "name": "Pork Belly Burnt Ends",
+    "price": "$15.00",
+    "section": "Share"
+   },
+   {
+    "name": "The Cure",
+    "price": "$22.00",
+    "section": "Share"
+   },
+   {
+    "name": "Smoked Mushrooms",
+    "price": "$16.00",
+    "section": "Share"
+   },
+   {
+    "name": "Tikka Masala",
+    "price": "$14.00",
+    "section": "Share"
+   },
+   {
+    "name": "Butternut Squash Arancini",
+    "price": "$16.00",
+    "section": "Share"
+   },
+   {
+    "name": "Roasted Pepper Tomato Bisque",
+    "price": null,
+    "section": "Soup & Greens"
+   },
+   {
+    "name": "Chef’s Daily Soup",
+    "price": "$6.00",
+    "section": "Soup & Greens"
+   },
+   {
+    "name": "Kale Caesar",
+    "price": "$8.00",
+    "section": "Soup & Greens"
+   },
+   {
+    "name": "Mixed Greens",
+    "price": "$8.00",
+    "section": "Soup & Greens"
+   },
+   {
+    "name": "Beet Salad",
+    "price": "$17.00",
+    "section": "Soup & Greens"
+   },
+   {
+    "name": "Korean Fried Chicken Taco",
+    "price": "$8.00",
+    "section": "Tacos"
+   },
+   {
+    "name": "Blackened Salmon Taco",
+    "price": "$8.00",
+    "section": "Tacos"
+   },
+   {
+    "name": "Local Beef Taco",
+    "price": "$8.00",
+    "section": "Tacos"
+   },
+   {
+    "name": "Smoked Mushroom Taco",
+    "price": "$8.00",
+    "section": "Tacos"
+   },
+   {
+    "name": "Sweet Potato Quinoa Burger",
+    "price": "$16.00",
+    "section": "Handheld"
+   },
+   {
+    "name": "Honey Chipotle Chicken",
+    "price": "$17.00",
+    "section": "Handheld"
+   },
+   {
+    "name": "Merchants Burger",
+    "price": "$18.00",
+    "section": "Handheld"
+   },
+   {
+    "name": "Smash Burger",
+    "price": "$18.00",
+    "section": "Handheld"
+   },
+   {
+    "name": "Champagne Fish & Chips",
+    "price": "$22.00",
+    "section": "Mains"
+   },
+   {
+    "name": "Seared Salmon",
+    "price": "$24.00",
+    "section": "Mains"
+   },
+   {
+    "name": "Steak Frites",
+    "price": "$28.00",
+    "section": "Mains"
+   },
+   {
+    "name": "Mac & Cheesemonger",
+    "price": "$16.00",
+    "section": "Mains"
+   },
+   {
+    "name": "Pommes Frites",
+    "price": "$7.00",
+    "section": "Sides"
+   },
+   {
+    "name": "Yam Fries",
+    "price": "$7.00",
+    "section": "Sides"
+   },
+   {
+    "name": "Mac & Cheesemonger Side",
+    "price": "$8.00",
+    "section": "Sides"
+   },
+   {
+    "name": "Daily Vegetable Feature",
+    "price": "$6.00",
+    "section": "Sides"
+   },
+   {
+    "name": "Chipotle Glazed Sweet Potatoes",
+    "price": "$8.00",
+    "section": "Sides"
+   },
+   {
+    "name": "Bottomless Locally Roasted Coffee",
+    "price": "$5.00",
+    "section": "Brunch Libations"
+   },
+   {
+    "name": "Mimosa By The Glass",
+    "price": "$7.00",
+    "section": "Brunch Libations"
+   },
+   {
+    "name": "PREMIUM BY THE GLASS",
+    "price": "$9.00",
+    "section": "Brunch Libations"
+   },
+   {
+    "name": "Juice",
+    "price": null,
+    "section": "Brunch Libations"
+   },
+   {
+    "name": "Mimosa by the Bottle",
+    "price": null,
+    "section": "Brunch Libations"
+   },
+   {
+    "name": "Brunch Bloody Mary",
+    "price": "$7.00",
+    "section": "Brunch Libations"
+   },
+   {
+    "name": "Midwest Irish Coffee",
+    "price": "$12.00",
+    "section": "Brunch Libations"
+   },
+   {
+    "name": "Better Buzz",
+    "price": "$14.00",
+    "section": "Brunch Libations"
+   },
+   {
+    "name": "The Secret Garden",
+    "price": "$15.00",
+    "section": "Brunch Libations"
+   },
+   {
+    "name": "Sweet Potato Donuts",
+    "price": "$10.00",
+    "section": "Brunch"
+   },
+   {
+    "name": "The Egg Sandwich",
+    "price": "$16.00",
+    "section": "Brunch"
+   },
+   {
+    "name": "Steak & Eggs",
+    "price": "$28.00",
+    "section": "Brunch"
+   },
+   {
+    "name": "Cheddar Chive Biscuit & Gravy",
+    "price": "$14.00",
+    "section": "Brunch"
+   },
+   {
+    "name": "Cadillac Hash",
+    "price": "$26.00",
+    "section": "Brunch"
+   },
+   {
+    "name": "Lemon Ricotta Pancakes",
+    "price": "$14.00",
+    "section": "Brunch"
+   },
+   {
+    "name": "The Go To Burrito",
+    "price": "$16.00",
+    "section": "Brunch"
+   },
+   {
+    "name": "Salmon Toast",
+    "price": "$22.00",
+    "section": "Brunch"
+   },
+   {
+    "name": "The Healthy Option",
+    "price": "$20.00",
+    "section": "Brunch"
+   },
+   {
+    "name": "Fruit",
+    "price": "$5.00",
+    "section": "Sides"
+   },
+   {
+    "name": "Ribeye",
+    "price": "$56.00",
+    "section": "Steaks"
+   },
+   {
+    "name": "Filet",
+    "price": "$58.00",
+    "section": "Steaks"
+   },
+   {
+    "name": "Bistro Filet",
+    "price": "$38.00",
+    "section": "Steaks"
+   },
+   {
+    "name": "Beef Shortrib",
+    "price": "$34.00",
+    "section": "Main"
+   },
+   {
+    "name": "Agnalotti",
+    "price": "$26.00",
+    "section": "Main"
+   },
+   {
+    "name": "Honey Creme Brulee",
+    "price": "$10.00",
+    "section": "Dessert"
+   },
+   {
+    "name": "SPICED APPLE CHEESECAKE",
+    "price": "$10.00",
+    "section": "Dessert"
+   },
+   {
+    "name": "DARK CHOCOLATE BUDINO",
+    "price": "$10.00",
+    "section": "Dessert"
+   },
+   {
+    "name": "Housemade Ice Cream Sorbet",
+    "price": "$4.00",
+    "section": "Dessert"
+   },
+   {
+    "name": "SPARKLING CRANBERRY CAKE",
+    "price": "$10.00",
+    "section": "Dessert"
+   },
+   {
+    "name": "CHILLI OIL FOCACCIA",
+    "price": "$6.00",
+    "section": "Happy Hour Bites"
+   },
+   {
+    "name": "DAILY DOSE OF BAD",
+    "price": "$8.00",
+    "section": "Happy Hour Bites"
+   },
+   {
+    "name": "SMASH SLIDER",
+    "price": "$8.00",
+    "section": "Happy Hour Bites"
+   },
+   {
+    "name": "Sweet Potato Quinoa Slider",
+    "price": "$8.00",
+    "section": "Happy Hour Bites"
+   },
+   {
+    "name": "TWO TACOS",
+    "price": "$10.00",
+    "section": "Happy Hour Bites"
+   },
+   {
+    "name": "Kids Mac & Cheese",
+    "price": "$9.00",
+    "section": "Kiddos"
+   },
+   {
+    "name": "Kids Chicken Fingers",
+    "price": "$9.00",
+    "section": "Kiddos"
+   },
+   {
+    "name": "Kids Cheeseburger Slider",
+    "price": "$9.00",
+    "section": "Kiddos"
+   },
+   {
+    "name": "Kids Pasta & Sauce",
+    "price": "$9.00",
+    "section": "Kiddos"
+   },
+   {
+    "name": "Kids Butter Noodles",
+    "price": "$9.00",
+    "section": "Kiddos"
+   },
+   {
+    "name": "Kids Grilled Cheese",
+    "price": "$9.00",
+    "section": "Kiddos"
+   },
+   {
+    "name": "Kalimoxto",
+    "price": "$12.00",
+    "section": "Seasonal Libations"
+   },
+   {
+    "name": "Seasonal Sangria",
+    "price": "$10.00",
+    "section": "Seasonal Libations"
+   },
+   {
+    "name": "THE FIG ABOUT BRIE IS…",
+    "price": "$12.00",
+    "section": "Seasonal Libations"
+   },
+   {
+    "name": "APPLE PIE MULE",
+    "price": "$12.00",
+    "section": "Seasonal Libations"
+   },
+   {
+    "name": "SALVIA ROSA",
+    "price": "$12.00",
+    "section": "Seasonal Libations"
+   },
+   {
+    "name": "THE SCARLETT HOUR",
+    "price": "$13.00",
+    "section": "Seasonal Libations"
+   },
+   {
+    "name": "GROW A PEAR",
+    "price": "$12.00",
+    "section": "Seasonal Libations"
+   },
+   {
+    "name": "SPICY MARIGOLD",
+    "price": "$14.00",
+    "section": "Seasonal Libations"
+   },
+   {
+    "name": "KYOTO MANHATTAN",
+    "price": "$13.00",
+    "section": "Seasonal Libations"
+   },
+   {
+    "name": "In A Pickle",
+    "price": "$11.00",
+    "section": "From The Vault"
+   },
+   {
+    "name": "Pear Pressure",
+    "price": "$12.00",
+    "section": "From The Vault"
+   },
+   {
+    "name": "Merchants Margarita",
+    "price": "$12.00",
+    "section": "From The Vault"
+   },
+   {
+    "name": "746 Old Fashioned",
+    "price": "$14.00",
+    "section": "From The Vault"
+   },
+   {
+    "name": "Don't Call Me Shirley",
+    "price": "$10.00",
+    "section": "Hold The Sauce"
+   },
+   {
+    "name": "RUBY & GOLD",
+    "price": "$9.00",
+    "section": "Hold The Sauce"
+   },
+   {
+    "name": "HARVEST SAGE LEMONADE",
+    "price": "$8.00",
+    "section": "Hold The Sauce"
+   },
+   {
+    "name": "KANBUCHA",
+    "price": "$6.00",
+    "section": "Hold The Sauce"
+   },
+   {
+    "name": "PERRIER SPARKLING MINERAL WATER",
+    "price": "$4.00",
+    "section": "Hold The Sauce"
+   },
+   {
+    "name": "SAUVIGNON BLANC ZERO, MOUNT FISHTAIL",
+    "price": "$13.00",
+    "section": "Hold The Sauce"
+   }
+  ],
+  "closedConfidence": null
+ },
+ {
+  "restaurantId": "ku-n11664052925",
+  "name": "Sylas and Maddy's Homemade Ice Cream",
+  "priceStatus": "menu_no_prices",
+  "population": "ok",
+  "winningMethod": "own home page saved by triage (menu section)",
+  "sourceUrl": "https://www.sylasandmaddysicecream.com/#menu-section",
+  "priceSource": "own",
+  "identity": {
+   "matched": true,
+   "evidence": "Own site lists Lawrence location 1101 Massachusetts St., 785-832-8323"
+  },
+  "totalSeconds": 22,
+  "refusals": [],
+  "failureReason": null,
+  "dishes": [
+   {
+    "name": "Waffle Cone",
+    "price": null,
+    "section": "Scoops"
+   },
+   {
+    "name": "Cup or Cake Cone",
+    "price": null,
+    "section": "Scoops"
+   },
+   {
+    "name": "5 Flavor Sampler",
+    "price": null,
+    "section": "Scoops"
+   },
+   {
+    "name": "Yummy Cone",
+    "price": null,
+    "section": "Scoops"
+   },
+   {
+    "name": "Waffle Bowl",
+    "price": null,
+    "section": "Scoops"
+   },
+   {
+    "name": "Old Fashion Sundae",
+    "price": null,
+    "section": "Sundaes"
+   },
+   {
+    "name": "Turtle Sundae",
+    "price": null,
+    "section": "Sundaes"
+   },
+   {
+    "name": "Hot Fudge Brownie Sundae",
+    "price": null,
+    "section": "Sundaes"
+   },
+   {
+    "name": "Hot Fudge Banana Sundae",
+    "price": null,
+    "section": "Sundaes"
+   },
+   {
+    "name": "Banana Split",
+    "price": null,
+    "section": "Sundaes"
+   },
+   {
+    "name": "Strawberry Shortcake",
+    "price": null,
+    "section": "Sundaes"
+   },
+   {
+    "name": "Caramel Apple Sundae",
+    "price": null,
+    "section": "Sundaes"
+   },
+   {
+    "name": "Old Fashioned Shake & Malt",
+    "price": null,
+    "section": "Shakes, Malts, Drinks, and More"
+   },
+   {
+    "name": "Sherbet Dreamsickle",
+    "price": null,
+    "section": "Shakes, Malts, Drinks, and More"
+   },
+   {
+    "name": "Old Fashioned Root Beer Floats",
+    "price": null,
+    "section": "Shakes, Malts, Drinks, and More"
+   },
+   {
+    "name": "Smoothies",
+    "price": null,
+    "section": "Shakes, Malts, Drinks, and More"
+   },
+   {
+    "name": "Ice Cream Cookie Sandwich",
+    "price": null,
+    "section": "Shakes, Malts, Drinks, and More"
+   },
+   {
+    "name": "Fresh Lemonade, Limeade, and Cherry Limeade",
+    "price": null,
+    "section": "Shakes, Malts, Drinks, and More"
+   },
+   {
+    "name": "Bottled Water & Pop",
+    "price": null,
+    "section": "Shakes, Malts, Drinks, and More"
+   },
+   {
+    "name": "Pints",
+    "price": null,
+    "section": "Ice Cream To Go"
+   },
+   {
+    "name": "Quarts",
+    "price": null,
+    "section": "Ice Cream To Go"
+   }
+  ],
+  "closedConfidence": null
+ }
+]

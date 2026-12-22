@@ -1,0 +1,3076 @@
+[
+ {
+  "restaurantId": "ku-n14312744306",
+  "name": "Costco Bakery",
+  "priceStatus": "none",
+  "population": "ok",
+  "winningMethod": null,
+  "sourceUrl": null,
+  "priceSource": "none",
+  "identity": {
+   "matched": true,
+   "evidence": "costco.com warehouse page: Lawrence KS Warehouse, 6200 Mercato Drive, lat 38.9741 lng -95.3304, matches row coordinates; opening date 10/29/2026. Bakery is a department inside this members-only warehouse."
+  },
+  "totalSeconds": 19,
+  "refusals": [],
+  "failureReason": "Costco publishes no in-warehouse bakery menu: the Lawrence warehouse page (costco.com/w/-/ks/lawrence/1836, 200) lists departments but no bakery items or prices. One web search gave only national third-party price guides and articles, not a store or Costco menu, so nothing was taken.",
+  "dishes": [],
+  "closedConfidence": null
+ },
+ {
+  "restaurantId": "ku-n14312744307",
+  "name": "Costco Food Court",
+  "priceStatus": "none",
+  "population": "ok",
+  "winningMethod": null,
+  "sourceUrl": null,
+  "priceSource": "none",
+  "identity": {
+   "matched": true,
+   "evidence": "costco.com warehouse page for Lawrence KS, 6200 Mercato Drive, lists a Food Court department (phone 785-312-8661); coordinates match row."
+  },
+  "totalSeconds": 14,
+  "refusals": [],
+  "failureReason": "No official food court menu found. The Lawrence warehouse page (200) names the Food Court with hours and phone but no items; costco.com/food-court.html was 404; one web search returned only national third-party price guides that disagree with each other and are not store specific, so nothing was taken from them.",
+  "dishes": [],
+  "closedConfidence": null
+ },
+ {
+  "restaurantId": "ku-n8403852378",
+  "name": "Little Caesars",
+  "priceStatus": "full_with_prices",
+  "population": "ok",
+  "winningMethod": "headless Chrome on the chain's store-specific pickup menu page; parsed the menu-summary JSON the page loaded",
+  "sourceUrl": "https://order.littlecaesars.com/en-us/order/pickup/stores/12459/menu/",
+  "priceSource": "own",
+  "identity": {
+   "matched": true,
+   "evidence": "Chain store API for location 12459: 1528 W 23rd St, Lawrence KS 66046, (785) 371-1361, lat 38.943048 lng -95.253906; matches row address and coordinates; menu JSON is for locationNumber 12459."
+  },
+  "totalSeconds": 87,
+  "refusals": [],
+  "failureReason": null,
+  "dishes": [
+   {
+    "name": "Cheesy Garlic Bacon & Ham",
+    "price": "$8.99",
+    "section": "Limited Time Offer"
+   },
+   {
+    "name": "Cheesy Garlic Mushroom & Onion",
+    "price": "$8.99",
+    "section": "Limited Time Offer"
+   },
+   {
+    "name": "Cheesy Garlic Pepperoni",
+    "price": "$6.99",
+    "section": "Limited Time Offer"
+   },
+   {
+    "name": "Cheesy Garlic Cheese",
+    "price": "$6.99",
+    "section": "Limited Time Offer"
+   },
+   {
+    "name": "Christmas Classic Meal Deal",
+    "price": "$13.99",
+    "section": "Limited Time Offer"
+   },
+   {
+    "name": "Christmas Classic Meal Deal - Cheese",
+    "price": "$13.99",
+    "section": "Limited Time Offer"
+   },
+   {
+    "name": "Wings + Crazy Bread",
+    "price": "$9.99",
+    "section": "More For $9.99 Menu"
+   },
+   {
+    "name": "Slices-N-Stix + 2 Liter",
+    "price": "$9.99",
+    "section": "More For $9.99 Menu"
+   },
+   {
+    "name": "Jalapeño Slices-N-Stix + 2 Liter",
+    "price": "$9.99",
+    "section": "More For $9.99 Menu"
+   },
+   {
+    "name": "Bacon Slices-N-Stix + 2 Liter",
+    "price": "$9.99",
+    "section": "More For $9.99 Menu"
+   },
+   {
+    "name": "Large Classic Pizza + Crazy Puffs®",
+    "price": "$9.99",
+    "section": "More For $9.99 Menu"
+   },
+   {
+    "name": "Pretzel Crust Combo",
+    "price": "$9.99",
+    "section": "More For $9.99 Menu"
+   },
+   {
+    "name": "Slices-N-Stix® + Crazy Bread®",
+    "price": "$9.99",
+    "section": "More For $9.99 Menu"
+   },
+   {
+    "name": "2 Large Classic Pizzas",
+    "price": "$9.99",
+    "section": "More For $9.99 Menu"
+   },
+   {
+    "name": "Cheesy Garlic Pepperoni + Crazy Bread®",
+    "price": "$9.99",
+    "section": "More For $9.99 Menu"
+   },
+   {
+    "name": "Cheesy Garlic Cheese + Crazy Bread®",
+    "price": "$9.99",
+    "section": "More For $9.99 Menu"
+   },
+   {
+    "name": "Classic Pepperoni",
+    "price": "$6.99",
+    "section": "Large Round Pizzas"
+   },
+   {
+    "name": "Classic Cheese",
+    "price": "$6.99",
+    "section": "Large Round Pizzas"
+   },
+   {
+    "name": "Pretzel Crust with Pizza Sauce & Pepperoni",
+    "price": "$7.99",
+    "section": "Large Round Pizzas"
+   },
+   {
+    "name": "Half Pepperoni, Half Cheese Pizza",
+    "price": "$7.99",
+    "section": "Large Round Pizzas"
+   },
+   {
+    "name": "Slices-N-Stix® Bacon",
+    "price": "$8.49",
+    "section": "Large Round Pizzas"
+   },
+   {
+    "name": "Slices-N-Stix® Jalapeño",
+    "price": "$8.49",
+    "section": "Large Round Pizzas"
+   },
+   {
+    "name": "Pretzel Crust with Cheese Sauce & Cheese",
+    "price": "$7.99",
+    "section": "Large Round Pizzas"
+   },
+   {
+    "name": "Stuffed Crazy Crust Pepperoni",
+    "price": "$12.49",
+    "section": "Large Round Pizzas"
+   },
+   {
+    "name": "Pretzel Crust with Pizza Sauce & Cheese",
+    "price": "$7.99",
+    "section": "Large Round Pizzas"
+   },
+   {
+    "name": "Hula Hawaiian®",
+    "price": "$9.99",
+    "section": "Large Round Pizzas"
+   },
+   {
+    "name": "3 Meat Treat®",
+    "price": "$11.49",
+    "section": "Large Round Pizzas"
+   },
+   {
+    "name": "Ultimate Supreme",
+    "price": "$15.49",
+    "section": "Large Round Pizzas"
+   },
+   {
+    "name": "Veggie",
+    "price": "$15.49",
+    "section": "Large Round Pizzas"
+   },
+   {
+    "name": "Pretzel Crust with Cheese Sauce & Pepperoni",
+    "price": "$7.99",
+    "section": "Large Round Pizzas"
+   },
+   {
+    "name": "Thin Crust 3 Meat Treat",
+    "price": "$14.49",
+    "section": "Large Round Pizzas"
+   },
+   {
+    "name": "Thin Crust Pepperoni",
+    "price": "$9.99",
+    "section": "Large Round Pizzas"
+   },
+   {
+    "name": "ExtraMostBestest® Pepperoni",
+    "price": "$8.49",
+    "section": "Large Round Pizzas"
+   },
+   {
+    "name": "Thin Crust Cheese",
+    "price": "$9.99",
+    "section": "Large Round Pizzas"
+   },
+   {
+    "name": "ExtraMostBestest® Cheese",
+    "price": "$8.49",
+    "section": "Large Round Pizzas"
+   },
+   {
+    "name": "ExtraMostBestest® Italian Sausage",
+    "price": "$8.49",
+    "section": "Large Round Pizzas"
+   },
+   {
+    "name": "Stuffed Crust Pepperoni",
+    "price": "$11.49",
+    "section": "Large Round Pizzas"
+   },
+   {
+    "name": "Stuffed Crust Cheese",
+    "price": "$11.49",
+    "section": "Large Round Pizzas"
+   },
+   {
+    "name": "5 Meat Feast®",
+    "price": "$15.49",
+    "section": "Large Round Pizzas"
+   },
+   {
+    "name": "Slices-N-Stix®",
+    "price": "$7.99",
+    "section": "Large Round Pizzas"
+   },
+   {
+    "name": "Detroit-Style Deep Dish Pepperoni",
+    "price": "$11.99",
+    "section": "Detroit-Style Deep Dish Pizzas"
+   },
+   {
+    "name": "Detroit-Style Deep Dish Sausage",
+    "price": "$11.99",
+    "section": "Detroit-Style Deep Dish Pizzas"
+   },
+   {
+    "name": "Detroit-Style Deep Dish Hula Hawaiian®",
+    "price": "$14.99",
+    "section": "Detroit-Style Deep Dish Pizzas"
+   },
+   {
+    "name": "Lunch Combo",
+    "price": "$6.49",
+    "section": "Detroit-Style Deep Dish Pizzas"
+   },
+   {
+    "name": "Cookie Dough Brownie made with M&M'S® MINIS Chocolate Candies",
+    "price": "$4.89",
+    "section": "Sides"
+   },
+   {
+    "name": "Crazy Bread®",
+    "price": "$4.50",
+    "section": "Sides"
+   },
+   {
+    "name": "Crazy Sauce®",
+    "price": "$1.19",
+    "section": "Sides"
+   },
+   {
+    "name": "Italian Cheese Bread",
+    "price": "$5.49",
+    "section": "Sides"
+   },
+   {
+    "name": "4 Cheese Crazy Puffs®",
+    "price": "$3.99",
+    "section": "Sides"
+   },
+   {
+    "name": "Pepperoni Crazy Puffs®",
+    "price": "$3.99",
+    "section": "Sides"
+   },
+   {
+    "name": "Caesar Wings®",
+    "price": "$8.49",
+    "section": "Sides"
+   },
+   {
+    "name": "Stuffed Crazy Bread®",
+    "price": "$4.50",
+    "section": "Sides"
+   },
+   {
+    "name": "Caesar Dip",
+    "price": "$0.99",
+    "section": "Sides"
+   },
+   {
+    "name": "Cheddar Cheese Sauce",
+    "price": "$1.29",
+    "section": "Sides"
+   },
+   {
+    "name": "Crazy Combo® [Crazy Bread® & Crazy Sauce®]",
+    "price": "$4.50",
+    "section": "Sides"
+   },
+   {
+    "name": "Make It a Meal with Pepperoni Crazy Puffs®",
+    "price": "$5.99",
+    "section": "Sides"
+   },
+   {
+    "name": "Pepperoni Crazy Puffs® Crave Combo with a 20 oz. Pepsi®",
+    "price": "$4.99",
+    "section": "Sides"
+   },
+   {
+    "name": "4 Cheese Crazy Puffs® Crave Combo with a 20 oz. Pepsi®",
+    "price": "$4.99",
+    "section": "Sides"
+   },
+   {
+    "name": "PEPSI-COLA® Products - 20 oz.",
+    "price": "$2.49",
+    "section": "Drinks"
+   },
+   {
+    "name": "PEPSI-COLA® Products - 2 Liter",
+    "price": "$3.49",
+    "section": "Drinks"
+   },
+   {
+    "name": "AQUAFINA® 20 oz.",
+    "price": "$2.49",
+    "section": "Drinks"
+   },
+   {
+    "name": "Rockstar Energy® 16 oz.",
+    "price": "$3.49",
+    "section": "Drinks"
+   }
+  ],
+  "closedConfidence": null
+ },
+ {
+  "restaurantId": "ku-n11836485314",
+  "name": "Little Caesars",
+  "priceStatus": "full_with_prices",
+  "population": "ok",
+  "winningMethod": "headless Chrome on the chain's store-specific pickup menu page; parsed the menu-summary JSON the page loaded",
+  "sourceUrl": "https://order.littlecaesars.com/en-us/order/pickup/stores/20332/menu/",
+  "priceSource": "own",
+  "identity": {
+   "matched": true,
+   "evidence": "Chain store API for location 20332 returned 3025 W 6th St, Lawrence KS (matches row address); menu JSON is for locationNumber 20332, so prices are specific to this branch."
+  },
+  "totalSeconds": 13,
+  "refusals": [],
+  "failureReason": null,
+  "dishes": [
+   {
+    "name": "Cheesy Garlic Bacon & Ham",
+    "price": "$8.99",
+    "section": "Limited Time Offer"
+   },
+   {
+    "name": "Cheesy Garlic Mushroom & Onion",
+    "price": "$8.99",
+    "section": "Limited Time Offer"
+   },
+   {
+    "name": "Cheesy Garlic Pepperoni",
+    "price": "$6.99",
+    "section": "Limited Time Offer"
+   },
+   {
+    "name": "Cheesy Garlic Cheese",
+    "price": "$6.99",
+    "section": "Limited Time Offer"
+   },
+   {
+    "name": "Christmas Classic Meal Deal",
+    "price": "$13.99",
+    "section": "Limited Time Offer"
+   },
+   {
+    "name": "Christmas Classic Meal Deal - Cheese",
+    "price": "$13.99",
+    "section": "Limited Time Offer"
+   },
+   {
+    "name": "Wings + Crazy Bread",
+    "price": "$9.99",
+    "section": "More For $9.99 Menu"
+   },
+   {
+    "name": "Slices-N-Stix + 2 Liter",
+    "price": "$9.99",
+    "section": "More For $9.99 Menu"
+   },
+   {
+    "name": "Jalapeño Slices-N-Stix + 2 Liter",
+    "price": "$9.99",
+    "section": "More For $9.99 Menu"
+   },
+   {
+    "name": "Bacon Slices-N-Stix + 2 Liter",
+    "price": "$9.99",
+    "section": "More For $9.99 Menu"
+   },
+   {
+    "name": "Large Classic Pizza + Crazy Puffs®",
+    "price": "$9.99",
+    "section": "More For $9.99 Menu"
+   },
+   {
+    "name": "Pretzel Crust Combo",
+    "price": "$9.99",
+    "section": "More For $9.99 Menu"
+   },
+   {
+    "name": "Slices-N-Stix® + Crazy Bread®",
+    "price": "$9.99",
+    "section": "More For $9.99 Menu"
+   },
+   {
+    "name": "2 Large Classic Pizzas",
+    "price": "$9.99",
+    "section": "More For $9.99 Menu"
+   },
+   {
+    "name": "Cheesy Garlic Pepperoni + Crazy Bread®",
+    "price": "$9.99",
+    "section": "More For $9.99 Menu"
+   },
+   {
+    "name": "Cheesy Garlic Cheese + Crazy Bread®",
+    "price": "$9.99",
+    "section": "More For $9.99 Menu"
+   },
+   {
+    "name": "Classic Pepperoni",
+    "price": "$6.99",
+    "section": "Large Round Pizzas"
+   },
+   {
+    "name": "Classic Cheese",
+    "price": "$6.99",
+    "section": "Large Round Pizzas"
+   },
+   {
+    "name": "Pretzel Crust with Pizza Sauce & Pepperoni",
+    "price": "$7.99",
+    "section": "Large Round Pizzas"
+   },
+   {
+    "name": "Old World Fanceroni Pepperoni™",
+    "price": "$10.99",
+    "section": "Large Round Pizzas"
+   },
+   {
+    "name": "Half Pepperoni, Half Cheese Pizza",
+    "price": "$7.99",
+    "section": "Large Round Pizzas"
+   },
+   {
+    "name": "Slices-N-Stix® Bacon",
+    "price": "$8.99",
+    "section": "Large Round Pizzas"
+   },
+   {
+    "name": "Slices-N-Stix® Jalapeño",
+    "price": "$8.99",
+    "section": "Large Round Pizzas"
+   },
+   {
+    "name": "Pretzel Crust with Cheese Sauce & Cheese",
+    "price": "$7.99",
+    "section": "Large Round Pizzas"
+   },
+   {
+    "name": "Stuffed Crazy Crust Pepperoni",
+    "price": "$12.49",
+    "section": "Large Round Pizzas"
+   },
+   {
+    "name": "Pretzel Crust with Pizza Sauce & Cheese",
+    "price": "$7.99",
+    "section": "Large Round Pizzas"
+   },
+   {
+    "name": "Hula Hawaiian®",
+    "price": "$9.99",
+    "section": "Large Round Pizzas"
+   },
+   {
+    "name": "3 Meat Treat®",
+    "price": "$11.49",
+    "section": "Large Round Pizzas"
+   },
+   {
+    "name": "Ultimate Supreme",
+    "price": "$15.49",
+    "section": "Large Round Pizzas"
+   },
+   {
+    "name": "Veggie",
+    "price": "$13.49",
+    "section": "Large Round Pizzas"
+   },
+   {
+    "name": "Pretzel Crust with Cheese Sauce & Pepperoni",
+    "price": "$7.99",
+    "section": "Large Round Pizzas"
+   },
+   {
+    "name": "Thin Crust 3 Meat Treat",
+    "price": "$14.49",
+    "section": "Large Round Pizzas"
+   },
+   {
+    "name": "Thin Crust Pepperoni",
+    "price": "$9.99",
+    "section": "Large Round Pizzas"
+   },
+   {
+    "name": "ExtraMostBestest® Pepperoni",
+    "price": "$8.49",
+    "section": "Large Round Pizzas"
+   },
+   {
+    "name": "Thin Crust Cheese",
+    "price": "$9.99",
+    "section": "Large Round Pizzas"
+   },
+   {
+    "name": "ExtraMostBestest® Cheese",
+    "price": "$8.49",
+    "section": "Large Round Pizzas"
+   },
+   {
+    "name": "ExtraMostBestest® Italian Sausage",
+    "price": "$8.49",
+    "section": "Large Round Pizzas"
+   },
+   {
+    "name": "Stuffed Crust Pepperoni",
+    "price": "$11.99",
+    "section": "Large Round Pizzas"
+   },
+   {
+    "name": "Stuffed Crust Cheese",
+    "price": "$11.99",
+    "section": "Large Round Pizzas"
+   },
+   {
+    "name": "5 Meat Feast®",
+    "price": "$15.49",
+    "section": "Large Round Pizzas"
+   },
+   {
+    "name": "Slices-N-Stix®",
+    "price": "$7.99",
+    "section": "Large Round Pizzas"
+   },
+   {
+    "name": "Lunch Combo",
+    "price": "$6.49",
+    "section": "Detroit-Style Deep Dish Pizzas"
+   },
+   {
+    "name": "Cookie Dough Brownie made with M&M'S® MINIS Chocolate Candies",
+    "price": "$4.89",
+    "section": "Sides"
+   },
+   {
+    "name": "Cookie Dough Brownie made with TWIX® Cookie Bar Pieces",
+    "price": "$4.89",
+    "section": "Sides"
+   },
+   {
+    "name": "Crazy Bread®",
+    "price": "$4.50",
+    "section": "Sides"
+   },
+   {
+    "name": "Crazy Sauce®",
+    "price": "$1.19",
+    "section": "Sides"
+   },
+   {
+    "name": "4 Cheese Crazy Puffs®",
+    "price": "$3.99",
+    "section": "Sides"
+   },
+   {
+    "name": "Pepperoni Crazy Puffs®",
+    "price": "$3.99",
+    "section": "Sides"
+   },
+   {
+    "name": "Caesar Wings®",
+    "price": "$8.49",
+    "section": "Sides"
+   },
+   {
+    "name": "Stuffed Crazy Bread®",
+    "price": "$4.50",
+    "section": "Sides"
+   },
+   {
+    "name": "Caesar Dip",
+    "price": "$0.99",
+    "section": "Sides"
+   },
+   {
+    "name": "Crazy Combo® [Crazy Bread® & Crazy Sauce®]",
+    "price": "$4.50",
+    "section": "Sides"
+   },
+   {
+    "name": "Make It a Meal with Pepperoni Crazy Puffs®",
+    "price": "$5.99",
+    "section": "Sides"
+   },
+   {
+    "name": "Pepperoni Crazy Puffs® Crave Combo with a 20 oz. Pepsi®",
+    "price": "$4.99",
+    "section": "Sides"
+   },
+   {
+    "name": "4 Cheese Crazy Puffs® Crave Combo with a 20 oz. Pepsi®",
+    "price": "$4.99",
+    "section": "Sides"
+   },
+   {
+    "name": "PEPSI-COLA® Products - 20 oz.",
+    "price": "$2.49",
+    "section": "Drinks"
+   },
+   {
+    "name": "PEPSI-COLA® Products - 2 Liter",
+    "price": "$3.49",
+    "section": "Drinks"
+   },
+   {
+    "name": "AQUAFINA® 20 oz.",
+    "price": "$2.49",
+    "section": "Drinks"
+   },
+   {
+    "name": "Rockstar Energy® 16 oz.",
+    "price": "$3.49",
+    "section": "Drinks"
+   }
+  ],
+  "closedConfidence": null
+ },
+ {
+  "restaurantId": "ku-w1332758947",
+  "name": "Dutch Bros. Coffee",
+  "priceStatus": "menu_no_prices",
+  "population": "ok",
+  "winningMethod": "national brand menu from dutchbros.com category page JSON payloads; national, not store-specific, no prices",
+  "sourceUrl": "https://www.dutchbros.com/menu/",
+  "priceSource": "own",
+  "identity": {
+   "matched": true,
+   "evidence": "Dutch Bros location finder (dutchbros.com/locations, stands.json) lists 2531 Iowa St, Lawrence KS, matching the row. Menu is the national brand menu."
+  },
+  "totalSeconds": 48,
+  "refusals": [],
+  "failureReason": null,
+  "dishes": [
+   {
+    "name": "White Chocolate Hot Cocoa",
+    "price": null,
+    "section": "Seasonal"
+   },
+   {
+    "name": "Salted Caramel Hot Cocoa",
+    "price": null,
+    "section": "Seasonal"
+   },
+   {
+    "name": "Caramel Hot Cocoa",
+    "price": null,
+    "section": "Seasonal"
+   },
+   {
+    "name": "Hazelnut Truffle Hot Cocoa",
+    "price": null,
+    "section": "Seasonal"
+   },
+   {
+    "name": "Candy Cane Hot Cocoa",
+    "price": null,
+    "section": "Seasonal"
+   },
+   {
+    "name": "Trifecta Freeze w/ Peppermint Soft Top®",
+    "price": null,
+    "section": "Seasonal"
+   },
+   {
+    "name": "White Chocolate Peppermint Iced Latte w/ Peppermint Soft Top®",
+    "price": null,
+    "section": "Seasonal"
+   },
+   {
+    "name": "Hazelnut Truffle Iced Mocha",
+    "price": null,
+    "section": "Seasonal"
+   },
+   {
+    "name": "Hazelnut Truffle Hot Mocha",
+    "price": null,
+    "section": "Seasonal"
+   },
+   {
+    "name": "Hazelnut Truffle Mocha Freeze",
+    "price": null,
+    "section": "Seasonal"
+   },
+   {
+    "name": "Hazelnut Truffle Mocha Cold Brew",
+    "price": null,
+    "section": "Seasonal"
+   },
+   {
+    "name": "Hazelnut Truffle Chocolate Milk",
+    "price": null,
+    "section": "Seasonal"
+   },
+   {
+    "name": "Candy Cane Iced Mocha",
+    "price": null,
+    "section": "Seasonal"
+   },
+   {
+    "name": "Candy Cane Hot Mocha",
+    "price": null,
+    "section": "Seasonal"
+   },
+   {
+    "name": "Candy Cane Mocha Freeze",
+    "price": null,
+    "section": "Seasonal"
+   },
+   {
+    "name": "Candy Cane Mocha Cold Brew",
+    "price": null,
+    "section": "Seasonal"
+   },
+   {
+    "name": "Candy Cane Chocolate Milk",
+    "price": null,
+    "section": "Seasonal"
+   },
+   {
+    "name": "Merry Magic Blended Rebel",
+    "price": null,
+    "section": "Seasonal"
+   },
+   {
+    "name": "Merry Magic Iced Rebel",
+    "price": null,
+    "section": "Seasonal"
+   },
+   {
+    "name": "Merry Magic Myst Energy Refresher®",
+    "price": null,
+    "section": "Seasonal"
+   },
+   {
+    "name": "Merry Magic Blended Lemonade",
+    "price": null,
+    "section": "Seasonal"
+   },
+   {
+    "name": "Merry Magic Iced Lemonade",
+    "price": null,
+    "section": "Seasonal"
+   },
+   {
+    "name": "Sprinkle Cookie Freeze",
+    "price": null,
+    "section": "Seasonal"
+   },
+   {
+    "name": "Sprinkle Cookie Iced Latte",
+    "price": null,
+    "section": "Seasonal"
+   },
+   {
+    "name": "Sprinkle Cookie Hot Latte",
+    "price": null,
+    "section": "Seasonal"
+   },
+   {
+    "name": "Sprinkle Cookie Iced Chai",
+    "price": null,
+    "section": "Seasonal"
+   },
+   {
+    "name": "Sprinkle Cookie Hot Chai",
+    "price": null,
+    "section": "Seasonal"
+   },
+   {
+    "name": "Sprinkle Cookie Shake",
+    "price": null,
+    "section": "Seasonal"
+   },
+   {
+    "name": "Holiday Sugar Cookie Cake Pop",
+    "price": null,
+    "section": "Seasonal"
+   },
+   {
+    "name": "2 for $5 Cake Pops",
+    "price": null,
+    "section": "Seasonal"
+   },
+   {
+    "name": "Galaxy Fish Iced Rebel",
+    "price": null,
+    "section": "Seasonal"
+   },
+   {
+    "name": "Unicorn Blood Blended Lemonade",
+    "price": null,
+    "section": "Seasonal"
+   },
+   {
+    "name": "Shark Attack™ Blended Rebel",
+    "price": null,
+    "section": "Seasonal"
+   },
+   {
+    "name": "White Chocolate  & Lavender w/  Soft Top® Freeze",
+    "price": null,
+    "section": "Seasonal"
+   },
+   {
+    "name": "Grasshopper Iced Mocha",
+    "price": null,
+    "section": "Seasonal"
+   },
+   {
+    "name": "Luv Bug Myst Energy Refresher®",
+    "price": null,
+    "section": "Seasonal"
+   },
+   {
+    "name": "Molten Lava Iced Mocha",
+    "price": null,
+    "section": "Seasonal"
+   },
+   {
+    "name": "Tuxedo Iced Latte",
+    "price": null,
+    "section": "Seasonal"
+   },
+   {
+    "name": "Peach Ring Iced Lemonade",
+    "price": null,
+    "section": "Seasonal"
+   },
+   {
+    "name": "Kinda Grape Myst Energy Refresher®",
+    "price": null,
+    "section": "Seasonal"
+   },
+   {
+    "name": "Popstar Blended Rebel",
+    "price": null,
+    "section": "Seasonal"
+   },
+   {
+    "name": "Kicker® Iced Breve",
+    "price": null,
+    "section": "Seasonal"
+   },
+   {
+    "name": "Jingle Chai Nog Iced",
+    "price": null,
+    "section": "Seasonal"
+   },
+   {
+    "name": "Jingle Chai Nog Hot",
+    "price": null,
+    "section": "Seasonal"
+   },
+   {
+    "name": "Jingle Nog Iced Latte",
+    "price": null,
+    "section": "Seasonal"
+   },
+   {
+    "name": "Jingle Nog Hot Latte",
+    "price": null,
+    "section": "Seasonal"
+   },
+   {
+    "name": "Golden Eagle®",
+    "price": null,
+    "section": "Iced Coffee"
+   },
+   {
+    "name": "Caramelizer®",
+    "price": null,
+    "section": "Iced Coffee"
+   },
+   {
+    "name": "Annihilator®",
+    "price": null,
+    "section": "Iced Coffee"
+   },
+   {
+    "name": "Kicker®",
+    "price": null,
+    "section": "Iced Coffee"
+   },
+   {
+    "name": "Cocomo®",
+    "price": null,
+    "section": "Iced Coffee"
+   },
+   {
+    "name": "Double Torture®",
+    "price": null,
+    "section": "Iced Coffee"
+   },
+   {
+    "name": "911®",
+    "price": null,
+    "section": "Iced Coffee"
+   },
+   {
+    "name": "White Mocha",
+    "price": null,
+    "section": "Iced Coffee"
+   },
+   {
+    "name": "Golden Eagle® Protein",
+    "price": null,
+    "section": "Iced Coffee"
+   },
+   {
+    "name": "Vanilla Protein Latte",
+    "price": null,
+    "section": "Iced Coffee"
+   },
+   {
+    "name": "Vanilla Zero Sugar Added Protein Latte",
+    "price": null,
+    "section": "Iced Coffee"
+   },
+   {
+    "name": "Hopscotch Protein Latte",
+    "price": null,
+    "section": "Iced Coffee"
+   },
+   {
+    "name": "Hopscotch Zero Sugar Added Protein Latte",
+    "price": null,
+    "section": "Iced Coffee"
+   },
+   {
+    "name": "Hopscotch Protein Mocha",
+    "price": null,
+    "section": "Iced Coffee"
+   },
+   {
+    "name": "Hopscotch Zero Sugar Added Protein Mocha",
+    "price": null,
+    "section": "Iced Coffee"
+   },
+   {
+    "name": "Iced Latte",
+    "price": null,
+    "section": "Iced Coffee"
+   },
+   {
+    "name": "Caramel Latte",
+    "price": null,
+    "section": "Iced Coffee"
+   },
+   {
+    "name": "Hazelnut Latte",
+    "price": null,
+    "section": "Iced Coffee"
+   },
+   {
+    "name": "Salted Caramel Latte",
+    "price": null,
+    "section": "Iced Coffee"
+   },
+   {
+    "name": "White Chocolate Latte",
+    "price": null,
+    "section": "Iced Coffee"
+   },
+   {
+    "name": "Vanilla Latte",
+    "price": null,
+    "section": "Iced Coffee"
+   },
+   {
+    "name": "Oat Milk Latte",
+    "price": null,
+    "section": "Iced Coffee"
+   },
+   {
+    "name": "Iced Mocha",
+    "price": null,
+    "section": "Iced Coffee"
+   },
+   {
+    "name": "Dark Chocolate Mocha",
+    "price": null,
+    "section": "Iced Coffee"
+   },
+   {
+    "name": "Salted Caramel Mocha",
+    "price": null,
+    "section": "Iced Coffee"
+   },
+   {
+    "name": "Vanilla Mocha",
+    "price": null,
+    "section": "Iced Coffee"
+   },
+   {
+    "name": "Zero Sugar Added Mocha",
+    "price": null,
+    "section": "Iced Coffee"
+   },
+   {
+    "name": "White Chocolate Lavender Cold Brew w/ Cream",
+    "price": null,
+    "section": "Iced Coffee"
+   },
+   {
+    "name": "Golden Eagle® Cold Brew",
+    "price": null,
+    "section": "Iced Coffee"
+   },
+   {
+    "name": "Caramelizer® Cold Brew",
+    "price": null,
+    "section": "Iced Coffee"
+   },
+   {
+    "name": "Campin' Cold Brew",
+    "price": null,
+    "section": "Iced Coffee"
+   },
+   {
+    "name": "Sweet Cream Cold Brew",
+    "price": null,
+    "section": "Iced Coffee"
+   },
+   {
+    "name": "Hazelnut Cold Brew w/ Cream",
+    "price": null,
+    "section": "Iced Coffee"
+   },
+   {
+    "name": "Vanilla Cold Brew w/ Cream",
+    "price": null,
+    "section": "Iced Coffee"
+   },
+   {
+    "name": "Americano",
+    "price": null,
+    "section": "Iced Coffee"
+   },
+   {
+    "name": "Golden Eagle® Zero Sugar Added",
+    "price": null,
+    "section": "Iced Coffee"
+   },
+   {
+    "name": "Caramelizer® Zero Sugar Added",
+    "price": null,
+    "section": "Iced Coffee"
+   },
+   {
+    "name": "Annihilator® Zero Sugar Added",
+    "price": null,
+    "section": "Iced Coffee"
+   },
+   {
+    "name": "Kicker® Zero Sugar Added",
+    "price": null,
+    "section": "Iced Coffee"
+   },
+   {
+    "name": "Cocomo® Zero Sugar Added",
+    "price": null,
+    "section": "Iced Coffee"
+   },
+   {
+    "name": "Double Torture® Zero Sugar Added",
+    "price": null,
+    "section": "Iced Coffee"
+   },
+   {
+    "name": "911® Zero Sugar Added",
+    "price": null,
+    "section": "Iced Coffee"
+   },
+   {
+    "name": "Golden Eagle® Blended Freeze",
+    "price": null,
+    "section": "Blended Freeze"
+   },
+   {
+    "name": "Caramelizer® Blended Freeze",
+    "price": null,
+    "section": "Blended Freeze"
+   },
+   {
+    "name": "Campin' Blended Freeze",
+    "price": null,
+    "section": "Blended Freeze"
+   },
+   {
+    "name": "Annihilator® Blended Freeze",
+    "price": null,
+    "section": "Blended Freeze"
+   },
+   {
+    "name": "Kicker® Blended Freeze",
+    "price": null,
+    "section": "Blended Freeze"
+   },
+   {
+    "name": "Cocomo® Blended Freeze",
+    "price": null,
+    "section": "Blended Freeze"
+   },
+   {
+    "name": "Double Torture® Blended Freeze",
+    "price": null,
+    "section": "Blended Freeze"
+   },
+   {
+    "name": "911® Blended Freeze",
+    "price": null,
+    "section": "Blended Freeze"
+   },
+   {
+    "name": "Mocha Blended Freeze",
+    "price": null,
+    "section": "Blended Freeze"
+   },
+   {
+    "name": "White Mocha Blended Freeze",
+    "price": null,
+    "section": "Blended Freeze"
+   },
+   {
+    "name": "Picture Perfect Blended Freeze",
+    "price": null,
+    "section": "Blended Freeze"
+   },
+   {
+    "name": "White Chocolate Lavender Blended Freeze",
+    "price": null,
+    "section": "Blended Freeze"
+   },
+   {
+    "name": "Poppin' Boba Fire Lizard Rebel",
+    "price": null,
+    "section": "Rebel Energy"
+   },
+   {
+    "name": "Aftershock™ Rebel",
+    "price": null,
+    "section": "Rebel Energy"
+   },
+   {
+    "name": "Double Rainbro® Rebel",
+    "price": null,
+    "section": "Rebel Energy"
+   },
+   {
+    "name": "Electric Berry® Rebel",
+    "price": null,
+    "section": "Rebel Energy"
+   },
+   {
+    "name": "Shark Attack™ Rebel",
+    "price": null,
+    "section": "Rebel Energy"
+   },
+   {
+    "name": "Dinosaur Egg Rebel",
+    "price": null,
+    "section": "Rebel Energy"
+   },
+   {
+    "name": "Hyperchrome Rebel",
+    "price": null,
+    "section": "Rebel Energy"
+   },
+   {
+    "name": "Midnight Rebel",
+    "price": null,
+    "section": "Rebel Energy"
+   },
+   {
+    "name": "OG Gummy Bear Rebel",
+    "price": null,
+    "section": "Rebel Energy"
+   },
+   {
+    "name": "Palm Beach Rebel",
+    "price": null,
+    "section": "Rebel Energy"
+   },
+   {
+    "name": "Peach Ring Rebel",
+    "price": null,
+    "section": "Rebel Energy"
+   },
+   {
+    "name": "Tiger's Blood Rebel",
+    "price": null,
+    "section": "Rebel Energy"
+   },
+   {
+    "name": "Vampire Slayer Rebel",
+    "price": null,
+    "section": "Rebel Energy"
+   },
+   {
+    "name": "Dragon Slayer Rebel",
+    "price": null,
+    "section": "Rebel Energy"
+   },
+   {
+    "name": "Double Rainbro® Zero Sugar Rebel",
+    "price": null,
+    "section": "Rebel Energy"
+   },
+   {
+    "name": "Pink Flamingo Zero Sugar Rebel",
+    "price": null,
+    "section": "Rebel Energy"
+   },
+   {
+    "name": "Tiger's Blood Zero Sugar Rebel",
+    "price": null,
+    "section": "Rebel Energy"
+   },
+   {
+    "name": "Peach Vanilla Zero Sugar Rebel",
+    "price": null,
+    "section": "Rebel Energy"
+   },
+   {
+    "name": "Passion Water Myst",
+    "price": null,
+    "section": "Myst Energy Refresher®"
+   },
+   {
+    "name": "Cherry Lime Myst",
+    "price": null,
+    "section": "Myst Energy Refresher®"
+   },
+   {
+    "name": "Firestorm™ Myst",
+    "price": null,
+    "section": "Myst Energy Refresher®"
+   },
+   {
+    "name": "Tropical Myst",
+    "price": null,
+    "section": "Myst Energy Refresher®"
+   },
+   {
+    "name": "Shark Attack™ Myst Energy Refresher®",
+    "price": null,
+    "section": "Myst Energy Refresher®"
+   },
+   {
+    "name": "OG Gummy Bear Myst",
+    "price": null,
+    "section": "Myst Energy Refresher®"
+   },
+   {
+    "name": "Myst w/ SF Strawberry Vanilla",
+    "price": null,
+    "section": "Myst Energy Refresher®"
+   },
+   {
+    "name": "Myst w/ SF Peach",
+    "price": null,
+    "section": "Myst Energy Refresher®"
+   },
+   {
+    "name": "Myst w/ SF Rose City",
+    "price": null,
+    "section": "Myst Energy Refresher®"
+   },
+   {
+    "name": "Myst w/ SF Raspberry",
+    "price": null,
+    "section": "Myst Energy Refresher®"
+   },
+   {
+    "name": "Poppin' Boba Berry Lemonade",
+    "price": null,
+    "section": "Lemonade"
+   },
+   {
+    "name": "Double Rainbro® Lemonade",
+    "price": null,
+    "section": "Lemonade"
+   },
+   {
+    "name": "Electric Berry® Lemonade",
+    "price": null,
+    "section": "Lemonade"
+   },
+   {
+    "name": "OG Gummy Bear Lemonade",
+    "price": null,
+    "section": "Lemonade"
+   },
+   {
+    "name": "Palm Beach Lemonade",
+    "price": null,
+    "section": "Lemonade"
+   },
+   {
+    "name": "Tiger's Blood Lemonade",
+    "price": null,
+    "section": "Lemonade"
+   },
+   {
+    "name": "Tropical Lemonade",
+    "price": null,
+    "section": "Lemonade"
+   },
+   {
+    "name": "Strawberry Lemonade",
+    "price": null,
+    "section": "Lemonade"
+   },
+   {
+    "name": "Tropical Green Tea",
+    "price": null,
+    "section": "Iced Tea"
+   },
+   {
+    "name": "Double Rainbro® Green Tea",
+    "price": null,
+    "section": "Iced Tea"
+   },
+   {
+    "name": "Palm Beach Green Tea",
+    "price": null,
+    "section": "Iced Tea"
+   },
+   {
+    "name": "Peach Green Tea",
+    "price": null,
+    "section": "Iced Tea"
+   },
+   {
+    "name": "Passionfruit Green Tea",
+    "price": null,
+    "section": "Iced Tea"
+   },
+   {
+    "name": "Strawberry Green Tea",
+    "price": null,
+    "section": "Iced Tea"
+   },
+   {
+    "name": "Dragon Slayer Black Tea",
+    "price": null,
+    "section": "Iced Tea"
+   },
+   {
+    "name": "Eclipse Black Tea",
+    "price": null,
+    "section": "Iced Tea"
+   },
+   {
+    "name": "Marmalade Black Tea",
+    "price": null,
+    "section": "Iced Tea"
+   },
+   {
+    "name": "Palm Beach Black Tea",
+    "price": null,
+    "section": "Iced Tea"
+   },
+   {
+    "name": "Peach Black Tea",
+    "price": null,
+    "section": "Iced Tea"
+   },
+   {
+    "name": "Golden Eagle® Chai Breve",
+    "price": null,
+    "section": "Chai Tea"
+   },
+   {
+    "name": "Cherry Pie Chai",
+    "price": null,
+    "section": "Chai Tea"
+   },
+   {
+    "name": "Horchata Chai Latte",
+    "price": null,
+    "section": "Chai Tea"
+   },
+   {
+    "name": "Strawberry Horchata Chai Latte",
+    "price": null,
+    "section": "Chai Tea"
+   },
+   {
+    "name": "White Chocolate Chai Latte",
+    "price": null,
+    "section": "Chai Tea"
+   },
+   {
+    "name": "Vanilla Chai Latte",
+    "price": null,
+    "section": "Chai Tea"
+   },
+   {
+    "name": "Golden Eagle®",
+    "price": null,
+    "section": "Hot Coffee"
+   },
+   {
+    "name": "Caramelizer®",
+    "price": null,
+    "section": "Hot Coffee"
+   },
+   {
+    "name": "Annihilator®",
+    "price": null,
+    "section": "Hot Coffee"
+   },
+   {
+    "name": "Kicker®",
+    "price": null,
+    "section": "Hot Coffee"
+   },
+   {
+    "name": "Cocomo®",
+    "price": null,
+    "section": "Hot Coffee"
+   },
+   {
+    "name": "Double Torture®",
+    "price": null,
+    "section": "Hot Coffee"
+   },
+   {
+    "name": "911®",
+    "price": null,
+    "section": "Hot Coffee"
+   },
+   {
+    "name": "White Mocha",
+    "price": null,
+    "section": "Hot Coffee"
+   },
+   {
+    "name": "Golden Eagle® Protein",
+    "price": null,
+    "section": "Hot Coffee"
+   },
+   {
+    "name": "Vanilla Protein Latte",
+    "price": null,
+    "section": "Hot Coffee"
+   },
+   {
+    "name": "Vanilla Zero Sugar Added Protein Latte",
+    "price": null,
+    "section": "Hot Coffee"
+   },
+   {
+    "name": "Hopscotch Protein Latte",
+    "price": null,
+    "section": "Hot Coffee"
+   },
+   {
+    "name": "Hopscotch Zero Sugar Added Protein Latte",
+    "price": null,
+    "section": "Hot Coffee"
+   },
+   {
+    "name": "Hopscotch Protein Mocha",
+    "price": null,
+    "section": "Hot Coffee"
+   },
+   {
+    "name": "Hopscotch Zero Sugar Added Protein Mocha",
+    "price": null,
+    "section": "Hot Coffee"
+   },
+   {
+    "name": "Hot Latte",
+    "price": null,
+    "section": "Hot Coffee"
+   },
+   {
+    "name": "Caramel Latte",
+    "price": null,
+    "section": "Hot Coffee"
+   },
+   {
+    "name": "Hazelnut Latte",
+    "price": null,
+    "section": "Hot Coffee"
+   },
+   {
+    "name": "Salted Caramel Latte",
+    "price": null,
+    "section": "Hot Coffee"
+   },
+   {
+    "name": "White Chocolate Latte",
+    "price": null,
+    "section": "Hot Coffee"
+   },
+   {
+    "name": "Vanilla Latte",
+    "price": null,
+    "section": "Hot Coffee"
+   },
+   {
+    "name": "Oat Milk Latte",
+    "price": null,
+    "section": "Hot Coffee"
+   },
+   {
+    "name": "Hot Mocha",
+    "price": null,
+    "section": "Hot Coffee"
+   },
+   {
+    "name": "Dark Chocolate Mocha",
+    "price": null,
+    "section": "Hot Coffee"
+   },
+   {
+    "name": "Salted Caramel Mocha",
+    "price": null,
+    "section": "Hot Coffee"
+   },
+   {
+    "name": "Vanilla Mocha",
+    "price": null,
+    "section": "Hot Coffee"
+   },
+   {
+    "name": "Zero Sugar Added Mocha",
+    "price": null,
+    "section": "Hot Coffee"
+   },
+   {
+    "name": "Americano",
+    "price": null,
+    "section": "Hot Coffee"
+   },
+   {
+    "name": "Salted Caramel Hot Cocoa",
+    "price": null,
+    "section": "Hot Cocoa & Hot Tea"
+   },
+   {
+    "name": "Caramel Hot Cocoa",
+    "price": null,
+    "section": "Hot Cocoa & Hot Tea"
+   },
+   {
+    "name": "White Chocolate Hot Cocoa",
+    "price": null,
+    "section": "Hot Cocoa & Hot Tea"
+   },
+   {
+    "name": "Zero Sugar Added Hot Cocoa",
+    "price": null,
+    "section": "Hot Cocoa & Hot Tea"
+   },
+   {
+    "name": "Organic Green Tea",
+    "price": null,
+    "section": "Hot Cocoa & Hot Tea"
+   },
+   {
+    "name": "Paris Black Tea",
+    "price": null,
+    "section": "Hot Cocoa & Hot Tea"
+   },
+   {
+    "name": "Cotton Candy Shake",
+    "price": null,
+    "section": "Shakes & Chocolate Milk"
+   },
+   {
+    "name": "Ninja Shake",
+    "price": null,
+    "section": "Shakes & Chocolate Milk"
+   },
+   {
+    "name": "Birthday Cake Shake",
+    "price": null,
+    "section": "Shakes & Chocolate Milk"
+   },
+   {
+    "name": "Chocolate Shake",
+    "price": null,
+    "section": "Shakes & Chocolate Milk"
+   },
+   {
+    "name": "White Chocolate Shake",
+    "price": null,
+    "section": "Shakes & Chocolate Milk"
+   },
+   {
+    "name": "Strawberry Shake",
+    "price": null,
+    "section": "Shakes & Chocolate Milk"
+   },
+   {
+    "name": "Vanilla Shake",
+    "price": null,
+    "section": "Shakes & Chocolate Milk"
+   },
+   {
+    "name": "Iced Chocolate Milk",
+    "price": null,
+    "section": "Shakes & Chocolate Milk"
+   },
+   {
+    "name": "Cookie Chocolate Milk",
+    "price": null,
+    "section": "Shakes & Chocolate Milk"
+   },
+   {
+    "name": "Banana Bread Chocolate Milk",
+    "price": null,
+    "section": "Shakes & Chocolate Milk"
+   },
+   {
+    "name": "Strawberry Chocolate Milk",
+    "price": null,
+    "section": "Shakes & Chocolate Milk"
+   },
+   {
+    "name": "Snickerdoodle Chocolate Milk",
+    "price": null,
+    "section": "Shakes & Chocolate Milk"
+   },
+   {
+    "name": "Strawberry Smoothie",
+    "price": null,
+    "section": "Smoothies"
+   },
+   {
+    "name": "Mango Smoothie",
+    "price": null,
+    "section": "Smoothies"
+   },
+   {
+    "name": "Green Apple Smoothie",
+    "price": null,
+    "section": "Smoothies"
+   },
+   {
+    "name": "Blue Oasis Dutch H2O",
+    "price": null,
+    "section": "Sparkling Soda & Dutch H2O™"
+   },
+   {
+    "name": "Rose City Dutch H2O w/ Coconut Milk",
+    "price": null,
+    "section": "Sparkling Soda & Dutch H2O™"
+   },
+   {
+    "name": "OG Gummy Bear Dutch H2O w/ Strawberry Boba",
+    "price": null,
+    "section": "Sparkling Soda & Dutch H2O™"
+   },
+   {
+    "name": "Tiger's Blood Dutch H2O w/ Coconut Milk",
+    "price": null,
+    "section": "Sparkling Soda & Dutch H2O™"
+   },
+   {
+    "name": "Sherbet Dutch H2O",
+    "price": null,
+    "section": "Sparkling Soda & Dutch H2O™"
+   },
+   {
+    "name": "Strawberry Vanilla Dutch H2O w/ Sweet Cream",
+    "price": null,
+    "section": "Sparkling Soda & Dutch H2O™"
+   },
+   {
+    "name": "Cherry Lime Dutch H2O w/ Sour Shot",
+    "price": null,
+    "section": "Sparkling Soda & Dutch H2O™"
+   },
+   {
+    "name": "Blue Raspberry Dutch H2O",
+    "price": null,
+    "section": "Sparkling Soda & Dutch H2O™"
+   },
+   {
+    "name": "Strawberry Dutch H2O",
+    "price": null,
+    "section": "Sparkling Soda & Dutch H2O™"
+   },
+   {
+    "name": "Watermelon Dutch H2O",
+    "price": null,
+    "section": "Sparkling Soda & Dutch H2O™"
+   },
+   {
+    "name": "Electric Berry® Sparkling Soda",
+    "price": null,
+    "section": "Sparkling Soda & Dutch H2O™"
+   },
+   {
+    "name": "OG Gummy Bear Sparkling Soda",
+    "price": null,
+    "section": "Sparkling Soda & Dutch H2O™"
+   },
+   {
+    "name": "Blue Raspberry Sparkling Soda",
+    "price": null,
+    "section": "Sparkling Soda & Dutch H2O™"
+   },
+   {
+    "name": "Strawberry Sparkling Soda",
+    "price": null,
+    "section": "Sparkling Soda & Dutch H2O™"
+   },
+   {
+    "name": "Watermelon Sparkling Soda",
+    "price": null,
+    "section": "Sparkling Soda & Dutch H2O™"
+   },
+   {
+    "name": "Orange Fizz",
+    "price": null,
+    "section": "Sparkling Soda & Dutch H2O™"
+   },
+   {
+    "name": "Palm Beach Fizz",
+    "price": null,
+    "section": "Sparkling Soda & Dutch H2O™"
+   },
+   {
+    "name": "Blue Raspberry Fizz",
+    "price": null,
+    "section": "Sparkling Soda & Dutch H2O™"
+   },
+   {
+    "name": "Strawberry Fizz",
+    "price": null,
+    "section": "Sparkling Soda & Dutch H2O™"
+   }
+  ],
+  "closedConfidence": null
+ },
+ {
+  "restaurantId": "ku-w218961678",
+  "name": "Perkins",
+  "priceStatus": "menu_no_prices",
+  "population": "ok",
+  "winningMethod": "allmenus.com directory page (listing may be old; no prices on it)",
+  "sourceUrl": "https://www.allmenus.com/ks/lawrence/102044-perkins-restaurant-bakery/menu/",
+  "priceSource": "directory",
+  "identity": {
+   "matched": true,
+   "evidence": "allmenus listing: Perkins Restaurant & Bakery, 1711 W 23rd Street, Lawrence KS 66046, (785) 842-9040; matches row address."
+  },
+  "totalSeconds": 12,
+  "refusals": [
+   {
+    "host": "perkinsrestaurants.com",
+    "kind": "403-botcheck"
+   }
+  ],
+  "failureReason": null,
+  "dishes": [
+   {
+    "name": "The Everything",
+    "price": null,
+    "section": "FARM FRESH OMELETS"
+   },
+   {
+    "name": "Granny’s Country",
+    "price": null,
+    "section": "FARM FRESH OMELETS"
+   },
+   {
+    "name": "Build-Your-Own",
+    "price": null,
+    "section": "FARM FRESH OMELETS"
+   },
+   {
+    "name": "BBQ Tangler Burger",
+    "price": null,
+    "section": "FARM FRESH OMELETS"
+   },
+   {
+    "name": "Brioche French Toast Platter",
+    "price": null,
+    "section": "GRIDDLE GREATS"
+   },
+   {
+    "name": "Scratch-Made Belgian Waffle Platter",
+    "price": null,
+    "section": "GRIDDLE GREATS"
+   },
+   {
+    "name": "Blueberry Buttermilk Pancake Platter",
+    "price": null,
+    "section": "GRIDDLE GREATS"
+   },
+   {
+    "name": "French Toast Platter",
+    "price": null,
+    "section": "GRIDDLE GREATS"
+   },
+   {
+    "name": "Short Stack",
+    "price": null,
+    "section": "GRIDDLE GREATS"
+   },
+   {
+    "name": "Strawberry Crepes Platter",
+    "price": null,
+    "section": "GRIDDLE GREATS"
+   },
+   {
+    "name": "Big Country",
+    "price": null,
+    "section": "SENSATIONAL SUNRISE SKILLETS"
+   },
+   {
+    "name": "The Everything",
+    "price": null,
+    "section": "SENSATIONAL SUNRISE SKILLETS"
+   },
+   {
+    "name": "The Classic Benedict",
+    "price": null,
+    "section": "EGG-CELLENT BENEDICTS"
+   },
+   {
+    "name": "California Avocado Benedict",
+    "price": null,
+    "section": "EGG-CELLENT BENEDICTS"
+   },
+   {
+    "name": "Hearty Man’s Combo",
+    "price": null,
+    "section": "FRESH-CRACKED CLASSICS"
+   },
+   {
+    "name": "Tremendous Twelve",
+    "price": null,
+    "section": "FRESH-CRACKED CLASSICS"
+   },
+   {
+    "name": "Triple Egg Dare Ya",
+    "price": null,
+    "section": "FRESH-CRACKED CLASSICS"
+   },
+   {
+    "name": "Magnificent Seven®",
+    "price": null,
+    "section": "FRESH-CRACKED CLASSICS"
+   },
+   {
+    "name": "Top Sirloin Steak & Eggs",
+    "price": null,
+    "section": "FRESH-CRACKED CLASSICS"
+   },
+   {
+    "name": "Fabulous Five",
+    "price": null,
+    "section": "FRESH-CRACKED CLASSICS"
+   },
+   {
+    "name": "Southern Fried Chicken Biscuit Breakfast",
+    "price": null,
+    "section": "FRESH-CRACKED CLASSICS"
+   },
+   {
+    "name": "Country Fried Steak & Eggs",
+    "price": null,
+    "section": "FRESH-CRACKED CLASSICS"
+   },
+   {
+    "name": "Country Sausage Biscuit Breakfast",
+    "price": null,
+    "section": "FRESH-CRACKED CLASSICS"
+   },
+   {
+    "name": "Build-a-Breakfast",
+    "price": null,
+    "section": "BUILD-A-BREAKFAST"
+   },
+   {
+    "name": "Applewood Smoked Bacon",
+    "price": null,
+    "section": "HEARTY EXTRAS"
+   },
+   {
+    "name": "Sausage Links",
+    "price": null,
+    "section": "HEARTY EXTRAS"
+   },
+   {
+    "name": "Turkey Sausage Patties",
+    "price": null,
+    "section": "HEARTY EXTRAS"
+   },
+   {
+    "name": "Sausage Patties",
+    "price": null,
+    "section": "HEARTY EXTRAS"
+   },
+   {
+    "name": "Smoked Sausage",
+    "price": null,
+    "section": "HEARTY EXTRAS"
+   },
+   {
+    "name": "Hash Browns",
+    "price": null,
+    "section": "HEARTY EXTRAS"
+   },
+   {
+    "name": "Tots",
+    "price": null,
+    "section": "HEARTY EXTRAS"
+   },
+   {
+    "name": "Breakfast Potatoes",
+    "price": null,
+    "section": "HEARTY EXTRAS"
+   },
+   {
+    "name": "Fresh Fruit",
+    "price": null,
+    "section": "HEARTY EXTRAS"
+   },
+   {
+    "name": "Quaker® Oatmeal",
+    "price": null,
+    "section": "HEARTY EXTRAS"
+   },
+   {
+    "name": "Buttered Toast",
+    "price": null,
+    "section": "HEARTY EXTRAS"
+   },
+   {
+    "name": "English Muffin",
+    "price": null,
+    "section": "HEARTY EXTRAS"
+   },
+   {
+    "name": "Biscuits",
+    "price": null,
+    "section": "HEARTY EXTRAS"
+   },
+   {
+    "name": "Mammoth Muffin",
+    "price": null,
+    "section": "HEARTY EXTRAS"
+   },
+   {
+    "name": "Cinnamon Roll",
+    "price": null,
+    "section": "HEARTY EXTRAS"
+   },
+   {
+    "name": "Grilled Ham",
+    "price": null,
+    "section": "HEARTY EXTRAS"
+   },
+   {
+    "name": "Build Your Own Sampler",
+    "price": null,
+    "section": "JUST FOR STARTERS"
+   },
+   {
+    "name": "Fried Pickles",
+    "price": null,
+    "section": "JUST FOR STARTERS"
+   },
+   {
+    "name": "Chicken Strips",
+    "price": null,
+    "section": "JUST FOR STARTERS"
+   },
+   {
+    "name": "MozzaSticks",
+    "price": null,
+    "section": "JUST FOR STARTERS"
+   },
+   {
+    "name": "Onion Rings",
+    "price": null,
+    "section": "JUST FOR STARTERS"
+   },
+   {
+    "name": "Strawberry & Cream Cheese Crispers",
+    "price": null,
+    "section": "JUST FOR STARTERS"
+   },
+   {
+    "name": "Honey Mustard Chicken Crunch",
+    "price": null,
+    "section": "FRESH SALADS AND SOUPS"
+   },
+   {
+    "name": "Southwest Avocado",
+    "price": null,
+    "section": "FRESH SALADS AND SOUPS"
+   },
+   {
+    "name": "Chicken Noodle Soup",
+    "price": null,
+    "section": "FRESH SALADS AND SOUPS"
+   },
+   {
+    "name": "Tomato Basil Soup",
+    "price": null,
+    "section": "FRESH SALADS AND SOUPS"
+   },
+   {
+    "name": "Loaded Baked Potato",
+    "price": null,
+    "section": "FRESH SALADS AND SOUPS"
+   },
+   {
+    "name": "Classic Cheeseburger",
+    "price": null,
+    "section": "SIGNATURE BURGERS & HANDHELDS"
+   },
+   {
+    "name": "Patty Melt",
+    "price": null,
+    "section": "SIGNATURE BURGERS & HANDHELDS"
+   },
+   {
+    "name": "The Breakfast Burger",
+    "price": null,
+    "section": "SIGNATURE BURGERS & HANDHELDS"
+   },
+   {
+    "name": "Chicken Strips Melt",
+    "price": null,
+    "section": "SIGNATURE BURGERS & HANDHELDS"
+   },
+   {
+    "name": "Pot Roast Melt",
+    "price": null,
+    "section": "SIGNATURE BURGERS & HANDHELDS"
+   },
+   {
+    "name": "Big Bacon BLT",
+    "price": null,
+    "section": "SIGNATURE BURGERS & HANDHELDS"
+   },
+   {
+    "name": "Triple Decker Club",
+    "price": null,
+    "section": "SIGNATURE BURGERS & HANDHELDS"
+   },
+   {
+    "name": "BBQ Tangler Burger",
+    "price": null,
+    "section": "SIGNATURE BURGERS & HANDHELDS"
+   },
+   {
+    "name": "Steak & Peppers",
+    "price": null,
+    "section": "SAVORY SUPPER SKILLETS"
+   },
+   {
+    "name": "Hibachi Grilled Shrimp",
+    "price": null,
+    "section": "SAVORY SUPPER SKILLETS"
+   },
+   {
+    "name": "Perfect Duo",
+    "price": null,
+    "section": "LUNCH DUOS & TRIOS"
+   },
+   {
+    "name": "Perfect Trio",
+    "price": null,
+    "section": "LUNCH DUOS & TRIOS"
+   },
+   {
+    "name": "Chicken Strips Dinner",
+    "price": null,
+    "section": "COMFORT CLASSICS"
+   },
+   {
+    "name": "Butterball Turkey & Dressing",
+    "price": null,
+    "section": "COMFORT CLASSICS"
+   },
+   {
+    "name": "Grilled Tilapia & Shrimp",
+    "price": null,
+    "section": "COMFORT CLASSICS"
+   },
+   {
+    "name": "Jumbo Shrimp Dinner",
+    "price": null,
+    "section": "COMFORT CLASSICS"
+   },
+   {
+    "name": "Pot Roast Stroganoff",
+    "price": null,
+    "section": "COMFORT CLASSICS"
+   },
+   {
+    "name": "Classic Pot Roast",
+    "price": null,
+    "section": "COMFORT CLASSICS"
+   },
+   {
+    "name": "Top Sirloin Steak Dinner",
+    "price": null,
+    "section": "COMFORT CLASSICS"
+   },
+   {
+    "name": "Double Catch",
+    "price": null,
+    "section": "COMFORT CLASSICS"
+   },
+   {
+    "name": "Homestyle Meatloaf",
+    "price": null,
+    "section": "COMFORT CLASSICS"
+   },
+   {
+    "name": "Grilled Salmon",
+    "price": null,
+    "section": "COMFORT CLASSICS"
+   },
+   {
+    "name": "Shrimp, Bacon & Broccoli Pasta",
+    "price": null,
+    "section": "COMFORT CLASSICS"
+   },
+   {
+    "name": "Garden Salad",
+    "price": null,
+    "section": "DINNER SIDES"
+   },
+   {
+    "name": "Fresh Fruit",
+    "price": null,
+    "section": "DINNER SIDES"
+   },
+   {
+    "name": "Grilled Asparagus",
+    "price": null,
+    "section": "DINNER SIDES"
+   },
+   {
+    "name": "Fresh Broccoli",
+    "price": null,
+    "section": "DINNER SIDES"
+   },
+   {
+    "name": "Buttered Corn",
+    "price": null,
+    "section": "DINNER SIDES"
+   },
+   {
+    "name": "Herb Rice Pilaf",
+    "price": null,
+    "section": "DINNER SIDES"
+   },
+   {
+    "name": "Real Mashed Potatoes",
+    "price": null,
+    "section": "DINNER SIDES"
+   },
+   {
+    "name": "French Fries",
+    "price": null,
+    "section": "DINNER SIDES"
+   },
+   {
+    "name": "Tots",
+    "price": null,
+    "section": "DINNER SIDES"
+   },
+   {
+    "name": "Baked Potato",
+    "price": null,
+    "section": "DINNER SIDES"
+   },
+   {
+    "name": "Loaded Baked Potato",
+    "price": null,
+    "section": "DINNER SIDES"
+   },
+   {
+    "name": "Green Beans w/ Bacon",
+    "price": null,
+    "section": "DINNER SIDES"
+   },
+   {
+    "name": "Bottomless Soft Drink Beverages (Coke Freestyle or Regular)",
+    "price": null,
+    "section": "BEVERAGES"
+   },
+   {
+    "name": "Bottomless Pot of Coffee",
+    "price": null,
+    "section": "BEVERAGES"
+   },
+   {
+    "name": "Bottomless Pot of Decaf Coffee",
+    "price": null,
+    "section": "BEVERAGES"
+   },
+   {
+    "name": "Bottomless Cup of Tea",
+    "price": null,
+    "section": "BEVERAGES"
+   },
+   {
+    "name": "Hot Chocolate",
+    "price": null,
+    "section": "BEVERAGES"
+   },
+   {
+    "name": "Juice",
+    "price": null,
+    "section": "BEVERAGES"
+   },
+   {
+    "name": "Milk",
+    "price": null,
+    "section": "BEVERAGES"
+   },
+   {
+    "name": "Shakes ‘n Malts",
+    "price": null,
+    "section": "BEVERAGES"
+   },
+   {
+    "name": "Chocolate French Silk",
+    "price": null,
+    "section": "RICH CREAM PIES"
+   },
+   {
+    "name": "Peanut Butter Silk",
+    "price": null,
+    "section": "RICH CREAM PIES"
+   },
+   {
+    "name": "Banana Cream",
+    "price": null,
+    "section": "RICH CREAM PIES"
+   },
+   {
+    "name": "Coconut Cream",
+    "price": null,
+    "section": "RICH CREAM PIES"
+   },
+   {
+    "name": "Heath® Crunch Cheesecake Pie",
+    "price": null,
+    "section": "RICH CREAM PIES"
+   },
+   {
+    "name": "Wildberry",
+    "price": null,
+    "section": "FANTASTIC FRUIT PIES"
+   },
+   {
+    "name": "Lemon Meringue",
+    "price": null,
+    "section": "FANTASTIC FRUIT PIES"
+   },
+   {
+    "name": "Homestyle Apple",
+    "price": null,
+    "section": "FANTASTIC FRUIT PIES"
+   },
+   {
+    "name": "Caramel Apple",
+    "price": null,
+    "section": "FANTASTIC FRUIT PIES"
+   },
+   {
+    "name": "Cherry",
+    "price": null,
+    "section": "FANTASTIC FRUIT PIES"
+   },
+   {
+    "name": "Apple Cinnamon",
+    "price": null,
+    "section": "MAMMOTH MUFFINS®"
+   },
+   {
+    "name": "Banana Nut",
+    "price": null,
+    "section": "MAMMOTH MUFFINS®"
+   },
+   {
+    "name": "Blueberry",
+    "price": null,
+    "section": "MAMMOTH MUFFINS®"
+   },
+   {
+    "name": "Baker's Choice",
+    "price": null,
+    "section": "MAMMOTH MUFFINS®"
+   },
+   {
+    "name": "Chocolate Chip",
+    "price": null,
+    "section": "SCRUMPTIOUS COOKIES"
+   },
+   {
+    "name": "Oatmeal Cranberry",
+    "price": null,
+    "section": "SCRUMPTIOUS COOKIES"
+   },
+   {
+    "name": "Sugar",
+    "price": null,
+    "section": "SCRUMPTIOUS COOKIES"
+   },
+   {
+    "name": "Baker's Choice",
+    "price": null,
+    "section": "SCRUMPTIOUS COOKIES"
+   },
+   {
+    "name": "Chocolate Walnut Brownie",
+    "price": null,
+    "section": "SWEET TREATS"
+   },
+   {
+    "name": "Cinnamon Roll",
+    "price": null,
+    "section": "SWEET TREATS"
+   },
+   {
+    "name": "Shakes 'n Malts",
+    "price": null,
+    "section": "ICE CREAM DREAMS"
+   },
+   {
+    "name": "Ice Cream",
+    "price": null,
+    "section": "ICE CREAM DREAMS"
+   },
+   {
+    "name": "Ice Cream Sundae",
+    "price": null,
+    "section": "ICE CREAM DREAMS"
+   },
+   {
+    "name": "Whole Pies",
+    "price": null,
+    "section": "BAKERY TO GO"
+   },
+   {
+    "name": "Sweet Treats",
+    "price": null,
+    "section": "BAKERY TO GO"
+   },
+   {
+    "name": "Cookies",
+    "price": null,
+    "section": "BAKERY TO GO"
+   },
+   {
+    "name": "Mammoth Muffins®",
+    "price": null,
+    "section": "BAKERY TO GO"
+   }
+  ],
+  "closedConfidence": null
+ },
+ {
+  "restaurantId": "ku-w864504556",
+  "name": "Chick-in Waffle",
+  "priceStatus": "menu_no_prices",
+  "population": "ok",
+  "winningMethod": "own website menu page (names only; brand-wide menu, no prices)",
+  "sourceUrl": "https://chick-in-waffle.com/menu/",
+  "priceSource": "own",
+  "identity": {
+   "matched": true,
+   "evidence": "Own site's Lawrence location page links its ordering page for 1714 West 23rd Street Lawrence; matches row address."
+  },
+  "totalSeconds": 16,
+  "refusals": [
+   {
+    "host": "order.chick-in-waffle.com",
+    "kind": "403-botcheck"
+   }
+  ],
+  "failureReason": null,
+  "dishes": [
+   {
+    "name": "Tenders",
+    "price": null,
+    "section": "Tenders · Wings · Bites"
+   },
+   {
+    "name": "Wings",
+    "price": null,
+    "section": "Tenders · Wings · Bites"
+   },
+   {
+    "name": "Chick-in Bites",
+    "price": null,
+    "section": "Tenders · Wings · Bites"
+   },
+   {
+    "name": "Classic",
+    "price": null,
+    "section": "Chicken & Waffles"
+   },
+   {
+    "name": "Spicy Chick",
+    "price": null,
+    "section": "Chicken & Waffles"
+   },
+   {
+    "name": "Asian Chili",
+    "price": null,
+    "section": "Chicken & Waffles"
+   },
+   {
+    "name": "Chick-in Queso",
+    "price": null,
+    "section": "Chicken & Waffles"
+   },
+   {
+    "name": "Canadian Buffalo",
+    "price": null,
+    "section": "Chicken & Waffles"
+   },
+   {
+    "name": "Classic Bun",
+    "price": null,
+    "section": "Buns & Wraps"
+   },
+   {
+    "name": "Spicy Bun",
+    "price": null,
+    "section": "Buns & Wraps"
+   },
+   {
+    "name": "Grilled Bun",
+    "price": null,
+    "section": "Buns & Wraps"
+   },
+   {
+    "name": "Classic Wrap",
+    "price": null,
+    "section": "Buns & Wraps"
+   },
+   {
+    "name": "Spicy Wrap",
+    "price": null,
+    "section": "Buns & Wraps"
+   },
+   {
+    "name": "Grilled Wrap",
+    "price": null,
+    "section": "Buns & Wraps"
+   },
+   {
+    "name": "Caesar Wrap",
+    "price": null,
+    "section": "Buns & Wraps"
+   },
+   {
+    "name": "Caesar Bowl",
+    "price": null,
+    "section": "Buns & Wraps"
+   },
+   {
+    "name": "Queso Fries",
+    "price": null,
+    "section": "Loaded Fries"
+   },
+   {
+    "name": "Buffalo Cheese Fries",
+    "price": null,
+    "section": "Loaded Fries"
+   },
+   {
+    "name": "Chick-in Fries",
+    "price": null,
+    "section": "Loaded Fries"
+   },
+   {
+    "name": "Spicy Honey Fries",
+    "price": null,
+    "section": "Loaded Fries"
+   },
+   {
+    "name": "Garlic Parm Fries",
+    "price": null,
+    "section": "Loaded Fries"
+   },
+   {
+    "name": "Poutine Fries",
+    "price": null,
+    "section": "Loaded Fries"
+   },
+   {
+    "name": "Nashville Hot Fries",
+    "price": null,
+    "section": "Loaded Fries"
+   },
+   {
+    "name": "Asian Chili Fries",
+    "price": null,
+    "section": "Loaded Fries"
+   },
+   {
+    "name": "Waffle Bites",
+    "price": null,
+    "section": "Sweet Stuff"
+   },
+   {
+    "name": "The Oreo",
+    "price": null,
+    "section": "Sweet Stuff"
+   },
+   {
+    "name": "The Churro",
+    "price": null,
+    "section": "Sweet Stuff"
+   },
+   {
+    "name": "The Shortcake",
+    "price": null,
+    "section": "Sweet Stuff"
+   },
+   {
+    "name": "Fountain Drink",
+    "price": null,
+    "section": "Drinks"
+   },
+   {
+    "name": "Slushie",
+    "price": null,
+    "section": "Drinks"
+   },
+   {
+    "name": "Cookies 'n Cream Shake",
+    "price": null,
+    "section": "Drinks"
+   },
+   {
+    "name": "Cinna Crunch Shake",
+    "price": null,
+    "section": "Drinks"
+   },
+   {
+    "name": "Red Berry Shake",
+    "price": null,
+    "section": "Drinks"
+   }
+  ],
+  "closedConfidence": null
+ },
+ {
+  "restaurantId": "ku-n8201040239",
+  "name": "HuHot",
+  "priceStatus": "full_with_prices",
+  "population": "ok",
+  "winningMethod": "own website Lawrence-specific menu page",
+  "sourceUrl": "https://www.huhot.com/menu/lawrence/",
+  "priceSource": "own",
+  "identity": {
+   "matched": true,
+   "evidence": "huhot.com Lawrence location page gives 2525 Iowa St, Lawrence KS; menu page is titled 'MENU - Lawrence'."
+  },
+  "totalSeconds": 6,
+  "refusals": [],
+  "failureReason": null,
+  "dishes": [
+   {
+    "name": "Krab Rangoon",
+    "price": "$6.99",
+    "section": "Appetizers"
+   },
+   {
+    "name": "Crispy Eggrolls",
+    "price": "$6.49",
+    "section": "Appetizers"
+   },
+   {
+    "name": "Asian Potstickers",
+    "price": "$6.49",
+    "section": "Appetizers"
+   },
+   {
+    "name": "A Taste of the Bounty",
+    "price": "$10.99",
+    "section": "Appetizers"
+   },
+   {
+    "name": "Hungry Hordes Cheese Curds",
+    "price": "$9.99",
+    "section": "Appetizers"
+   },
+   {
+    "name": "Weekday Lunch",
+    "price": "$14.49",
+    "section": "Grill Meals"
+   },
+   {
+    "name": "Weekend and Holiday Lunch",
+    "price": "$15.49",
+    "section": "Grill Meals"
+   },
+   {
+    "name": "Dinner",
+    "price": "$18.49",
+    "section": "Grill Meals"
+   },
+   {
+    "name": "Carry Out",
+    "price": "$14.49",
+    "section": "Grill Meals"
+   },
+   {
+    "name": "Kids Grill Meal",
+    "price": "$6.99",
+    "section": "Little Warriors"
+   },
+   {
+    "name": "Chicken Strips",
+    "price": "$6.99",
+    "section": "Little Warriors"
+   },
+   {
+    "name": "Macaroni & Cheese",
+    "price": "$6.99",
+    "section": "Little Warriors"
+   },
+   {
+    "name": "Mozzarella Sticks",
+    "price": "$6.99",
+    "section": "Little Warriors"
+   },
+   {
+    "name": "Soup-of-the-Day (Egg Drop or HuHot & Sour)",
+    "price": "$4.49",
+    "section": "Soups & Fresh Salads"
+   },
+   {
+    "name": "Asian Salad",
+    "price": "$4.59",
+    "section": "Soups & Fresh Salads"
+   },
+   {
+    "name": "Garden Salad",
+    "price": "$4.49",
+    "section": "Soups & Fresh Salads"
+   },
+   {
+    "name": "Chicken Teriyaki Salad",
+    "price": "$9.99",
+    "section": "Soups & Fresh Salads"
+   },
+   {
+    "name": "NY Cheesecake",
+    "price": "$7.99",
+    "section": "Desserts"
+   },
+   {
+    "name": "Cheesecake Rangoons",
+    "price": "$8.99",
+    "section": "Desserts"
+   },
+   {
+    "name": "Sweet Victory S'mores",
+    "price": "$10.99",
+    "section": "Desserts"
+   },
+   {
+    "name": "Khan's Cake",
+    "price": "$7.99",
+    "section": "Desserts"
+   }
+  ],
+  "closedConfidence": null
+ },
+ {
+  "restaurantId": "ku-w219061842",
+  "name": "Runza",
+  "priceStatus": "menu_no_prices",
+  "population": "ok",
+  "winningMethod": "own website /menu __NEXT_DATA__ (brand-wide menu, not store-specific, no prices)",
+  "sourceUrl": "https://www.runza.com/menu",
+  "priceSource": "own",
+  "identity": {
+   "matched": true,
+   "evidence": "runza.com locations API loaded by runza.com/locations lists Lawrence, KS 66046 at 2700 Iowa; matches row."
+  },
+  "totalSeconds": 23,
+  "refusals": [],
+  "failureReason": null,
+  "dishes": [
+   {
+    "name": "Original Runza® sandwich",
+    "price": null,
+    "section": "Famous Runza® Sandwiches"
+   },
+   {
+    "name": "Cheese Runza® sandwich",
+    "price": null,
+    "section": "Famous Runza® Sandwiches"
+   },
+   {
+    "name": "Swiss Mushroom Runza® sandwich",
+    "price": null,
+    "section": "Famous Runza® Sandwiches"
+   },
+   {
+    "name": "Spicy Jack Runza® sandwich",
+    "price": null,
+    "section": "Famous Runza® Sandwiches"
+   },
+   {
+    "name": "Southwest Runza® sandwich",
+    "price": null,
+    "section": "Famous Runza® Sandwiches"
+   },
+   {
+    "name": "Cheeseburger Runza® sandwich",
+    "price": null,
+    "section": "Famous Runza® Sandwiches"
+   },
+   {
+    "name": "BBQ Bacon Runza® sandwich",
+    "price": null,
+    "section": "Famous Runza® Sandwiches"
+   },
+   {
+    "name": "Mini Runza® sandwiches",
+    "price": null,
+    "section": "Famous Runza® Sandwiches"
+   },
+   {
+    "name": "Brunch Burger",
+    "price": null,
+    "section": "Legendary Burgers"
+   },
+   {
+    "name": "1/4 lb Cheeseburger",
+    "price": null,
+    "section": "Legendary Burgers"
+   },
+   {
+    "name": "1/2 lb Double Cheeseburger",
+    "price": null,
+    "section": "Legendary Burgers"
+   },
+   {
+    "name": "1/4 lb Swiss Mushroom Burger",
+    "price": null,
+    "section": "Legendary Burgers"
+   },
+   {
+    "name": "1/4 lb Bacon Cheeseburger",
+    "price": null,
+    "section": "Legendary Burgers"
+   },
+   {
+    "name": "1/4 lb Spicy Jack Burger",
+    "price": null,
+    "section": "Legendary Burgers"
+   },
+   {
+    "name": "1/4 lb BBQ Bacon Swiss Burger",
+    "price": null,
+    "section": "Legendary Burgers"
+   },
+   {
+    "name": "1/4 lb Hamburger",
+    "price": null,
+    "section": "Legendary Burgers"
+   },
+   {
+    "name": "Jr. Cheeseburger",
+    "price": null,
+    "section": "Legendary Burgers"
+   },
+   {
+    "name": "Jr. Swiss Mushroom Burger",
+    "price": null,
+    "section": "Legendary Burgers"
+   },
+   {
+    "name": "Crinkle-Cut French Fries",
+    "price": null,
+    "section": "Sides & Sauces"
+   },
+   {
+    "name": "Homemade Onion Rings",
+    "price": null,
+    "section": "Sides & Sauces"
+   },
+   {
+    "name": "Frings™",
+    "price": null,
+    "section": "Sides & Sauces"
+   },
+   {
+    "name": "French Onion Dip",
+    "price": null,
+    "section": "Sides & Sauces"
+   },
+   {
+    "name": "Side Salad",
+    "price": null,
+    "section": "Sides & Sauces"
+   },
+   {
+    "name": "Homemade Ranch",
+    "price": null,
+    "section": "Sides & Sauces"
+   },
+   {
+    "name": "Southwest Ranch",
+    "price": null,
+    "section": "Sides & Sauces"
+   },
+   {
+    "name": "Honey Mustard",
+    "price": null,
+    "section": "Sides & Sauces"
+   },
+   {
+    "name": "BBQ Sauce",
+    "price": null,
+    "section": "Sides & Sauces"
+   },
+   {
+    "name": "Buffalo Sauce",
+    "price": null,
+    "section": "Sides & Sauces"
+   },
+   {
+    "name": "Homemade Chili",
+    "price": null,
+    "section": "Variety"
+   },
+   {
+    "name": "Cheesy Dog Bunza®",
+    "price": null,
+    "section": "Variety"
+   },
+   {
+    "name": "Chicken Strips",
+    "price": null,
+    "section": "Variety"
+   },
+   {
+    "name": "BLT Jr. Wrap",
+    "price": null,
+    "section": "Variety"
+   },
+   {
+    "name": "Ranch Jr. Chicken Wrap",
+    "price": null,
+    "section": "Variety"
+   },
+   {
+    "name": "Buffalo Jr. Chicken Wrap",
+    "price": null,
+    "section": "Variety"
+   },
+   {
+    "name": "Popcorn Chicken",
+    "price": null,
+    "section": "Variety"
+   },
+   {
+    "name": "Cobb Salad",
+    "price": null,
+    "section": "Garden Fresh Salads"
+   },
+   {
+    "name": "Southwest Chicken Salad",
+    "price": null,
+    "section": "Garden Fresh Salads"
+   },
+   {
+    "name": "Side Salad",
+    "price": null,
+    "section": "Garden Fresh Salads"
+   },
+   {
+    "name": "Classic Grilled Chicken Sandwich",
+    "price": null,
+    "section": "Grilled Chicken Sandwiches"
+   },
+   {
+    "name": "Deluxe Grilled Chicken Sandwich",
+    "price": null,
+    "section": "Grilled Chicken Sandwiches"
+   },
+   {
+    "name": "Smothered Grilled Chicken Sandwich",
+    "price": null,
+    "section": "Grilled Chicken Sandwiches"
+   },
+   {
+    "name": "Buffalo Grilled Chicken Sandwich",
+    "price": null,
+    "section": "Grilled Chicken Sandwiches"
+   },
+   {
+    "name": "BBQ Grilled Chicken Sandwich",
+    "price": null,
+    "section": "Grilled Chicken Sandwiches"
+   },
+   {
+    "name": "Spicy Jack Grilled Chicken Sandwich",
+    "price": null,
+    "section": "Grilled Chicken Sandwiches"
+   },
+   {
+    "name": "House-Baked Cinnamon Roll",
+    "price": null,
+    "section": "Desserts"
+   },
+   {
+    "name": "Ice Cream",
+    "price": null,
+    "section": "Desserts"
+   },
+   {
+    "name": "Butter Pecan Shake",
+    "price": null,
+    "section": "Desserts"
+   },
+   {
+    "name": "Strawberry Shake",
+    "price": null,
+    "section": "Desserts"
+   },
+   {
+    "name": "Vanilla Shake",
+    "price": null,
+    "section": "Desserts"
+   },
+   {
+    "name": "Chocolate Shake",
+    "price": null,
+    "section": "Desserts"
+   },
+   {
+    "name": "Chocolate Chip Cookie",
+    "price": null,
+    "section": "Desserts"
+   },
+   {
+    "name": "Chocolate Sundae",
+    "price": null,
+    "section": "Desserts"
+   },
+   {
+    "name": "Caramel Sundae",
+    "price": null,
+    "section": "Desserts"
+   },
+   {
+    "name": "Cookie Dough Sundae",
+    "price": null,
+    "section": "Desserts"
+   },
+   {
+    "name": "Pop",
+    "price": null,
+    "section": "Drinks"
+   },
+   {
+    "name": "Fresh-Brewed Iced Tea",
+    "price": null,
+    "section": "Drinks"
+   },
+   {
+    "name": "Hiland Dairy Milk",
+    "price": null,
+    "section": "Drinks"
+   },
+   {
+    "name": "Aquafina Bottled Water",
+    "price": null,
+    "section": "Drinks"
+   },
+   {
+    "name": "Jr. Burger Kids Meal",
+    "price": null,
+    "section": "Kids Meals"
+   },
+   {
+    "name": "Runza® Sandwich Kids Meal",
+    "price": null,
+    "section": "Kids Meals"
+   },
+   {
+    "name": "Chicken Strips Kids Meal",
+    "price": null,
+    "section": "Kids Meals"
+   },
+   {
+    "name": "Jr. Popcorn Chicken Kids Meal",
+    "price": null,
+    "section": "Kids Meals"
+   }
+  ],
+  "closedConfidence": null
+ }
+]

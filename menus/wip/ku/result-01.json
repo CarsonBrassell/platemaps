@@ -1,0 +1,1945 @@
+[
+ {
+  "restaurantId": "ku-n9691047540",
+  "name": "Uplift Coffee Shop",
+  "priceStatus": "none",
+  "population": "ok",
+  "winningMethod": null,
+  "sourceUrl": null,
+  "priceSource": "none",
+  "identity": {
+   "matched": false,
+   "evidence": "Search results list an Uplift ordering page for this branch, but no page for it could be fetched"
+  },
+  "totalSeconds": 65,
+  "refusals": [
+   {
+    "host": "www.upliftcoffeeshop.com",
+    "kind": "403-botcheck"
+   },
+   {
+    "host": "www.doordash.com",
+    "kind": "403-botcheck"
+   }
+  ],
+  "failureReason": "Own site (all branch menus) returned a Cloudflare bot check, so not retried; DoorDash returned a bot check (one request for the batch); SinglePlatform and no allmenus entry cover only the 624 N 2nd branch or nothing; Toast ordering pages not requested as likely the same service as the refused site. Branch menu not verified, so the other branch's menu was not reused.",
+  "dishes": [],
+  "closedConfidence": null
+ },
+ {
+  "restaurantId": "ku-n11762571441",
+  "name": "Uplift Coffee Shop",
+  "priceStatus": "partial",
+  "population": "ok",
+  "winningMethod": "SinglePlatform directory page (food only, apparently older menu)",
+  "sourceUrl": "https://places.singleplatform.com/uplift-coffee/menu",
+  "priceSource": "directory",
+  "identity": {
+   "matched": true,
+   "evidence": "SinglePlatform page 'Uplift Coffee', 624 North 2nd Street, Lawrence, KS 66044, phone 785-424-0466"
+  },
+  "totalSeconds": 0,
+  "refusals": [
+   {
+    "host": "www.upliftcoffeeshop.com",
+    "kind": "403-botcheck"
+   }
+  ],
+  "failureReason": "Own site returned a Cloudflare bot check; DoorDash returned a bot check. SinglePlatform has food only, no drinks section, and looks dated. Toast ordering pages not requested (likely same service as the refused site).",
+  "dishes": [
+   {
+    "name": "Feta and Roasted Tomato Egg Poppers",
+    "price": "$5.00",
+    "section": "Breakfast"
+   },
+   {
+    "name": "Bacon and Cheddar Egg Poppers",
+    "price": "$5.00",
+    "section": "Breakfast"
+   },
+   {
+    "name": "Soup and Grilled Cheese Combo",
+    "price": "$10.00",
+    "section": "Soups"
+   },
+   {
+    "name": "Soup To Go",
+    "price": "$5.00",
+    "section": "Soups"
+   },
+   {
+    "name": "Thai Peanut Salad",
+    "price": "$8.00",
+    "section": "Salads"
+   },
+   {
+    "name": "Spinach Salad",
+    "price": "$8.00",
+    "section": "Salads"
+   },
+   {
+    "name": "Chicken and Brie Baguette Panini",
+    "price": "$10.00",
+    "section": "Paninis, Wraps and Quesadillas"
+   },
+   {
+    "name": "Veggie Wrap",
+    "price": "$8.00",
+    "section": "Paninis, Wraps and Quesadillas"
+   },
+   {
+    "name": "Bag of Chips",
+    "price": "$1.00",
+    "section": "Sides"
+   },
+   {
+    "name": "Multi-Grain Toast",
+    "price": "$1.00",
+    "section": "Sides"
+   }
+  ],
+  "closedConfidence": null
+ },
+ {
+  "restaurantId": "ku-n14275646372",
+  "name": "Uplift Coffee Shop",
+  "priceStatus": "none",
+  "population": "ok",
+  "winningMethod": null,
+  "sourceUrl": null,
+  "priceSource": "none",
+  "identity": {
+   "matched": false,
+   "evidence": "Search results list an Uplift ordering page for this branch (listed as 945 Massachusetts), but no page for it could be fetched"
+  },
+  "totalSeconds": 0,
+  "refusals": [
+   {
+    "host": "upliftcoffeeshop.com",
+    "kind": "403-botcheck"
+   }
+  ],
+  "failureReason": "Own site (all branch menus) returned a Cloudflare bot check, so not retried; DoorDash returned a bot check (one request for the batch); SinglePlatform and no allmenus entry cover only the 624 N 2nd branch or nothing; Toast ordering pages not requested as likely the same service as the refused site. Branch menu not verified, so the other branch's menu was not reused.",
+  "dishes": [],
+  "closedConfidence": null
+ },
+ {
+  "restaurantId": "ku-n2704141961",
+  "name": "Mass Street Fish House & Raw Bar",
+  "priceStatus": "full_with_prices",
+  "population": "ok",
+  "winningMethod": "Own site's Heartland/Genius online ordering menu rendered in Chrome (food and soft drinks; bar/wine list not on it)",
+  "sourceUrl": "https://msfh.hrpos.heartland.us/menu",
+  "priceSource": "own",
+  "identity": {
+   "matched": true,
+   "evidence": "Own site massfishhouse.com and ordering page both give 719 Massachusetts St, Lawrence KS, (785) 856-1081; site links to this ordering page"
+  },
+  "totalSeconds": 68,
+  "refusals": [],
+  "failureReason": null,
+  "dishes": [
+   {
+    "name": "Kids Milk",
+    "price": "$3.00",
+    "section": "Beverages"
+   },
+   {
+    "name": "Diet Coca Cola",
+    "price": "$3.00",
+    "section": "Beverages"
+   },
+   {
+    "name": "Coca Cola",
+    "price": "$3.00",
+    "section": "Beverages"
+   },
+   {
+    "name": "Sprite",
+    "price": "$3.00",
+    "section": "Beverages"
+   },
+   {
+    "name": "Lemonade",
+    "price": "$4.00",
+    "section": "Beverages"
+   },
+   {
+    "name": "Iced Tea",
+    "price": "$2.00",
+    "section": "Beverages"
+   },
+   {
+    "name": "Tonic",
+    "price": null,
+    "section": "Beverages"
+   },
+   {
+    "name": "Ruby Trout Tartare",
+    "price": null,
+    "section": "Starters"
+   },
+   {
+    "name": "Local Bread",
+    "price": "$7.00",
+    "section": "Starters"
+   },
+   {
+    "name": "Clam Chowder",
+    "price": "$6.00",
+    "section": "Starters"
+   },
+   {
+    "name": "Caesar Salad",
+    "price": "$12.00",
+    "section": "Starters"
+   },
+   {
+    "name": "Sweet Chili Beet Salad",
+    "price": "$12.00",
+    "section": "Starters"
+   },
+   {
+    "name": "Grilled Broccolini",
+    "price": "$12.00",
+    "section": "Starters"
+   },
+   {
+    "name": "PEI Mussels",
+    "price": "$15.00",
+    "section": "Starters"
+   },
+   {
+    "name": "Smoked Salmon Dip",
+    "price": "$16.00",
+    "section": "Starters"
+   },
+   {
+    "name": "Maryland Crab Cake",
+    "price": "$20.00",
+    "section": "Starters"
+   },
+   {
+    "name": "Ahi Tuna Nachos",
+    "price": "$18.00",
+    "section": "Starters"
+   },
+   {
+    "name": "Sesame Crusted Tuna",
+    "price": "$16.00",
+    "section": "Starters"
+   },
+   {
+    "name": "Cocktail Shrimp",
+    "price": "$14.00",
+    "section": "Starters"
+   },
+   {
+    "name": "Fish Taco",
+    "price": "$7.00",
+    "section": "Starters"
+   },
+   {
+    "name": "Local Cheese Plate",
+    "price": "$34.00",
+    "section": "Starters"
+   },
+   {
+    "name": "Sake Poached Apple Salad",
+    "price": "$16.00",
+    "section": "Starters"
+   },
+   {
+    "name": "Walleye Katsu",
+    "price": "$36.00",
+    "section": "Entrees"
+   },
+   {
+    "name": "Shrimp Bucatini",
+    "price": "$28.00",
+    "section": "Entrees"
+   },
+   {
+    "name": "Mass Fish & Chips",
+    "price": "$18.00",
+    "section": "Entrees"
+   },
+   {
+    "name": "Half Fish & Chips",
+    "price": "$12.00",
+    "section": "Entrees"
+   },
+   {
+    "name": "Shrimp and Grits",
+    "price": "$30.00",
+    "section": "Entrees"
+   },
+   {
+    "name": "Paella",
+    "price": "$36.00",
+    "section": "Entrees"
+   },
+   {
+    "name": "Lobster Roll",
+    "price": "$43.00",
+    "section": "Entrees"
+   },
+   {
+    "name": "Smash Burger",
+    "price": "$16.00",
+    "section": "Entrees"
+   },
+   {
+    "name": "Char-Grilled Scottish Salmon",
+    "price": "$34.00",
+    "section": "Entrees"
+   },
+   {
+    "name": "10 oz Hanger Steak",
+    "price": "$45.00",
+    "section": "Entrees"
+   },
+   {
+    "name": "Low Tide",
+    "price": "$40.00",
+    "section": "Raw Bar"
+   },
+   {
+    "name": "High Tide",
+    "price": "$91.00",
+    "section": "Raw Bar"
+   },
+   {
+    "name": "Snow Crab",
+    "price": "$23.00",
+    "section": "Raw Bar"
+   },
+   {
+    "name": "Lobster Tail",
+    "price": "$28.00",
+    "section": "Raw Bar"
+   },
+   {
+    "name": "TO GO OYSTERS",
+    "price": "$30.00",
+    "section": "Raw Bar"
+   },
+   {
+    "name": "Tiramisu Cheesecake",
+    "price": "$12.00",
+    "section": "Desserts"
+   },
+   {
+    "name": "Chocolate Pudding Cake",
+    "price": "$12.00",
+    "section": "Desserts"
+   },
+   {
+    "name": "Kids Fish Sticks",
+    "price": "$7.00",
+    "section": "Kids"
+   },
+   {
+    "name": "Kids Pasta",
+    "price": "$5.00",
+    "section": "Kids"
+   },
+   {
+    "name": "Fried Chicken Tenders",
+    "price": "$7.00",
+    "section": "Kids"
+   },
+   {
+    "name": "Grilled Cheese",
+    "price": "$5.00",
+    "section": "Kids"
+   },
+   {
+    "name": "Kid Salmon",
+    "price": "$12.00",
+    "section": "Kids"
+   },
+   {
+    "name": "Kid's Cheeseburger",
+    "price": "$12.00",
+    "section": "Kids"
+   },
+   {
+    "name": "Kids Popcorn Shrimp",
+    "price": "$9.00",
+    "section": "Kids"
+   },
+   {
+    "name": "Kids Fruit",
+    "price": "$4.00",
+    "section": "Kids"
+   }
+  ],
+  "closedConfidence": null
+ },
+ {
+  "restaurantId": "ku-n12477143395",
+  "name": "Slice of History",
+  "priceStatus": "none",
+  "population": "closed",
+  "winningMethod": null,
+  "sourceUrl": null,
+  "priceSource": "none",
+  "identity": {
+   "matched": true,
+   "evidence": "Search listings for Slice of History at The Oread, 1200 Oread Avenue, Lawrence; Tripadvisor marks it CLOSED, Foursquare title 'Slice Of History At The Oread (Now Closed)', Wanderlog 'Permanently Closed' (search results seen 2026-12-22; closure dates not stated)"
+  },
+  "totalSeconds": 24,
+  "refusals": [
+   {
+    "host": "www.hilton.com",
+    "kind": "403"
+   },
+   {
+    "host": "foursquare.com",
+    "kind": "login"
+   }
+  ],
+  "failureReason": "Closed per Tripadvisor, Foursquare and Wanderlog search listings. The hotel's dining page now redirects to hilton.com, which answered 403; Foursquare page needs login. Old allmenus menu not used (closed place).",
+  "closedConfidence": "low",
+  "dishes": []
+ },
+ {
+  "restaurantId": "ku-w279546679",
+  "name": "The Wagon Wheel",
+  "priceStatus": "none",
+  "population": "ok",
+  "winningMethod": null,
+  "sourceUrl": null,
+  "priceSource": "none",
+  "identity": {
+   "matched": true,
+   "evidence": "Allmenus and Untappd list Wagon Wheel Cafe at 507 W 14th St, Lawrence"
+  },
+  "totalSeconds": 46,
+  "refusals": [
+   {
+    "host": "restaurantguru.com",
+    "kind": "503-botcheck"
+   }
+  ],
+  "failureReason": "No own website in row. Allmenus page says 'Menu not currently available'; Untappd page is an unverified beer listing without a food menu; restaurantguru answered with a suspicious-activity human check. Searches gave only old news articles (2013 Journal-World) naming a few items, not a menu.",
+  "dishes": [],
+  "closedConfidence": null
+ },
+ {
+  "restaurantId": "ku-n8952427523",
+  "name": "J&S Coffee",
+  "priceStatus": "partial",
+  "population": "ok",
+  "winningMethod": "SinglePlatform directory (bagged coffee and coffee box only)",
+  "sourceUrl": "https://places.singleplatform.com/j-and-s-coffee-service/menu",
+  "priceSource": "directory",
+  "identity": {
+   "matched": true,
+   "evidence": "SinglePlatform page: 4821 W 6th St, Lawrence KS 66049, 785-749-0100, jandscoffee.com; own site gives same address and phone"
+  },
+  "totalSeconds": 59,
+  "refusals": [
+   {
+    "host": "www.toasttab.com",
+    "kind": "403-botcheck"
+   },
+   {
+    "host": "www.restaurantji.com",
+    "kind": "403-botcheck"
+   },
+   {
+    "host": "wnam-cdn.menuweb.menu",
+    "kind": "403-botcheck"
+   }
+  ],
+  "failureReason": "Only bagged coffee; no espresso drinks or food. Own site has photos only, no menu. Toast, Restaurantji and menuweb PDF each answered with a bot check. Allmenus lists only coffee by the pound.",
+  "dishes": [
+   {
+    "name": "Brazil",
+    "price": "$8.47",
+    "section": "Coffee (bagged beans)"
+   },
+   {
+    "name": "Costa Rica",
+    "price": "$8.47",
+    "section": "Coffee (bagged beans)"
+   },
+   {
+    "name": "Guatemala",
+    "price": "$8.47",
+    "section": "Coffee (bagged beans)"
+   },
+   {
+    "name": "Ethiopian Yirgacheffe",
+    "price": "$8.47",
+    "section": "Coffee (bagged beans)"
+   },
+   {
+    "name": "J&s Blend",
+    "price": "$8.47",
+    "section": "Coffee (bagged beans)"
+   },
+   {
+    "name": "Ethiopian Harrar",
+    "price": "$8.47",
+    "section": "Coffee (bagged beans)"
+   },
+   {
+    "name": "Kenya",
+    "price": "$8.47",
+    "section": "Coffee (bagged beans)"
+   },
+   {
+    "name": "Moka Java Blend",
+    "price": "$8.47",
+    "section": "Coffee (bagged beans)"
+   },
+   {
+    "name": "Candlelight Blend",
+    "price": "$8.47",
+    "section": "Coffee (bagged beans)"
+   },
+   {
+    "name": "Barista Box of Coffee",
+    "price": "$17.60",
+    "section": "Coffee"
+   }
+  ],
+  "closedConfidence": null
+ },
+ {
+  "restaurantId": "ku-n8823402304",
+  "name": "Nagoya Japanese Cuisine",
+  "priceStatus": "full_with_prices",
+  "population": "ok",
+  "winningMethod": "Own Menufy ordering site rendered in Chrome (menu JSON the page loads)",
+  "sourceUrl": "https://www.ordernagoyasushi.com/order",
+  "priceSource": "own",
+  "identity": {
+   "matched": true,
+   "evidence": "Own site gives 711 W 23rd St #24, Lawrence KS 66046, (785) 843-1111"
+  },
+  "totalSeconds": 80,
+  "refusals": [],
+  "failureReason": null,
+  "dishes": [
+   {
+    "name": "Chicken Teriyaki Bento (Lunch)",
+    "price": "$14.99",
+    "section": "LUNCH BENTO BOX"
+   },
+   {
+    "name": "Steak Teriyaki Bento (Lunch)",
+    "price": "$14.99",
+    "section": "LUNCH BENTO BOX"
+   },
+   {
+    "name": "Shrimp Teriyaki Bento (Lunch)",
+    "price": "$14.99",
+    "section": "LUNCH BENTO BOX"
+   },
+   {
+    "name": "Salmon Teriyaki Bento (Lunch)",
+    "price": "$15.99",
+    "section": "LUNCH BENTO BOX"
+   },
+   {
+    "name": "Sushi Bento (Lunch)",
+    "price": "$15.99",
+    "section": "LUNCH BENTO BOX"
+   },
+   {
+    "name": "Sashimi Bento (Lunch)",
+    "price": "$15.99",
+    "section": "LUNCH BENTO BOX"
+   },
+   {
+    "name": "Chicken Katsu Bento (Lunch)",
+    "price": "$14.99",
+    "section": "LUNCH BENTO BOX"
+   },
+   {
+    "name": "Shrimp Tempura Bento (Lunch)",
+    "price": "$15.99",
+    "section": "LUNCH BENTO BOX"
+   },
+   {
+    "name": "Vegetable Tempura Bento (Lunch)",
+    "price": "$14.99",
+    "section": "LUNCH BENTO BOX"
+   },
+   {
+    "name": "Hibachi Steak (Lunch)",
+    "price": "$13.00",
+    "section": "HIBACHI LUNCH SPECIAL"
+   },
+   {
+    "name": "Hibachi Shrimp (Lunch)",
+    "price": "$12.00",
+    "section": "HIBACHI LUNCH SPECIAL"
+   },
+   {
+    "name": "Hibachi Salmon (Lunch)",
+    "price": "$14.00",
+    "section": "HIBACHI LUNCH SPECIAL"
+   },
+   {
+    "name": "Hibachi Chicken (Lunch)",
+    "price": "$12.00",
+    "section": "HIBACHI LUNCH SPECIAL"
+   },
+   {
+    "name": "Hibachi Vegetables (Lunch)",
+    "price": "$11.00",
+    "section": "HIBACHI LUNCH SPECIAL"
+   },
+   {
+    "name": "Hibachi Filet Mignon (Lunch)",
+    "price": "$14.00",
+    "section": "HIBACHI LUNCH SPECIAL"
+   },
+   {
+    "name": "Hibachi Shrimp & Steak (Lunch)",
+    "price": "$18.00",
+    "section": "HIBACHI LUNCH SPECIAL"
+   },
+   {
+    "name": "Hibachi Chicken & Steak (Lunch)",
+    "price": "$18.00",
+    "section": "HIBACHI LUNCH SPECIAL"
+   },
+   {
+    "name": "Hibachi Chicken & Shrimp (Lunch)",
+    "price": "$18.00",
+    "section": "HIBACHI LUNCH SPECIAL"
+   },
+   {
+    "name": "Any 2 Rolls (Lunch)",
+    "price": "$13.99",
+    "section": "MAKI ROLL SPECIAL"
+   },
+   {
+    "name": "Any 3 Rolls (Lunch)",
+    "price": "$16.99",
+    "section": "MAKI ROLL SPECIAL"
+   },
+   {
+    "name": "Pork Gyoza (6)",
+    "price": "$6.50",
+    "section": "APPETIZERS FROM THE KITCHEN"
+   },
+   {
+    "name": "Vegetable Gyoza",
+    "price": "$6.50",
+    "section": "APPETIZERS FROM THE KITCHEN"
+   },
+   {
+    "name": "Edamame",
+    "price": "$5.00",
+    "section": "APPETIZERS FROM THE KITCHEN"
+   },
+   {
+    "name": "Fried Oysters",
+    "price": "$8.00",
+    "section": "APPETIZERS FROM THE KITCHEN"
+   },
+   {
+    "name": "Spring Roll (4)",
+    "price": "$6.50",
+    "section": "APPETIZERS FROM THE KITCHEN"
+   },
+   {
+    "name": "Shrimp & Vegetable Tempura",
+    "price": "$10.00",
+    "section": "APPETIZERS FROM THE KITCHEN"
+   },
+   {
+    "name": "Rock Shrimp",
+    "price": "$10.99",
+    "section": "APPETIZERS FROM THE KITCHEN"
+   },
+   {
+    "name": "Lollipop shrimp 4pc",
+    "price": "$6.50",
+    "section": "APPETIZERS FROM THE KITCHEN"
+   },
+   {
+    "name": "Crab Rangoon (4)",
+    "price": "$6.00",
+    "section": "APPETIZERS FROM THE KITCHEN"
+   },
+   {
+    "name": "Baby Pork Ribs (3)",
+    "price": "$9.99",
+    "section": "APPETIZERS FROM THE KITCHEN"
+   },
+   {
+    "name": "Shumai (6)",
+    "price": "$6.50",
+    "section": "APPETIZERS FROM THE KITCHEN"
+   },
+   {
+    "name": "Vegetable Tempura",
+    "price": "$8.00",
+    "section": "APPETIZERS FROM THE KITCHEN"
+   },
+   {
+    "name": "Avocado Tempura",
+    "price": "$8.00",
+    "section": "APPETIZERS FROM THE KITCHEN"
+   },
+   {
+    "name": "Takoyaki (5)",
+    "price": "$7.00",
+    "section": "APPETIZERS FROM THE KITCHEN"
+   },
+   {
+    "name": "Shrimp Gyoza (5)",
+    "price": "$6.99",
+    "section": "APPETIZERS FROM THE KITCHEN"
+   },
+   {
+    "name": "Karaage Chicken",
+    "price": "$8.99",
+    "section": "APPETIZERS FROM THE KITCHEN"
+   },
+   {
+    "name": "Lollipop shrimp 4 pc",
+    "price": "$7.80",
+    "section": "APPETIZERS FROM THE KITCHEN"
+   },
+   {
+    "name": "Tuna Dumpling",
+    "price": "$12.99",
+    "section": "APPETIZERS FROM THE SUSHI BAR"
+   },
+   {
+    "name": "Miso Salmon",
+    "price": "$11.99",
+    "section": "APPETIZERS FROM THE SUSHI BAR"
+   },
+   {
+    "name": "Yellowtail Jalapeño (5)",
+    "price": "$12.99",
+    "section": "APPETIZERS FROM THE SUSHI BAR"
+   },
+   {
+    "name": "Spicy Tuna Jalapeño",
+    "price": "$11.99",
+    "section": "APPETIZERS FROM THE SUSHI BAR"
+   },
+   {
+    "name": "Avocado Bomb",
+    "price": "$11.99",
+    "section": "APPETIZERS FROM THE SUSHI BAR"
+   },
+   {
+    "name": "Nagoya Poke",
+    "price": "$11.99",
+    "section": "APPETIZERS FROM THE SUSHI BAR"
+   },
+   {
+    "name": "Yuzu Salmon",
+    "price": "$11.99",
+    "section": "APPETIZERS FROM THE SUSHI BAR"
+   },
+   {
+    "name": "Hamachi Kama",
+    "price": "$16.99",
+    "section": "APPETIZERS FROM THE SUSHI BAR"
+   },
+   {
+    "name": "Crab Cheese Cake",
+    "price": "$6.50",
+    "section": "APPETIZERS FROM THE SUSHI BAR"
+   },
+   {
+    "name": "Roast Mussels (6)",
+    "price": "$8.99",
+    "section": "APPETIZERS FROM THE SUSHI BAR"
+   },
+   {
+    "name": "Spicy Seafood Soup",
+    "price": "$9.00",
+    "section": "SOUP"
+   },
+   {
+    "name": "Miso Soup",
+    "price": "$3.00",
+    "section": "SOUP"
+   },
+   {
+    "name": "Clear Soup",
+    "price": "$3.00",
+    "section": "SOUP"
+   },
+   {
+    "name": "Yasai Tofu Soup",
+    "price": "$6.50",
+    "section": "SOUP"
+   },
+   {
+    "name": "Shrimp Shumai Soup",
+    "price": "$6.99",
+    "section": "SOUP"
+   },
+   {
+    "name": "Pork Dumpling Soup",
+    "price": "$6.99",
+    "section": "SOUP"
+   },
+   {
+    "name": "Green Salad",
+    "price": "$5.00",
+    "section": "SALAD"
+   },
+   {
+    "name": "Avocado Salad",
+    "price": "$7.00",
+    "section": "SALAD"
+   },
+   {
+    "name": "Seaweed Salad",
+    "price": "$6.00",
+    "section": "SALAD"
+   },
+   {
+    "name": "Spicy Crab Salad",
+    "price": "$9.00",
+    "section": "SALAD"
+   },
+   {
+    "name": "Tuna (Maguro)",
+    "price": "$6.50",
+    "section": "SASHIMI A LA CARTE"
+   },
+   {
+    "name": "Salmon (Sake)",
+    "price": "$6.50",
+    "section": "SASHIMI A LA CARTE"
+   },
+   {
+    "name": "Yellowtail (Hamachi)",
+    "price": "$6.50",
+    "section": "SASHIMI A LA CARTE"
+   },
+   {
+    "name": "Red Snapper (Tai)",
+    "price": "$6.50",
+    "section": "SASHIMI A LA CARTE"
+   },
+   {
+    "name": "White Tuna",
+    "price": "$6.50",
+    "section": "SASHIMI A LA CARTE"
+   },
+   {
+    "name": "Smoked Salmon",
+    "price": "$6.50",
+    "section": "SASHIMI A LA CARTE"
+   },
+   {
+    "name": "Eel (Unagi)",
+    "price": "$6.50",
+    "section": "SASHIMI A LA CARTE"
+   },
+   {
+    "name": "Mackerel",
+    "price": "$6.50",
+    "section": "SASHIMI A LA CARTE"
+   },
+   {
+    "name": "Omelet",
+    "price": "$3.50",
+    "section": "SASHIMI A LA CARTE"
+   },
+   {
+    "name": "Scallop (Hotategai)",
+    "price": "$6.50",
+    "section": "SASHIMI A LA CARTE"
+   },
+   {
+    "name": "Squid",
+    "price": "$6.50",
+    "section": "SASHIMI A LA CARTE"
+   },
+   {
+    "name": "Octopus (Tako)",
+    "price": "$6.50",
+    "section": "SASHIMI A LA CARTE"
+   },
+   {
+    "name": "Crabmeat (Kani)",
+    "price": "$5.50",
+    "section": "SASHIMI A LA CARTE"
+   },
+   {
+    "name": "Shrimp (Ebi)",
+    "price": "$5.50",
+    "section": "SASHIMI A LA CARTE"
+   },
+   {
+    "name": "Salmon Roe (Ikura)",
+    "price": "$7.00",
+    "section": "SASHIMI A LA CARTE"
+   },
+   {
+    "name": "Smelt Fish Roe (Masago)",
+    "price": "$6.50",
+    "section": "SASHIMI A LA CARTE"
+   },
+   {
+    "name": "Arctic Bay",
+    "price": "$6.50",
+    "section": "SASHIMI A LA CARTE"
+   },
+   {
+    "name": "Tuna (Maguro)",
+    "price": "$6.50",
+    "section": "SUSHI (NIGIRI) A LA CARTE"
+   },
+   {
+    "name": "Salmon (Sake)",
+    "price": "$6.50",
+    "section": "SUSHI (NIGIRI) A LA CARTE"
+   },
+   {
+    "name": "Yellowtail (Hamachi)",
+    "price": "$6.50",
+    "section": "SUSHI (NIGIRI) A LA CARTE"
+   },
+   {
+    "name": "Red Snapper (Tai)",
+    "price": "$6.50",
+    "section": "SUSHI (NIGIRI) A LA CARTE"
+   },
+   {
+    "name": "White Tuna",
+    "price": "$6.50",
+    "section": "SUSHI (NIGIRI) A LA CARTE"
+   },
+   {
+    "name": "Smoked Salmon",
+    "price": "$6.50",
+    "section": "SUSHI (NIGIRI) A LA CARTE"
+   },
+   {
+    "name": "Eel (Unagi)",
+    "price": "$6.50",
+    "section": "SUSHI (NIGIRI) A LA CARTE"
+   },
+   {
+    "name": "Mackerel",
+    "price": "$6.50",
+    "section": "SUSHI (NIGIRI) A LA CARTE"
+   },
+   {
+    "name": "Omelet",
+    "price": "$3.50",
+    "section": "SUSHI (NIGIRI) A LA CARTE"
+   },
+   {
+    "name": "Scallop (Hotategai)",
+    "price": "$6.50",
+    "section": "SUSHI (NIGIRI) A LA CARTE"
+   },
+   {
+    "name": "Squid",
+    "price": "$6.50",
+    "section": "SUSHI (NIGIRI) A LA CARTE"
+   },
+   {
+    "name": "Octopus (Tako)",
+    "price": "$6.50",
+    "section": "SUSHI (NIGIRI) A LA CARTE"
+   },
+   {
+    "name": "Crabmeat (Kani)",
+    "price": "$5.50",
+    "section": "SUSHI (NIGIRI) A LA CARTE"
+   },
+   {
+    "name": "Shrimp (Ebi)",
+    "price": "$5.50",
+    "section": "SUSHI (NIGIRI) A LA CARTE"
+   },
+   {
+    "name": "Salmon Roe (Ikura)",
+    "price": "$7.00",
+    "section": "SUSHI (NIGIRI) A LA CARTE"
+   },
+   {
+    "name": "Smelt Fish Roe (Masago)",
+    "price": "$6.50",
+    "section": "SUSHI (NIGIRI) A LA CARTE"
+   },
+   {
+    "name": "Arctic Bay",
+    "price": "$6.50",
+    "section": "SUSHI (NIGIRI) A LA CARTE"
+   },
+   {
+    "name": "Sushi Platter",
+    "price": "$25.00",
+    "section": "SUSHI & SASHIMI ENTREES"
+   },
+   {
+    "name": "Sushi & Sashimi Platter",
+    "price": "$34.00",
+    "section": "SUSHI & SASHIMI ENTREES"
+   },
+   {
+    "name": "Love Boat",
+    "price": "$78.00",
+    "section": "SUSHI & SASHIMI ENTREES"
+   },
+   {
+    "name": "Sashimi Platter",
+    "price": "$30.00",
+    "section": "SUSHI & SASHIMI ENTREES"
+   },
+   {
+    "name": "Chirashi",
+    "price": "$28.00",
+    "section": "SUSHI & SASHIMI ENTREES"
+   },
+   {
+    "name": "Unagi Don",
+    "price": "$25.00",
+    "section": "SUSHI & SASHIMI ENTREES"
+   },
+   {
+    "name": "Poke Bowl",
+    "price": "$20.00",
+    "section": "SUSHI & SASHIMI ENTREES"
+   },
+   {
+    "name": "Salmon Platter",
+    "price": "$24.00",
+    "section": "SUSHI & SASHIMI ENTREES"
+   },
+   {
+    "name": "Ahi Tower",
+    "price": "$18.00",
+    "section": "SUSHI & SASHIMI ENTREES"
+   },
+   {
+    "name": "Party Tray A",
+    "price": "$69.00",
+    "section": "PARTY TRAYS"
+   },
+   {
+    "name": "Party Tray B",
+    "price": "$79.00",
+    "section": "PARTY TRAYS"
+   },
+   {
+    "name": "R1. Tuna Roll",
+    "price": "$6.50",
+    "section": "REGULAR ROLLS"
+   },
+   {
+    "name": "R2. Salmon Roll",
+    "price": "$6.50",
+    "section": "REGULAR ROLLS"
+   },
+   {
+    "name": "R4. Yellowtail Roll",
+    "price": "$6.50",
+    "section": "REGULAR ROLLS"
+   },
+   {
+    "name": "R5. Crab Stick Roll",
+    "price": "$5.50",
+    "section": "REGULAR ROLLS"
+   },
+   {
+    "name": "R6. California Roll",
+    "price": "$6.99",
+    "section": "REGULAR ROLLS"
+   },
+   {
+    "name": "R26. Boston Roll",
+    "price": "$6.99",
+    "section": "REGULAR ROLLS"
+   },
+   {
+    "name": "R25. Alaska Roll",
+    "price": "$6.99",
+    "section": "REGULAR ROLLS"
+   },
+   {
+    "name": "R27. Philly Roll",
+    "price": "$6.99",
+    "section": "REGULAR ROLLS"
+   },
+   {
+    "name": "R9. Eel Avocado Roll",
+    "price": "$6.99",
+    "section": "REGULAR ROLLS"
+   },
+   {
+    "name": "R7. Tuna Avocado Roll",
+    "price": "$6.99",
+    "section": "REGULAR ROLLS"
+   },
+   {
+    "name": "R3. Salmon Avocado Roll",
+    "price": "$6.99",
+    "section": "REGULAR ROLLS"
+   },
+   {
+    "name": "R10. Spicy Tuna Roll",
+    "price": "$6.99",
+    "section": "REGULAR ROLLS"
+   },
+   {
+    "name": "R11. Spicy Salmon Roll",
+    "price": "$6.99",
+    "section": "REGULAR ROLLS"
+   },
+   {
+    "name": "R15. Shrimp Tempura Roll",
+    "price": "$7.50",
+    "section": "REGULAR ROLLS"
+   },
+   {
+    "name": "R13. Spicy Crab Roll",
+    "price": "$6.99",
+    "section": "REGULAR ROLLS"
+   },
+   {
+    "name": "R14. Chicken Tempura Roll",
+    "price": "$7.50",
+    "section": "REGULAR ROLLS"
+   },
+   {
+    "name": "R12. Spicy Yellowtail Roll",
+    "price": "$6.99",
+    "section": "REGULAR ROLLS"
+   },
+   {
+    "name": "R21. Tamago Avocado Roll",
+    "price": "$6.00",
+    "section": "REGULAR ROLLS"
+   },
+   {
+    "name": "R8. Eel Cucumber Roll",
+    "price": "$6.99",
+    "section": "REGULAR ROLLS"
+   },
+   {
+    "name": "R16. Avocado Roll",
+    "price": "$5.50",
+    "section": "REGULAR ROLLS"
+   },
+   {
+    "name": "R17. Cucumber Roll",
+    "price": "$5.50",
+    "section": "REGULAR ROLLS"
+   },
+   {
+    "name": "R18. Avocado Cucumber Roll",
+    "price": "$6.00",
+    "section": "REGULAR ROLLS"
+   },
+   {
+    "name": "R19. Peanut Avocado Roll",
+    "price": "$6.00",
+    "section": "REGULAR ROLLS"
+   },
+   {
+    "name": "R20. Sweet Potato Roll",
+    "price": "$6.00",
+    "section": "REGULAR ROLLS"
+   },
+   {
+    "name": "R22. Snow Crab Roll",
+    "price": "$6.99",
+    "section": "REGULAR ROLLS"
+   },
+   {
+    "name": "R23. Futo Maki",
+    "price": "$6.99",
+    "section": "REGULAR ROLLS"
+   },
+   {
+    "name": "R24. Mini Roll",
+    "price": "$6.99",
+    "section": "REGULAR ROLLS"
+   },
+   {
+    "name": "R28. ACC Roll",
+    "price": "$6.00",
+    "section": "REGULAR ROLLS"
+   },
+   {
+    "name": "S23. Dragon Roll",
+    "price": "$11.00",
+    "section": "SPECIAL ROLLS"
+   },
+   {
+    "name": "S10. Volcano Roll",
+    "price": "$14.00",
+    "section": "SPECIAL ROLLS"
+   },
+   {
+    "name": "S8. Angel Roll",
+    "price": "$14.00",
+    "section": "SPECIAL ROLLS"
+   },
+   {
+    "name": "S9. Sweet Heart Roll",
+    "price": "$14.00",
+    "section": "SPECIAL ROLLS"
+   },
+   {
+    "name": "S2. Black Dragon Roll",
+    "price": "$14.00",
+    "section": "SPECIAL ROLLS"
+   },
+   {
+    "name": "S14. Bagel Roll",
+    "price": "$12.50",
+    "section": "SPECIAL ROLLS"
+   },
+   {
+    "name": "S12. Fantastic Roll",
+    "price": "$10.00",
+    "section": "SPECIAL ROLLS"
+   },
+   {
+    "name": "S13. Rock' N Roll",
+    "price": "$12.50",
+    "section": "SPECIAL ROLLS"
+   },
+   {
+    "name": "S6. Spicy Mama",
+    "price": "$14.00",
+    "section": "SPECIAL ROLLS"
+   },
+   {
+    "name": "S4. Lion King Roll",
+    "price": "$14.00",
+    "section": "SPECIAL ROLLS"
+   },
+   {
+    "name": "S16. Yankee Roll",
+    "price": "$13.00",
+    "section": "SPECIAL ROLLS"
+   },
+   {
+    "name": "S20. Pink Lady Roll",
+    "price": "$15.00",
+    "section": "SPECIAL ROLLS"
+   },
+   {
+    "name": "S7. Yellowtail Lover",
+    "price": "$15.00",
+    "section": "SPECIAL ROLLS"
+   },
+   {
+    "name": "S21. White House Roll",
+    "price": "$14.00",
+    "section": "SPECIAL ROLLS"
+   },
+   {
+    "name": "S5. Yummy Roll",
+    "price": "$14.00",
+    "section": "SPECIAL ROLLS"
+   },
+   {
+    "name": "S3. Mystic Roll",
+    "price": "$14.00",
+    "section": "SPECIAL ROLLS"
+   },
+   {
+    "name": "S18. Nagoya Roll",
+    "price": "$16.50",
+    "section": "SPECIAL ROLLS"
+   },
+   {
+    "name": "S17. Ricky Roll",
+    "price": "$13.00",
+    "section": "SPECIAL ROLLS"
+   },
+   {
+    "name": "S19. Lobster King Roll",
+    "price": "$17.95",
+    "section": "SPECIAL ROLLS"
+   },
+   {
+    "name": "S22. Spider Roll",
+    "price": "$14.00",
+    "section": "SPECIAL ROLLS"
+   },
+   {
+    "name": "S24. Rainbow Roll",
+    "price": "$12.00",
+    "section": "SPECIAL ROLLS"
+   },
+   {
+    "name": "S1. Dream Roll",
+    "price": "$18.00",
+    "section": "SPECIAL ROLLS"
+   },
+   {
+    "name": "S11. Oliver Roll",
+    "price": "$14.00",
+    "section": "SPECIAL ROLLS"
+   },
+   {
+    "name": "S15. Osaka Roll",
+    "price": "$12.50",
+    "section": "SPECIAL ROLLS"
+   },
+   {
+    "name": "S25. Spicy Cowboy Roll",
+    "price": "$13.00",
+    "section": "SPECIAL ROLLS"
+   },
+   {
+    "name": "S26. Hawaiian Roll",
+    "price": "$14.00",
+    "section": "SPECIAL ROLLS"
+   },
+   {
+    "name": "S27. Big Mouth Roll",
+    "price": "$15.00",
+    "section": "SPECIAL ROLLS"
+   },
+   {
+    "name": "S28. Dynamite Roll",
+    "price": "$14.00",
+    "section": "SPECIAL ROLLS"
+   },
+   {
+    "name": "S29. Kamikaze Roll",
+    "price": "$14.00",
+    "section": "SPECIAL ROLLS"
+   },
+   {
+    "name": "S30. Tiger Roll",
+    "price": "$14.00",
+    "section": "SPECIAL ROLLS"
+   },
+   {
+    "name": "S31. Captain Crunch Roll",
+    "price": "$13.00",
+    "section": "SPECIAL ROLLS"
+   },
+   {
+    "name": "S32. Amazing Roll",
+    "price": "$15.00",
+    "section": "SPECIAL ROLLS"
+   },
+   {
+    "name": "Vegetable Yaki Udon",
+    "price": "$12.00",
+    "section": "YAKI UDON"
+   },
+   {
+    "name": "Chicken Yaki Udon",
+    "price": "$14.00",
+    "section": "YAKI UDON"
+   },
+   {
+    "name": "Beef Yaki Udon",
+    "price": "$15.00",
+    "section": "YAKI UDON"
+   },
+   {
+    "name": "Shrimp Yaki Udon",
+    "price": "$15.00",
+    "section": "YAKI UDON"
+   },
+   {
+    "name": "Vegetable Yaki Soba",
+    "price": "$12.00",
+    "section": "YAKI SOBA"
+   },
+   {
+    "name": "Chicken Yaki Soba",
+    "price": "$14.00",
+    "section": "YAKI SOBA"
+   },
+   {
+    "name": "Beef Yaki Soba",
+    "price": "$15.00",
+    "section": "YAKI SOBA"
+   },
+   {
+    "name": "Shrimp Yaki Soba",
+    "price": "$15.00",
+    "section": "YAKI SOBA"
+   },
+   {
+    "name": "Vegetable Udon Soup",
+    "price": "$11.00",
+    "section": "UDON SOUP"
+   },
+   {
+    "name": "Chicken Udon Soup",
+    "price": "$14.00",
+    "section": "UDON SOUP"
+   },
+   {
+    "name": "Tempura Shrimp Udon Soup",
+    "price": "$16.00",
+    "section": "UDON SOUP"
+   },
+   {
+    "name": "Shrimp Ramen",
+    "price": "$14.95",
+    "section": "RAMEN"
+   },
+   {
+    "name": "Pork Belly Ramen",
+    "price": "$14.95",
+    "section": "RAMEN"
+   },
+   {
+    "name": "Chicken Ramen",
+    "price": "$14.95",
+    "section": "RAMEN"
+   },
+   {
+    "name": "Vegetable Fried Rice",
+    "price": "$11.00",
+    "section": "JAPANESE FRIED RICE"
+   },
+   {
+    "name": "Chicken Fried Rice",
+    "price": "$13.00",
+    "section": "JAPANESE FRIED RICE"
+   },
+   {
+    "name": "Steak Fried Rice",
+    "price": "$14.00",
+    "section": "JAPANESE FRIED RICE"
+   },
+   {
+    "name": "Shrimp Fried Rice",
+    "price": "$14.00",
+    "section": "JAPANESE FRIED RICE"
+   },
+   {
+    "name": "House Fried Rice",
+    "price": "$16.00",
+    "section": "JAPANESE FRIED RICE"
+   },
+   {
+    "name": "Chicken Katsu",
+    "price": "$18.00",
+    "section": "KATSU & TEMPURA"
+   },
+   {
+    "name": "Shrimp & Vegetables Tempura",
+    "price": "$18.00",
+    "section": "KATSU & TEMPURA"
+   },
+   {
+    "name": "Vegetable Tempura",
+    "price": "$14.00",
+    "section": "KATSU & TEMPURA"
+   },
+   {
+    "name": "Chicken Katsu (Side)",
+    "price": "$12.00",
+    "section": "KATSU & TEMPURA"
+   },
+   {
+    "name": "Chicken Teriyaki",
+    "price": "$16.00",
+    "section": "TERIYAKI"
+   },
+   {
+    "name": "Steak Teriyaki",
+    "price": "$19.00",
+    "section": "TERIYAKI"
+   },
+   {
+    "name": "Shrimp Teriyaki",
+    "price": "$18.00",
+    "section": "TERIYAKI"
+   },
+   {
+    "name": "Salmon Teriyaki",
+    "price": "$20.00",
+    "section": "TERIYAKI"
+   },
+   {
+    "name": "Tofu Teriyaki",
+    "price": "$14.00",
+    "section": "TERIYAKI"
+   },
+   {
+    "name": "Hibachi Chicken",
+    "price": "$17.00",
+    "section": "HIBACHI ENTREES"
+   },
+   {
+    "name": "Hibachi Steak",
+    "price": "$21.00",
+    "section": "HIBACHI ENTREES"
+   },
+   {
+    "name": "Hibachi Shrimp",
+    "price": "$20.00",
+    "section": "HIBACHI ENTREES"
+   },
+   {
+    "name": "Hibachi Salmon",
+    "price": "$22.00",
+    "section": "HIBACHI ENTREES"
+   },
+   {
+    "name": "Hibachi Vegetables",
+    "price": "$14.00",
+    "section": "HIBACHI ENTREES"
+   },
+   {
+    "name": "Hibachi Lobster",
+    "price": "$36.00",
+    "section": "HIBACHI ENTREES"
+   },
+   {
+    "name": "Hibachi Filet Mignon",
+    "price": "$25.00",
+    "section": "HIBACHI ENTREES"
+   },
+   {
+    "name": "Hibachi Chicken & Steak",
+    "price": "$23.00",
+    "section": "HIBACHI COMBO"
+   },
+   {
+    "name": "Hibachi Chicken & Filet Mignon",
+    "price": "$27.00",
+    "section": "HIBACHI COMBO"
+   },
+   {
+    "name": "Hibachi Chicken & Lobster",
+    "price": "$34.00",
+    "section": "HIBACHI COMBO"
+   },
+   {
+    "name": "Hibachi Steak & Lobster",
+    "price": "$35.00",
+    "section": "HIBACHI COMBO"
+   },
+   {
+    "name": "Hibachi Shrimp & Chicken",
+    "price": "$23.00",
+    "section": "HIBACHI COMBO"
+   },
+   {
+    "name": "Hibachi Shrimp & Steak",
+    "price": "$24.00",
+    "section": "HIBACHI COMBO"
+   },
+   {
+    "name": "Hibachi Shrimp & Filet Mignon",
+    "price": "$28.00",
+    "section": "HIBACHI COMBO"
+   },
+   {
+    "name": "Hibachi Shrimp & Lobster",
+    "price": "$35.00",
+    "section": "HIBACHI COMBO"
+   },
+   {
+    "name": "Hibachi Salmon & Chicken",
+    "price": "$25.00",
+    "section": "HIBACHI COMBO"
+   },
+   {
+    "name": "Hibachi Salmon & Shrimp",
+    "price": "$26.00",
+    "section": "HIBACHI COMBO"
+   },
+   {
+    "name": "Hibachi Salmon & Steak",
+    "price": "$26.00",
+    "section": "HIBACHI COMBO"
+   },
+   {
+    "name": "Hibachi Salmon & Filet Mignon",
+    "price": "$29.00",
+    "section": "HIBACHI COMBO"
+   },
+   {
+    "name": "Hibachi Salmon & Lobster",
+    "price": "$36.00",
+    "section": "HIBACHI COMBO"
+   },
+   {
+    "name": "Hibachi Filet Mignon & Lobster",
+    "price": "$38.00",
+    "section": "HIBACHI COMBO"
+   },
+   {
+    "name": "A. Hibachi Steak, Chicken & Shrimp (For 2)",
+    "price": "$59.00",
+    "section": "HIBACHI SPECIAL DINNER (FOR 2)"
+   },
+   {
+    "name": "B. Hibachi Filet Mignon, Lobster & Shrimp (For 2)",
+    "price": "$70.00",
+    "section": "HIBACHI SPECIAL DINNER (FOR 2)"
+   },
+   {
+    "name": "Sushi Rice (Side)",
+    "price": "$2.50",
+    "section": "HIBACHI SIDES"
+   },
+   {
+    "name": "White Rice (Side)",
+    "price": "$2.50",
+    "section": "HIBACHI SIDES"
+   },
+   {
+    "name": "Hibachi Fried Rice (Side)",
+    "price": "$5.00",
+    "section": "HIBACHI SIDES"
+   },
+   {
+    "name": "Hibachi Noodles (Side)",
+    "price": "$4.00",
+    "section": "HIBACHI SIDES"
+   },
+   {
+    "name": "Hibachi Vegetables (Side)",
+    "price": "$7.00",
+    "section": "HIBACHI SIDES"
+   },
+   {
+    "name": "Hibachi Chicken (Side)",
+    "price": "$8.00",
+    "section": "HIBACHI SIDES"
+   },
+   {
+    "name": "Hibachi Steak (Side)",
+    "price": "$9.00",
+    "section": "HIBACHI SIDES"
+   },
+   {
+    "name": "Hibachi Shrimp (Side)",
+    "price": "$9.00",
+    "section": "HIBACHI SIDES"
+   },
+   {
+    "name": "Hibachi Salmon (Side)",
+    "price": "$10.00",
+    "section": "HIBACHI SIDES"
+   },
+   {
+    "name": "Hibachi Filet Mignon (Side)",
+    "price": "$12.00",
+    "section": "HIBACHI SIDES"
+   },
+   {
+    "name": "Hibachi Lobster (Side)",
+    "price": "$18.00",
+    "section": "HIBACHI SIDES"
+   },
+   {
+    "name": "Chicken Teriyaki Bento",
+    "price": "$20.95",
+    "section": "DINNER BENTO BOX"
+   },
+   {
+    "name": "Steak Teriyaki Bento",
+    "price": "$20.95",
+    "section": "DINNER BENTO BOX"
+   },
+   {
+    "name": "Shrimp Teriyaki Bento",
+    "price": "$20.95",
+    "section": "DINNER BENTO BOX"
+   },
+   {
+    "name": "Salmon Teriyaki Bento",
+    "price": "$20.95",
+    "section": "DINNER BENTO BOX"
+   },
+   {
+    "name": "Shrimp Tempura Bento",
+    "price": "$20.95",
+    "section": "DINNER BENTO BOX"
+   },
+   {
+    "name": "Chicken Tempura Bento",
+    "price": "$20.95",
+    "section": "DINNER BENTO BOX"
+   },
+   {
+    "name": "Vegetable Tempura Bento",
+    "price": "$20.95",
+    "section": "DINNER BENTO BOX"
+   },
+   {
+    "name": "Chicken Katsu Bento",
+    "price": "$20.95",
+    "section": "DINNER BENTO BOX"
+   },
+   {
+    "name": "Sushi Bento",
+    "price": "$20.95",
+    "section": "DINNER BENTO BOX"
+   },
+   {
+    "name": "Sashimi Bento",
+    "price": "$20.95",
+    "section": "DINNER BENTO BOX"
+   },
+   {
+    "name": "Kids Hibachi Vegetables",
+    "price": "$10.00",
+    "section": "KID'S MENU"
+   },
+   {
+    "name": "Kids Hibachi Steak",
+    "price": "$13.00",
+    "section": "KID'S MENU"
+   },
+   {
+    "name": "Kids Hibachi Chicken",
+    "price": "$12.00",
+    "section": "KID'S MENU"
+   },
+   {
+    "name": "Kids Hibachi Salmon",
+    "price": "$14.00",
+    "section": "KID'S MENU"
+   },
+   {
+    "name": "Kids Hibachi Shrimp",
+    "price": "$13.00",
+    "section": "KID'S MENU"
+   },
+   {
+    "name": "Kids Yaki Soba",
+    "price": "$10.00",
+    "section": "KID'S MENU"
+   },
+   {
+    "name": "Mochi Ice Cream",
+    "price": "$3.99",
+    "section": "DESSERTS"
+   },
+   {
+    "name": "Fried Ice Cream",
+    "price": "$5.00",
+    "section": "DESSERTS"
+   },
+   {
+    "name": "Tempura Cheesecake",
+    "price": "$5.00",
+    "section": "DESSERTS"
+   },
+   {
+    "name": "Waffle Cake",
+    "price": "$3.99",
+    "section": "DESSERTS"
+   },
+   {
+    "name": "Honeydew Bubble Tea",
+    "price": "$4.99",
+    "section": "BUBBLE TEA"
+   },
+   {
+    "name": "Green Tea Bubble Tea",
+    "price": "$4.99",
+    "section": "BUBBLE TEA"
+   },
+   {
+    "name": "Milk Tea Bubble Tea",
+    "price": "$4.99",
+    "section": "BUBBLE TEA"
+   },
+   {
+    "name": "Taro Bubble Tea",
+    "price": "$4.99",
+    "section": "BUBBLE TEA"
+   },
+   {
+    "name": "Strawberry Bubble Tea",
+    "price": "$4.99",
+    "section": "BUBBLE TEA"
+   },
+   {
+    "name": "Soda",
+    "price": "$2.99",
+    "section": "BEVERAGES"
+   },
+   {
+    "name": "Japanese Soda",
+    "price": "$3.99",
+    "section": "BEVERAGES"
+   },
+   {
+    "name": "Hot Tea",
+    "price": "$3.99",
+    "section": "BEVERAGES"
+   },
+   {
+    "name": "Sweet Tea",
+    "price": "$2.99",
+    "section": "BEVERAGES"
+   },
+   {
+    "name": "Unsweetened Tea",
+    "price": "$2.99",
+    "section": "BEVERAGES"
+   },
+   {
+    "name": "Lemonade",
+    "price": "$2.99",
+    "section": "BEVERAGES"
+   }
+  ],
+  "closedConfidence": null
+ },
+ {
+  "restaurantId": "ku-n11140300330",
+  "name": "The Fresh Mediterranean Company",
+  "priceStatus": "full_with_prices",
+  "population": "ok",
+  "winningMethod": "Own Menufy ordering site for Lawrence rendered in Chrome (menu JSON the page loads)",
+  "sourceUrl": "https://lawrence.thefreshmedco.com/",
+  "priceSource": "own",
+  "identity": {
+   "matched": true,
+   "evidence": "Brand home page places the Lawrence shop at 23rd and Alabama; Lawrence ordering subdomain, title 'The Fresh Mediterranean Co in LAWRENCE, KS'"
+  },
+  "totalSeconds": 48,
+  "refusals": [],
+  "failureReason": null,
+  "dishes": [
+   {
+    "name": "Gyro Bowl",
+    "price": "$12.49",
+    "section": "Bowl"
+   },
+   {
+    "name": "Falafel Bowl",
+    "price": "$11.49",
+    "section": "Bowl"
+   },
+   {
+    "name": "Chicken Shawarma Bowl",
+    "price": "$11.99",
+    "section": "Bowl"
+   },
+   {
+    "name": "Falafel Wrap",
+    "price": "$9.49",
+    "section": "Pita Wrap"
+   },
+   {
+    "name": "Gyro Wrap",
+    "price": "$10.49",
+    "section": "Pita Wrap"
+   },
+   {
+    "name": "Chicken Shawarma Wrap",
+    "price": "$9.99",
+    "section": "Pita Wrap"
+   },
+   {
+    "name": "Chicken Kabob",
+    "price": "$14.99",
+    "section": "Kabobs"
+   },
+   {
+    "name": "Ground Beef Kabob (Iraqi Style)",
+    "price": "$14.99",
+    "section": "Kabobs"
+   },
+   {
+    "name": "Chicken Kabob (piece)",
+    "price": "$4.99",
+    "section": "Extras"
+   },
+   {
+    "name": "Ground Beef Kabob (Iraqi Style) (Piece)",
+    "price": "$4.99",
+    "section": "Extras"
+   },
+   {
+    "name": "Walnut Baklava",
+    "price": "$2.49",
+    "section": "Extras"
+   },
+   {
+    "name": "Pita Chips",
+    "price": "$0.99",
+    "section": "Extras"
+   },
+   {
+    "name": "Gyro Meat",
+    "price": "$4.99",
+    "section": "Extras"
+   },
+   {
+    "name": "Sesame Falafel + 2 Sauces",
+    "price": "$5.99",
+    "section": "Extras"
+   },
+   {
+    "name": "Pita Bread",
+    "price": "$0.69",
+    "section": "Extras"
+   },
+   {
+    "name": "Salad",
+    "price": "$5.99",
+    "section": "Extras"
+   },
+   {
+    "name": "Pistachio Baklava",
+    "price": "$2.49",
+    "section": "Extras"
+   },
+   {
+    "name": "Chicken Shawarma Meat",
+    "price": "$4.99",
+    "section": "Extras"
+   },
+   {
+    "name": "French Fries",
+    "price": "$4.49",
+    "section": "Extras"
+   },
+   {
+    "name": "Hummus",
+    "price": "$4.99",
+    "section": "Extras"
+   },
+   {
+    "name": "Basmati Rice",
+    "price": "$2.49",
+    "section": "Extras"
+   },
+   {
+    "name": "Baba Ghanoush",
+    "price": "$4.99",
+    "section": "Extras"
+   },
+   {
+    "name": "Grape Leaves (6)",
+    "price": "$3.99",
+    "section": "Extras"
+   },
+   {
+    "name": "20oz Fountain",
+    "price": "$1.99",
+    "section": "Extras"
+   }
+  ],
+  "closedConfidence": null
+ }
+]

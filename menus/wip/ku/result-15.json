@@ -1,0 +1,2007 @@
+[
+ {
+  "restaurantId": "ku-n8263027966",
+  "name": "Astros Billiards and Bar",
+  "priceStatus": "none",
+  "population": "ok",
+  "winningMethod": null,
+  "sourceUrl": null,
+  "priceSource": "none",
+  "identity": {
+   "matched": true,
+   "evidence": "Search result (Yelp/Facebook/Nextdoor snippets) lists Astro's Billiards & Bar at 601 Kasold Dr, Lawrence; no menu page obtained"
+  },
+  "totalSeconds": 24,
+  "refusals": [
+   {
+    "host": "menuweb.menu",
+    "kind": "403-botcheck"
+   },
+   {
+    "host": "www.restaurantji.com",
+    "kind": "403-botcheck"
+   },
+   {
+    "host": "www.menupix.com",
+    "kind": "403-botcheck"
+   }
+  ],
+  "failureReason": "No own website. One search found no published menu. menuweb.menu, restaurantji and menupix each answered 403 bot check. allmenus Lawrence list has no entry. Facebook and Yelp not fetched.",
+  "dishes": [],
+  "closedConfidence": null
+ },
+ {
+  "restaurantId": "ku-w1301425143",
+  "name": "Fatshack",
+  "priceStatus": "full_with_prices",
+  "population": "ok",
+  "winningMethod": "brand site locations page -> Lawrence location menu PDF",
+  "sourceUrl": "https://fatshack.com/locations/lawrence",
+  "priceSource": "own",
+  "identity": {
+   "matched": true,
+   "evidence": "fatshack.com/locations lists LAWRENCE, 1008 Massachusetts Street, (785) 856-0271, linked to this menu PDF; row name and downtown coordinates fit (row has no street address); branch page /locations/lawrence live"
+  },
+  "totalSeconds": 62,
+  "refusals": [],
+  "failureReason": null,
+  "dishes": [
+   {
+    "name": "French Fries",
+    "price": "$3.59",
+    "section": "Munchies"
+   },
+   {
+    "name": "Cheese Fries",
+    "price": "$4.39",
+    "section": "Munchies"
+   },
+   {
+    "name": "Onion Rings",
+    "price": "$5.49",
+    "section": "Munchies"
+   },
+   {
+    "name": "Mac N' Cheese Bites",
+    "price": "$7.49",
+    "section": "Munchies"
+   },
+   {
+    "name": "Mozzarella Sticks",
+    "price": "$7.79",
+    "section": "Munchies"
+   },
+   {
+    "name": "Jalapeño Poppers",
+    "price": "$8.49",
+    "section": "Munchies"
+   },
+   {
+    "name": "Fried Pickles",
+    "price": "$8.99",
+    "section": "Munchies"
+   },
+   {
+    "name": "Chicken Fingers",
+    "price": "$7.49",
+    "section": "Munchies"
+   },
+   {
+    "name": "Chicken & Fries",
+    "price": "$9.49",
+    "section": "Munchies"
+   },
+   {
+    "name": "Munchie Madness Platter",
+    "price": "$16.99",
+    "section": "Munchies"
+   },
+   {
+    "name": "The Single",
+    "price": "$7.99",
+    "section": "Angus Burgers"
+   },
+   {
+    "name": "The Classic",
+    "price": "$10.99",
+    "section": "Angus Burgers"
+   },
+   {
+    "name": "The Supreme",
+    "price": "$13.99",
+    "section": "Angus Burgers"
+   },
+   {
+    "name": "Philly Cheesesteak",
+    "price": "$12.99",
+    "section": "Phillys"
+   },
+   {
+    "name": "Wings",
+    "price": "$9.79",
+    "section": "Wings & Fingers"
+   },
+   {
+    "name": "Sauced Fingers",
+    "price": "$8.49",
+    "section": "Wings & Fingers"
+   },
+   {
+    "name": "Fat Bronco",
+    "price": "$7.99",
+    "section": "Fat Sandwiches"
+   },
+   {
+    "name": "Fat Cow",
+    "price": "$8.39",
+    "section": "Fat Sandwiches"
+   },
+   {
+    "name": "Fat Chance",
+    "price": "$9.59",
+    "section": "Fat Sandwiches"
+   },
+   {
+    "name": "Fat Doobie",
+    "price": "$8.69",
+    "section": "Fat Sandwiches"
+   },
+   {
+    "name": "Fat Andy",
+    "price": "$7.99",
+    "section": "Fat Sandwiches"
+   },
+   {
+    "name": "Fat Jersey",
+    "price": "$9.59",
+    "section": "Fat Sandwiches"
+   },
+   {
+    "name": "Fat Maverick",
+    "price": "$8.39",
+    "section": "Fat Sandwiches"
+   },
+   {
+    "name": "Fat Shack",
+    "price": "$10.19",
+    "section": "Fat Sandwiches"
+   },
+   {
+    "name": "Vanilla Milkshake",
+    "price": "$4.49",
+    "section": "Milkshakes"
+   },
+   {
+    "name": "Chocolate Milkshake",
+    "price": "$4.49",
+    "section": "Milkshakes"
+   },
+   {
+    "name": "Strawberry Milkshake",
+    "price": "$4.79",
+    "section": "Milkshakes"
+   },
+   {
+    "name": "Oreo Milkshake",
+    "price": "$4.79",
+    "section": "Milkshakes"
+   },
+   {
+    "name": "Cheesecake Bites",
+    "price": "$5.49",
+    "section": "Deep-Fried Desserts"
+   },
+   {
+    "name": "Funnel Cake Bites",
+    "price": "$3.99",
+    "section": "Deep-Fried Desserts"
+   },
+   {
+    "name": "Deep-Fried Oreos",
+    "price": "$4.99",
+    "section": "Deep-Fried Desserts"
+   },
+   {
+    "name": "Fountain Drink",
+    "price": "$2.99",
+    "section": "Beverages"
+   },
+   {
+    "name": "Peace Tea",
+    "price": "$2.99",
+    "section": "Beverages"
+   },
+   {
+    "name": "Bottled Soda",
+    "price": "$3.79",
+    "section": "Beverages"
+   },
+   {
+    "name": "Monster Energy",
+    "price": "$3.99",
+    "section": "Beverages"
+   },
+   {
+    "name": "Bottled Water",
+    "price": "$2.79",
+    "section": "Beverages"
+   }
+  ],
+  "closedConfidence": null
+ },
+ {
+  "restaurantId": "ku-n8403852379",
+  "name": "Little Saigon Cafe",
+  "priceStatus": "full_with_prices",
+  "population": "ok",
+  "winningMethod": "allmenus directory page (own site unreachable from container)",
+  "sourceUrl": "https://www.allmenus.com/ks/lawrence/750939-little-saigon-cafe/menu/",
+  "priceSource": "directory",
+  "identity": {
+   "matched": true,
+   "evidence": "allmenus page shows 1524 West 23rd Street, Lawrence, (785) 856-8010, coordinates match row. Tripadvisor listing marked closed per search, but Yelp snippet (Nov 2026) still lists it with hours"
+  },
+  "totalSeconds": 39,
+  "refusals": [],
+  "networkFailures": [
+   {
+    "host": "www.littlesaigonlawrence.com",
+    "kind": "unreachable-502"
+   },
+   {
+    "host": "littlesaigonlawrence.com",
+    "kind": "unreachable-502"
+   }
+  ],
+  "failureReason": null,
+  "dishes": [
+   {
+    "name": "Fresh Vegetarian Spring Roll",
+    "price": "$6.95",
+    "section": "Appetizers"
+   },
+   {
+    "name": "Vietnamese Fried Tofu",
+    "price": "$8.95",
+    "section": "Appetizers"
+   },
+   {
+    "name": "Fried Vegetarian Rolls",
+    "price": "$7.95",
+    "section": "Appetizers"
+   },
+   {
+    "name": "Fired Chicken Wings w/ Peppercorn",
+    "price": "$9.50",
+    "section": "Appetizers"
+   },
+   {
+    "name": "Fried Fish Cake",
+    "price": "$9.50",
+    "section": "Appetizers"
+   },
+   {
+    "name": "Fresh Shrimp Spring Rolls (2pcs)",
+    "price": "$7.95",
+    "section": "Appetizers"
+   },
+   {
+    "name": "BBQ Beef Spring Rolls (2pcs)",
+    "price": "$8.25",
+    "section": "Appetizers"
+   },
+   {
+    "name": "Vegetarian Salad",
+    "price": "$9.25",
+    "section": "Vietnamese Salad"
+   },
+   {
+    "name": "Green Papaya Salad w/ Shrimp",
+    "price": "$9.95",
+    "section": "Vietnamese Salad"
+   },
+   {
+    "name": "Beef Salad",
+    "price": "$9.25",
+    "section": "Vietnamese Salad"
+   },
+   {
+    "name": "Chicken Salad",
+    "price": "$9.95",
+    "section": "Vietnamese Salad"
+   },
+   {
+    "name": "Shrimp Salad",
+    "price": "$9.50",
+    "section": "Vietnamese Salad"
+   },
+   {
+    "name": "Tofu & Veggies Sandwiches",
+    "price": "$7.95",
+    "section": "Vietnamese Sandwiches"
+   },
+   {
+    "name": "Spicy Catfish clay pot",
+    "price": "$11.95",
+    "section": "Vietnamese Sandwiches"
+   },
+   {
+    "name": "Combo Ham Sandwich",
+    "price": "$7.95",
+    "section": "Vietnamese Sandwiches"
+   },
+   {
+    "name": "Sandwich Combo",
+    "price": "$16.00",
+    "section": "Vietnamese Sandwiches"
+   },
+   {
+    "name": "Hot and Sour Catfish Soup",
+    "price": "$11.95",
+    "section": "Vietnamese Sandwiches"
+   },
+   {
+    "name": "Hot and Sour Shrimp Soup",
+    "price": "$11.95",
+    "section": "Vietnamese Sandwiches"
+   },
+   {
+    "name": "Pork and Egg Clay Pot",
+    "price": "$9.95",
+    "section": "Vietnamese Sandwiches"
+   },
+   {
+    "name": "Grilled Beef Sandwiches",
+    "price": "$7.95",
+    "section": "Vietnamese Sandwiches"
+   },
+   {
+    "name": "Bon Bo Hue",
+    "price": "$10.95",
+    "section": "Noodle Soup"
+   },
+   {
+    "name": "Rare Steak and Beef Ball",
+    "price": "$9.95",
+    "section": "Noodle Soup"
+   },
+   {
+    "name": "Rare Beef Noodle Soup",
+    "price": "$9.95",
+    "section": "Noodle Soup"
+   },
+   {
+    "name": "Yellow Curry Chicken Noodle Soup",
+    "price": "$9.95",
+    "section": "Noodle Soup"
+   },
+   {
+    "name": "BBQ Chicken with Wonton Egg Noodle",
+    "price": "$9.95",
+    "section": "Noodle Soup"
+   },
+   {
+    "name": "Bun Rieu",
+    "price": "$10.95",
+    "section": "Noodle Soup"
+   },
+   {
+    "name": "Chicken Noodle Soup",
+    "price": "$9.75",
+    "section": "Noodle Soup"
+   },
+   {
+    "name": "Rare Beef and Brisket",
+    "price": "$9.95",
+    "section": "Noodle Soup"
+   },
+   {
+    "name": "Shrimp Wonton Noodle Soup",
+    "price": "$9.95",
+    "section": "Noodle Soup"
+   },
+   {
+    "name": "Special Beef Combo",
+    "price": "$11.75",
+    "section": "Noodle Soup"
+   },
+   {
+    "name": "BBQ Pork with Wonton Egg Noodle",
+    "price": "$9.95",
+    "section": "Noodle Soup"
+   },
+   {
+    "name": "Rare Steak and Tripe",
+    "price": "$9.95",
+    "section": "Noodle Soup"
+   },
+   {
+    "name": "Thai Spicy Tom Yum Noodle Soup w/Shrimp",
+    "price": "$10.50",
+    "section": "Noodle Soup"
+   },
+   {
+    "name": "Hai Nam Style Chicken Noodle Soup",
+    "price": "$10.50",
+    "section": "Noodle Soup"
+   },
+   {
+    "name": "Thai Spicy Tom Yum Noodle Soup w/ Chicken",
+    "price": "$9.95",
+    "section": "Noodle Soup"
+   },
+   {
+    "name": "Mixed Vegetable & Mushroom Noodle Soup",
+    "price": "$9.50",
+    "section": "Noodle Soup"
+   },
+   {
+    "name": "Seafood Noodle Soup",
+    "price": "$10.50",
+    "section": "Noodle Soup"
+   },
+   {
+    "name": "Rare Steak and Tendon",
+    "price": "$9.95",
+    "section": "Noodle Soup"
+   },
+   {
+    "name": "Beef Stew Egg Noodle Soup",
+    "price": "$10.95",
+    "section": "Noodle Soup"
+   },
+   {
+    "name": "Pho w/ BBQ Meat",
+    "price": "$10.50",
+    "section": "Noodle Soup"
+   },
+   {
+    "name": "Five Spices Chicken Vermicelli",
+    "price": "$9.95",
+    "section": "Vermicelli (Cold Noodle)"
+   },
+   {
+    "name": "BBQ Beef Vermicelli",
+    "price": "$9.95",
+    "section": "Vermicelli (Cold Noodle)"
+   },
+   {
+    "name": "Imperial Rolls Vermicelli",
+    "price": "$9.95",
+    "section": "Vermicelli (Cold Noodle)"
+   },
+   {
+    "name": "Combo Flat Rice Noodle",
+    "price": "$11.95",
+    "section": "Vermicelli (Cold Noodle)"
+   },
+   {
+    "name": "BBQ Beef & Imperial Rolls Vermicelli",
+    "price": "$11.50",
+    "section": "Vermicelli (Cold Noodle)"
+   },
+   {
+    "name": "Veggies Rolls Vermicelli",
+    "price": "$9.95",
+    "section": "Vermicelli (Cold Noodle)"
+   },
+   {
+    "name": "Grilled Shrimp and Imperial Rolls Vermicelli",
+    "price": "$11.95",
+    "section": "Vermicelli (Cold Noodle)"
+   },
+   {
+    "name": "BBQ Pork Vermicelli",
+    "price": "$9.95",
+    "section": "Vermicelli (Cold Noodle)"
+   },
+   {
+    "name": "BBQ Pork and Imperial Rolls Vermicelli",
+    "price": "$11.50",
+    "section": "Vermicelli (Cold Noodle)"
+   },
+   {
+    "name": "Vermicelli Combo",
+    "price": "$13.95",
+    "section": "Vermicelli (Cold Noodle)"
+   },
+   {
+    "name": "Broccoli with Beef over Rice",
+    "price": "$9.95",
+    "section": "Rice Plate"
+   },
+   {
+    "name": "BBQ Beef w/ Steamed Rice",
+    "price": "$11.00",
+    "section": "Rice Plate"
+   },
+   {
+    "name": "Yellow Curry Eggplant over Rice",
+    "price": "$9.75",
+    "section": "Rice Plate"
+   },
+   {
+    "name": "Basil Chicken w/ Eggplant over Rice",
+    "price": "$10.50",
+    "section": "Rice Plate"
+   },
+   {
+    "name": "String Beans with Beef over Rice",
+    "price": "$9.25",
+    "section": "Rice Plate"
+   },
+   {
+    "name": "House Special Combo Rice",
+    "price": "$14.95",
+    "section": "Rice Plate"
+   },
+   {
+    "name": "Grilled Porkchop over Rice",
+    "price": "$9.95",
+    "section": "Rice Plate"
+   },
+   {
+    "name": "Yellow Curry with Beef over Rice",
+    "price": "$9.25",
+    "section": "Rice Plate"
+   },
+   {
+    "name": "Yellow Curry Prawns over Rice",
+    "price": "$9.95",
+    "section": "Rice Plate"
+   },
+   {
+    "name": "Eggplant with Garlic Sauce over Rice",
+    "price": "$9.75",
+    "section": "Rice Plate"
+   },
+   {
+    "name": "Sauteed Mixed Vegetable with Garlic Sauce over Rice",
+    "price": "$9.75",
+    "section": "Rice Plate"
+   },
+   {
+    "name": "String Bean w/ Fish over Rice",
+    "price": "$10.95",
+    "section": "Rice Plate"
+   },
+   {
+    "name": "Grilled Lemongrass Porkchop over Rice",
+    "price": "$11.50",
+    "section": "Rice Plate"
+   },
+   {
+    "name": "Shaking Beef Steak with Rice",
+    "price": "$12.00",
+    "section": "Rice Plate"
+   },
+   {
+    "name": "String Bean and Tofu over Rice",
+    "price": "$9.75",
+    "section": "Rice Plate"
+   },
+   {
+    "name": "Yellow Curry with Chicken over Rice",
+    "price": "$9.95",
+    "section": "Rice Plate"
+   },
+   {
+    "name": "Spicy Lemongrass Shrimp with Rice",
+    "price": "$10.95",
+    "section": "Rice Plate"
+   },
+   {
+    "name": "Yellow Curry Vegetables over Rice",
+    "price": "$9.50",
+    "section": "Rice Plate"
+   },
+   {
+    "name": "String Beans with Chicken over Rice",
+    "price": "$9.95",
+    "section": "Rice Plate"
+   },
+   {
+    "name": "String Beans with Shrimp over Rice",
+    "price": "$10.95",
+    "section": "Rice Plate"
+   },
+   {
+    "name": "Broccoli with Chicken over Rice",
+    "price": "$9.95",
+    "section": "Rice Plate"
+   },
+   {
+    "name": "Curry Beef",
+    "price": "$13.95",
+    "section": "Rice Plate"
+   },
+   {
+    "name": "Hai Nam Style Chicken Rice",
+    "price": "$10.95",
+    "section": "Rice Plate"
+   },
+   {
+    "name": "Steamed Rice with BBQ Pork",
+    "price": "$11.00",
+    "section": "Rice Plate"
+   },
+   {
+    "name": "Spicy Lemongrass Chicken with Rice",
+    "price": "$10.50",
+    "section": "Rice Plate"
+   },
+   {
+    "name": "Broccoli with Tofu over Rice",
+    "price": "$9.25",
+    "section": "Rice Plate"
+   },
+   {
+    "name": "Five Spices Chicken w/ Rice",
+    "price": "$11.00",
+    "section": "Rice Plate"
+   },
+   {
+    "name": "Beef Chow Fun",
+    "price": "$12.95",
+    "section": "Stir-Fried Noodle"
+   },
+   {
+    "name": "Garlic Noodle w/ Beef",
+    "price": "$13.95",
+    "section": "Stir-Fried Noodle"
+   },
+   {
+    "name": "Pad Thai Shrimp Noodle",
+    "price": "$10.95",
+    "section": "Stir-Fried Noodle"
+   },
+   {
+    "name": "Garlic Noodle w/ Five Spices Chicken",
+    "price": "$13.95",
+    "section": "Stir-Fried Noodle"
+   },
+   {
+    "name": "Garlic Noodle w/ Pork",
+    "price": "$13.95",
+    "section": "Stir-Fried Noodle"
+   },
+   {
+    "name": "Shrimp Chow Mein",
+    "price": "$13.95",
+    "section": "Stir-Fried Noodle"
+   },
+   {
+    "name": "Seafood Chow Mein",
+    "price": "$13.95",
+    "section": "Stir-Fried Noodle"
+   },
+   {
+    "name": "Pad Thai Noodle with Chicken",
+    "price": "$10.95",
+    "section": "Stir-Fried Noodle"
+   },
+   {
+    "name": "Chow Mein with Beef",
+    "price": "$12.95",
+    "section": "Stir-Fried Noodle"
+   },
+   {
+    "name": "Shrimp Chow Fun",
+    "price": "$13.95",
+    "section": "Stir-Fried Noodle"
+   },
+   {
+    "name": "Chicken Chow Fun",
+    "price": "$12.95",
+    "section": "Stir-Fried Noodle"
+   },
+   {
+    "name": "Mixed Vegetables Chow Fun",
+    "price": "$11.95",
+    "section": "Stir-Fried Noodle"
+   },
+   {
+    "name": "Chow Mein with Chicken",
+    "price": "$12.95",
+    "section": "Stir-Fried Noodle"
+   },
+   {
+    "name": "Shrimp Fried Rice",
+    "price": "$9.95",
+    "section": "Fried Rice"
+   },
+   {
+    "name": "Pineapple Fried Rice",
+    "price": "$10.95",
+    "section": "Fried Rice"
+   },
+   {
+    "name": "Chicken Fried Rice",
+    "price": "$9.95",
+    "section": "Fried Rice"
+   },
+   {
+    "name": "Vegetable Fried Rice",
+    "price": "$9.95",
+    "section": "Fried Rice"
+   },
+   {
+    "name": "Hot Vietnamese Coffee",
+    "price": "$5.00",
+    "section": "Beverages"
+   },
+   {
+    "name": "Red Bean Drink",
+    "price": "$4.50",
+    "section": "Beverages"
+   },
+   {
+    "name": "Soymilk",
+    "price": "$2.50",
+    "section": "Beverages"
+   },
+   {
+    "name": "Plum Soda",
+    "price": "$3.75",
+    "section": "Beverages"
+   },
+   {
+    "name": "Guava Drink",
+    "price": "$2.50",
+    "section": "Beverages"
+   },
+   {
+    "name": "Fresh Lemonade",
+    "price": "$3.95",
+    "section": "Beverages"
+   },
+   {
+    "name": "Iced Vietnamese Coffee",
+    "price": "$5.00",
+    "section": "Beverages"
+   },
+   {
+    "name": "Young Coconut Drink",
+    "price": "$3.00",
+    "section": "Beverages"
+   },
+   {
+    "name": "Soda",
+    "price": "$2.50",
+    "section": "Beverages"
+   },
+   {
+    "name": "Hot Tea (Jasmine)",
+    "price": "$2.00",
+    "section": "Beverages"
+   },
+   {
+    "name": "Aloe Drink",
+    "price": "$3.00",
+    "section": "Beverages"
+   },
+   {
+    "name": "Thai Iced Tea",
+    "price": "$3.95",
+    "section": "Beverages"
+   }
+  ],
+  "closedConfidence": null
+ },
+ {
+  "restaurantId": "ku-n2480338498",
+  "name": "Repetition Coffee",
+  "priceStatus": "none",
+  "population": "ok",
+  "winningMethod": null,
+  "sourceUrl": null,
+  "priceSource": "none",
+  "identity": {
+   "matched": true,
+   "evidence": "joe.coffee and MapQuest listings give 512 E 9th St Ste C, (785) 840-7335"
+  },
+  "totalSeconds": 38,
+  "refusals": [
+   {
+    "host": "repetitioncoffee.com",
+    "kind": "429-botcheck"
+   }
+  ],
+  "failureReason": "Own site answered 429 bot check, not retried. Two searches found no cafe drink menu (only retail bean listings and another shop's Toast menu). joe.coffee page answered but lists hours and reviews, no menu items. Not on allmenus.",
+  "dishes": [],
+  "closedConfidence": null
+ },
+ {
+  "restaurantId": "ku-w214425079",
+  "name": "The Hawk Tavern",
+  "priceStatus": "none",
+  "population": "ok",
+  "winningMethod": null,
+  "sourceUrl": null,
+  "priceSource": "none",
+  "identity": {
+   "matched": true,
+   "evidence": "Search results (Apple Maps, Roadtrippers) list The Hawk Tavern at 1346 Ohio St, Lawrence; no menu page obtained"
+  },
+  "totalSeconds": 18,
+  "refusals": [
+   {
+    "host": "restaurantguru.com",
+    "kind": "503-botcheck"
+   }
+  ],
+  "failureReason": "No own website. One search found no menu for the bar. restaurantguru answered 503 bot check. Food in the building is sold by a separate tenant (Boom Boom Burrito, DoorDash listing), not used as the bar's menu. Not on allmenus.",
+  "dishes": [],
+  "closedConfidence": null
+ },
+ {
+  "restaurantId": "ku-w218978789",
+  "name": "Big Mill",
+  "priceStatus": "full_with_prices",
+  "population": "ok",
+  "winningMethod": "own site /menu HTML",
+  "sourceUrl": "https://bigmilllawrence.com/menu",
+  "priceSource": "own",
+  "identity": {
+   "matched": true,
+   "evidence": "JSON-LD address 900 Mississippi St, Lawrence; phone (785) 856-0101; coordinates match"
+  },
+  "totalSeconds": 22,
+  "refusals": [],
+  "failureReason": null,
+  "dishes": [
+   {
+    "name": "French Fries",
+    "price": "$9.00",
+    "section": "Shareables"
+   },
+   {
+    "name": "Sweet Potato Fries",
+    "price": "$10.00",
+    "section": "Shareables"
+   },
+   {
+    "name": "Chili Cheese Fries",
+    "price": "$13.00",
+    "section": "Shareables"
+   },
+   {
+    "name": "Tater Tots",
+    "price": "$9.00",
+    "section": "Shareables"
+   },
+   {
+    "name": "Fried Mushrooms",
+    "price": "$9.00",
+    "section": "Shareables"
+   },
+   {
+    "name": "Blistered Broccoli",
+    "price": "$10.00",
+    "section": "Shareables"
+   },
+   {
+    "name": "White Bean Hummus",
+    "price": "$12.00",
+    "section": "Shareables"
+   },
+   {
+    "name": "Mozzarella Sticks",
+    "price": "$12.00",
+    "section": "Shareables"
+   },
+   {
+    "name": "Pork Meatballs",
+    "price": "$12.00",
+    "section": "Shareables"
+   },
+   {
+    "name": "Jalapeño Fondue Nachos",
+    "price": "$12.00",
+    "section": "Shareables"
+   },
+   {
+    "name": "Crispy Chicken Wings",
+    "price": "$14.00",
+    "section": "Shareables"
+   },
+   {
+    "name": "Soup Du Jour",
+    "price": "$6.00",
+    "section": "Soups & Salads"
+   },
+   {
+    "name": "Mill Salad",
+    "price": "$6.00",
+    "section": "Soups & Salads"
+   },
+   {
+    "name": "Caesar Salad",
+    "price": "$6.00",
+    "section": "Soups & Salads"
+   },
+   {
+    "name": "Roasted Beet & Greens Salad",
+    "price": "$6.00",
+    "section": "Soups & Salads"
+   },
+   {
+    "name": "Italian Chopped Salad",
+    "price": "$6.00",
+    "section": "Soups & Salads"
+   },
+   {
+    "name": "Big Mill Philly",
+    "price": "$15.00",
+    "section": "Handhelds"
+   },
+   {
+    "name": "Meatball Parm",
+    "price": "$14.00",
+    "section": "Handhelds"
+   },
+   {
+    "name": "Fried Chicken Sandwich",
+    "price": "$14.00",
+    "section": "Handhelds"
+   },
+   {
+    "name": "The Mill Burger",
+    "price": "$13.00",
+    "section": "Handhelds"
+   },
+   {
+    "name": "Classic Burger",
+    "price": "$12.00",
+    "section": "Handhelds"
+   },
+   {
+    "name": "Black & Bleu Burger",
+    "price": "$16.00",
+    "section": "Handhelds"
+   },
+   {
+    "name": "Smokestack Burger",
+    "price": "$15.00",
+    "section": "Handhelds"
+   },
+   {
+    "name": "Mushroom Quinoa Burger",
+    "price": "$14.00",
+    "section": "Handhelds"
+   },
+   {
+    "name": "Lafayette Coney",
+    "price": "$6.00",
+    "section": "Handhelds"
+   },
+   {
+    "name": "Italian Coney",
+    "price": "$6.00",
+    "section": "Handhelds"
+   },
+   {
+    "name": "Stuffed Manicotti",
+    "price": "$18.00",
+    "section": "Entrees"
+   },
+   {
+    "name": "Fish N' Chips",
+    "price": "$17.00",
+    "section": "Entrees"
+   },
+   {
+    "name": "Build Your Own 313",
+    "price": "$14.00",
+    "section": "Detroit-Style Pizza"
+   },
+   {
+    "name": "Night Moves",
+    "price": "$18.00",
+    "section": "Detroit-Style Pizza"
+   },
+   {
+    "name": "Ricotta & Greens",
+    "price": "$18.00",
+    "section": "Detroit-Style Pizza"
+   },
+   {
+    "name": "Detroit Deluxe",
+    "price": "$16.00",
+    "section": "Detroit-Style Pizza"
+   },
+   {
+    "name": "Escalade",
+    "price": "$19.00",
+    "section": "Detroit-Style Pizza"
+   },
+   {
+    "name": "Honeymoon",
+    "price": "$19.00",
+    "section": "Detroit-Style Pizza"
+   },
+   {
+    "name": "BBQ Chicken",
+    "price": "$18.00",
+    "section": "Detroit-Style Pizza"
+   },
+   {
+    "name": "Diablo",
+    "price": "$20.00",
+    "section": "Detroit-Style Pizza"
+   },
+   {
+    "name": "Peruvian Pepper & Bacon",
+    "price": "$18.00",
+    "section": "Detroit-Style Pizza"
+   },
+   {
+    "name": "Quesabirria",
+    "price": "$22.00",
+    "section": "Detroit-Style Pizza"
+   },
+   {
+    "name": "Chorizo & Squash",
+    "price": "$20.00",
+    "section": "Detroit-Style Pizza"
+   },
+   {
+    "name": "Pizza of the Month",
+    "price": null,
+    "section": "Detroit-Style Pizza"
+   },
+   {
+    "name": "Pretty in Pink",
+    "price": "$12.00",
+    "section": "House Cocktails"
+   },
+   {
+    "name": "Hibiscus Thyme",
+    "price": "$12.00",
+    "section": "House Cocktails"
+   },
+   {
+    "name": "Black Dahlia",
+    "price": "$12.00",
+    "section": "House Cocktails"
+   },
+   {
+    "name": "Crimson & Clover*",
+    "price": "$14.00",
+    "section": "House Cocktails"
+   },
+   {
+    "name": "The Betty",
+    "price": "$13.00",
+    "section": "House Cocktails"
+   },
+   {
+    "name": "Bird is the Word",
+    "price": "$13.00",
+    "section": "House Cocktails"
+   },
+   {
+    "name": "Garden Face Plant",
+    "price": "$13.00",
+    "section": "House Cocktails"
+   },
+   {
+    "name": "Smoke & Feathers",
+    "price": "$13.00",
+    "section": "House Cocktails"
+   },
+   {
+    "name": "Apollonia",
+    "price": "$12.00",
+    "section": "House Cocktails"
+   },
+   {
+    "name": "Bourb-ana Bread",
+    "price": "$13.00",
+    "section": "House Cocktails"
+   },
+   {
+    "name": "Terry Cruisin'",
+    "price": "$13.00",
+    "section": "House Cocktails"
+   },
+   {
+    "name": "Chai Rhum Toddy",
+    "price": "$13.00",
+    "section": "House Cocktails"
+   },
+   {
+    "name": "Seasonal Sangria",
+    "price": "$12.00",
+    "section": "House Cocktails"
+   },
+   {
+    "name": "French 75",
+    "price": "$12.00",
+    "section": "Classic Cocktails"
+   },
+   {
+    "name": "Aviation",
+    "price": "$12.00",
+    "section": "Classic Cocktails"
+   },
+   {
+    "name": "Negroni",
+    "price": "$13.00",
+    "section": "Classic Cocktails"
+   },
+   {
+    "name": "Big Mill Old Fashioned",
+    "price": "$13.00",
+    "section": "Classic Cocktails"
+   },
+   {
+    "name": "Boulevardier",
+    "price": "$12.00",
+    "section": "Classic Cocktails"
+   },
+   {
+    "name": "Perfect Daiquiri",
+    "price": "$12.00",
+    "section": "Classic Cocktails"
+   },
+   {
+    "name": "Mai Tai",
+    "price": "$13.00",
+    "section": "Classic Cocktails"
+   },
+   {
+    "name": "Halekulani",
+    "price": "$12.00",
+    "section": "Classic Cocktails"
+   },
+   {
+    "name": "Miller High Life",
+    "price": "$4.25",
+    "section": "Beer"
+   },
+   {
+    "name": "Bud Light",
+    "price": "$5.00",
+    "section": "Beer"
+   },
+   {
+    "name": "Coors Banquet",
+    "price": "$5.00",
+    "section": "Beer"
+   },
+   {
+    "name": "Coors Light",
+    "price": "$5.00",
+    "section": "Beer"
+   },
+   {
+    "name": "Michelob Ultra",
+    "price": "$5.00",
+    "section": "Beer"
+   },
+   {
+    "name": "Pacifico",
+    "price": "$5.00",
+    "section": "Beer"
+   },
+   {
+    "name": "Guinness",
+    "price": "$6.00",
+    "section": "Beer"
+   },
+   {
+    "name": "Stella Artois",
+    "price": "$6.50",
+    "section": "Beer"
+   },
+   {
+    "name": "Niiice",
+    "price": "$6.00",
+    "section": "Craft Cans & Bottles"
+   },
+   {
+    "name": "Wheat",
+    "price": "$4.00",
+    "section": "Craft Cans & Bottles"
+   },
+   {
+    "name": "Yum Yum Kölsch",
+    "price": "$6.00",
+    "section": "Craft Cans & Bottles"
+   },
+   {
+    "name": "Seasonal Sour",
+    "price": null,
+    "section": "Craft Cans & Bottles"
+   },
+   {
+    "name": "Two Hearted",
+    "price": "$6.00",
+    "section": "Craft Cans & Bottles"
+   },
+   {
+    "name": "Yakimaniac",
+    "price": "$6.00",
+    "section": "Craft Cans & Bottles"
+   },
+   {
+    "name": "Juicy Freak IPA",
+    "price": "$6.00",
+    "section": "Craft Cans & Bottles"
+   },
+   {
+    "name": "Einstök Toasted Porter",
+    "price": "$6.50",
+    "section": "Craft Cans & Bottles"
+   },
+   {
+    "name": "Yeti Imperial Stout",
+    "price": "$6.50",
+    "section": "Craft Cans & Bottles"
+   },
+   {
+    "name": "Black Widow",
+    "price": "$7.00",
+    "section": "Craft Cans & Bottles"
+   },
+   {
+    "name": "Mighty Swell",
+    "price": "$4.00",
+    "section": "Craft Cans & Bottles"
+   },
+   {
+    "name": "La Fiera",
+    "price": "$8.00",
+    "section": "Wine"
+   },
+   {
+    "name": "Pomelo",
+    "price": "$9.00",
+    "section": "Wine"
+   },
+   {
+    "name": "Bliss",
+    "price": "$9.00",
+    "section": "Wine"
+   },
+   {
+    "name": "Famille Fabre",
+    "price": "$10.00",
+    "section": "Wine"
+   },
+   {
+    "name": "Spinelli",
+    "price": "$9.00",
+    "section": "Wine"
+   },
+   {
+    "name": "Garnacha de Fuego",
+    "price": "$8.00",
+    "section": "Wine"
+   },
+   {
+    "name": "Sur de los Andes",
+    "price": "$9.00",
+    "section": "Wine"
+   },
+   {
+    "name": "Charles & Charles Bolt",
+    "price": "$9.00",
+    "section": "Wine"
+   },
+   {
+    "name": "Atlantique Bordeaux",
+    "price": "$9.00",
+    "section": "Wine"
+   },
+   {
+    "name": "Torre Oria",
+    "price": "$8.00",
+    "section": "Wine"
+   },
+   {
+    "name": "Scarpetta Timido",
+    "price": "$9.00",
+    "section": "Wine"
+   },
+   {
+    "name": "Spritz del Conte NA",
+    "price": "$7.00",
+    "section": "Non-Alcoholic"
+   },
+   {
+    "name": "Crimson Nectar",
+    "price": "$6.00",
+    "section": "Non-Alcoholic"
+   },
+   {
+    "name": "Luna Rossa Mocktail",
+    "price": "$6.00",
+    "section": "Non-Alcoholic"
+   },
+   {
+    "name": "Stella Artois Liberté 0.0",
+    "price": "$4.50",
+    "section": "Non-Alcoholic"
+   },
+   {
+    "name": "Athletic Upside Dawn Golden Ale",
+    "price": "$5.00",
+    "section": "Non-Alcoholic"
+   },
+   {
+    "name": "Athletic Free Wave Hazy IPA",
+    "price": "$5.00",
+    "section": "Non-Alcoholic"
+   },
+   {
+    "name": "Seasonal Athletic Beer",
+    "price": "$5.00",
+    "section": "Non-Alcoholic"
+   }
+  ],
+  "closedConfidence": null
+ },
+ {
+  "restaurantId": "ku-n8952427522",
+  "name": "Glory Days Pizza",
+  "priceStatus": "full_with_prices",
+  "population": "ok",
+  "winningMethod": "own site West Lawrence location menu page",
+  "sourceUrl": "https://glorydayspizza.com/menu/location/west-lawrence/",
+  "priceSource": "own",
+  "identity": {
+   "matched": true,
+   "evidence": "Home page lists 4821 W 6th St; West Lawrence location menu page on own domain"
+  },
+  "totalSeconds": 20,
+  "refusals": [],
+  "failureReason": null,
+  "dishes": [
+   {
+    "name": "Works",
+    "price": "$8.77",
+    "section": "Pizza"
+   },
+   {
+    "name": "All Meat",
+    "price": "$8.77",
+    "section": "Pizza"
+   },
+   {
+    "name": "Primo Pepperoni",
+    "price": "$8.77",
+    "section": "Pizza"
+   },
+   {
+    "name": "Baked Potato",
+    "price": "$9.02",
+    "section": "Pizza"
+   },
+   {
+    "name": "Taco",
+    "price": "$9.02",
+    "section": "Pizza"
+   },
+   {
+    "name": "Cheese",
+    "price": "$6.62",
+    "section": "Pizza"
+   },
+   {
+    "name": "Combo",
+    "price": "$8.77",
+    "section": "Pizza"
+   },
+   {
+    "name": "Bacon Cheeseburger",
+    "price": "$9.02",
+    "section": "Pizza"
+   },
+   {
+    "name": "Veggie",
+    "price": "$8.77",
+    "section": "Pizza"
+   },
+   {
+    "name": "BBQ Chicken Pizza",
+    "price": "$8.77",
+    "section": "Pizza"
+   },
+   {
+    "name": "Chicken Bacon Ranch",
+    "price": "$9.02",
+    "section": "Pizza"
+   },
+   {
+    "name": "The Greek",
+    "price": "$9.02",
+    "section": "Pizza"
+   },
+   {
+    "name": "Mediterranean Veggie",
+    "price": "$8.77",
+    "section": "Pizza"
+   },
+   {
+    "name": "Caprese Pie",
+    "price": "$9.02",
+    "section": "Pizza"
+   },
+   {
+    "name": "The Waldorf",
+    "price": "$9.02",
+    "section": "Pizza"
+   },
+   {
+    "name": "Margherita",
+    "price": "$9.02",
+    "section": "Pizza"
+   },
+   {
+    "name": "Chicken Spinach Alfredo",
+    "price": "$9.02",
+    "section": "Pizza"
+   },
+   {
+    "name": "BLT",
+    "price": "$8.77",
+    "section": "Pizza"
+   },
+   {
+    "name": "Meaty Q",
+    "price": "$9.02",
+    "section": "Pizza"
+   },
+   {
+    "name": "Stockyard",
+    "price": "$8.77",
+    "section": "Pizza"
+   },
+   {
+    "name": "Garlic Breadsticks",
+    "price": "$8.99",
+    "section": "Sticks"
+   },
+   {
+    "name": "Cheesy Sticks",
+    "price": "$10.19",
+    "section": "Sticks"
+   },
+   {
+    "name": "Pepperoni Sticks",
+    "price": "$10.50",
+    "section": "Sticks"
+   },
+   {
+    "name": "Bacon Sticks",
+    "price": "$10.50",
+    "section": "Sticks"
+   },
+   {
+    "name": "Stinger Sticks",
+    "price": "$11.55",
+    "section": "Sticks"
+   },
+   {
+    "name": "Ranchero Sticks",
+    "price": "$11.55",
+    "section": "Sticks"
+   },
+   {
+    "name": "Cinni Sticks",
+    "price": "$8.99",
+    "section": "Sticks"
+   },
+   {
+    "name": "Sweet Red Chili Wings",
+    "price": "$12.99",
+    "section": "Wings"
+   },
+   {
+    "name": "Sweet Teriyaki Wings",
+    "price": "$13.24",
+    "section": "Wings"
+   },
+   {
+    "name": "Mango Habanero Wings",
+    "price": "$13.24",
+    "section": "Wings"
+   },
+   {
+    "name": "Garlic Parmesan Wings",
+    "price": "$13.24",
+    "section": "Wings"
+   },
+   {
+    "name": "Hot Wings",
+    "price": "$13.24",
+    "section": "Wings"
+   },
+   {
+    "name": "BBQ Wings",
+    "price": "$13.24",
+    "section": "Wings"
+   },
+   {
+    "name": "Traditional Bone In Hot Wings",
+    "price": "$13.25",
+    "section": "Wings"
+   },
+   {
+    "name": "Boneless Naked Wings",
+    "price": "$13.25",
+    "section": "Wings"
+   },
+   {
+    "name": "Meatball Bites",
+    "price": "$12.23",
+    "section": "Sides"
+   },
+   {
+    "name": "Chicken Parmesan Bites",
+    "price": "$11.21",
+    "section": "Sides"
+   },
+   {
+    "name": "French Fries",
+    "price": "$3.05",
+    "section": "Sides"
+   },
+   {
+    "name": "House Salad",
+    "price": "$6.29",
+    "section": "Salads"
+   },
+   {
+    "name": "Caesar",
+    "price": "$8.23",
+    "section": "Salads"
+   },
+   {
+    "name": "Bacon & Blue Cheese",
+    "price": "$8.23",
+    "section": "Salads"
+   },
+   {
+    "name": "Berry Feta Almond",
+    "price": "$8.23",
+    "section": "Salads"
+   },
+   {
+    "name": "The Greek Salad",
+    "price": "$8.23",
+    "section": "Salads"
+   },
+   {
+    "name": "Cinnamon Apple Pizza",
+    "price": "$9.99",
+    "section": "Sweets"
+   },
+   {
+    "name": "Chocolate Dolce Pie",
+    "price": "$9.99",
+    "section": "Sweets"
+   },
+   {
+    "name": "Gourmet Cookies",
+    "price": null,
+    "section": "Sweets"
+   },
+   {
+    "name": "Steak Grinder",
+    "price": "$9.35",
+    "section": "Sandwiches"
+   },
+   {
+    "name": "Philly Steak",
+    "price": "$9.17",
+    "section": "Sandwiches"
+   },
+   {
+    "name": "Meatball",
+    "price": "$9.17",
+    "section": "Sandwiches"
+   },
+   {
+    "name": "Spaghetti Marinara",
+    "price": "$10.29",
+    "section": "Pasta"
+   },
+   {
+    "name": "Fettucini Alfredo",
+    "price": "$10.29",
+    "section": "Pasta"
+   }
+  ],
+  "closedConfidence": null
+ },
+ {
+  "restaurantId": "ku-w219062520",
+  "name": "Morning Fog Bakery and Cafe",
+  "priceStatus": "full_with_prices",
+  "population": "ok",
+  "winningMethod": "own site /menu HTML (drinks listed without prices)",
+  "sourceUrl": "https://www.morningfogks.com/menu",
+  "priceSource": "own",
+  "identity": {
+   "matched": true,
+   "evidence": "Menu page footer: 2412 Iowa Street, Lawrence 66046, (785) 856-0140"
+  },
+  "totalSeconds": 12,
+  "refusals": [],
+  "failureReason": null,
+  "dishes": [
+   {
+    "name": "Bacon, Egg, & Cheese Sandwich",
+    "price": "$7.75",
+    "section": "Sandwiches & Burritos"
+   },
+   {
+    "name": "The Kitchen Sink",
+    "price": "$9.75",
+    "section": "Sandwiches & Burritos"
+   },
+   {
+    "name": "The Fregg (aka Fried Egg Sandwich)",
+    "price": "$9.75",
+    "section": "Sandwiches & Burritos"
+   },
+   {
+    "name": "SerranoJack Burrito",
+    "price": "$8.75",
+    "section": "Sandwiches & Burritos"
+   },
+   {
+    "name": "Veggie Burrito",
+    "price": "$8.75",
+    "section": "Sandwiches & Burritos"
+   },
+   {
+    "name": "Vegan Burrito",
+    "price": "$9.00",
+    "section": "Sandwiches & Burritos"
+   },
+   {
+    "name": "Fried Chicken Biscuit & Gravy",
+    "price": "$13.00",
+    "section": "Plates & Bowls"
+   },
+   {
+    "name": "Morning Bowl",
+    "price": "$10.00",
+    "section": "Plates & Bowls"
+   },
+   {
+    "name": "Smothered Burrito",
+    "price": "$10.00",
+    "section": "Plates & Bowls"
+   },
+   {
+    "name": "Chorizo Bowl",
+    "price": "$10.00",
+    "section": "Plates & Bowls"
+   },
+   {
+    "name": "Breakfast Tacos",
+    "price": "$9.75",
+    "section": "Plates & Bowls"
+   },
+   {
+    "name": "French Toast",
+    "price": "$9.75",
+    "section": "Plates & Bowls"
+   },
+   {
+    "name": "Avocado Toast",
+    "price": "$7.20",
+    "section": "Brunch"
+   },
+   {
+    "name": "Avocado Tartine",
+    "price": "$9.00",
+    "section": "Brunch"
+   },
+   {
+    "name": "Smoked Salmon Toast",
+    "price": "$8.20",
+    "section": "Brunch"
+   },
+   {
+    "name": "Apple Crisp Toast",
+    "price": "$7.50",
+    "section": "Brunch"
+   },
+   {
+    "name": "Veggie Quiche",
+    "price": "$9.80",
+    "section": "Brunch"
+   },
+   {
+    "name": "Bacon & Sausage Quiche",
+    "price": "$9.80",
+    "section": "Brunch"
+   },
+   {
+    "name": "Girl Brunch",
+    "price": "$9.25",
+    "section": "Brunch"
+   },
+   {
+    "name": "Chicken Salad Sandwich",
+    "price": "$11.50",
+    "section": "Sandwiches & Wraps"
+   },
+   {
+    "name": "Club Sandwich",
+    "price": "$13.75",
+    "section": "Sandwiches & Wraps"
+   },
+   {
+    "name": "Fried Chicken Sandwich",
+    "price": "$12.75",
+    "section": "Sandwiches & Wraps"
+   },
+   {
+    "name": "Chicken Bacon Wrap",
+    "price": "$12.25",
+    "section": "Sandwiches & Wraps"
+   },
+   {
+    "name": "Mediterranean Wrap",
+    "price": "$10.80",
+    "section": "Sandwiches & Wraps"
+   },
+   {
+    "name": "Fig Melt & Tomato Bisque",
+    "price": "$11.25",
+    "section": "Sandwiches & Wraps"
+   },
+   {
+    "name": "Chicken Tenders",
+    "price": "$10.00",
+    "section": "Sandwiches & Wraps"
+   },
+   {
+    "name": "Cobb Salad",
+    "price": "$13.25",
+    "section": "Salads & Bowls"
+   },
+   {
+    "name": "Mediterranean Bowl",
+    "price": "$11.25",
+    "section": "Salads & Bowls"
+   },
+   {
+    "name": "Southwest Salad",
+    "price": "$13.25",
+    "section": "Salads & Bowls"
+   },
+   {
+    "name": "Chicken Pesto Bowl",
+    "price": "$12.00",
+    "section": "Salads & Bowls"
+   },
+   {
+    "name": "Pear & Pecan Salad",
+    "price": "$12.00",
+    "section": "Salads & Bowls"
+   },
+   {
+    "name": "Kids Chicken Fingers",
+    "price": "$7.50",
+    "section": "Kids Menu"
+   },
+   {
+    "name": "Kids Grilled Cheese",
+    "price": "$7.50",
+    "section": "Kids Menu"
+   },
+   {
+    "name": "Kids Mac & Cheese",
+    "price": "$7.50",
+    "section": "Kids Menu"
+   },
+   {
+    "name": "House Salad",
+    "price": "$5.00",
+    "section": "Lunch Sides"
+   },
+   {
+    "name": "Chips",
+    "price": "$2.10",
+    "section": "Lunch Sides"
+   },
+   {
+    "name": "Fries",
+    "price": "$3.60",
+    "section": "Lunch Sides"
+   },
+   {
+    "name": "Mixed Berries",
+    "price": "$5.50",
+    "section": "Lunch Sides"
+   },
+   {
+    "name": "Mac & Cheese",
+    "price": "$3.75",
+    "section": "Lunch Sides"
+   },
+   {
+    "name": "Tomato Bisque Soup",
+    "price": "$3.10",
+    "section": "Lunch Sides"
+   },
+   {
+    "name": "Sweet Potato Quinoa Falafel",
+    "price": "$1.50",
+    "section": "Lunch Sides"
+   },
+   {
+    "name": "Chocolate Chip",
+    "price": "$2.60",
+    "section": "Cookies"
+   },
+   {
+    "name": "Snickerdoodle",
+    "price": "$2.40",
+    "section": "Cookies"
+   },
+   {
+    "name": "Sugar Sprinkle",
+    "price": "$2.40",
+    "section": "Cookies"
+   },
+   {
+    "name": "Iced Sugar Cookie",
+    "price": "$2.90",
+    "section": "Cookies"
+   },
+   {
+    "name": "Monster (GF)",
+    "price": "$2.60",
+    "section": "Cookies"
+   },
+   {
+    "name": "Salted Peanut Butter (GF)",
+    "price": "$2.60",
+    "section": "Cookies"
+   },
+   {
+    "name": "Chocolate Mapledoodle (V)",
+    "price": "$2.40",
+    "section": "Cookies"
+   },
+   {
+    "name": "Cinnamon Roll",
+    "price": "$3.95",
+    "section": "Pastries"
+   },
+   {
+    "name": "Danishes",
+    "price": "$2.75",
+    "section": "Pastries"
+   },
+   {
+    "name": "Croissants",
+    "price": "$3.40",
+    "section": "Pastries"
+   },
+   {
+    "name": "Muffins",
+    "price": "$3.00",
+    "section": "Pastries"
+   },
+   {
+    "name": "Scones",
+    "price": "$3.25",
+    "section": "Pastries"
+   },
+   {
+    "name": "Donuts",
+    "price": "$2.40",
+    "section": "Pastries"
+   },
+   {
+    "name": "GF Pastry",
+    "price": null,
+    "section": "Pastries"
+   },
+   {
+    "name": "House Latte",
+    "price": null,
+    "section": "Signature Drinks"
+   },
+   {
+    "name": "Cold Foam Cold Brew",
+    "price": null,
+    "section": "Signature Drinks"
+   },
+   {
+    "name": "Apple Crisp Matcha",
+    "price": null,
+    "section": "Seasonal Specials"
+   },
+   {
+    "name": "Pumpkin Spice Latte",
+    "price": null,
+    "section": "Seasonal Specials"
+   },
+   {
+    "name": "Maple Sage Latte",
+    "price": null,
+    "section": "Seasonal Specials"
+   },
+   {
+    "name": "Drip Coffee",
+    "price": null,
+    "section": "Coffee & Espresso"
+   },
+   {
+    "name": "Americano",
+    "price": null,
+    "section": "Coffee & Espresso"
+   },
+   {
+    "name": "Cappuccino",
+    "price": null,
+    "section": "Coffee & Espresso"
+   },
+   {
+    "name": "Latte",
+    "price": null,
+    "section": "Coffee & Espresso"
+   },
+   {
+    "name": "Iced Tea",
+    "price": null,
+    "section": "Tea & Non-Coffee Drinks"
+   },
+   {
+    "name": "Hot Tea",
+    "price": null,
+    "section": "Tea & Non-Coffee Drinks"
+   },
+   {
+    "name": "Chai Latte",
+    "price": null,
+    "section": "Tea & Non-Coffee Drinks"
+   },
+   {
+    "name": "Lemonade",
+    "price": null,
+    "section": "Tea & Non-Coffee Drinks"
+   },
+   {
+    "name": "Hot Chocolate",
+    "price": null,
+    "section": "Tea & Non-Coffee Drinks"
+   }
+  ],
+  "closedConfidence": null
+ },
+ {
+  "restaurantId": "ku-n2863458123",
+  "name": "The Bourgeois Pig",
+  "priceStatus": "none",
+  "population": "ok",
+  "winningMethod": null,
+  "sourceUrl": null,
+  "priceSource": "none",
+  "identity": {
+   "matched": true,
+   "evidence": "Own home page (saved) gives 6 E. 9th Street, Lawrence, KS 66044"
+  },
+  "totalSeconds": 48,
+  "refusals": [
+   {
+    "host": "www.thebourgeoispigks.com",
+    "kind": "429"
+   }
+  ],
+  "failureReason": "Own drink menu page (/patiomenu-1) answered 429; not retried and no render (brief allows that only for a plain 403). Saved home page has no menu items. joe.coffee lists no items; menuism returned 522. restaurantji and restaurantguru already refused this batch. Remaining hits (menu-world, p2bars) are unverified aggregators, not used. Not on allmenus.",
+  "dishes": [],
+  "closedConfidence": null
+ }
+]
