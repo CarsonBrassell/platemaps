@@ -8,6 +8,7 @@
  *  - Unknown is not a match.
  */
 import { milesBetween } from "@/lib/geo";
+import { flavorsIn } from "@/lib/flavorWheelLive";
 
 export const TARGET = 5;
 export const MAX_QUESTIONS = 4;
@@ -281,7 +282,32 @@ export const pickQuestion = (left: SamplePlace[], asked: string[], parsed: Parse
   }
   return null;
 };
-export const rankPlaces = (rows: SamplePlace[]) => [...rows].sort((a, b) => (b.plate ?? 55) - b.mi * 2 - ((a.plate ?? 55) - a.mi * 2));
+/** The person's flavor lean. `likes` and `dislikes` come from their own wheel; `want` is what Haiku thinks this craving calls for. */
+export type Taste = { likes: string[]; dislikes: string[]; want: string[] };
+
+/** How well the dishes that answered the craving here suit the person: +1 a liked flavor, -1.2 a disliked one, best dish wins. */
+export function flavorPick(p: SamplePlace, alts: Parsed[], taste: Taste | null): { bias: number; item: SampleItem | null } {
+  if (!taste || (!taste.likes.length && !taste.want.length && !taste.dislikes.length)) return { bias: 0, item: null };
+  const f = fitAny(p, alts); const a = alts[f.alt >= 0 ? f.alt : 0];
+  const d = a?.dish ? DISHES.find((x) => x.word === a.dish) : null;
+  const termRes = (a?.terms ?? []).map((t) => new RegExp(`\\b${t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}`, "i"));
+  const items = (d || termRes.length) ? p.menu.filter((m) => (d ? d.re.test(m.name) || d.re.test(m.section) : termRes.some((r) => r.test(m.name) || r.test(m.section)))) : p.menu;
+  const like = new Set([...taste.likes, ...taste.want]), dis = new Set(taste.dislikes);
+  let best = -2; let item: SampleItem | null = null;
+  for (const m of items.length ? items : p.menu) {
+    const fl = flavorsIn(`${m.name} ${m.section}`);
+    const v = fl.filter((x) => like.has(x)).length - 1.2 * fl.filter((x) => dis.has(x)).length;
+    if (v > best) { best = v; item = m; }
+  }
+  return { bias: Math.max(-2, Math.min(3, best)), item: best > 0 ? item : null };
+}
+export const flavorBias = (p: SamplePlace, alts: Parsed[], taste: Taste | null) => flavorPick(p, alts, taste).bias;
+
+/** Plate score and closeness first, with the person's taste worth 20 points a step: among places that already match exactly, a dish that suits them beats a somewhat better-rated one that does not. */
+export const rankPlaces = (rows: SamplePlace[], bias?: (p: SamplePlace) => number) => {
+  const k = (p: SamplePlace) => (p.plate ?? 55) - p.mi * 2 + (bias ? 20 * bias(p) : 0);
+  return [...rows].sort((a, b) => k(b) - k(a));
+};
 
 /** Does the place satisfy this one craving (its cuisine, if named, AND its dish or words, if named)? */
 export function fitAlt(p: SamplePlace, a: Parsed): { ok: boolean; best: SampleItem | null; via: "name" | "cuisine" | "menu" | null } {
@@ -295,9 +321,10 @@ export function fitAny(p: SamplePlace, alts: Parsed[]): { ok: boolean; alt: numb
   return { ok: false, alt: -1, best: null, via: null };
 }
 /** Best N across several cravings, taking turns so each craving the person named is represented. */
-export function balancedPick(rows: SamplePlace[], alts: Parsed[], n: number): SamplePlace[] {
-  if (alts.length < 2) return rankPlaces(rows).slice(0, n);
-  const lists = alts.map((_, i) => rankPlaces(rows.filter((p) => fitAny(p, alts).alt === i)));
+export function balancedPick(rows: SamplePlace[], alts: Parsed[], n: number, taste: Taste | null = null): SamplePlace[] {
+  const bias = taste ? (p: SamplePlace) => flavorBias(p, alts, taste) : undefined;
+  if (alts.length < 2) return rankPlaces(rows, bias).slice(0, n);
+  const lists = alts.map((_, i) => rankPlaces(rows.filter((p) => fitAny(p, alts).alt === i), bias));
   const out: SamplePlace[] = [];
   for (let k = 0; out.length < n && k < n; k++) for (const l of lists) if (l[k] && out.length < n) out.push(l[k]);
   return out;

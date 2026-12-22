@@ -6,6 +6,7 @@ import { isCrossSiteRequest } from "@/lib/originCheck";
 import { contactsTier } from "@/lib/contactIdentifiers";
 import { sendOwnerAlert } from "@/lib/mail";
 import { parseWithHaiku } from "@/lib/platelyAi";
+import { tasteOf } from "@/lib/platelyTaste";
 
 /**
  * Ask Plately: reads a craving with Claude Haiku. **Every call costs money, so this route is built to be impossible
@@ -63,7 +64,7 @@ export async function GET() {
   if (!enabled() || (await tripped())) return unavailable(404);
   const user = await getCurrentUser();
   if (!user) return unavailable(401);
-  return NextResponse.json({ remaining: await remainingFor(user.id) });
+  return NextResponse.json({ remaining: await remainingFor(user.id), taste: await tasteOf(user.id) });
 }
 
 export async function POST(req: Request) {
@@ -109,9 +110,10 @@ export async function POST(req: Request) {
 
   if (await checkBreaker(starter)) return unavailable(503);
   void alertIfNearCap();
-  const out = await parseWithHaiku(text);
+  const taste = await tasteOf(user.id); // their own wheel only; null until they have one
+  const out = await parseWithHaiku(text, taste);
   if (!out) return unavailable(503);
-  return NextResponse.json({ alts: out.alts, reply: "", remaining: await remainingFor(user.id) });
+  return NextResponse.json({ alts: out.alts, reply: "", want: out.want, taste, remaining: await remainingFor(user.id) });
 }
 
 /**
