@@ -1,4 +1,5 @@
 import Anthropic from "@anthropic-ai/sdk";
+import { spendOk } from "@/lib/spendGuard";
 
 /**
  * Looks at a photo before it is stored. Posts must be food; avatars only have
@@ -29,6 +30,14 @@ export async function checkPhoto(
   if (!process.env.ANTHROPIC_API_KEY) {
     console.warn("[photoModeration] ANTHROPIC_API_KEY not set; photo NOT checked");
     return { ok: true };
+  }
+  // Cost guard: refused like any other "check unavailable", never waved through.
+  if (!(await spendOk("anthropic"))) {
+    return {
+      ok: false,
+      reason: "unavailable",
+      message: "We couldn't check that photo just now. Try again in a moment.",
+    };
   }
   try {
     const client = new Anthropic({ timeout: 15_000, maxRetries: 1 });

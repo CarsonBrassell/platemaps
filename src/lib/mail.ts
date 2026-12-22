@@ -1,3 +1,4 @@
+import { spendOk } from "@/lib/spendGuard";
 /**
  * Outbound mail — currently one letter, the address verification link.
  *
@@ -60,6 +61,7 @@ async function deliver(to: string, subject: string, text: string): Promise<SendR
   // slow or unreachable provider hangs the caller indefinitely. Bounded to a
   // handful of seconds and turned into an ordinary failed-send result rather
   // than left to hang or to throw an uncaught abort error.
+  if (!(await spendOk("email"))) return { ok: false, reason: "failed", detail: "cost guard" };
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), 8000);
   try {
@@ -296,6 +298,7 @@ export async function sendHtmlMail(opts: {
   const key = process.env.RESEND_API_KEY;
   const from = process.env.MAIL_FROM;
   if (!key || !from) return { ok: false, reason: "unconfigured" };
+  if (!(await spendOk("email"))) return { ok: false, reason: "failed", detail: "cost guard" };
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), 10000);
   try {

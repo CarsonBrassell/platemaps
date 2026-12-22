@@ -14,6 +14,8 @@
     "db:migrate": "node --env-file=.env.local scripts/migrate.mjs",
     "mail:thanks": "node --env-file=.env.local scripts/send-thanks.mjs",
     "db:stats": "node --env-file=.env.local scripts/db-stats.mjs",
+    "spend:status": "node --env-file=.env.local scripts/spend-status.mjs status",
+    "spend:reset": "node --env-file=.env.local scripts/spend-status.mjs reset",
     "notice:reset": "node --env-file=.env.local scripts/reset-photo-notice.mjs",
     "restaurants:import": "node --env-file=.env.local scripts/import-restaurants.mjs",
     "osm:import": "node --env-file=.env.local scripts/import-osm.mjs",

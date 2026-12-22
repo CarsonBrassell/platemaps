@@ -2,6 +2,7 @@ import { createHmac } from "node:crypto";
 import parsePhoneNumberFromString from "libphonenumber-js/min";
 import { cleanContactPhone } from "@/lib/contactIdentifiers";
 import { contactPepper, twilioConfig } from "@/lib/contactsConfig";
+import { spendOk } from "@/lib/spendGuard";
 
 /**
  * Phone numbers: normalising them, hashing them, and texting a code.
@@ -134,6 +135,9 @@ async function twilioPost(
  * charged can be given back.
  */
 export async function twilioSend(e164: string): Promise<"ok" | "refused" | "unknown"> {
+  // Cost guard: the paid call. "unknown" is the same answer as an unreachable
+  // provider, which the route already handles.
+  if (!(await spendOk("sms"))) return "unknown";
   const result = await twilioPost("Verifications", { To: e164, Channel: "sms" });
   return result.kind;
 }
