@@ -82,12 +82,18 @@ export function PhoneFeedSearch({
   value = "",
   /** When set, a submit calls this instead of navigating to Discover. */
   onSearch,
+  glassOpen,
 }: {
   leading?: ReactNode;
   value?: string;
   onSearch?: (term: string) => void;
+  /** Glass bars only: the button lives in the top bubble, so the screen owns
+      whether the field is open, and the field takes the switch's place. */
+  glassOpen?: { open: boolean; setOpen: (open: boolean) => void };
 }) {
-  const [open, setOpen] = useState(false);
+  const [ownOpen, setOwnOpen] = useState(false);
+  const open = glassOpen ? glassOpen.open : ownOpen;
+  const setOpen = glassOpen ? glassOpen.setOpen : setOwnOpen;
   const [term, setTerm] = useState(value);
   const inputRef = useRef<HTMLInputElement>(null);
   const router = useRouter();
@@ -149,6 +155,9 @@ export function PhoneFeedSearch({
 
   return (
     <>
+      {glassOpen ? (
+        !open && leading
+      ) : (
       <div className="flex items-center justify-between gap-3 px-4">
         {/* Holds the left side even on the tabs that have no sort switch, so
             the button sits in the same place on every tab rather than jumping
@@ -177,7 +186,7 @@ export function PhoneFeedSearch({
             a second dismiss control on the row. */}
         <button
           type="button"
-          onClick={() => setOpen((v) => !v)}
+          onClick={() => setOpen(!open)}
           aria-label={open ? "Close search" : onSearch ? "Search the feed" : "Search restaurants"}
           aria-expanded={open}
           /* Still 44px of hit area, which is now the whole element rather than
@@ -192,6 +201,7 @@ export function PhoneFeedSearch({
           )}
         </button>
       </div>
+      )}
 
       {/* Padding, not margin, on all sides of the field: the pinned bar
           measures this tier with offsetHeight, which a margin is not part of,
@@ -201,7 +211,7 @@ export function PhoneFeedSearch({
           4px outside it, wider than the cards below and nearly touching the
           top of the first one. */}
       {open && (
-        <div className="px-4 pb-2 pt-2">
+        <div className={glassOpen ? "w-full" : "px-4 pb-2 pt-2"}>
         <form
           role="search"
           onSubmit={submit}
@@ -235,7 +245,7 @@ export function PhoneFeedSearch({
 /** The same glyph the header and `RestaurantSearch` inline — `components/icons`
     has no magnifier, and adding one there is a change to a shared file this
     component doesn't need to make. */
-function SearchGlyph({ className = "" }: { className?: string }) {
+export function SearchGlyph({ className = "" }: { className?: string }) {
   return (
     <svg
       width="18"

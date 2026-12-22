@@ -2,13 +2,13 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import { useAuth } from "@/lib/auth";
+import { useAuth, useGlassBars } from "@/lib/auth";
 import { usePostFeed } from "@/components/feed/usePostFeed";
 import { CommentsScreen } from "@/components/feed/CommentsScreen";
 import { FeedSkeleton } from "@/components/feed/FeedSkeleton";
 import { OfflineBanner, EndOfFeed } from "@/components/feed/EmptyFeedState";
 import { FeedLoadMore } from "@/components/feed/FeedLoadMore";
-import { UtensilsIcon, CompassIcon, WifiOffIcon, PlusIcon } from "@/components/icons";
+import { CloseIcon, UtensilsIcon, CompassIcon, WifiOffIcon, PlusIcon } from "@/components/icons";
 import type { FeedTab, Post } from "@/components/feed/types";
 import { FeedSortSwitch } from "@/components/feed/FeedSortSwitch";
 import { NearbyChip } from "@/components/feed/NearbyChip";
@@ -27,7 +27,7 @@ import { usePostCelebrating } from "@/lib/flavorFlash";
 import { PhoneFeedHeader } from "./PhoneFeedHeader";
 import { TicketButton } from "./freefood/TicketButton";
 import { NotificationCenter } from "@/components/notifications/NotificationCenter";
-import { PhoneFeedSearch } from "./PhoneFeedSearch";
+import { PhoneFeedSearch, SearchGlyph } from "./PhoneFeedSearch";
 import { PhoneFeedTabs } from "./PhoneFeedTabs";
 import { PhoneStickyBar } from "./PhoneStickyBar";
 import { PhoneFeedPostCard } from "./PhoneFeedPostCard";
@@ -81,6 +81,9 @@ const EAGER_CARDS = 2;
 
 export function PhoneFeedScreen() {
   const { account, isSignedIn } = useAuth();
+  /* The see-through bars (lib/forMeGate.ts, phone.css "Glass bars"). */
+  const glass = useGlassBars();
+  const [searchOpen, setSearchOpen] = useState(false);
 
   /* The feed is the launch view, matching `/feed` — see PhoneFeedTabs for the
      order and for what the map costs a visitor who never opens it. Everything
@@ -475,6 +478,7 @@ export function PhoneFeedScreen() {
               gone by the time it reaches the content. */}
           <div
             aria-hidden="true"
+            hidden={glass}
             className="pointer-events-none absolute inset-x-0 top-0 z-10 h-28 bg-gradient-to-b from-black/65 via-black/25 to-transparent"
           />
 
@@ -487,10 +491,26 @@ export function PhoneFeedScreen() {
               now runs under the status bar — the cream header used to hold that
               line and no longer exists. `max()` keeps the desktop frame, where
               the inset is 0, at the same 8px it always had. */}
-          <div className="pointer-events-none absolute inset-x-0 top-0 z-20 px-4 pt-[max(0.5rem,env(safe-area-inset-top))]">
-            <div className="pointer-events-auto inline-flex">
-              <PhoneFeedTabs active={tab} onChange={setTab} onDark />
-            </div>
+          <div
+            className={`pointer-events-none absolute inset-x-0 top-0 z-20 ${
+              glass ? "px-3" : "px-4 pt-[max(0.5rem,env(safe-area-inset-top))]"
+            }`}
+          >
+            {glass ? (
+              /* The same bubble in night glass. No search in it: the map has its
+                 own field, which needs the map's ref (note below). */
+              <div className="pm-glass pm-glass-night pm-glass-hang pointer-events-auto pt-[env(safe-area-inset-top,0px)]">
+                <div className="flex items-stretch px-2 pb-1.5">
+                  <PhoneFeedTabs active={tab} onChange={setTab} onDark glass />
+                  <GlassDivider onDark />
+                  <NotificationCenter className="mx-1 !text-[#F7F4EC]" />
+                </div>
+              </div>
+            ) : (
+              <div className="pointer-events-auto inline-flex">
+                <PhoneFeedTabs active={tab} onChange={setTab} onDark />
+              </div>
+            )}
 
             {offline && (
               <div className="pointer-events-auto mt-1">
@@ -611,7 +631,23 @@ export function PhoneFeedScreen() {
         gap={
           <PhonePullToRefresh onRefresh={reloadFeed} disabled={commentsPostId !== null || flashOpen} />
         }
+        glass={glass}
+        holdLower={searchOpen}
         lower={
+          glass ? (
+            <PhoneFeedSearch
+              glassOpen={{ open: searchOpen, setOpen: setSearchOpen }}
+              leading={
+                tab === "discover" ? (
+                  <>
+                    <FeedSortSwitch active={sort} onChange={handleSortChange} glass />
+                    <NearbyChip on={nearbyOn} onToggle={handleNearbyToggle} glass />
+                  </>
+                ) : null
+              }
+              onSearch={setRestaurantFilter}
+            />
+          ) : (
           <div className="pt-0.5">
             <PhoneFeedSearch
               leading={
@@ -625,8 +661,26 @@ export function PhoneFeedScreen() {
               onSearch={setRestaurantFilter}
             />
           </div>
+          )
         }
       >
+        {glass ? (
+          <div className="flex items-stretch px-2 pb-1.5">
+            <PhoneFeedTabs active={tab} onChange={setTab} glass />
+            <GlassDivider />
+            <button
+              type="button"
+              onClick={() => setSearchOpen((v) => !v)}
+              aria-label={searchOpen ? "Close search" : "Search the feed"}
+              aria-expanded={searchOpen}
+              className="flex h-11 w-12 shrink-0 items-center justify-center rounded-full text-[#2b261d] transition-transform active:scale-90 focus-visible:outline-2 focus-visible:outline-pm-orange motion-reduce:transition-none"
+            >
+              {searchOpen ? <CloseIcon className="h-5 w-5" /> : <SearchGlyph className="h-[21px] w-[21px]" />}
+            </button>
+            <NotificationCenter className="mx-1" />
+            <TicketButton />
+          </div>
+        ) : (
         <div className="px-4">
           {/* The Pizza on Pearl free ticket, while the event is on
               (lib/freeFoodEvent.ts). Right end of the tabs' row, inside the
@@ -641,6 +695,7 @@ export function PhoneFeedScreen() {
             </span>
           </div>
         </div>
+        )}
       </PhoneStickyBar>
 
       <div key={tab} className={`px-4 pt-2 ${tabMotion}`}>
@@ -889,5 +944,15 @@ function PhoneFeedState({
       <p className="mx-auto mt-1 max-w-xs text-sm leading-relaxed text-zinc-500">{body}</p>
       {action && <div className="mt-4">{action}</div>}
     </div>
+  );
+}
+
+/** The thin line between the feed tabs and the icons in the glass bubble. */
+function GlassDivider({ onDark = false }: { onDark?: boolean }) {
+  return (
+    <span
+      aria-hidden="true"
+      className={`mx-1 h-6 w-px shrink-0 self-center ${onDark ? "bg-white/25" : "bg-[#463719]/25"}`}
+    />
   );
 }

@@ -167,6 +167,13 @@ tan chip treatment, and do not reuse their colours anywhere else.
      it wears the rank-2 treatment instead — bare mono labels with the halo
      MapSearch uses, selected one underlined in orange. See the comment at its
      call site in `src/app/feed/page.tsx`.
+- **Glass bars (trial, one account).** On the phone app the tab bar, the feed's
+  tab bubble and New / Trending are see-through (`.pm-glass*` in `phone.css`,
+  switched by `isGlassBarsUser` in `lib/forMeGate.ts`). This is the one place a
+  blur, a light edge and a soft shadow are allowed, because these bars float over
+  photos. The + turns white with an orange icon, the current tab sits on a white
+  lens, and the feed bubble hangs from the top edge behind the clock. Everyone
+  else keeps the tan bar and cream header described above.
 - Photo areas: 10–14px radius, inset from the card edge (`m-2/2.5` +
   `rounded-[10px]`/`rounded-xl`) so both radii stay visible.
 - Inputs: tan fills (`bg-pm-grey-tint/60`), no borders; focus is the standard

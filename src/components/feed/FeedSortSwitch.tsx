@@ -33,9 +33,12 @@ const HEAT_RED = "#9a2c10";
 export function FeedSortSwitch({
   active,
   onChange,
+  glass = false,
 }: {
   active: FeedSort;
   onChange: (sort: FeedSort) => void;
+  /** Its own see-through bubble over the feed (phone.css, "Glass bars"). */
+  glass?: boolean;
 }) {
   const trackRef = useRef<HTMLDivElement | null>(null);
   const pillRef = useRef<HTMLSpanElement | null>(null);
@@ -94,7 +97,7 @@ export function FeedSortSwitch({
       ref={trackRef}
       role="tablist"
       aria-label="Feed order"
-      className="relative inline-flex rounded-full bg-pm-grey-tint p-1"
+      className={`relative inline-flex rounded-full p-1 ${glass ? "pm-glass pm-glass-thick" : "bg-pm-grey-tint"}`}
     >
       <span
         ref={pillRef}
@@ -121,10 +124,14 @@ export function FeedSortSwitch({
               trending
                 ? on
                   ? ""
-                  : "text-pm-orange-text/80 hover:text-pm-orange-text"
+                  : glass
+                    ? "text-[#7a2b06]"
+                    : "text-pm-orange-text/80 hover:text-pm-orange-text"
                 : on
                   ? "text-zinc-900"
-                  : "text-pm-grey-text hover:text-zinc-900"
+                  : glass
+                    ? "text-[#2b261d]"
+                    : "text-pm-grey-text hover:text-zinc-900"
             }`}
           >
             {/* The flame's fills are its own fixed orange-to-red gradient
