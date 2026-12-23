@@ -34,4 +34,14 @@ const sh = { ...item("Shrimp Taco"), section: "Fish Tacos", price: 6.5 }, fi = {
 const roxy = { ...base, menu: [sh, fi] };
 const got = S.matchedItems(S.restrictMenu(roxy, fu.alts[0]), fu.alts[0]).map((m: any) => m.name);
 if (got.length !== 1 || got[0] !== "Fish Taco") { console.error("FAIL: fish taco ask shows", got); process.exit(1); }
+// One list for every number: places with no menu loaded yet, and places with no burger, are never counted as matches.
+const bu: any = understand("best burger spots in downtown", places);
+const pool2 = [...fake, ...Array.from({ length: 20 }, (_, i) => ({ ...base, id: "u" + i, name: "Unloaded " + i, menu: [] })), ...Array.from({ length: 20 }, (_, i) => ({ ...base, id: "n" + i, name: "Noodles " + i, hood: "Gaslamp", menu: [item("Pad Thai")] }))];
+const counted = pool2.filter((p: any) => S.fitAny(p, bu.alts).ok);
+if (counted.length !== 6 || counted.some((p: any) => !/Burger Joint/.test(p.name))) { console.error("FAIL: counted", counted.map((p: any) => p.name)); process.exit(1); }
+// A dish that is only on farther menus (not in the first batch) is still found once those are added.
+const bao = ["Underbelly", "Common Stock", "Harumama", "AKA"].map((n, i) => ({ ...base, id: "b" + i, name: n, mi: 3, hood: "Little Italy", menu: [item("Pork Belly Bao")] }));
+const first = [...places], more = bao;
+const bu2: any = understand("pork belly bao", [...first, ...more]);
+if (first.some((p: any) => S.fitAny(p, bu2.alts).ok) || more.filter((p: any) => S.fitAny(p, bu2.alts).ok).length !== 4) { console.error("FAIL: pork belly bao from the farther menus"); process.exit(1); }
 console.log("ok");

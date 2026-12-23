@@ -531,6 +531,18 @@ export function PlatelyAsk({ finale = 6, demo = false, onClose, onAgain, autoQ, 
       if (aliveRef.current.length) { say("idea", sayLine("cuisineFound", { x: parsed.cuisineLabel ?? "" }), `${loadedAll.current ? "" : "At least "}${countWithin(1e9)} ${parsed.cuisineLabel} places`); await sleep(900); }
       frameLeft(1000); await sleep(450);
     }
+    // The first batch is only the nearest places. Anything that fits in the farther ones joins now (waiting for them if they are still loading), so a dish that is only on a farther menu is found
+    // and the count never climbs after Go.
+    const topUp = async () => {
+      fitsRef.current = (p) => fitAny(p, alts).ok && (!parsed.band || p.band === "$" || p.band === "$$");
+      if (!loadedAll.current && restRef.current) {
+        if (aliveRef.current.length === 0) say("think", "One sec, checking menus farther out…", "Loading farther places");
+        await Promise.race([restRef.current, sleep(aliveRef.current.length === 0 ? 12000 : 3000)]);
+      }
+      const have = new Set(aliveRef.current.map((x) => x.id));
+      const add = moreRef.current.filter((x) => !have.has(x.id) && fitsRef.current(x));
+      if (add.length) setAliveBoth([...aliveRef.current, ...add]);
+    };
     if (!multi && (parsed.dish || parsed.terms.length || parsed.any || parsed.hood || parsed.not || parsed.diet)) {
       say("menu", sayLine("search", { x: what }), `Searching ${what}: name, cuisine, menu`);
       const MS = 2250, MAXMI = Math.max(...aliveRef.current.map((p) => p.mi)) + 0.3;
@@ -539,13 +551,11 @@ export function PlatelyAsk({ finale = 6, demo = false, onClose, onAgain, autoQ, 
       const at = (p: SamplePlace) => ringAt(p.mi, MAXMI, MS);
       fx.current.flares = stay.map((p) => ({ lng: p.lng, lat: p.lat, at: at(p) })); fx.current.flareT0 = nowMs();
       await eliminate((p) => fitAny(p, alts).ok, at, MS);
+      await topUp(); if (id !== runId.current) return;
       if (aliveRef.current.length) {
-        // The count must never go up later: wait (briefly) for the farther menus, and say "at least" if they are still coming.
-        if (!loadedAll.current && restRef.current) await Promise.race([restRef.current, sleep(3000)]); if (id !== runId.current) return;
-        // Everything that fits goes on the map now, so the counter never climbs after Go: from here it only goes down.
-        { const have0 = new Set(aliveRef.current.map((p) => p.id)); const all = [...aliveRef.current, ...moreRef.current.filter((p) => !have0.has(p.id) && fitsRef.current(p))]; if (all.length > aliveRef.current.length) setAliveBoth(all); }
-        const total = countWithin(1e9), n = loadedAll.current ? String(total) : `at least ${total}`;
-        say("idea", sayLine("found", { n, x: what }), `${loadedAll.current ? "" : "At least "}${total} places with ${what}`, fk); await sleep(900);
+        // One list: the spoken number, the big counter and the slider's "inside" all count the places whose loaded menu passes this same check.
+        const total = aliveRef.current.length;
+        say("idea", sayLine("found", { n: loadedAll.current ? String(total) : `at least ${total}`, x: what }), `${loadedAll.current ? "" : "At least "}${total} places with ${what}`, fk); await sleep(900);
       }
       frameLeft(1000); await sleep(450);
     }
@@ -558,6 +568,7 @@ export function PlatelyAsk({ finale = 6, demo = false, onClose, onAgain, autoQ, 
       const at = (p: SamplePlace) => ringAt(p.mi, MAXMI, MS);
       fx.current.flares = stay.map((p) => ({ lng: p.lng, lat: p.lat, at: at(p) })); fx.current.flareT0 = nowMs();
       await eliminate((p) => fitAny(p, alts).ok, at, MS);
+      await topUp(); if (id !== runId.current) return;
       missing = alts.filter((_, i) => !aliveRef.current.some((p) => fitAny(p, alts).alt === i)).map(altLabel);
       if (aliveRef.current.length) { say("idea", sayLine("foundMulti", { n: aliveRef.current.length, x: names }), `${aliveRef.current.length} places found`); await sleep(900); }
       frameLeft(1000); await sleep(450);
