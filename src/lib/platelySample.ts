@@ -358,6 +358,7 @@ export function fitAlt(p: SamplePlace, a: Parsed): { ok: boolean; best: SampleIt
   }
   if (a.skip) { const re = new RegExp(a.skip, "i"); q = { ...q, menu: q.menu.filter((m) => !re.test(m.section)) }; if (!q.menu.length) return no; } // a dinner mood never picks the breakfast or kids menu
   if (a.diet === "veg" && q.veg < 1) return no;
+  if (a.any && a.spicy && !q.menu.some((m) => !isAddOn(m) && (SPICY_RE.test(m.name) || SPICY_RE.test(m.section)))) return no; // "something spicy": the menu must say so
   if (a.any && !a.dish && !a.terms.length) { const ok = q.menu.some((m) => !isAddOn(m)) || (!q.menu.length && !a.not?.length); return { ok, best: null, via: null }; }
   if (!a.dish && !a.terms.length) return { ok: !!a.cuisine, best: null, via: null };
   return fitPlace(q, a);

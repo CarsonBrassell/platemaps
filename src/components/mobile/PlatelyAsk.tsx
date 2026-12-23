@@ -15,6 +15,7 @@ import type { Map as MapLibreMap } from "maplibre-gl";
 import type { MapRestaurant } from "@/components/RestaurantMap";
 import { PlatelyChar, foodFor, foodFromText, type FoodKind, type Mood } from "@/components/mobile/PlatelyChar";
 import { line as sayLine } from "@/lib/platelyLines";
+import { SPICY_RE } from "@/lib/dishWords";
 import { understand } from "@/lib/platelyUnderstand";
 import { ASK_ONLY_MILES, offTopicKind, CENTER, MAX_QUESTIONS, MILES_MAX, MILES_MIN, MILES_START, PRICE_BANDS, TARGET, altLabel, balancedPick, cravingPrice, dishMatches, isAddOn, matchedItems, fitAny, parseCravings, pickQuestion, samplePlaces, type Parsed, type Question, type SamplePlace, type Taste } from "@/lib/platelySample";
 import { nearbyReal, realPlaces, type RealDish, type RealRow } from "@/lib/platelyReal";
@@ -622,15 +623,21 @@ export function PlatelyAsk({ finale = 6, demo = false, onClose, onAgain, autoQ, 
       const d = m.dish ? r.p.menu.find((x) => x.name === m.dish) : null;
       return { ...r, why: m.why || undefined, ...(d ? { dish: d.name, price: d.price } : {}) };
     });
-    const note = (missing.length ? `Nothing for ${missing.join(" or ")}, so these are all ${alts.map(altLabel).filter((l) => !missing.includes(l)).join(" or ")}. ` : "") + (final.length === TARGET ? sayLine("done5", { n: TARGET }) : (final.length === 1 ? sayLine("done1") : sayLine("doneN", { n: final.length })));
+    const note = (missing.length ? `Nothing for ${missing.join(" or ")}, so these are all ${alts.map(altLabel).filter((l) => !missing.includes(l)).join(" or ")}. ` : "") + (!u.weak && u.kind === "search" && u.note && alts.every((x) => x.any) ? `Here ${final.length === 1 ? "is the best-rated one" : `are the ${final.length} best-rated`} that fit. ${u.note}` : final.length === TARGET ? sayLine("done5", { n: TARGET }) : (final.length === 1 ? sayLine("done1") : sayLine("doneN", { n: final.length })));
     await reveal(final, rows, note, id);
   };
 
+  /** An "anything" ask: a real, priced dish that respects what was ruled out ("no seafood", "spicy"), the cheapest when they asked for cheap. */
+  const anyDish = (p: SamplePlace, a: Parsed) => {
+    const no = a.not?.length ? new RegExp(`\\b(?:${a.not.join("|")})`, "i") : null, skip = a.skip ? new RegExp(a.skip, "i") : null;
+    const ok = p.menu.filter((m) => !isAddOn(m) && m.price > 0 && !(no && (no.test(m.name) || no.test(m.section))) && !(skip && skip.test(m.section)) && (!a.spicy || SPICY_RE.test(m.name) || SPICY_RE.test(m.section)));
+    return (a.band === "$" ? [...ok].sort((x, y) => x.price - y.price) : ok)[0] ?? p.menu.find((m) => !isAddOn(m)) ?? p.menu[0];
+  };
   const makeRows = (final: SamplePlace[], alts: ReturnType<typeof parseCravings>, multi: boolean): Winner[] => final.map((p) => {
     const f = fitAny(p, alts); const a = alts[f.alt >= 0 ? f.alt : 0];
     const inBand = bandRef.current; const mine = (a.dish || a.terms.length) ? matchedItems(p, a) : [];
     const fitting = inBand ? mine.filter((m) => inBand(m.price)).sort((x, y) => y.price - x.price)[0] : undefined; // the dish they asked about, at the price they chose
-    const d = flavorPick(p, alts, tasteRef.current, inBand).item ?? fitting ?? (a.dish || a.terms.length ? f.best : p.menu.find((m) => !isAddOn(m)) ?? p.menu[0]);
+    const d = flavorPick(p, alts, tasteRef.current, inBand).item ?? fitting ?? (a.dish || a.terms.length ? f.best : anyDish(p, a));
     return { p, dish: d?.name ?? p.menu[0].name, price: d?.price ?? null, via: f.via, word: a.dish, terms: a.terms, tag: multi ? altLabel(a) : undefined };
   });
 

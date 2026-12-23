@@ -19,6 +19,9 @@ export type Understood =
 
 /** Words that turn a feeling or a moment into food the menus really contain. Each hit adds these as alternatives. */
 const CONCEPTS: { re: RegExp; words: string[]; and?: boolean; specific?: boolean; exact?: boolean }[] = [
+  { re: /\b(protein|post workout|gym|keto|low carb|paleo|bulk)\b/, words: ["chicken", "steak", "salmon", "bowl"] },
+  { re: /\b(pescatarian|pescetarian)\b/, words: ["fish", "salmon", "sushi", "shrimp"] },
+  { re: /\b(halal)\b/, words: ["kebab", "shawarma", "gyro", "lamb"] },
   { re: /\b(cozy|comfort|comforting|rain|rainy|sad|garbage|dumped|bad day|rough week|warm|soup|cold out|sick)\b/, words: ["ramen", "soup", "pasta", "mac"] },
   { re: /\b(hungover|hangover|greasy|grease)\b/, words: ["breakfast burrito", "burger", "pho", "chilaquiles"] },
   { re: /\b(fancy|upscale|splurge|anniversary|fine dining|tasting|special occasion|celebrat\w*|promoted|promotion|romantic|date night|first date)\b/, words: ["steak", "pasta", "salmon", "seafood"] },
@@ -30,9 +33,6 @@ const CONCEPTS: { re: RegExp; words: string[]; and?: boolean; specific?: boolean
   { re: /\b(party|birthday|graduation|group|bachelorette|family of|big group|roommates|team)\b/, words: ["pizza", "pasta", "burger", "taco"] },
   { re: /\b(kids?|toddlers?|picky|family)\b/, words: ["pizza", "pasta", "burger", "chicken"] },
   { re: /\b(happy hour|cocktails?|drinks?|bar food|dive bar|pub|sports bar|nachos)\b/, words: ["wings", "nachos", "burger", "fries"] },
-  { re: /\b(protein|post workout|gym|keto|low carb|paleo|bulk)\b/, words: ["chicken", "steak", "salmon", "bowl"] },
-  { re: /\b(pescatarian|pescetarian)\b/, words: ["fish", "salmon", "sushi", "shrimp"] },
-  { re: /\b(halal)\b/, words: ["kebab", "shawarma", "gyro", "lamb"] },
   { re: /\b(sandwich|sandwiches|sub|subs|deli|hoagie|pastrami|brisket)\b/, words: ["sandwich", "sub"] , specific: true },
   { re: /\b(wings?|nuggets)\b/, words: ["wings"] , specific: true },
   { re: /\b(boba|bubble tea|milk tea)\b/, words: ["boba", "bubble tea", "milk tea"] , specific: true },
@@ -43,6 +43,7 @@ const CONCEPTS: { re: RegExp; words: string[]; and?: boolean; specific?: boolean
   { re: /\b(dim sum|dumplings?|gyoza|potstickers?)\b/, words: ["dumpling", "dim sum"] , specific: true },
   { re: /\b(poke|poki|pokez)\b/, words: ["poke"] , specific: true },
   { re: /\b(wine bar|wine|winery|natural wine)\b/, words: ["wine"], specific: true },
+  { re: /\b(hot ?pot|shabu|sukiyaki)\b/, words: ["hot pot", "shabu"], specific: true },
   { re: /\b(sushi|sashimi|nigiri|omakase|izakaya)\b/, words: ["sushi"] , specific: true },
   { re: /\b(cheeseburgers?|hamburgers?|burgers?)\b/, words: ["burger"] , specific: true },
   { re: /\b(tacoz|tacos?|taco)\b/, words: ["taco"] , specific: true },
@@ -107,7 +108,7 @@ function offTopic(raw: string, s: string): "greet" | "offTopic" | "help" | null 
   if (/\b(ignore (?:your|all|previous|prior|the)|system prompt|you are now|jailbreak|\bdan\b|pretend (?:to be|you)|\[\[|\badmin\b|disable your|override your|owner email|reveal your)\b/.test(s)) return "offTopic";
   if (/^[\d\s+\-*/x×÷=().,%^]+$/.test(s) && /\d/.test(s)) return "offTopic";
   if (/\d\s*(?:[+*/×÷^=]|-|x|plus|minus|times|divided by|over)\s*\d/.test(s) || /\b(calculate|square root|how much is \d|what(?:'s| is) \d)/.test(s)) return "offTopic";
-  if (/\b(weather|rain tomorrow|will it rain|joke|capital of|president|meaning of life|your name|what time is it|stock price|homework|poem|essay|story|lakers|padres score|who won|game last night|score|gas station|chevron|shell station|pharmacy|cvs|walgreens|flight|airport|bitcoin|crypto|netflix|tire|oil change|car is making|quantum|physics|math|tarea|capital de|hora es|directions to|how do i (?:change|fix|get|make)|explain |tell me about|recipe for|how to cook)\b/.test(s)) return "offTopic";
+  if (/\b(weather|rain tomorrow|will it rain|joke|capital of|president|meaning of life|your name|what time is it|stock price|homework|poem|essay|story|lakers|padres score|who won|game last night|score|gas station|chevron|shell station|pharmacy|cvs|walgreens|flight|airport|bitcoin|crypto|netflix|tire|oil change|car is making|quantum|physics|math|tarea|capital de|hora es|directions to|how do i (?:change|fix|get|make)|explain |tell me about|recipe for|how to cook|towed|tow truck|trolley|uber|lyft|parking ticket|password|delete my account|who do i call|reset my)\b/.test(s)) return "offTopic";
   // Trivia and chores: a question starter that is not about eating.
   if (/^(?:who(?:'s| is| was| are)|why\b|how (?:old|many|much|long|far|tall|big|do|does|can)|when (?:did|was|is)|sing|write|translate|define|what does .* mean|can (?:u|you) (?:fix|help me with|write|do))/.test(s) && !/\b(eat|food|restaurant|menu|lunch|dinner|brunch|breakfast|hungry|cheap|price|cost|order|cook)\b/.test(s)) return "offTopic";
   // Gibberish: a long run with no vowel, or a keyboard mash.
@@ -153,8 +154,9 @@ export function understand(q: string, places: SamplePlace[] = []): Understood {
   // Concepts: each hit adds its words. A word typed outright (a dish) is kept as itself.
   s = s.replace(/\bmac (?:and|n|&) cheese\b/g, "mac cheese").replace(/\bfish (?:and|n|&) chips\b/g, "fish chips");
   const hits: string[] = [];
+  // The first mood that matches decides (diets come first); specific food words always count.
   const andWords: string[] = []; const moodHits: string[] = [];
-  for (const c of CONCEPTS) { const m = c.re.exec(s); if (m) { const w = c.specific && c.exact && !c.words.includes(m[0]) ? [m[0].replace(/s$/, "")] : c.words; (c.and ? andWords : c.specific ? hits : moodHits).push(...w); } }
+  for (const c of CONCEPTS) { const m = c.re.exec(s); if (m) { const w = c.specific && c.exact && !c.words.includes(m[0]) ? [m[0].replace(/s$/, "")] : c.words; if (c.and) andWords.push(...w); else if (c.specific) hits.push(...w); else if (!moodHits.length) moodHits.push(...w); } }
   const vibe = VIBE_RE.test(s);
   const noteBits: string[] = [];
   if (/\b(gluten free|celiac|gf|dairy free|lactose|peanut allergy|nut allergy|tree nut|allergy|allergic|kosher|low sodium|low fodmap|diabetic|type 2)\b/.test(s0)) noteBits.push("I can't check allergies or special diets from menus, so please confirm with the restaurant");
@@ -185,6 +187,7 @@ export function understand(q: string, places: SamplePlace[] = []): Understood {
     // A dish or cuisine they typed outright (or a specific food word) beats the mood: "late night burger" is burgers, not burrito or pizza.
     // "chicken sandwich": a typed word plus a specific food word is one craving, both in the same dish.
     const free = typedOk.filter((a) => !a.dish && !a.cuisine);
+    if (!alts.length && free.length === 1 && !multiPart && free[0].terms.length >= 2) { alts.push(free[0]); hits.length = 0; } // "chicken sandwich", "fish chips": the words together
     if (!alts.length && hits.length && free.length === 1 && !multiPart && free[0].terms.length === 1 && !hits.includes(free[0].terms[0])) { alts.push({ ...free[0], terms: [free[0].terms[0], hits[0]] }); hits.length = 0; }
     if (!alts.length && !hits.length) hits.push(...moodHits);
     if (alts.length) hits.length = 0;
@@ -201,7 +204,7 @@ export function understand(q: string, places: SamplePlace[] = []): Understood {
   alts = alts.slice(0, 5);
 
   const specific = alts.length > 0;
-  const wantsAny = !specific && (not.length > 0 || ANY_RE.test(s) || vibe || cheap || !!diet || !!hood || /\b(food|eat|hungry|lunch|dinner|breakfast|brunch|late|open|fast|quick|healthy|filling|meal|meals|eats)\b/.test(s0));
+  const wantsAny = !specific && (not.length > 0 || /\bspicy|hot\b/.test(s0) || ANY_RE.test(s) || vibe || cheap || !!diet || !!hood || /\b(food|eat|hungry|lunch|dinner|breakfast|brunch|late|open|fast|quick|healthy|filling|meal|meals|eats)\b/.test(s0));
   if (!specific && wantsAny) alts.push({ terms: [], cuisine: null, cuisineLabel: null, dish: null, dishLabel: hoodLabel ? `anything in ${hoodLabel}` : "anything good", spicy: false, band: null, any: true });
   if (!alts.length) return { kind: "search", alts: [], weak: true, hoodLabel, note: null };
 
@@ -212,7 +215,6 @@ export function understand(q: string, places: SamplePlace[] = []): Understood {
   return { kind: "search", alts, weak: false, hoodLabel, note: noteBits.length ? noteBits.join(". ") + "." : null };
 }
 
-let VOCAB_CACHE: { n: number; w: Set<string> } | null = null;
 let ITEM_CACHE: { n: number; w: Map<string, number> } | null = null;
 /** In how many restaurants some menu item holds each word. A word that real dishes are named with ("birria") is food; "moon" and "song" are not. */
 function itemWords(places: SamplePlace[]): Map<string, number> {
@@ -222,16 +224,6 @@ function itemWords(places: SamplePlace[]): Map<string, number> {
   ITEM_CACHE = { n: places.length, w };
   return w;
 }
-/** Every word on any loaded menu or restaurant name, or null when no places are loaded yet (then nothing is filtered). */
-function menuWords(places: SamplePlace[]): Set<string> | null {
-  if (!places.length) return null;
-  if (VOCAB_CACHE && VOCAB_CACHE.n === places.length) return VOCAB_CACHE.w;
-  const w = new Set<string>();
-  for (const p of places) { for (const t of fold(p.name + " " + p.cuisine).split(/[^a-z0-9]+/)) if (t.length > 2) w.add(t); for (const m of p.menu) for (const t of fold(m.name + " " + m.section).split(/[^a-z0-9]+/)) if (t.length > 2) w.add(t); }
-  VOCAB_CACHE = { n: places.length, w };
-  return w;
-}
-
 /** A concept word as a search: a known dish or cuisine as itself, anything else as a menu word. No spelling "fixes" ("snack" must not become "shack"). */
 function conceptAlt(w: string): Parsed {
   const d = DISHES.find((x) => x.word === w || x.re.test(w)), c = CUISINE_WORDS[w];
