@@ -5,7 +5,8 @@ import { clientIpBucket } from "@/lib/loginThrottle";
 import { isCrossSiteRequest } from "@/lib/originCheck";
 import { contactsTier } from "@/lib/contactIdentifiers";
 import { sendOwnerAlert } from "@/lib/mail";
-import { parseWithHaiku } from "@/lib/platelyAi";
+import { parseWithHaiku, parseWithLocalAgent } from "@/lib/platelyAi";
+import { localAgentOn } from "@/lib/platelyLocalAgent";
 import { tasteOf } from "@/lib/platelyTaste";
 
 /**
@@ -19,8 +20,9 @@ import { tasteOf } from "@/lib/platelyTaste";
  *      10 per person per day, 30 per network per day, a per-hour and a `PLATELY_DAILY_LIMIT` per-day ceiling for the
  *      whole app, and a small shared daily pool for accounts under a week old or with a `+` address, so mass
  *      signups do not multiply the budget (signup does not verify email).
- *  - Input: at most 120 characters, 1 KB body, must contain a letter. Output: tokens capped, and nothing the model
+ *  - Input: at most 120 characters, 1 KB body, must contain a letter or an emoji. Output: tokens capped, and nothing the model
  *    says is used except words that pass our own allow-lists, so a prompt injection can only ever pick a dish we sell.
+ *    The exception is Plately's one short plain sentence back (no links, no markup), shown only to the person who typed.
  *  - Failed model calls still count, and there are no retries, so an outage cannot multiply spend.
  *  - A breaker trips by itself on an abnormal spike (an hour running at 60% of the hourly ceiling, or the new-account
  *    pool 80% gone) and stops every model call until the owner re-arms it. It also trips if its own state cannot be
@@ -61,6 +63,10 @@ async function remainingFor(userId: string): Promise<number> {
 
 /** How many prompts the signed-in person has left today (no spend, nothing recorded). */
 export async function GET() {
+  if (localAgentOn()) {
+    const me = await getCurrentUser();
+    return me ? NextResponse.json({ taste: await tasteOf(me.id) }) : unavailable(401);
+  }
   if (!enabled() || (await tripped())) return unavailable(404);
   const user = await getCurrentUser();
   if (!user) return unavailable(401);
@@ -68,16 +74,17 @@ export async function GET() {
 }
 
 export async function POST(req: Request) {
-  if (!enabled() || (await tripped())) return unavailable(404);
+  const local = localAgentOn(); // a Haiku agent on this computer: nothing is billed, so the spending limits do not apply
+  if (!local && (!enabled() || (await tripped()))) return unavailable(404);
   if (isCrossSiteRequest(req)) return NextResponse.json({ error: "Forbidden." }, { status: 403 });
   const user = await getCurrentUser();
   if (!user) return unavailable(401);
 
   // Read the person's own allowance first, so the client can tell "you are out" from "try later".
-  if ((await remainingFor(user.id)) <= 0) return NextResponse.json({ code: "limit", remaining: 0 }, { status: 429 });
+  if (!local && (await remainingFor(user.id)) <= 0) return NextResponse.json({ code: "limit", remaining: 0 }, { status: 429 });
 
   const starter = contactsTier(user) === "starter";
-  const limited = await limitOrReject(
+  const limited = local ? null : await limitOrReject(
     [
       { scope: "plately:user:day", key: user.id, max: PER_PERSON_DAILY, windowMinutes: 1440 },
       { scope: "plately:ip:day", key: clientIpBucket(req), max: PER_NETWORK_DAILY, windowMinutes: 1440 },
@@ -106,14 +113,20 @@ export async function POST(req: Request) {
   }
   const t = (body as { text?: unknown })?.text;
   const text = typeof t === "string" ? t.replace(/[\u0000-\u001f\u007f]/g, " ").replace(/\s+/g, " ").trim() : "";
-  if (text.length < 2 || text.length > 120 || !/\p{L}/u.test(text)) return NextResponse.json({ error: "Bad request." }, { status: 400 });
+  if (text.length < 2 || text.length > 120 || !/\p{L}|\p{Extended_Pictographic}/u.test(text)) return NextResponse.json({ error: "Bad request." }, { status: 400 });
+
+  if (local) {
+    const taste = await tasteOf(user.id);
+    const heard = await parseWithLocalAgent(text, taste);
+    return heard ? NextResponse.json({ ...heard, taste }) : unavailable(503);
+  }
 
   if (await checkBreaker(starter)) return unavailable(503);
   void alertIfNearCap();
   const taste = await tasteOf(user.id); // their own wheel only; null until they have one
   const out = await parseWithHaiku(text, taste);
   if (!out) return unavailable(503);
-  return NextResponse.json({ alts: out.alts, reply: "", want: out.want, taste, remaining: await remainingFor(user.id) });
+  return NextResponse.json({ ...out, taste, remaining: await remainingFor(user.id) });
 }
 
 /**

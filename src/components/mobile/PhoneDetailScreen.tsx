@@ -58,6 +58,7 @@ export function PhoneDetailScreen({
   plateScore,
   dishRatings,
   otherLocations,
+  inSheet = false,
 }: {
   restaurant: Restaurant;
   /** The menu, already read from Postgres by the page. */
@@ -70,6 +71,8 @@ export function PhoneDetailScreen({
   dishRatings: Record<string, RatedPlate>;
   /** The chain's other branches, nearest first. Empty for most restaurants. */
   otherLocations: SiblingLocation[];
+  /** Open as a pop-up over a map (`PlaceSheet`), which has its own way out: no Back, no floating bar or field. */
+  inSheet?: boolean;
 }) {
   const searchParams = useQueryParams();
   const [selectedDishId, setSelectedDishId] = useState<string | null>(null);
@@ -149,12 +152,13 @@ export function PhoneDetailScreen({
 
   return (
     <div>
-      <PhoneRestaurantBar id={restaurant.id} name={restaurant.name} backHref={backHref} />
+      {!inSheet && <PhoneRestaurantBar id={restaurant.id} name={restaurant.name} backHref={backHref} />}
       <PhoneDetailHero
         restaurant={restaurant}
         score={plateScore}
         backHref={backHref}
         postHref={postHref}
+        inSheet={inSheet}
       />
 
       {/* The hero owns its own padding because its photo is full-bleed;
@@ -183,7 +187,7 @@ export function PhoneDetailScreen({
             restaurant={restaurant}
             postHref={postHref}
             highlightPostId={highlightPostId}
-            floatField
+            floatField={!inSheet}
           />
         </div>
       </div>

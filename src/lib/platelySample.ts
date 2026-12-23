@@ -15,7 +15,8 @@ export const TARGET = 5;
 export const MAX_QUESTIONS = 4;
 export const CENTER = { lat: 32.7415, lng: -117.1297 };
 
-export type SampleItem = { name: string; section: string; price: number };
+/** `priced` is false when the menu prints no price and `price` is only a guess, which is never shown. */
+export type SampleItem = { name: string; section: string; price: number; priced?: boolean };
 export type SamplePlace = {
   id: string; name: string; lat: number; lng: number; cuisine: string; group: string; band: "$" | "$$" | "$$$";
   plate: number | null; hood: string; menu: SampleItem[]; mi: number;
@@ -25,6 +26,8 @@ export type SamplePlace = {
   style: "quick" | "sit" | null;
   /** Dishes on the menu with no meat or fish in them. */
   veg: number;
+  /** Real places only: every cuisine and tag on the restaurant, as one line of text. */
+  tags?: string;
 };
 
 const VEG_RE = /(margherita|caprese|burrata|ricotta|pesto|veggie|falafel|hummus|baba|tabbouleh|bean and cheese|elote|chips and guac|grilled cheese|mac and cheese|saag|naan|roti|tofu|soondubu|bibimbap|japchae|garlic knots|mozzarella|fries|onion rings|caesar salad|white pie|cannoli|tiramisu|arancini|spring rolls|summer rolls|pad see ew|basil fried rice|pineapple fried rice|green curry|red curry|panang|gnocchi|penne arrabbiata|alfredo|chile relleno)/i;
@@ -131,7 +134,7 @@ export const DISHES: { word: string; re: RegExp; label: string }[] = [
   { word: "pizza", re: /\bpizza\b/i, label: "pizza" },
   { word: "taco", re: /\btacos?\b/i, label: "tacos" },
   { word: "burrito", re: /\bburritos?\b/i, label: "burritos" },
-  { word: "burger", re: /\bburgers?\b/i, label: "burgers" },
+  { word: "burger", re: /\b(?:ham|cheese)?burgers?\b/i, label: "burgers" },
   { word: "ramen", re: /\bramen\b/i, label: "ramen" },
   { word: "sushi", re: /\b(sushi|nigiri|roll)\b/i, label: "sushi" },
   { word: "ribs", re: /\bribs?\b/i, label: "ribs" },
@@ -141,7 +144,11 @@ export const DISHES: { word: string; re: RegExp; label: string }[] = [
 ];
 export const dishMatches = (name: string, section: string, word: string) => { const d = DISHES.find((x) => x.word === word); return !!d && (d.re.test(name) || d.re.test(section)); };
 export type Parsed = { terms: string[]; cuisine: string | null; cuisineLabel: string | null; dish: string | null; dishLabel: string | null; spicy: boolean; band: string | null };
-const STOP = new Set(["i","want","some","the","a","an","near","me","in","at","for","find","get","good","best","food","place","places","to","eat","of","and","with","open","late","cheap","spicy","nearby","around","my","craving","something","restaurant","restaurants"]);
+const STOP = new Set(["i","want","some","the","a","an","near","me","in","at","for","find","get","good","best","food","place","places","to","eat","of","and","with","open","late","cheap","spicy","nearby","around","my","craving","something","restaurant","restaurants",
+  "cheep","budget","inexpensive","affordable","yummy","tasty","delicious","great","nice","easy","quick","nearbye","close","here","anything","whatever","somewhere","hungry","that","thats","that's","are","is","im","i'm","really","please","give","show"]);
+const CHEAP_RE = /\b(cheap|cheep|budget|inexpensive|affordable)\b/;
+/** They already said how far: "near me", "nearby", "close by". */
+export const NEAR_RE = /\b(near ?bye?|near me|close ?by|close to me|around here)\b/i;
 let VOCAB: string[] | null = null;
 const vocab = () => VOCAB ??= [...new Set([
   ...Object.keys(CUISINE_WORDS), ...DISHES.flatMap((d) => [d.word, d.label]),
@@ -177,7 +184,7 @@ export function parseCraving(q: string): Parsed {
   const dish = DISHES.find((d) => d.re.test(s)) ?? null;
   const known = new Set([...Object.keys(CUISINE_WORDS)]);
   const terms = dish ? [] : s.split(/[^a-z0-9']+/).filter((w) => w.length > 2 && !STOP.has(w) && !known.has(w));
-  return { terms, cuisine, cuisineLabel, dish: dish?.word ?? null, dishLabel: dish?.label ?? null, spicy: /\bspicy\b/.test(s), band: /\b(cheap|budget|inexpensive)\b/.test(s) ? "$" : null };
+  return { terms, cuisine, cuisineLabel, dish: dish?.word ?? null, dishLabel: dish?.label ?? null, spicy: /\bspicy\b/.test(s), band: CHEAP_RE.test(s) ? "$" : null };
 }
 
 /** "pho or some ribs" is two cravings, and either one is a hit. Splits on "or" and keeps what each side asks for. */
@@ -227,17 +234,25 @@ export function matchedItems(p: SamplePlace, a: Parsed): SampleItem[] {
 }
 function matchedItemsAny(p: SamplePlace, a: Parsed): SampleItem[] {
   const d = a.dish ? DISHES.find((x) => x.word === a.dish) : null;
-  const termRes = a.terms.map((t) => new RegExp(`\\b${t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}`, "i"));
+  const termRes = a.terms.map((t) => termRe(t));
   if (!d && !termRes.length) return [];
   return p.menu.filter((m) => !isAddOn(m) && (d ? d.re.test(m.name) || d.re.test(m.section) : termRes.some((r) => r.test(m.name) || r.test(m.section))));
 }
 
+/** A free word on a menu: whole, or with a plain ending. "ethiopian" is not "Iced Ethiopiano". */
+const termRe = (t: string) => new RegExp(`\\b${t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?:s|es|d|ed)?(?!\\p{L})`, "iu");
+
+/** Which of the matches to show: ones called that, before ones only filed under it (a grilled cheese in "Burgers & Sandwiches"). */
+export const calledIt = (items: SampleItem[], res: RegExp[]) => { const named = items.filter((m) => res.some((r) => r.test(m.name))); return named.length ? named : items; };
+/** The same, for one craving. */
+export const shownFor = (items: SampleItem[], a: Parsed) => calledIt(items, a.dish ? DISHES.filter((d) => d.word === a.dish).map((d) => d.re) : a.terms.map(termRe));
+
 export function fitPlace(p: SamplePlace, parsed: Parsed): { ok: boolean; best: SampleItem | null; via: "name" | "cuisine" | "menu" | null } {
   const d = parsed.dish ? DISHES.find((x) => x.word === parsed.dish)! : null;
-  const termRes = parsed.terms.map((t) => new RegExp(`\\b${t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}`, "i"));
+  const termRes = parsed.terms.map((t) => termRe(t));
   const matches = (m: SampleItem) => (d ? d.re.test(m.name) || d.re.test(m.section) : termRes.some((r) => r.test(m.name) || r.test(m.section)));
   const hit = p.menu.filter((m) => !isAddOn(m) && matches(m) && (!parsed.spicy || SPICY_RE.test(m.name) || SPICY_RE.test(m.section)));
-  const best = [...hit].sort((a, b) => b.price - a.price)[0] ?? null;
+  const best = [...calledIt(hit, d ? [d.re] : termRes)].sort((a, b) => b.price - a.price)[0] ?? null;
   const share = hit.length / Math.max(1, p.menu.length);
   const nameHit = d ? d.re.test(p.name) : termRes.some((r) => r.test(p.name));
   const cuisineHit = d ? (DISH_CUISINES[d.word] ?? []).includes(p.cuisine) : termRes.some((r) => r.test(p.cuisine));
@@ -249,6 +264,25 @@ export function fitPlace(p: SamplePlace, parsed: Parsed): { ok: boolean; best: S
   return { ok: false, best, via: null };
 }
 export const dishCentral = (p: SamplePlace, word: string) => fitPlace(p, { terms: [], cuisine: null, cuisineLabel: null, dish: word, dishLabel: null, spicy: false, band: null });
+
+const NOT_A_MEAL = /\b(drinks?|beverages?|beers?|wines?|cocktails?|sodas?|juices?|coffees?|espresso|teas?|boba|smoothies?|shakes?|milk|water|lemonade|desserts?|sweets?|ice cream|sides?|sauces?|dips?|kids?|appetizers?|starters?|snacks?|a la carte|toppings?|merch\w*|gift cards?|bottles?|cans?|draft|happy hour|bakery|pastr\w+|by the (?:pound|slice))\b/i;
+/** Dishes someone could call a meal: no drinks, sides, desserts or add-ons. What an open craving ("anything good") is shown and priced by. */
+export const meals = (p: SamplePlace): SampleItem[] => p.menu.filter((m) => m.price >= 5 && !isAddOn(m) && !NOT_A_MEAL.test(m.name) && !NOT_A_MEAL.test(m.section));
+
+/** What "cheap" means when Haiku did not say: a typical dish at or under this. */
+export const CHEAP_MAX = 15;
+const middle = (items: SampleItem[]) => [...items].sort((a, b) => a.price - b.price)[Math.floor((items.length - 1) / 2)] ?? null;
+/** Is a typical dish here at or under `max`? The middle price of the dishes that answer the craving, or of its meals. */
+export function cheapFor(p: SamplePlace, alts: Parsed[], max: number): boolean {
+  const f = fitAny(p, alts); const a = alts[f.alt >= 0 ? f.alt : 0];
+  const mine = a && (a.dish || a.terms.length) ? matchedItems(p, a) : [];
+  // Named for the word but only a drink carries it ("Ethiopian Spiced Iced Tea"): judge the place by its meals, not by the tea.
+  const eats = meals(p), byName = !!a?.terms.length && f.via !== "menu" && p.group !== "sweets" && eats.length > 0 && !mine.some((x) => eats.includes(x));
+  const m = middle(mine.length && !byName ? mine : eats);
+  return !!m && m.price <= max;
+}
+/** The dish to show when they named none: a typical meal here, inside the price they asked for. */
+export const typicalMeal = (p: SamplePlace, inBand?: ((x: number) => boolean) | null): SampleItem | null => { const all = meals(p); const fit = inBand ? all.filter((m) => inBand(m.price)) : all; return middle(fit.length ? fit : all); };
 
 /** What the craving costs here: the average price of the dishes that matched it (or of the whole menu). */
 export function cravingPrice(p: SamplePlace, word: string | null, terms: string[] = []): number {
@@ -318,8 +352,9 @@ export function flavorPick(p: SamplePlace, alts: Parsed[], taste: Taste | null, 
   if (!taste || (!taste.likes.length && !taste.want.length && !taste.dislikes.length)) return { bias: 0, item: null };
   const f = fitAny(p, alts); const a = alts[f.alt >= 0 ? f.alt : 0];
   const d = a?.dish ? DISHES.find((x) => x.word === a.dish) : null;
-  const termRes = (a?.terms ?? []).map((t) => new RegExp(`\\b${t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}`, "i"));
-  let items = (d || termRes.length) ? p.menu.filter((m) => !isAddOn(m) && (d ? d.re.test(m.name) || d.re.test(m.section) : termRes.some((r) => r.test(m.name) || r.test(m.section)))) : p.menu.filter((m) => !isAddOn(m));
+  const termRes = (a?.terms ?? []).map((t) => termRe(t));
+  let items = (d || termRes.length) ? p.menu.filter((m) => !isAddOn(m) && (d ? d.re.test(m.name) || d.re.test(m.section) : termRes.some((r) => r.test(m.name) || r.test(m.section)))) : meals(p);
+  if (a) items = shownFor(items, a);
   if (inBand && items.some((m) => inBand(m.price))) items = items.filter((m) => inBand(m.price));
   const like = new Set([...taste.likes, ...taste.want]), dis = new Set(taste.dislikes);
   let best = -2; let item: SampleItem | null = null;
@@ -341,7 +376,7 @@ export const rankPlaces = (rows: SamplePlace[], bias?: (p: SamplePlace) => numbe
 /** Does the place satisfy this one craving (its cuisine, if named, AND its dish or words, if named)? */
 export function fitAlt(p: SamplePlace, a: Parsed): { ok: boolean; best: SampleItem | null; via: "name" | "cuisine" | "menu" | null } {
   if (a.cuisine && p.group !== a.cuisine) return { ok: false, best: null, via: null };
-  if (!a.dish && !a.terms.length) return { ok: !!a.cuisine, best: null, via: null };
+  if (!a.dish && !a.terms.length) return { ok: true, best: null, via: null }; // a cuisine, or an open craving: anything goes
   return fitPlace(p, a);
 }
 /** Does the place satisfy ANY of the cravings? Names which one, so the result can say what it is for. */

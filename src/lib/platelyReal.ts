@@ -1,5 +1,6 @@
 import { groupOf } from "@/lib/discoverFunnel";
 import { milesBetween } from "@/lib/geo";
+import type { Hours } from "@/lib/openState";
 import { isVegDish, type SamplePlace } from "@/lib/platelySample";
 
 /**
@@ -12,6 +13,7 @@ import { isVegDish, type SamplePlace } from "@/lib/platelySample";
  */
 export type RealRow = {
   id: string; name: string; lat: number; lng: number; cuisine: string | null; neighborhood?: string | null;
+  hours?: Hours; cuisineTags?: string | null; cuisineSecondary?: string[] | null;
   priceBand?: "$" | "$$" | "$$$" | "$$$$" | null; reviewCount?: number | null; plateScore?: { percent: number | null } | null;
 };
 export type RealDish = { name: string; section?: string | null; price?: string | null };
@@ -22,6 +24,9 @@ const priceOf = (raw: string | null | undefined, fallback: number): number => {
   const v = m ? Number(m[1]) : NaN;
   return Number.isFinite(v) && v > 0 && v < 400 ? v : fallback;
 };
+
+/** Everything we know about the kind of place it is: "Bars brewery Pub". */
+export const tagsOf = (r: RealRow) => [r.cuisine, ...(r.cuisineSecondary ?? []), (r.cuisineTags ?? "").replace(/[{}"]/g, " ")].filter(Boolean).join(" , ");
 
 /** The nearest `limit` places worth asking about within `miles`, as the shape the matcher uses (menus filled in later). */
 export function nearbyReal(rows: readonly RealRow[], center: { lat: number; lng: number }, miles: number, limit: number): (RealRow & { mi: number })[] {
@@ -34,20 +39,25 @@ export function nearbyReal(rows: readonly RealRow[], center: { lat: number; lng:
   return out.sort((a, b) => a.mi - b.mi).slice(0, limit);
 }
 
-/** Places with a menu and a cuisine group become matchable. Everything else is left out, never guessed. */
+/**
+ * Places with a menu become matchable. One whose cuisine is in none of the big groups (African, French, Hawaiian) is
+ * "other", which no group search returns but a search for its food or its name does. Leaving those out hid every
+ * Ethiopian restaurant in the city from "ethiopian food".
+ */
 export function realPlaces(rows: readonly (RealRow & { mi: number })[], menus: Record<string, RealDish[]>): SamplePlace[] {
   const out: SamplePlace[] = [];
   for (const r of rows) {
     const dishes = menus[r.id];
-    const group = groupOf({ cuisine: r.cuisine, name: r.name } as Parameters<typeof groupOf>[0]);
-    if (!dishes || dishes.length === 0 || !group) continue;
+    const group = groupOf({ cuisine: r.cuisine, name: r.name } as Parameters<typeof groupOf>[0]) ?? "other";
+    if (!dishes || dishes.length === 0) continue;
     const band = r.priceBand === "$$$$" ? "$$$" : r.priceBand ?? "$$";
     const mid = BAND_MID[r.priceBand ?? "$$"] ?? 16;
-    const menu = dishes.filter((d) => d.name?.trim()).map((d) => ({ name: d.name.trim(), section: d.section?.trim() || "Menu", price: priceOf(d.price, mid) }));
+    const menu = dishes.filter((d) => d.name?.trim()).map((d) => ({ name: d.name.trim(), section: d.section?.trim() || "Menu", price: priceOf(d.price, mid), priced: priceOf(d.price, -1) > 0 }));
     if (menu.length === 0) continue;
     out.push({
       id: r.id, name: r.name, lat: r.lat, lng: r.lng, cuisine: r.cuisine ?? "Restaurant", group, band,
       plate: r.plateScore?.percent ?? null, hood: r.neighborhood ?? "", menu, mi: r.mi, hours: null, style: null,
+      tags: tagsOf(r),
       veg: menu.filter((m) => isVegDish(m.name)).length,
     });
   }
