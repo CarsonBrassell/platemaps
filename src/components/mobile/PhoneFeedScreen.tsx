@@ -26,6 +26,8 @@ import { MAP_GROUND } from "@/lib/mapStyle";
 import { announceAward, closePostFlash, takeLanding } from "@/lib/postCelebration";
 import { usePostCelebrating } from "@/lib/flavorFlash";
 import { PhoneFeedHeader } from "./PhoneFeedHeader";
+import { useRegion } from "@/lib/region";
+import { RegionPicker, RegionChip, ColoradoStarting } from "./RegionPicker";
 import { TicketButton } from "./freefood/TicketButton";
 import { NotificationCenter } from "@/components/notifications/NotificationCenter";
 import { PhoneFeedSearch, SearchGlyph } from "./PhoneFeedSearch";
@@ -124,6 +126,9 @@ export function PhoneFeedScreen() {
   /* Asks for the reader's position once per tab session, so each post card can
      print how far the restaurant is from them. Without it the card says nothing. */
   const nearby = useNearby({ askOnLoad: true, askEveryone: true });
+  /* Which state's feed: a saved choice, else the nearer state to the fix, else
+     (location refused, nothing saved) ask once. See lib/region.ts. */
+  const place = useRegion(nearby);
   /* The Nearby filter's own on/off — deliberately not part of `sort` and
      deliberately not in the URL (see NearbyChip's header comment): it's a
      per-visit narrowing, not a shareable view, and switching New/Trending
@@ -453,6 +458,16 @@ export function PhoneFeedScreen() {
    * On the desktop frame that dvh is the 390px shell's own height (phone.css
    * sets it to 100dvh and clips), so this measures the frame, not the monitor.
    */
+  if (place.needsChoice) return <RegionPicker onPick={place.choose} />;
+  if (place.region === "co") {
+    return (
+      <>
+        <RegionChip region={place.region} located={place.located} chosen={place.chosen} onChoose={place.choose} />
+        <ColoradoStarting />
+      </>
+    );
+  }
+
   if (showMap) {
     return (
       <>
@@ -599,6 +614,7 @@ export function PhoneFeedScreen() {
       {/* No subtitle. The header is the title and the avatar and nothing else —
           the reference design gives the count no room. `PhoneFeedHeader` still
           takes a `subtitle` for the screens that want one. */}
+      <RegionChip region={place.region} located={place.located} chosen={place.chosen} onChoose={place.choose} />
       <PhoneFeedHeader />
 
       {/* Tabs get the row to themselves; the sort and search share the next
