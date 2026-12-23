@@ -169,7 +169,6 @@ export function PlatelyDiscover() {
   /* Opening takes one history step, so the phone's back swipe closes Plately instead of leaving Discover. */
   const openAsk = (v: string) => { try { window.history.pushState({ ...(window.history.state ?? {}), plately: 1 }, ""); pushed.current = true; } catch { pushed.current = false; } setQ(v); };
   const finish = () => { pushed.current = false; (document.activeElement as HTMLElement | null)?.blur?.(); setQ(null); };
-  const openFrom = (v?: unknown) => openAsk(typeof v === "string" ? v : "");
   const closeAsk = () => { if (pushed.current) window.history.back(); else finish(); };
   useEffect(() => {
     const onPop = () => { if (pushed.current) finish(); };
@@ -193,8 +192,7 @@ export function PlatelyDiscover() {
   return (
     <>
       <style>{KEYFRAMES}</style>
-      {/* The approved layout (sample 5): the map on top with Plately on it, the card with the text box and idea chips under it, and the Discover page as it was. The newer craving-bar hero is still in PhoneDiscoverHero; to try it again, pass `onAsk: openAsk, quiz: "off"` here instead. */}
-      <PhoneDiscoverFunnel slots={{ mapOverlay: <HeroMapOverlay open={openFrom} />, afterMap: <HeroCard open={openFrom} />, quiz: "mapOnly", quizFirst: true, cravingsTitle: "Ask Plately", cravingsSub: "Tell him what you're craving. He finds your top 5." }} />
+      <PhoneDiscoverFunnel slots={{ onAsk: openAsk, quiz: "off" }} />
       {q !== null && <div className="pe-anim fixed inset-0 z-[70]" style={{ animation: "peOpen .32s cubic-bezier(.2,.9,.3,1) both" }}><PlatelyAsk key={gen} real autoQ={q} onClose={closeAsk} onAgain={() => { setQ(""); setGen((g) => g + 1); }} /></div>}
     </>
   );
