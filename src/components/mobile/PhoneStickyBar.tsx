@@ -148,6 +148,7 @@ export function PhoneStickyBar({
   lower,
   glass = false,
   searching = false,
+  under = false,
 }: {
   children: React.ReactNode;
   className?: string;
@@ -180,6 +181,11 @@ export function PhoneStickyBar({
    * (phone.css).
    */
   searching?: boolean;
+  /**
+   * Glass only. The first card starts at the top edge of the screen, behind the
+   * clock and the pieces, instead of below them.
+   */
+  under?: boolean;
 }) {
   const anchorRef = useRef<HTMLDivElement>(null);
   const barRef = useRef<HTMLDivElement>(null);
@@ -395,7 +401,7 @@ export function PhoneStickyBar({
                   tapping that edge brings the rest back. */}
               <div
                 ref={barRef}
-                className={`pm-glass-pieces mx-3 ${className}`}
+                className={`pm-glass-pieces mx-2.5 ${className}`}
                 onClick={hidden ? () => setHidden(false) : undefined}
               >
                 {children}
@@ -406,10 +412,14 @@ export function PhoneStickyBar({
           <div
             aria-hidden="true"
             className="pm-sticky-spacer"
-            style={{
+            style={
               /* The scroller already reserves the inset (phone.css). */
-              height: `calc(${height}px + var(--pm-glass-top, 0px) - env(safe-area-inset-top, 0px) + var(--pm-pull, 0px))`,
-            }}
+              under
+                ? { height: "var(--pm-pull, 0px)", marginTop: "calc(-1 * env(safe-area-inset-top, 0px))" }
+                : {
+                    height: `calc(${height}px + var(--pm-glass-top, 0px) - env(safe-area-inset-top, 0px) + var(--pm-pull, 0px))`,
+                  }
+            }
           />
         </>
       );

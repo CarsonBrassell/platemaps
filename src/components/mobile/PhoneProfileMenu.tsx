@@ -27,7 +27,16 @@ import { ReportButton } from "@/components/feed/ReportButton";
 const ROW =
   "flex min-h-11 w-full items-center rounded-2xl px-3 text-left text-[15px] font-medium focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-pm-orange";
 
-export function PhoneProfileMenu({ userId, name }: { userId: string; name: string }) {
+export function PhoneProfileMenu({
+  userId,
+  name,
+  className = "absolute right-2 top-2",
+}: {
+  userId: string;
+  name: string;
+  /** Where the dots sit in the caller's box. */
+  className?: string;
+}) {
   const { account, isSignedIn } = useAuth();
   const [open, setOpen] = useState(false);
   const [blocked, setBlocked] = useState<boolean | null>(null);
@@ -102,14 +111,14 @@ export function PhoneProfileMenu({ userId, name }: { userId: string; name: strin
   return (
     /* The report sheet opens from in here, so while it is up this has to stand
        over the tab bar, or the bar covers its Send button. */
-    <div ref={rootRef} className="absolute right-2 top-2 z-10 has-[[role=dialog]]:z-50">
+    <div ref={rootRef} className={`${className} z-10 has-[[role=dialog]]:z-50`}>
       <button
         type="button"
         aria-label="More"
         aria-haspopup="menu"
         aria-expanded={open}
         onClick={() => setOpen((o) => !o)}
-        className="flex h-11 w-11 items-center justify-center rounded-full text-pm-grey-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pm-orange"
+        className="flex h-11 w-11 items-center justify-center rounded-full text-[#17140f] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pm-orange"
       >
         <svg viewBox="0 0 24 24" className="h-6 w-6" fill="currentColor" aria-hidden="true">
           <circle cx="5" cy="12" r="2" />

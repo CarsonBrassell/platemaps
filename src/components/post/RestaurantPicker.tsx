@@ -1,5 +1,7 @@
 "use client";
 
+import { useOnPhone } from "@/lib/useOnPhone";
+import { PHONE_SEARCH_INPUT, PhoneSearchField } from "@/components/mobile/PhoneSearchField";
 import { useEffect, useMemo, useState } from "react";
 import { formatMiles, milesBetween } from "@/lib/geo";
 import { useNearby } from "@/lib/nearby";
@@ -109,6 +111,7 @@ export function RestaurantPicker({
   /** Offered on the comment path, where a place is optional. */
   onSkip?: () => void;
 }) {
+  const onPhone = useOnPhone();
   const [query, setQuery] = useState("");
   const { state, coords, request } = useNearby();
 
@@ -159,25 +162,33 @@ export function RestaurantPicker({
      here can lift it, so offering one would be a button that does nothing. */
   const canRetryLocation = state === "failed";
 
+  const field = (
+    <input
+      id="restaurant-search"
+      type="search"
+      value={query}
+      onChange={(e) => setQuery(e.target.value)}
+      placeholder={onPhone ? "Name, cuisine or neighborhood" : "Search by name, cuisine or neighborhood"}
+      autoComplete="off"
+      className={
+        onPhone
+          ? PHONE_SEARCH_INPUT
+          : "min-h-11 w-full rounded-xl bg-pm-grey-tint/60 px-3.5 text-base transition-colors placeholder:text-zinc-500 focus:bg-pm-grey-tint/40 focus:outline-2 focus:outline-offset-2 focus:outline-pm-orange"
+      }
+    />
+  );
+
   return (
     <div>
       <label htmlFor="restaurant-search" className="sr-only">
         Search restaurants
       </label>
-      <input
-        id="restaurant-search"
-        type="search"
-        value={query}
-        onChange={(e) => setQuery(e.target.value)}
-        placeholder="Search by name, cuisine or neighborhood"
-        autoComplete="off"
-        className="min-h-11 w-full rounded-xl bg-pm-grey-tint/60 px-3.5 text-base transition-colors placeholder:text-zinc-500 focus:bg-pm-grey-tint/40 focus:outline-2 focus:outline-offset-2 focus:outline-pm-orange"
-      />
+      {onPhone ? <PhoneSearchField>{field}</PhoneSearchField> : field}
 
       {/* Says which of the two lists this is, because they are not the same
           list and a visitor being shown the wrong one should be able to tell.
           "Closest first" was printed over both. */}
-      <p className="mt-2 text-xs text-zinc-400" role="status">
+      <p className={`text-xs ${onPhone ? "mt-2.5 text-pm-grey-text" : "mt-2 text-zinc-400"}`} role="status">
         {query.trim()
           ? `${matches.length} ${matches.length === 1 ? "place" : "places"}`
           : coords
@@ -191,21 +202,21 @@ export function RestaurantPicker({
         <button
           type="button"
           onClick={(e) => tapFlash(e.currentTarget, request)}
-          className="mt-2 min-h-11 w-full rounded-full bg-pm-grey-tint/60 px-4 text-sm text-pm-grey-text transition-colors hover:bg-pm-grey-tint hover:text-zinc-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pm-orange"
+          className={`mt-2 min-h-11 w-full rounded-full ${onPhone ? "bg-white" : "bg-pm-grey-tint/60"} px-4 text-sm text-pm-grey-text transition-colors hover:bg-pm-grey-tint hover:text-zinc-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pm-orange`}
         >
           Use my location
         </button>
       )}
 
       {matches.length === 0 ? (
-        <div className="mt-3 rounded-xl bg-pm-grey-tint/50 px-4 py-8 text-center">
+        <div className={`mt-3 px-4 py-8 text-center ${onPhone ? "rounded-[22px] bg-white" : "rounded-xl bg-pm-grey-tint/50"}`}>
           <p className="text-sm font-medium text-zinc-700">No match for “{query.trim()}”</p>
           <p className="mt-1 text-sm text-zinc-500">
             PlateMaps covers San Diego County so far — try a nearby neighborhood.
           </p>
         </div>
       ) : (
-        <ul className="mt-2 flex flex-col divide-y divide-zinc-100">
+        <ul className={`flex flex-col divide-y divide-zinc-100 ${onPhone ? "mt-2.5 rounded-[22px] bg-white p-1" : "mt-2"}`}>
           {shown.map(({ r, label }) => {
             const on = r.id === selectedId;
             return (
@@ -215,7 +226,7 @@ export function RestaurantPicker({
                   onClick={(e) => tapFlash(e.currentTarget, () => onSelect(r))}
                   aria-pressed={on}
                   className={`flex min-h-14 w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-pm-orange ${
-                    on ? "bg-pm-orange-tint/60" : "hover:bg-pm-grey-tint/60"
+                    on ? `bg-pm-orange-tint/60 ${onPhone ? "!rounded-[18px]" : ""}` : "hover:bg-pm-grey-tint/60"
                   }`}
                 >
                   <span className="min-w-0 flex-1">
@@ -235,7 +246,7 @@ export function RestaurantPicker({
                       `locationLabel` stays the seeded string every other
                       surface prints — how far the poster happened to be from
                       the place is not a fact about the place. */}
-                  <span className="shrink-0 text-xs font-medium text-zinc-400">{label}</span>
+                  <span className={`shrink-0 text-xs font-medium ${onPhone ? "text-zinc-500" : "text-zinc-400"}`}>{label}</span>
                 </button>
               </li>
             );
@@ -260,7 +271,7 @@ export function RestaurantPicker({
         <button
           type="button"
           onClick={(e) => tapFlash(e.currentTarget, onSkip)}
-          className="mt-4 min-h-11 w-full rounded-full bg-pm-grey-tint/60 px-4 text-sm text-pm-grey-text transition-colors hover:bg-pm-grey-tint hover:text-zinc-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pm-orange"
+          className={`mt-4 min-h-11 w-full rounded-full ${onPhone ? "bg-white" : "bg-pm-grey-tint/60"} px-4 text-sm text-pm-grey-text transition-colors hover:bg-pm-grey-tint hover:text-zinc-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pm-orange`}
         >
           Not about a particular place
         </button>

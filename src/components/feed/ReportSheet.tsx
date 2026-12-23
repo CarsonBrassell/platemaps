@@ -1,6 +1,8 @@
 "use client";
 
 import { useState } from "react";
+import { PhoneChoiceList } from "@/components/mobile/PhoneChoiceList";
+import { useOnPhone } from "@/lib/useOnPhone";
 import { Dialog } from "./Dialog";
 import { FlagIcon } from "@/components/icons";
 import { MAX_POST_TEXT } from "@/lib/postLimits";
@@ -50,6 +52,7 @@ export function ReportSheet({
   onReported: () => void;
 }) {
   const noun = commentId ? "comment" : userId ? "person" : "plate";
+  const onPhone = useOnPhone();
   const [reason, setReason] = useState<string | null>(null);
   const [note, setNote] = useState("");
   const [sending, setSending] = useState(false);
@@ -80,36 +83,40 @@ export function ReportSheet({
   }
 
   return (
-    <Dialog title={`Report this ${noun}`} onClose={onClose} variant="sheet">
-      <div className="px-5 py-4">
-        <p className="mb-4 text-sm leading-relaxed text-zinc-600">
+    <Dialog title={`Report this ${noun}`} onClose={onClose} variant="sheet" look="glass">
+      <div className={onPhone ? "px-5 pb-5 pt-1" : "px-5 py-4"}>
+        <p className={`mb-4 text-sm leading-relaxed ${onPhone ? "text-[#4f4839]" : "text-zinc-600"}`}>
           Tell us what&rsquo;s wrong and we&rsquo;ll take a look. Your name isn&rsquo;t shown
           to {userId ? "them" : "the person who posted it"}.
         </p>
 
-        <div role="radiogroup" aria-label="Reason" className="flex flex-col gap-1.5">
-          {REASONS.map((r) => {
-            const on = reason === r.value;
-            return (
-              <button
-                key={r.value}
-                type="button"
-                role="radio"
-                aria-checked={on}
-                onClick={() => setReason(r.value)}
-                className={`flex min-h-11 items-center rounded-xl px-3.5 text-left text-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pm-orange ${
-                  on
-                    ? "bg-pm-orange-tint font-medium text-pm-orange-text"
-                    : "bg-pm-grey-tint/60 text-zinc-700 hover:bg-pm-grey-tint"
-                }`}
-              >
-                {r.label}
-              </button>
-            );
-          })}
-        </div>
+        {onPhone ? (
+          <PhoneChoiceList label="Reason" options={REASONS} value={reason} onChange={setReason} />
+        ) : (
+          <div role="radiogroup" aria-label="Reason" className="flex flex-col gap-1.5">
+            {REASONS.map((r) => {
+              const on = reason === r.value;
+              return (
+                <button
+                  key={r.value}
+                  type="button"
+                  role="radio"
+                  aria-checked={on}
+                  onClick={() => setReason(r.value)}
+                  className={`flex min-h-11 items-center rounded-xl px-3.5 text-left text-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pm-orange ${
+                    on
+                      ? "bg-pm-orange-tint font-medium text-pm-orange-text"
+                      : "bg-pm-grey-tint/60 text-zinc-700 hover:bg-pm-grey-tint"
+                  }`}
+                >
+                  {r.label}
+                </button>
+              );
+            })}
+          </div>
+        )}
 
-        <label htmlFor="report-note" className="mono-label mb-1.5 mt-4 block text-zinc-500">
+        <label htmlFor="report-note" className={`mono-label mb-1.5 mt-4 block ${onPhone ? "text-[#4f4839]" : "text-zinc-500"}`}>
           Anything else (optional)
         </label>
         <textarea
@@ -118,7 +125,9 @@ export function ReportSheet({
           onChange={(e) => setNote(e.target.value)}
           rows={3}
           maxLength={MAX_POST_TEXT}
-          className="w-full resize-none rounded-xl bg-pm-grey-tint/60 px-3.5 py-2.5 text-base transition-colors placeholder:text-zinc-500 focus:bg-pm-grey-tint/40 focus:outline-2 focus:outline-offset-2 focus:outline-pm-orange"
+          className={`w-full resize-none py-2.5 text-base transition-colors placeholder:text-zinc-500 ${
+            onPhone ? "rounded-[18px] bg-white px-4" : "rounded-xl bg-pm-grey-tint/60 px-3.5 focus:bg-pm-grey-tint/40"
+          } focus:outline-2 focus:outline-offset-2 focus:outline-pm-orange`}
           placeholder="What should we look at?"
         />
 

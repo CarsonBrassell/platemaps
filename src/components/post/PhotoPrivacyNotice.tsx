@@ -59,6 +59,7 @@ export function PhotoPrivacyNotice({
   const { account, updateSettings } = useAuth();
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
+  const phone = variant === "phone";
 
   if (!account) return null;
 
@@ -78,15 +79,13 @@ export function PhotoPrivacyNotice({
   }
 
   return (
-    <Dialog title="One thing first" variant="sheet" onClose={onDismiss}>
+    <Dialog title="One thing first" variant="sheet" look="glass" onClose={onDismiss}>
       <div className="px-5 py-4">
         <h3 className="font-display text-xl font-semibold leading-tight tracking-tight text-zinc-900">
           Who sees your photos?
         </h3>
         <p
-          className={`mt-1.5 leading-snug text-zinc-600 ${
-            variant === "phone" ? "text-[15px]" : "text-sm"
-          }`}
+          className={`mt-1.5 leading-snug ${phone ? "text-[15px] text-[#4f4839]" : "text-sm text-zinc-600"}`}
         >
           Your plate &mdash; the rating, the dish, your words &mdash; is public
           either way.
@@ -104,6 +103,7 @@ export function PhotoPrivacyNotice({
             title="Everyone"
             sub="Your photos ride along on the public feed, where most people will see them."
             recommended
+            phone={phone}
             current={account.sharePhotosPublicly}
             disabled={saving}
             onPick={() => void answer(true)}
@@ -111,13 +111,14 @@ export function PhotoPrivacyNotice({
           <Answer
             title="Just my friends"
             sub="Everyone else sees the post without the photo."
+            phone={phone}
             current={!account.sharePhotosPublicly}
             disabled={saving}
             onPick={() => void answer(false)}
           />
         </div>
 
-        <p className="mt-3.5 text-xs text-zinc-500">
+        <p className={`mt-3.5 text-xs ${phone ? "text-[#4f4839]" : "text-zinc-500"}`}>
           You can change this any time under Privacy in your settings.
         </p>
 
@@ -148,6 +149,7 @@ function Answer({
   title,
   sub,
   recommended = false,
+  phone,
   current,
   disabled,
   onPick,
@@ -155,6 +157,7 @@ function Answer({
   title: string;
   sub: string;
   recommended?: boolean;
+  phone: boolean;
   current: boolean;
   disabled: boolean;
   onPick: () => void;
@@ -164,7 +167,7 @@ function Answer({
       type="button"
       onClick={onPick}
       disabled={disabled}
-      className="w-full rounded-2xl bg-pm-grey-tint/60 px-4 py-3 text-left transition-colors hover:bg-pm-grey-tint disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pm-orange motion-reduce:transition-none"
+      className={`w-full px-4 py-3 text-left transition-colors ${phone ? "rounded-[20px] bg-white" : "rounded-2xl bg-pm-grey-tint/60 hover:bg-pm-grey-tint"} disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pm-orange motion-reduce:transition-none`}
     >
       <span className="flex items-center gap-2 text-[15px] font-semibold text-zinc-900">
         {title}

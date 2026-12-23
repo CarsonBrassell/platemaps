@@ -156,7 +156,7 @@ export function SendToGroupButton({
               aria-label="Send to a group"
               tabIndex={-1}
               style={{ left: pos.left, top: pos.top, bottom: pos.bottom, width: W }}
-              className="fixed z-[61] rounded-2xl bg-zinc-900 p-1.5 text-white outline-none"
+              className="pm-glass pm-glass-menu fixed z-[61] text-[#17140f] outline-none"
             >
               {sent ? (
                 <p role="status" className="flex min-h-11 items-center px-3 text-[15px] font-semibold">
@@ -164,7 +164,7 @@ export function SendToGroupButton({
                 </p>
               ) : (
                 <>
-                  <p className="px-3 pb-1 pt-2 font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-zinc-400">
+                  <p className="px-3 pb-1 pt-2 font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-[#4f4839]">
                     Send this {what} to
                   </p>
                   {groups.map((g) => (
@@ -181,7 +181,7 @@ export function SendToGroupButton({
                     </button>
                   ))}
                   {error && (
-                    <p role="alert" className="px-3 pb-1.5 pt-1 text-[13px] font-semibold text-[#ff9b8a]">
+                    <p role="alert" className="px-3 pb-1.5 pt-1 text-[13px] font-semibold text-[#9f1515]">
                       {error}
                     </p>
                   )}

@@ -2,7 +2,6 @@ import Link from "next/link";
 import { CameraIcon, SettingsIcon } from "@/components/icons";
 import { FlavorConstellation } from "@/components/mobile/FlavorConstellation";
 import { PhoneProfileFriendButton } from "@/components/mobile/PhoneProfileFriendButton";
-import { PhoneProfileMenu } from "@/components/mobile/PhoneProfileMenu";
 import { ProfileRingArc } from "@/components/ProfileRingArc";
 import { RankInsignia } from "@/components/RankInsignia";
 import { RankLadderButton } from "@/components/RankLadderButton";
@@ -19,8 +18,7 @@ import { RANKS, rankFor } from "@/lib/ranks";
  * crest (`RankRing`) holds the person's photo, and the crest rides on the ring
  * as a badge. The ringed photo stands half above the card on the cream, so the
  * card itself is only words: the name, the rank and the points side by side,
- * and Add friend. The three dots in the corner are
- * `PhoneProfileMenu`.
+ * and Add friend. The three dots are in the bar above (`PhoneVisitorBar`).
  *
  * Under a rule inside the same card: `personality`, the name of their flavor
  * personality, and `wheel`, their flavor wheel, each when they have one. The caller decides what goes in it; see the note on
@@ -73,10 +71,10 @@ export function PhoneProfileCard({
 }: {
   profile: { id: string; name: string; displayName?: string; avatarUrl?: string; points: number };
   /** Your own profile (Calvin, 2026-12-14: same card as everyone else's): a
-   *  settings button takes the menu's corner, and there is no Add friend. */
+   *  settings button takes the corner, and there is no Add friend. */
   settingsHref?: string;
   /** Your own profile when something above the card already holds Settings
-   *  (PhoneProfileBar): neither the gear nor the menu is drawn. */
+   *  (PhoneProfileBar): no gear is drawn. */
   own?: boolean;
   /** The personality reading, when the caller has its own (the owner's
    *  second-person `read`); otherwise the third-person line below. */
@@ -121,9 +119,7 @@ export function PhoneProfileCard({
         >
           <SettingsIcon className="h-5 w-5" />
         </Link>
-      ) : own ? null : (
-        <PhoneProfileMenu userId={profile.id} name={profile.name} />
-      )}
+      ) : null}
 
       {/* The disc behind the ring is the page's cream, so the ring reads as
           cut into the card's edge rather than laid over it. */}

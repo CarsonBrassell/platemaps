@@ -9,6 +9,7 @@ import { FullMenu } from "@/components/FullMenu";
 import { RestaurantAspects } from "@/components/RestaurantAspects";
 import { RestaurantComments } from "@/components/RestaurantComments";
 import { OtherLocations } from "@/components/OtherLocations";
+import { PhoneRestaurantBar } from "@/components/mobile/PhoneRestaurantBar";
 import { PhoneDetailHero } from "@/components/mobile/PhoneDetailHero";
 import { PhoneDetailHits } from "@/components/mobile/PhoneDetailHits";
 import type { RestaurantAspectTally, SiblingLocation } from "@/lib/db";
@@ -148,6 +149,7 @@ export function PhoneDetailScreen({
 
   return (
     <div>
+      <PhoneRestaurantBar id={restaurant.id} name={restaurant.name} backHref={backHref} />
       <PhoneDetailHero
         restaurant={restaurant}
         score={plateScore}
@@ -176,11 +178,12 @@ export function PhoneDetailScreen({
         {/* The anchor is on the thread itself — "see all comments" from the dish
             sheet must land on the comments. The booking prototype used to sit
             between these two and is deleted; see PRODUCT.md. */}
-        <div id={COMMENTS_ANCHOR} className="scroll-mt-4">
+        <div id={COMMENTS_ANCHOR} className="scroll-mt-[calc(4.5rem+env(safe-area-inset-top))]">
           <RestaurantComments
             restaurant={restaurant}
             postHref={postHref}
             highlightPostId={highlightPostId}
+            floatField
           />
         </div>
       </div>

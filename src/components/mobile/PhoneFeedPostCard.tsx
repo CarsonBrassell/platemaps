@@ -5,7 +5,8 @@ import type { CSSProperties } from "react";
 import { heatFor, heatRamp, HEAT_RAMP_FLOOR, isPerfect } from "@/components/post/PercentMeter";
 import Link from "next/link";
 import { PostMediaCarousel } from "@/components/feed/PostMediaCarousel";
-import { MealCollage, collagePlatesFor } from "@/components/feed/MealCollage";
+import { MealCollage, collagePlatesFor, orderForCollage } from "@/components/feed/MealCollage";
+import { ShimmerImage } from "@/components/ShimmerImage";
 import { PostActions, type VoteDirection } from "@/components/feed/PostActions";
 import { DoubleTapPop } from "@/components/feed/DoubleTapPop";
 import { useDoubleTap } from "@/components/feed/useDoubleTap";
@@ -212,6 +213,10 @@ type SharedCardProps = {
   /** The opened post only: the photo is the top of the screen, edge to edge and
       behind the clock, so the poster and the slide count sit below Back. */
   bleed?: boolean;
+  /** The feed's first card: its photo runs to the top of the screen, behind the
+      clock and the glass bar, so the poster and the slide count sit below the
+      bar. Which height the bar has: with New / Trending in it, or without. */
+  underBar?: "tall" | "short";
   /** Hidden, reported, blocked or deleted from here: the photo has given way to
       a notice, or come back with Undo. */
   onNotice?: (up: boolean) => void;
@@ -243,6 +248,16 @@ type PhoneFeedPostCardProps = SharedCardProps &
       }
   );
 
+/** The picture a card leads with, or null for a card of words. A meal leads with
+    the plate its collage makes biggest. */
+export function heroPhotoFor(post: Post): string | null {
+  if ((post.courses?.length ?? 0) > 0) {
+    const photos = orderForCollage(collagePlatesFor(post)).flatMap((p) => p.media);
+    return photos.find((m) => m.type === "image")?.url ?? null;
+  }
+  return post.media[0]?.url ?? null;
+}
+
 export function PhoneFeedPostCard(props: PhoneFeedPostCardProps) {
   const {
     post,
@@ -255,6 +270,7 @@ export function PhoneFeedPostCard(props: PhoneFeedPostCardProps) {
     onRequireSignIn,
     lazyMedia = false,
     bleed = false,
+    underBar,
     onNotice,
   } = props;
 
@@ -438,6 +454,7 @@ export function PhoneFeedPostCard(props: PhoneFeedPostCardProps) {
   /* A meal's plates each carry their own name, percent and price in the
      collage, so the card around it names only the place. */
   const isMeal = (post.courses?.length ?? 0) > 0;
+  const mealPhoto = underBar && isMeal ? heroPhotoFor(post) : null;
   const headline =
     words ?? (isMeal ? undefined : post.dishName) ?? post.restaurant ?? "A plate worth sharing";
   const lineDish = isMeal || headline === post.dishName ? null : post.dishName;
@@ -512,7 +529,9 @@ export function PhoneFeedPostCard(props: PhoneFeedPostCardProps) {
        * clip gone the menu escaped the card and ran off the bottom of the
        * screen instead, so the direction it opens is measured per tap.
        */
-      className={`relative touch-manipulation bg-white ${bleed ? "rounded-b-2xl" : "rounded-2xl"}`}
+      className={`relative touch-manipulation bg-white ${bleed || underBar ? "rounded-b-2xl" : "rounded-2xl"} ${
+        underBar ? `pm-under-bar ${underBar === "short" ? "pm-under-bar-short" : ""}` : ""
+      }`}
     >
       {!showsHero && <DoubleTapPop kind={popKind} popKey={doubleTap.popKey} />}
       {/*
@@ -530,7 +549,20 @@ export function PhoneFeedPostCard(props: PhoneFeedPostCardProps) {
         and costs the options menu nothing — see the long note on the article.
       */}
       {showsHero && (
-        <div className={`relative overflow-hidden ${bleed ? "" : "rounded-t-2xl"}`}>
+        <div
+          data-feed-hero=""
+          className={`relative overflow-hidden ${bleed || underBar ? "" : "rounded-t-2xl"} ${
+            underBar && isMeal ? "pm-under-meal" : ""
+          }`}
+        >
+          {/* A meal prints each dish's name along its tiles, where the bar would
+              cover the top ones. So the collage starts below the bar and a soft
+              copy of its main photo fills the space behind it. */}
+          {underBar && isMeal && mealPhoto && (
+            <div aria-hidden="true" className="pm-under-meal-photo">
+              <ShimmerImage src={mealPhoto} alt="" loading="eager" draggable={false} sizes="340px" className="object-cover" />
+            </div>
+          )}
           {isMeal ? (
             <MealCollage
               plates={collagePlatesFor(post)}
@@ -548,7 +580,13 @@ export function PhoneFeedPostCard(props: PhoneFeedPostCardProps) {
               dishName={post.dishName}
               restaurant={post.restaurant}
               lazy={lazyMedia}
-              countClass={bleed ? "z-20 top-[calc(env(safe-area-inset-top)+3.5rem)]" : undefined}
+              countClass={
+                bleed
+                  ? "z-20 top-[calc(env(safe-area-inset-top)+3.5rem)]"
+                  : underBar
+                    ? "z-20 top-[calc(var(--pm-under)+1rem)]"
+                    : undefined
+              }
             />
           )}
           <DoubleTapPop kind={popKind} popKey={doubleTap.popKey} />
@@ -557,17 +595,28 @@ export function PhoneFeedPostCard(props: PhoneFeedPostCardProps) {
               slide counter is top-right, so the two never meet. */}
           <div
             className={`pointer-events-none absolute inset-x-0 top-0 z-10 ${
-              !bleed
+              underBar
+                ? isMeal
+                  ? "mt-[var(--pm-under)] h-[90px]"
+                  : "h-[calc(var(--pm-under)+90px)]"
+                : !bleed
                 ? "h-[90px]"
                 : isMeal
                   ? "h-[calc(5.5rem+env(safe-area-inset-top))]"
                   : "h-[calc(9.5rem+env(safe-area-inset-top))]"
             }`}
-            style={{ background: "linear-gradient(rgba(0,0,0,.55), rgba(0,0,0,0))" }}
+            style={{
+              background:
+                underBar && !isMeal
+                  ? "linear-gradient(rgba(0,0,0,0) calc(100% - 150px), rgba(0,0,0,.45) calc(100% - 62px), rgba(0,0,0,0))"
+                  : "linear-gradient(rgba(0,0,0,.55), rgba(0,0,0,0))",
+            }}
           />
           <div
             className={`pointer-events-none absolute right-16 z-10 flex ${
-              !bleed
+              underBar
+                ? "left-3 top-[calc(var(--pm-under)+0.875rem)]"
+                : !bleed
                 ? "left-3 top-3"
                 : isMeal
                   ? /* Beside Back, not under it: a meal's top tiles are short, and

@@ -106,7 +106,7 @@ export function PhoneDeleteAccountPanel() {
   }
 
   return (
-    <div ref={panelRef} className="mt-8 rounded-2xl bg-pm-grey-tint/40 p-4">
+    <div ref={panelRef} className="mt-8 rounded-[22px] bg-pm-grey-tint/70 p-4">
       <p className="mono-label mb-3 text-pm-grey-text">Delete account</p>
 
       {!armed ? (
