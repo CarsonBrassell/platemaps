@@ -5,7 +5,7 @@
  * popup (PlatelyAsk) over Discover. The popup is only loaded when someone taps, because it carries a second map.
  */
 import dynamic from "next/dynamic";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { PlatelyChar } from "@/components/mobile/PlatelyChar";
 import { PhoneDiscoverFunnel, type DiscoverSlots } from "@/components/mobile/PhoneDiscoverFunnel";
 
@@ -162,13 +162,38 @@ export const ENTRY_NAMES = ["", "Card under search", "Floating circle", "Circle 
 /** What /m renders: Plately on the map (PhoneDiscoverHero). A craving typed there opens the same popup, already asked. */
 export function PlatelyDiscover() {
   const [q, setQ] = useState<string | null>(null);
+  const [gen, setGen] = useState(0); // "Ask again" remounts the popup in place; it used to reload the whole page
   const on = q !== null;
+  const pushed = useRef(false);
   useEffect(() => { document.documentElement.style.overflow = on ? "hidden" : ""; return () => { document.documentElement.style.overflow = ""; }; }, [on]);
+  /* Opening takes one history step, so the phone's back swipe closes Plately instead of leaving Discover. */
+  const openAsk = (v: string) => { try { window.history.pushState({ ...(window.history.state ?? {}), plately: 1 }, ""); pushed.current = true; } catch { pushed.current = false; } setQ(v); };
+  const finish = () => { pushed.current = false; (document.activeElement as HTMLElement | null)?.blur?.(); setQ(null); };
+  const closeAsk = () => { if (pushed.current) window.history.back(); else finish(); };
+  useEffect(() => {
+    const onPop = () => { if (pushed.current) finish(); };
+    window.addEventListener("popstate", onPop);
+    return () => window.removeEventListener("popstate", onPop);
+  }, []);
+  /* The app keeps its page alive in the background, so an old build can outlive a deploy: coming back after a while, load fresh. */
+  const idle = useRef(false);
+  idle.current = q === null;
+  useEffect(() => {
+    let hiddenAt = 0;
+    const onVis = () => {
+      if (document.visibilityState === "hidden") hiddenAt = Date.now();
+      else if (hiddenAt && Date.now() - hiddenAt > 10 * 60_000 && idle.current) window.location.reload();
+    };
+    document.addEventListener("visibilitychange", onVis);
+    return () => document.removeEventListener("visibilitychange", onVis);
+  }, []);
+  /* Coming back to Discover from a result lands on the step Plately pushed: step off it so Back keeps working. */
+  useEffect(() => { if (window.history.state?.plately) window.history.back(); }, []);
   return (
     <>
       <style>{KEYFRAMES}</style>
-      <PhoneDiscoverFunnel slots={{ onAsk: setQ, quiz: "off" }} />
-      {q !== null && <div className="pe-anim fixed inset-0 z-[70]" style={{ animation: "peOpen .32s cubic-bezier(.2,.9,.3,1) both" }}><PlatelyAsk real autoQ={q} onClose={() => setQ(null)} /></div>}
+      <PhoneDiscoverFunnel slots={{ onAsk: openAsk, quiz: "off" }} />
+      {q !== null && <div className="pe-anim fixed inset-0 z-[70]" style={{ animation: "peOpen .32s cubic-bezier(.2,.9,.3,1) both" }}><PlatelyAsk key={gen} real autoQ={q} onClose={closeAsk} onAgain={() => { setQ(""); setGen((g) => g + 1); }} /></div>}
     </>
   );
 }

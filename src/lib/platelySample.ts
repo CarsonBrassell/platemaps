@@ -280,9 +280,8 @@ export const ASK_ONLY_MILES = true;
 export const pickQuestion = (left: SamplePlace[], asked: string[], parsed: Parsed, priceOf?: (p: SamplePlace) => number): Question | null => {
   if (ASK_ONLY_MILES) {
     if (asked.includes("distance")) return null;
-    // "Near me" is about a mile, then up to 3, up to 5, and anywhere. Each shows how many places that leaves.
-    const opts = DISTANCE_STOPS.map((d) => ({ label: d.label, value: d.value, count: left.filter((p) => p.mi <= d.miles).length })).filter((o) => o.count > 0);
-    return opts.length >= 2 ? { id: "distance", ask: "How far will you go?", options: opts } : null;
+    // The one question is a slider, 0 to 30 miles, starting at 5 (PlatelyAsk draws it). There are no option buttons.
+    return { id: "distance", ask: "How far will you go?", options: [] };
   }
   if (!parsed.cuisine && !parsed.dish && parsed.terms.length === 0 && !asked.includes("cuisine")) {
     const by = new Map<string, number>();
@@ -376,3 +375,6 @@ export function offTopicKind(text: string, parsed: Parsed): "math" | "greet" | "
   if (/\b(?:weather|tell me a joke|capital of|president|meaning of life|who are you|your name|what time is it|stock price|homework|write (?:me )?(?:a|an) (?:poem|essay|story))\b/.test(s)) return "other";
   return null;
 }
+
+/** The distance slider: 0 to 30 miles, starting at 5. */
+export const MILES_MIN = 0, MILES_MAX = 30, MILES_START = 5;

@@ -15,7 +15,7 @@ import type { Map as MapLibreMap } from "maplibre-gl";
 import type { MapRestaurant } from "@/components/RestaurantMap";
 import { PlatelyChar, foodFor, foodFromText, type FoodKind, type Mood } from "@/components/mobile/PlatelyChar";
 import { line as sayLine } from "@/lib/platelyLines";
-import { ASK_ONLY_MILES, offTopicKind, CENTER, DISTANCE_STOPS, MAX_QUESTIONS, PRICE_BANDS, TARGET, altLabel, balancedPick, cravingPrice, dishMatches, isAddOn, matchedItems, fitAny, parseCravings, pickQuestion, samplePlaces, type Parsed, type Question, type SamplePlace, type Taste } from "@/lib/platelySample";
+import { ASK_ONLY_MILES, offTopicKind, CENTER, MAX_QUESTIONS, MILES_MAX, MILES_MIN, MILES_START, PRICE_BANDS, TARGET, altLabel, balancedPick, cravingPrice, dishMatches, isAddOn, matchedItems, fitAny, parseCravings, pickQuestion, samplePlaces, type Parsed, type Question, type SamplePlace, type Taste } from "@/lib/platelySample";
 import { nearbyReal, realPlaces, type RealDish, type RealRow } from "@/lib/platelyReal";
 import { flavorPick } from "@/lib/platelySample";
 
@@ -271,12 +271,13 @@ function useRolling(target: number) {
   return v;
 }
 
-const zoomForMiles = (mi: number) => Math.log2((156543 * Math.cos((CENTER.lat * Math.PI) / 180) * 150) / (mi * 1609.34));
+const FIRST_BATCH = 700;
+const zoomForMiles = (mi: number) => Math.log2((156543 * Math.cos((CENTER.lat * Math.PI) / 180) * 150) / (Math.max(mi, 0.5) * 1609.34));
 const toMap = (p: SamplePlace): MapRestaurant => ({ id: p.id, name: p.name, lat: p.lat, lng: p.lng, rating: 0, hours: null });
 
 type Winner = { p: SamplePlace; dish: string; price: number | null; via?: "name" | "cuisine" | "menu" | null; word: string | null; terms: string[]; tag?: string };
 
-export function PlatelyAsk({ finale = 6, demo = false, onClose, autoQ, real = false }: { finale?: number; demo?: boolean; onClose?: () => void; autoQ?: string; real?: boolean }) {
+export function PlatelyAsk({ finale = 6, demo = false, onClose, onAgain, autoQ, real = false }: { finale?: number; demo?: boolean; onClose?: () => void; onAgain?: () => void; autoQ?: string; real?: boolean }) {
   // Invented places for the sample, or the app's real restaurants and menus when `real` is set.
   const [all, setAll] = useState<SamplePlace[]>(() => (real ? [] : samplePlaces()));
   const [ready, setReady] = useState(!real);
@@ -300,6 +301,13 @@ export function PlatelyAsk({ finale = 6, demo = false, onClose, autoQ, real = fa
   const [phase, setPhase] = useState<"idle" | "working" | "asking" | "done">("idle");
   const [winners, setWinners] = useState<Winner[]>([]);
   const [pick, setPick] = useState<string | null>(null);
+  const [miles, setMiles] = useState(MILES_START);
+  const milesRef = useRef(MILES_START);
+  const [, setLoadTick] = useState(0);
+  const moreRef = useRef<SamplePlace[]>([]); // farther places, loaded in the background after the first 700
+  const restRef = useRef<Promise<void> | null>(null);
+  const loadedAll = useRef(true);
+  const fitsRef = useRef<(p: SamplePlace) => boolean>(() => true);
   const [menuOf, setMenuOf] = useState<Winner | null>(null);
   const [sel, setSel] = useState<Winner | null>(null);
   const [reaching, setReaching] = useState(false);
@@ -339,7 +347,8 @@ export function PlatelyAsk({ finale = 6, demo = false, onClose, autoQ, real = fa
           if (fix && milesBetween(fix, { lat: 32.7415, lng: -117.1297 }) < 60) { CENTER.lat = fix.lat; CENTER.lng = fix.lng; }
         }
         const d = (await (await fetch("/api/restaurants")).json()) as { restaurants?: RealRow[] };
-        const near = nearbyReal(d.restaurants ?? [], CENTER, 8, 700);
+        const nearAll = nearbyReal(d.restaurants ?? [], CENTER, MILES_MAX, 6000);
+        const near = nearAll.slice(0, FIRST_BATCH); // the nearest 700 open the chat as before; the rest load while he reads the craving
         const menus: Record<string, RealDish[]> = {};
         for (let i = 0; i < near.length && !off; i += 100) {
           const ids = near.slice(i, i + 100).map((r) => r.id);
@@ -348,6 +357,22 @@ export function PlatelyAsk({ finale = 6, demo = false, onClose, autoQ, real = fa
         }
         if (off) return;
         const rows = realPlaces(near, menus);
+        const rest = nearAll.slice(FIRST_BATCH);
+        loadedAll.current = rest.length === 0;
+        if (rest.length) restRef.current = (async () => {
+          const chunks: typeof rest[] = []; for (let i = 0; i < rest.length; i += 100) chunks.push(rest.slice(i, i + 100));
+          let next = 0;
+          await Promise.all([0, 1, 2, 3].map(async () => {
+            while (!off && next < chunks.length) {
+              const c = chunks[next++];
+              try {
+                const m = (await (await fetch(`/api/restaurants/dishes?ids=${c.map((r) => r.id).join(",")}`)).json()) as { dishes?: Record<string, RealDish[]> };
+                moreRef.current.push(...realPlaces(c, m.dishes ?? {})); setLoadTick((t) => t + 1);
+              } catch { /* a chunk that fails is simply not searched */ }
+            }
+          }));
+          loadedAll.current = true;
+        })();
         if (rows.length < 20) throw new Error("too few");
         aliveRef.current = rows; setAlive(rows); setAll(rows); setReady(true); ctl.current?.map()?.jumpTo({ center: [CENTER.lng, CENTER.lat], zoom: zoomForMiles(6.6) });
         setLine("Hi! I'm Plately. What are you craving?"); setStatus("Ready");
@@ -389,7 +414,14 @@ export function PlatelyAsk({ finale = 6, demo = false, onClose, autoQ, real = fa
     }
   };
 
-  const ask = (qq: Question, dishLabel?: string | null) => new Promise<string>((res) => { setQ(qq); setPick(null); say(qq.id === "distance" ? "paper" : qq.id === "price" ? "coin" : "menu", qq.id === "distance" ? sayLine("askDistance") : qq.id === "cuisine" && qq.ask.startsWith("What kind") ? sayLine("askCuisine") : qq.id === "price" ? (dishLabel ? sayLine("askPriceDish", { x: dishLabel }) : sayLine("askPrice")) : qq.ask, "Waiting on you"); setPhase("asking"); answer.current = res; fx.current.sweep = false; });
+  /** The slider: the dashed circle and the camera follow the thumb, and the count says how many places are inside. */
+  const showCircle = (m: number) => {
+    milesRef.current = m; setMiles(m);
+    fx.current.range = m > 0 ? { from: m, to: m, t0: nowMs() - 5000, ms: 1 } : null;
+    dir.go({ lng: CENTER.lng, lat: CENTER.lat, z: zoomForMiles(Math.max(m, 1) * 1.25), b: 0 }, 5);
+  };
+  const countWithin = (m: number) => { const seen = new Set<string>(); let n = 0; for (const p of [...aliveRef.current, ...moreRef.current.filter((x) => fitsRef.current(x))]) if (p.mi <= m && !seen.has(p.id)) { seen.add(p.id); n++; } return n; };
+  const ask = (qq: Question, dishLabel?: string | null) => new Promise<string>((res) => { setQ(qq); setPick(null); say(qq.id === "distance" ? "paper" : qq.id === "price" ? "coin" : "menu", qq.id === "distance" ? sayLine("askDistance") : qq.id === "cuisine" && qq.ask.startsWith("What kind") ? sayLine("askCuisine") : qq.id === "price" ? (dishLabel ? sayLine("askPriceDish", { x: dishLabel }) : sayLine("askPrice")) : qq.ask, "Waiting on you"); setPhase("asking"); answer.current = res; fx.current.sweep = false; if (qq.id === "distance") showCircle(MILES_START); });
 
   const run = async (query: string) => {
     const id = ++runId.current; foodRef.current = null;
@@ -461,9 +493,10 @@ export function PlatelyAsk({ finale = 6, demo = false, onClose, autoQ, real = fa
       });
       return (x: SamplePlace) => keep(x) || extra.has(x.id);
     };
-    const asks: string[] = [];
+    const asks: string[] = []; let farNote = "";
+    fitsRef.current = (p) => (multi ? fitAny(p, alts).ok : (!parsed.cuisine || p.group === parsed.cuisine) && (!(parsed.dish || parsed.terms.length) || fitAny(p, alts).ok)) && (!parsed.band || p.band === "$" || p.band === "$$");
     // Miles is the one question and it is asked every time there is more than one place left, even when few remain.
-    while ((ASK_ONLY_MILES ? aliveRef.current.length > 1 : aliveRef.current.length > TARGET) && asks.length < (ASK_ONLY_MILES ? 1 : MAX_QUESTIONS)) {
+    while ((ASK_ONLY_MILES ? true : aliveRef.current.length > TARGET) && asks.length < (ASK_ONLY_MILES ? 1 : MAX_QUESTIONS)) {
       const qq = pickQuestion(aliveRef.current, asks, merged, priceOf);
       if (!qq) break;
       asks.push(qq.id);
@@ -472,17 +505,27 @@ export function PlatelyAsk({ finale = 6, demo = false, onClose, autoQ, real = fa
       say("nod", sayLine("ack")); await sleep(1100); if (id !== runId.current) return;
       setPhase("working"); setQ(null); fx.current.sweep = true; fx.current.flares = [];
       if (qq.id === "distance") {
-        const stop = DISTANCE_STOPS.find((d) => d.value === v)!;
-        say("paper", stop.miles === 99 ? sayLine("noLimit") : sayLine("circle", { x: stop.label }), stop.miles === 99 ? "Any distance" : `Within ${stop.miles} mi`);
-        if (stop.miles === 99) { await sleep(600); }
-        else {
-          fx.current.range = { from: stop.miles, to: stop.miles, t0: nowMs(), ms: 800 }; // the circle draws itself round while Plately's hands circle
+        const mi = Math.min(MILES_MAX, Math.max(MILES_MIN, Number(v) || 0));
+        say("paper", mi === 0 ? sayLine("noLimit") : sayLine("circle", { x: `${mi} mi` }), `Within ${mi} mi`);
+        // Farther places may still be loading: wait for them (never long), then bring the ones that fit the craving back on the map.
+        if (!loadedAll.current && restRef.current) { say("think", "One sec, checking menus farther out…", "Loading farther places"); await Promise.race([restRef.current, sleep(12000)]); if (id !== runId.current) return; }
+        const fits = fitsRef.current;
+        const have = new Set(aliveRef.current.map((p) => p.id));
+        const pool = [...aliveRef.current, ...moreRef.current.filter((p) => !have.has(p.id) && fits(p))];
+        const inside = pool.filter((p) => p.mi <= mi);
+        if (inside.length === 0 && pool.length) {
+          // Nothing that close (or the slider is at 0): keep the nearest few and say how far they are.
+          const near = [...pool].sort((x, y) => x.mi - y.mi).slice(0, TARGET); farNote = `Nothing within ${mi === 0 ? "that range" : `${mi} mi`}. The closest ${near.length === 1 ? "is" : "are"} ${near[0].mi.toFixed(1)}${near.length > 1 ? ` to ${near[near.length - 1].mi.toFixed(1)}` : ""} mi away. `;
+          setAliveBoth(near); fx.current.range = null; frameLeft(1100); await sleep(1100);
+        } else {
+          setAliveBoth(pool);
+          fx.current.range = { from: mi, to: mi, t0: nowMs(), ms: 800 }; // the circle draws itself round while Plately's hands circle
           await sleep(950);
-          await eliminate(guard((p) => p.mi <= stop.miles), () => 0, 200); // whatever is outside goes at once
+          await eliminate((p) => p.mi <= mi, () => 0, 200); // whatever is outside goes at once
           await sleep(250);
+          say("paper", sayLine("move"));
+          frameLeft(1100); await sleep(1100);
         }
-        say("paper", sayLine("move"));
-        frameLeft(1100); await sleep(1100);
       } else if (qq.id === "price") {
         const band = PRICE_BANDS.find((b) => b.value === v)!; bandRef.current = band.test;
         say("coin", sayLine("price", { x: band.label }), `${band.label} for ${merged.dishLabel ?? "a meal"}`);
@@ -518,7 +561,7 @@ export function PlatelyAsk({ finale = 6, demo = false, onClose, autoQ, real = fa
     }
     const final = balancedPick(aliveRef.current, alts, TARGET, tasteRef.current);
     const rows = makeRows(final, alts, multi);
-    const note = (missing.length ? `Nothing for ${missing.join(" or ")}, so these are all ${alts.map(altLabel).filter((l) => !missing.includes(l)).join(" or ")}. ` : "") + (final.length === TARGET ? sayLine("done5", { n: TARGET }) : (final.length === 1 ? sayLine("done1") : sayLine("doneN", { n: final.length })));
+    const note = farNote + (missing.length ? `Nothing for ${missing.join(" or ")}, so these are all ${alts.map(altLabel).filter((l) => !missing.includes(l)).join(" or ")}. ` : "") + (final.length === TARGET ? sayLine("done5", { n: TARGET }) : (final.length === 1 ? sayLine("done1") : sayLine("doneN", { n: final.length })));
     await reveal(final, rows, note, id);
   };
 
@@ -667,7 +710,9 @@ export function PlatelyAsk({ finale = 6, demo = false, onClose, autoQ, real = fa
   })(); };
   useEffect(() => { if (!autoQ) return; const t = setTimeout(() => { void run(autoQ); }, 2200); return () => clearTimeout(t); }, []); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { if (ready && pending.current) { const v = pending.current; pending.current = null; void run(v); } }, [ready]); // eslint-disable-line react-hooks/exhaustive-deps
-  const reset = () => { runId.current++; location.reload(); };
+  // Closing stops whatever he is in the middle of: every step of a run checks its id, so a bumped one ends it quietly.
+  useEffect(() => () => { runId.current++; pending.current = null; }, []);
+  const reset = () => { runId.current++; if (onAgain) onAgain(); else location.reload(); };
 
   /** Hover, focus or a touch on a result turns its dot green on the map and eases the camera to it, like the quiz. */
   const focusOn = (p: SamplePlace | null) => {
@@ -705,7 +750,7 @@ export function PlatelyAsk({ finale = 6, demo = false, onClose, autoQ, real = fa
             <RestaurantMap restaurants={alive.map(toMap)} commentsByRestaurant={{}} mode="discover" searchField={Field} openingView={frame} />
           </div>
           <FxCanvas fx={fx} getMap={getMap} />
-          <div className="absolute inset-0" style={{ touchAction: "pan-y" }} />
+          {phase !== "done" && <div className="absolute inset-0" style={{ touchAction: "pan-y" }} />}
           {onClose && (
             <button type="button" onClick={onClose} aria-label="Close Ask Plately" className="absolute right-3 top-[max(0.75rem,env(safe-area-inset-top))] z-20 flex h-11 w-11 items-center justify-center rounded-full bg-black/70 text-white focus-visible:outline-2 focus-visible:outline-pm-orange">✕</button>
           )}
@@ -739,6 +784,15 @@ export function PlatelyAsk({ finale = 6, demo = false, onClose, autoQ, real = fa
             <div className="flex min-h-0 flex-1 flex-col px-3.5 pb-3.5 pt-3.5">
               <div key={line} className="w-fit max-w-[92%] rounded-2xl rounded-bl-sm bg-[#F7F4EC] px-4 py-3 font-display text-base font-semibold leading-tight text-zinc-900" style={{ animation: "plIn .4s both" }}>{line}</div>
               {phase === "asking" && q && (
+                q.id === "distance" ? (
+                <div className="mt-2.5">
+                  <div className="flex items-baseline justify-between"><span className="font-mono text-2xl font-semibold text-zinc-900">{miles === 0 ? "Closest" : `${miles} mi`}</span>{/* eslint-disable-next-line react-hooks/refs */}
+                  <span className="mono-label text-[11px] text-pm-orange-text">{countWithin(miles)} places inside</span></div>
+                  <input type="range" min={MILES_MIN} max={MILES_MAX} step={1} value={miles} aria-label="How many miles" onChange={(e) => showCircle(Number(e.target.value))} className="mt-1 h-11 w-full accent-[#E8591A]" />
+                  <div className="flex items-center justify-between"><span className="mono-label text-[10px] text-zinc-500">{MILES_MIN} mi · {MILES_MAX} mi</span>
+                    <button type="button" onClick={() => answer.current?.(String(milesRef.current))} className="min-h-11 rounded-full bg-pm-orange px-6 text-sm font-semibold text-white" style={{ background: "#E8591A" }}>Go</button></div>
+                </div>
+                ) : (
                 <div className="mt-2.5 grid grid-cols-2 gap-2">
                   {q.options.map((o, i) => (
                     <button key={o.value} type="button" onClick={() => { setPick(o.value); setTimeout(() => answer.current?.(o.value), 280); }}
@@ -748,6 +802,7 @@ export function PlatelyAsk({ finale = 6, demo = false, onClose, autoQ, real = fa
                     </button>
                   ))}
                 </div>
+                )
               )}
               <div className={`mt-auto ${phase === "asking" ? "hidden" : ""}`}>
                 {phase === "idle" && (

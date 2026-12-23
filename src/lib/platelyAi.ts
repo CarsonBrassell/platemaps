@@ -34,7 +34,7 @@ type Raw = { alts?: { dish?: unknown; cuisine?: unknown; terms?: unknown }[]; wa
 export async function parseWithHaiku(text: string, taste: TasteSummary | null = null): Promise<{ alts: Parsed[]; reply: string; want: string[] } | null> {
   if (!process.env.ANTHROPIC_API_KEY) return null;
   // The app-wide cost guard counts every paid call and trips by itself on an abnormal spike. Refused, never waved through.
-  if (!(await spendOk("anthropic"))) return null;
+  if (!(await spendOk("anthropic"))) { console.error("[plately-ai] refused by the spend guard"); return null; }
   try {
     const client = new Anthropic({ timeout: 8_000, maxRetries: 0 });
     const res = await client.messages.create({
@@ -43,7 +43,7 @@ export async function parseWithHaiku(text: string, taste: TasteSummary | null = 
     });
     const out = res.content.find((c) => c.type === "text");
     const m = out && out.type === "text" ? out.text.match(/\{[\s\S]*\}/) : null;
-    if (!m) return null;
+    if (!m) { console.error("[plately-ai] reply had no JSON"); return null; }
     const raw = JSON.parse(m[0]) as Raw;
     const alts: Parsed[] = [];
     for (const a of (Array.isArray(raw.alts) ? raw.alts : []).slice(0, 4)) {
@@ -58,7 +58,9 @@ export async function parseWithHaiku(text: string, taste: TasteSummary | null = 
     }
     const want = (Array.isArray(raw.want) ? raw.want : []).filter((w): w is string => typeof w === "string" && FLAVORS.includes(w)).slice(0, 3);
     return { alts, reply: "", want };
-  } catch {
-    return null; // never log the typed text
+  } catch (e) {
+    // Only the kind of failure and its HTTP status: never the typed text.
+    console.error("[plately-ai] failed:", e instanceof Error ? e.name : "unknown", (e as { status?: number })?.status ?? "no status");
+    return null;
   }
 }
