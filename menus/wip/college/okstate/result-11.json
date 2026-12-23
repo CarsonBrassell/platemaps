@@ -1077,26 +1077,377 @@
  {
   "restaurantId": "okstate-w1349226873",
   "name": "Tropical Smoothie",
-  "priceStatus": "none",
+  "priceStatus": "full_with_prices",
   "population": "ok",
-  "winningMethod": null,
-  "sourceUrl": null,
-  "priceSource": "none",
-  "sourceYear": 2026,
+  "winningMethod": "Grubhub store page (linked from allmenus listing) in headless Chrome; this store's menu from the page's feed JSON",
+  "sourceUrl": "https://www.grubhub.com/restaurant/tropical-smoothie-cafe-1202-n-boomer-rd-stillwater/2116285",
+  "priceSource": "marketplace",
+  "sourceYear": null,
   "identity": {
    "matched": true,
-   "evidence": "store page locations.tropicalsmoothiecafe.com/ok/stillwater/1202-n-boomer-rd: 1202 N Boomer Rd, coordinates 36.134324,-97.063391 match the row; only Stillwater location listed"
+   "evidence": "Grubhub: 1202 N Boomer Rd, Stillwater OK 74075, 36.134209,-97.063194 (matches row coordinates), phone 405-743-2929; store shown open for orders"
   },
-  "totalSeconds": 58,
+  "totalSeconds": 561,
   "refusals": [
    {
     "host": "www.tropicalsmoothiecafe.com",
     "kind": "403"
    }
   ],
-  "failureReason": "tropicalsmoothiecafe.com refused (403). A brand PDF fetched afterwards from the brand's own CDN was removed in review; the allmenus.com listing is empty",
+  "failureReason": null,
   "closedConfidence": null,
-  "dishes": []
+  "dishes": [
+   {
+    "name": "CRANBERRY TRUFFLE™",
+    "price": "$10.39",
+    "section": "TROPICAL TREATS SMOOTHIES"
+   },
+   {
+    "name": "SALTED CARAMEL JAVABLENDER",
+    "price": "$11.69",
+    "section": "TROPICAL TREATS SMOOTHIES"
+   },
+   {
+    "name": "BAHAMA MAMA™",
+    "price": "$9.89",
+    "section": "TROPICAL TREATS SMOOTHIES"
+   },
+   {
+    "name": "PEANUT BUTTER CUP™",
+    "price": "$9.89",
+    "section": "TROPICAL TREATS SMOOTHIES"
+   },
+   {
+    "name": "BEACH BUM™",
+    "price": "$9.79",
+    "section": "TROPICAL TREATS SMOOTHIES"
+   },
+   {
+    "name": "MOCHA MADNESS™",
+    "price": "$8.89",
+    "section": "TROPICAL TREATS SMOOTHIES"
+   },
+   {
+    "name": "PEANUT PARADISE™",
+    "price": "$9.99",
+    "section": "BALANCED FUSION SMOOTHIES"
+   },
+   {
+    "name": "ACAI BERRY BOOST™",
+    "price": "$9.99",
+    "section": "BALANCED FUSION SMOOTHIES"
+   },
+   {
+    "name": "CHIA BANANA BOOST®",
+    "price": "$9.89",
+    "section": "BALANCED FUSION SMOOTHIES"
+   },
+   {
+    "name": "TURKEY BACON RANCH",
+    "price": "$10.99",
+    "section": "SANDWICHES"
+   },
+   {
+    "name": "BUFFALO CHICKEN",
+    "price": "$11.29",
+    "section": "WRAPS & BOWLS"
+   },
+   {
+    "name": "CARIBBEAN JERK CHICKEN",
+    "price": "$11.29",
+    "section": "WRAPS & BOWLS"
+   },
+   {
+    "name": "SUPERGREEN CAESAR CHICKEN",
+    "price": "$11.29",
+    "section": "WRAPS & BOWLS"
+   },
+   {
+    "name": "BAJA CHICKEN",
+    "price": "$11.29",
+    "section": "WRAPS & BOWLS"
+   },
+   {
+    "name": "THAI CHICKEN",
+    "price": "$11.29",
+    "section": "WRAPS & BOWLS"
+   },
+   {
+    "name": "HUMMUS VEGGIE",
+    "price": "$11.29",
+    "section": "WRAPS & BOWLS"
+   },
+   {
+    "name": "CHIPOTLE CHICKEN CLUB",
+    "price": "$9.49",
+    "section": "FLATBREADS"
+   },
+   {
+    "name": "CHICKEN BACON RANCH",
+    "price": "$9.89",
+    "section": "FLATBREADS"
+   },
+   {
+    "name": "CHICKEN PESTO",
+    "price": "$9.99",
+    "section": "FLATBREADS"
+   },
+   {
+    "name": "THREE CHEESE CHICKEN 'DILLA",
+    "price": "$9.39",
+    "section": "'DILLAS"
+   },
+   {
+    "name": "SANTA FE CHICKEN 'DILLA",
+    "price": "$9.79",
+    "section": "'DILLAS"
+   },
+   {
+    "name": "DETOX ISLAND GREEN®",
+    "price": "$9.99",
+    "section": "SUPER VEGGIE SMOOTHIES"
+   },
+   {
+    "name": "ISLAND GREEN®",
+    "price": "$9.99",
+    "section": "SUPER VEGGIE SMOOTHIES"
+   },
+   {
+    "name": "AVOCOLADA™",
+    "price": "$9.89",
+    "section": "SUPER VEGGIE SMOOTHIES"
+   },
+   {
+    "name": "HAWAIIAN HEAT",
+    "price": "$5.19",
+    "section": "TOASTED SNACK ROLLS"
+   },
+   {
+    "name": "BACON CHIPOTLE CHICKEN",
+    "price": "$5.19",
+    "section": "TOASTED SNACK ROLLS"
+   },
+   {
+    "name": "TURKEY BACON HONEY DIJON",
+    "price": "$5.19",
+    "section": "TOASTED SNACK ROLLS"
+   },
+   {
+    "name": "ACAI BOWL",
+    "price": "$13.89",
+    "section": "ACAI & MORE"
+   },
+   {
+    "name": "ACAI BOWL WITH NUTELLA®",
+    "price": "$15.19",
+    "section": "ACAI & MORE"
+   },
+   {
+    "name": "BAHAMA MAMA™ BOWL",
+    "price": "$13.89",
+    "section": "ACAI & MORE"
+   },
+   {
+    "name": "DRAGON FRUIT BOWL",
+    "price": "$13.89",
+    "section": "ACAI & MORE"
+   },
+   {
+    "name": "CHIA OATMEAL",
+    "price": "$11.09",
+    "section": "GREEK YOGURT & CHIA OATMEAL"
+   },
+   {
+    "name": "MIXED BERRY GREEK YOGURT",
+    "price": "$10.69",
+    "section": "GREEK YOGURT & CHIA OATMEAL"
+   },
+   {
+    "name": "PB PROTEIN CRUNCH",
+    "price": "$12.09",
+    "section": "GREEK YOGURT & CHIA OATMEAL"
+   },
+   {
+    "name": "ALL AMERICAN WRAP",
+    "price": "$5.19",
+    "section": "BREAKFAST FOOD"
+   },
+   {
+    "name": "PB BANANA CRUNCH FLATBREAD",
+    "price": "$7.09",
+    "section": "BREAKFAST FOOD"
+   },
+   {
+    "name": "SAUSAGE EGG & CHEESE ‘DILLA",
+    "price": "$7.19",
+    "section": "BREAKFAST FOOD"
+   },
+   {
+    "name": "CALI BREAKFAST FLATBREAD",
+    "price": "$7.19",
+    "section": "BREAKFAST FOOD"
+   },
+   {
+    "name": "SOUTHWEST WRAP",
+    "price": "$5.19",
+    "section": "BREAKFAST FOOD"
+   },
+   {
+    "name": "SPINACH & PESTO WRAP",
+    "price": "$6.79",
+    "section": "BREAKFAST FOOD"
+   },
+   {
+    "name": "12 oz. JETTY JUNIOR",
+    "price": "$5.59",
+    "section": "KIDS"
+   },
+   {
+    "name": "CHEESE 'DILLA",
+    "price": "$6.49",
+    "section": "KIDS"
+   },
+   {
+    "name": "12 oz. LIL' LIMEBERRY",
+    "price": "$5.59",
+    "section": "KIDS"
+   },
+   {
+    "name": "TURKEY & CHEDDAR WRAP",
+    "price": "$5.59",
+    "section": "KIDS"
+   },
+   {
+    "name": "12 oz. AWESOME CHOCOLATE",
+    "price": "$5.59",
+    "section": "KIDS"
+   },
+   {
+    "name": "CHOCOLATE CHIP COOKIE",
+    "price": "$2.59",
+    "section": "SWEETS"
+   },
+   {
+    "name": "SNICKERDOODLE COOKIE",
+    "price": "$2.59",
+    "section": "SWEETS"
+   },
+   {
+    "name": "DASANI®",
+    "price": "$3.79",
+    "section": "BOTTLED BEVERAGES"
+   },
+   {
+    "name": "COCA-COLA® 20 oz",
+    "price": "$3.79",
+    "section": "BOTTLED BEVERAGES"
+   },
+   {
+    "name": "COCA-COLA® ZERO SUGAR 20 oz",
+    "price": "$3.79",
+    "section": "BOTTLED BEVERAGES"
+   },
+   {
+    "name": "SPRITE® 20 oz",
+    "price": "$3.79",
+    "section": "BOTTLED BEVERAGES"
+   },
+   {
+    "name": "KALE & APPLE SLAW",
+    "price": "$2.59",
+    "section": "SIDES"
+   },
+   {
+    "name": "JALAPEÑO CORN",
+    "price": "$2.59",
+    "section": "SIDES"
+   },
+   {
+    "name": "MAPLE-KISSED SWEET POTATOES",
+    "price": "$2.59",
+    "section": "SIDES"
+   },
+   {
+    "name": "APPLE",
+    "price": "$1.99",
+    "section": "SIDES"
+   },
+   {
+    "name": "BANANA",
+    "price": "$1.99",
+    "section": "SIDES"
+   },
+   {
+    "name": "Baked Lays Original Chips",
+    "price": "$2.19",
+    "section": "SIDES"
+   },
+   {
+    "name": "Sun Chips Harvest Cheddar",
+    "price": "$2.19",
+    "section": "SIDES"
+   },
+   {
+    "name": "MISS VICKIE'S® Salt and Vinegar",
+    "price": "$2.19",
+    "section": "SIDES"
+   },
+   {
+    "name": "SUNRISE SUNSET™",
+    "price": "$9.49",
+    "section": "FRUIT BLEND SMOOTHIES"
+   },
+   {
+    "name": "MANGO MONSOON™ SMOOTHIE",
+    "price": "$10.29",
+    "section": "FRUIT BLEND SMOOTHIES"
+   },
+   {
+    "name": "JETTY PUNCH™",
+    "price": "$9.49",
+    "section": "FRUIT BLEND SMOOTHIES"
+   },
+   {
+    "name": "MANGO MAGIC™",
+    "price": "$9.49",
+    "section": "FRUIT BLEND SMOOTHIES"
+   },
+   {
+    "name": "KIWI QUENCHER®",
+    "price": "$8.59",
+    "section": "FRUIT BLEND SMOOTHIES"
+   },
+   {
+    "name": "PARADISE POINT™",
+    "price": "$9.49",
+    "section": "FRUIT BLEND SMOOTHIES"
+   },
+   {
+    "name": "POMEGRANATE PLUNGE™",
+    "price": "$9.89",
+    "section": "FRUIT BLEND SMOOTHIES"
+   },
+   {
+    "name": "BLUEBERRY BLISS™",
+    "price": "$9.09",
+    "section": "FRUIT BLEND SMOOTHIES"
+   },
+   {
+    "name": "BLIMEY LIMEY™",
+    "price": "$9.09",
+    "section": "FRUIT BLEND SMOOTHIES"
+   },
+   {
+    "name": "TROPICAL DRAGON PASSION SMOOTHIE",
+    "price": "$10.39",
+    "section": "FRUIT BLEND SMOOTHIES"
+   },
+   {
+    "name": "SUNSHINE SMOOTHIE®",
+    "price": "$11.69",
+    "section": "FRUIT BLEND SMOOTHIES"
+   }
+  ]
  },
  {
   "restaurantId": "okstate-w241573925",
