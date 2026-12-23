@@ -15,7 +15,7 @@ import type { Map as MapLibreMap } from "maplibre-gl";
 import type { MapRestaurant } from "@/components/RestaurantMap";
 import { PlatelyChar, foodFor, foodFromText, type FoodKind, type Mood } from "@/components/mobile/PlatelyChar";
 import { line as sayLine } from "@/lib/platelyLines";
-import { offTopicKind, CENTER, DISTANCE_STOPS, MAX_QUESTIONS, PRICE_BANDS, TARGET, altLabel, balancedPick, cravingPrice, dishMatches, isAddOn, matchedItems, fitAny, parseCravings, pickQuestion, samplePlaces, type Parsed, type Question, type SamplePlace, type Taste } from "@/lib/platelySample";
+import { ASK_ONLY_MILES, offTopicKind, CENTER, DISTANCE_STOPS, MAX_QUESTIONS, PRICE_BANDS, TARGET, altLabel, balancedPick, cravingPrice, dishMatches, isAddOn, matchedItems, fitAny, parseCravings, pickQuestion, samplePlaces, type Parsed, type Question, type SamplePlace, type Taste } from "@/lib/platelySample";
 import { nearbyReal, realPlaces, type RealDish, type RealRow } from "@/lib/platelyReal";
 import { flavorPick } from "@/lib/platelySample";
 
@@ -462,7 +462,8 @@ export function PlatelyAsk({ finale = 6, demo = false, onClose, autoQ, real = fa
       return (x: SamplePlace) => keep(x) || extra.has(x.id);
     };
     const asks: string[] = [];
-    while (aliveRef.current.length > TARGET && asks.length < MAX_QUESTIONS) {
+    // Miles is the one question and it is asked every time there is more than one place left, even when few remain.
+    while ((ASK_ONLY_MILES ? aliveRef.current.length > 1 : aliveRef.current.length > TARGET) && asks.length < (ASK_ONLY_MILES ? 1 : MAX_QUESTIONS)) {
       const qq = pickQuestion(aliveRef.current, asks, merged, priceOf);
       if (!qq) break;
       asks.push(qq.id);

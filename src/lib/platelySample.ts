@@ -270,7 +270,20 @@ export const DISTANCE_STOPS = [
 ];
 
 export type Question = { id: "distance" | "price" | "cuisine" | "style" | "diet"; ask: string; options: { label: string; value: string; count: number }[] };
+/**
+ * Carson, 2026-12-23: people found Plately's questions too many, so the only question is how far. Cuisine, price,
+ * quick or sit-down and diet are not asked; whatever the person types in the craving itself ("cheap tacos", a cuisine)
+ * still counts wherever it did before. Set false to bring the old question set back.
+ */
+export const ASK_ONLY_MILES = true;
+
 export const pickQuestion = (left: SamplePlace[], asked: string[], parsed: Parsed, priceOf?: (p: SamplePlace) => number): Question | null => {
+  if (ASK_ONLY_MILES) {
+    if (asked.includes("distance")) return null;
+    // "Near me" is about a mile, then up to 3, up to 5, and anywhere. Each shows how many places that leaves.
+    const opts = DISTANCE_STOPS.map((d) => ({ label: d.label, value: d.value, count: left.filter((p) => p.mi <= d.miles).length })).filter((o) => o.count > 0);
+    return opts.length >= 2 ? { id: "distance", ask: "How far will you go?", options: opts } : null;
+  }
   if (!parsed.cuisine && !parsed.dish && parsed.terms.length === 0 && !asked.includes("cuisine")) {
     const by = new Map<string, number>();
     for (const p of left) by.set(p.group, (by.get(p.group) ?? 0) + 1);
