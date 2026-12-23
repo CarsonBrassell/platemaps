@@ -258,6 +258,17 @@ async function aiParse(text: string): Promise<{ alts: Parsed[]; reply: string; r
   } catch { return null; }
 }
 
+/** Asks the server's second look: Haiku picks the best 5 from the short list (ids only; the server builds the prompt from the database). Null on any failure, so the caller keeps its own ranking. */
+async function aiPick(text: string, list: SamplePlace[]): Promise<{ id: string; dish: string | null; why: string }[] | null> {
+  try {
+    const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), 7000);
+    const r = await fetch("/api/plately/pick", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text, places: list.slice(0, 12).map((p) => ({ id: p.id, mi: Math.round(p.mi * 10) / 10, plate: p.plate })) }), signal: ctl.signal });
+    clearTimeout(t); if (!r.ok) return null;
+    const j = await r.json() as { picks?: { id: string; dish: string | null; why: string }[] };
+    return Array.isArray(j.picks) ? j.picks : null;
+  } catch { return null; }
+}
+
 /** A number that rolls to its new value instead of jumping. */
 function useRolling(target: number) {
   const [v, setV] = useState(target);
@@ -275,7 +286,7 @@ const FIRST_BATCH = 700;
 const zoomForMiles = (mi: number) => Math.log2((156543 * Math.cos((CENTER.lat * Math.PI) / 180) * 150) / (Math.max(mi, 0.5) * 1609.34));
 const toMap = (p: SamplePlace): MapRestaurant => ({ id: p.id, name: p.name, lat: p.lat, lng: p.lng, rating: 0, hours: null });
 
-type Winner = { p: SamplePlace; dish: string; price: number | null; via?: "name" | "cuisine" | "menu" | null; word: string | null; terms: string[]; tag?: string };
+type Winner = { p: SamplePlace; why?: string; dish: string; price: number | null; via?: "name" | "cuisine" | "menu" | null; word: string | null; terms: string[]; tag?: string };
 
 export function PlatelyAsk({ finale = 6, demo = false, onClose, onAgain, autoQ, real = false }: { finale?: number; demo?: boolean; onClose?: () => void; onAgain?: () => void; autoQ?: string; real?: boolean }) {
   // Invented places for the sample, or the app's real restaurants and menus when `real` is set.
@@ -570,16 +581,29 @@ export function PlatelyAsk({ finale = 6, demo = false, onClose, onAgain, autoQ, 
     fx.current.range = null;
     if (aliveRef.current.length === 0) { say("shrug", sayLine("none"), "0 exact matches"); setPhase("done"); return; }
     const ranked = balancedPick(aliveRef.current, alts, aliveRef.current.length, tasteRef.current);
+    let final = ranked.slice(0, TARGET);
+    const why = new Map<string, { dish: string | null; why: string }>();
     if (ranked.length > TARGET) {
-      say("phone", sayLine("rank", { n: TARGET }), "Ranking by plate score and distance");
-      const keep = new Set(balancedPick(aliveRef.current, alts, TARGET, tasteRef.current).map((p) => p.id));
-      // However many are left, the cut takes about a second and a half: it used to take 120 ms a place, so 300 left meant 36 seconds.
+      say("phone", sayLine("rank", { n: TARGET }), "Picking the best 5");
+      // With the model on, Haiku chooses from the best dozen by our own ranking (the server builds the prompt; the radius was already enforced);
+      // without it, or when it fails, the ranking alone chooses. Either way the cut to 5 plays out in about a second and a half.
+      const picks = ai ? await aiPick(query, ranked.slice(0, 12)) : null; if (id !== runId.current) return;
+      const byId = new Map(ranked.map((x) => [x.id, x]));
+      const chosen: SamplePlace[] = [];
+      for (const pk of picks ?? []) { const pl = byId.get(pk.id); if (pl && pl.mi <= limitRef.current && !chosen.includes(pl)) { chosen.push(pl); why.set(pl.id, { dish: pk.dish, why: pk.why }); } }
+      for (const pl of ranked) { if (chosen.length >= TARGET) break; if (!chosen.includes(pl)) chosen.push(pl); }
+      final = chosen.slice(0, TARGET);
+      const keep = new Set(final.map((x) => x.id));
       const cutMs = Math.min(1500, ranked.length * 120), rankOf = new Map(ranked.map((x, i) => [x.id, i]));
       await eliminate((p) => keep.has(p.id), (p) => ((rankOf.get(p.id) ?? 0) / ranked.length) * cutMs, cutMs);
       frameLeft(1100); await sleep(500);
     }
-    const final = balancedPick(aliveRef.current, alts, TARGET, tasteRef.current).filter((p) => p.mi <= limitRef.current); // the radius is a hard limit, whatever the ranking says
-    const rows = makeRows(final, alts, multi);
+    final = final.filter((p) => p.mi <= limitRef.current); // the radius is a hard limit, whatever the ranking or the model says
+    const rows = makeRows(final, alts, multi).map((r) => {
+      const m = why.get(r.p.id); if (!m) return r;
+      const d = m.dish ? r.p.menu.find((x) => x.name === m.dish) : null;
+      return { ...r, why: m.why || undefined, ...(d ? { dish: d.name, price: d.price } : {}) };
+    });
     const note = (missing.length ? `Nothing for ${missing.join(" or ")}, so these are all ${alts.map(altLabel).filter((l) => !missing.includes(l)).join(" or ")}. ` : "") + (final.length === TARGET ? sayLine("done5", { n: TARGET }) : (final.length === 1 ? sayLine("done1") : sayLine("doneN", { n: final.length })));
     await reveal(final, rows, note, id);
   };
@@ -849,6 +873,7 @@ export function PlatelyAsk({ finale = 6, demo = false, onClose, onAgain, autoQ, 
                       <span className="mono-label flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[11px] text-white" style={{ background: "#E8591A" }}>{i + 1}</span>
                       <span className="min-w-0 flex-1">
                         <span className="block truncate font-display text-base font-semibold text-zinc-900">{p.name}</span>
+                        {w.why && <span className="block text-xs italic text-zinc-700">{w.why}</span>}
                         <span className="block truncate text-xs text-pm-grey-text">{dish}{price ? ` · $${price.toFixed(0)}` : ""} · {p.cuisine} · {p.hood}{via === "name" ? " · named for it" : ""}{tag ? ` · for ${tag}` : ""}</span>
                       </span>
                       <span className="mono-label shrink-0 text-right text-[10px] text-pm-orange-text">{p.plate != null ? `${p.plate}% · ` : ""}{p.mi.toFixed(1)} mi<br /><span className="text-pm-grey-text">{sel?.p.id === p.id ? "Open menu →" : "Show on map"}</span></span>
