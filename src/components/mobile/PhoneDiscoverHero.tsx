@@ -37,9 +37,9 @@ async function glideToTop(s: HTMLElement) {
 
 /**
  * The top of phone Discover (Calvin, 2026-12-22): the craving bar holds under the
- * camera for the whole page, two pieces of the same glass as the Feed bar and the
- * nav, on the page's cream with the map starting right under it. Plately stands at
- * the foot of the map and his face moves into the bar as he scrolls under. Tapping the bar glides back up
+ * camera for the whole page, two pieces of glass like the Feed bar's, with the map
+ * running behind it and the clock. Plately stands at the foot of the map and his
+ * face moves into the bar once he has scrolled past. Tapping the bar glides back up
  * to the map first, so asking always happens where the answers land.
  *
  * Returns siblings, not a box: the bar is `sticky`, and it has to stick for the
@@ -75,7 +75,7 @@ export function PhoneDiscoverHero({
   const [asked, setAsked] = useState(!!startText);
   const [food, setFood] = useState<FoodKind | null>(null);
   const [moving, setMoving] = useState(false);
-  /** What is passing the bar: the map, kept off the glass by the cream, or the page. */
+  /** What is behind the bar. */
   const [at, setAt] = useState<"map" | "page">("map");
   /** At the top of the page, where Plately and what he says are in view. */
   const [atTop, setAtTop] = useState(true);
@@ -95,10 +95,10 @@ export function PhoneDiscoverHero({
     let still: ReturnType<typeof setTimeout> | undefined;
     const draw = () => {
       const y = s.scrollTop;
-      const foot = hero.getBoundingClientRect().bottom;
+      const foot = hero.offsetHeight - (parseFloat(getComputedStyle(bar).top) || 0);
       /* He is 113px tall: his face is in one place or the other, never both. */
-      bar.dataset.face = foot - bar.getBoundingClientRect().bottom < 125 ? "1" : "";
-      setAt(foot > s.getBoundingClientRect().top ? "map" : "page");
+      bar.dataset.face = y > foot - 125 ? "1" : "";
+      setAt(y < foot - 26 ? "map" : "page");
       setAtTop(y < 30);
     };
     const onScroll = () => {
