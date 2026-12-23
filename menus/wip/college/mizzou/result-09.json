@@ -1,0 +1,3138 @@
+[
+ {
+  "restaurantId": "mizzou-n10035430251",
+  "name": "Tropical Smoothie Cafe",
+  "priceStatus": "none",
+  "population": "ok",
+  "winningMethod": "none",
+  "sourceUrl": "https://www.tropicalsmoothiecafe.com/menu/",
+  "priceSource": "none",
+  "sourceYear": null,
+  "identity": {
+   "matched": false,
+   "evidence": "OSM name + coords only"
+  },
+  "totalSeconds": 10,
+  "refusals": [
+   {
+    "host": "tropicalsmoothiecafe.com",
+    "kind": "403"
+   },
+   {
+    "host": "www.tropicalsmoothiecafe.com",
+    "kind": "403"
+   }
+  ],
+  "failureReason": "brand site 403 to plain request; one headless load gave no menu items (needs cafe selection); no allmenus listing; chain, so no search",
+  "closedConfidence": null,
+  "dishes": []
+ },
+ {
+  "restaurantId": "mizzou-n12313718856",
+  "name": "Tropical Smoothie Cafe",
+  "priceStatus": "none",
+  "population": "ok",
+  "winningMethod": "none",
+  "sourceUrl": "https://www.tropicalsmoothiecafe.com/menu/",
+  "priceSource": "none",
+  "sourceYear": null,
+  "identity": {
+   "matched": false,
+   "evidence": "OSM name + coords only"
+  },
+  "totalSeconds": 10,
+  "refusals": [
+   {
+    "host": "tropicalsmoothiecafe.com",
+    "kind": "403"
+   },
+   {
+    "host": "www.tropicalsmoothiecafe.com",
+    "kind": "403"
+   }
+  ],
+  "failureReason": "brand site 403 to plain request; one headless load gave no menu items (needs cafe selection); no allmenus listing; chain, so no search",
+  "closedConfidence": null,
+  "dishes": []
+ },
+ {
+  "restaurantId": "mizzou-n12762866337",
+  "name": "Tiger Tea",
+  "priceStatus": "menu_no_prices",
+  "population": "ok",
+  "winningMethod": "own site online ordering (MenuSifu/mealkeyway JSON)",
+  "sourceUrl": "https://order.mealkeyway.com/customer/release/index?mid=42492b5a57495164424d7a3661706d314377495469773d3d#/main",
+  "priceSource": "own",
+  "sourceYear": null,
+  "identity": {
+   "matched": true,
+   "evidence": "own site tigerteamo.com: 2101 W Broadway Suite i, Columbia MO 65203 matches row"
+  },
+  "totalSeconds": 29,
+  "refusals": [],
+  "failureReason": null,
+  "closedConfidence": null,
+  "dishes": [
+   {
+    "name": "Purple Taro Milk Tea",
+    "price": "$4.50",
+    "section": "Flavored Milk Tea"
+   },
+   {
+    "name": "Thai Milk Tea",
+    "price": "$4.50",
+    "section": "Flavored Milk Tea"
+   },
+   {
+    "name": "Strawberry Milk Tea",
+    "price": "$4.50",
+    "section": "Flavored Milk Tea"
+   },
+   {
+    "name": "Mango Milk Tea",
+    "price": "$4.50",
+    "section": "Flavored Milk Tea"
+   },
+   {
+    "name": "Honeydew Milk Tea",
+    "price": "$4.50",
+    "section": "Flavored Milk Tea"
+   },
+   {
+    "name": "Peach Milk Tea",
+    "price": "$4.50",
+    "section": "Flavored Milk Tea"
+   },
+   {
+    "name": "Coffee Milk Tea",
+    "price": "$4.75",
+    "section": "Flavored Milk Tea"
+   },
+   {
+    "name": "Mocha Milk Tea",
+    "price": "$4.75",
+    "section": "Flavored Milk Tea"
+   },
+   {
+    "name": "Watermelon Milk Tea",
+    "price": "$4.50",
+    "section": "Flavored Milk Tea"
+   },
+   {
+    "name": "Coconut Milk Tea",
+    "price": "$4.50",
+    "section": "Flavored Milk Tea"
+   },
+   {
+    "name": "Chai Milk Tea",
+    "price": "$6.00",
+    "section": "Flavored Milk Tea"
+   },
+   {
+    "name": "Tiger Brown Sugar Boba Milk Tea",
+    "price": "$5.85",
+    "section": "Brown Sugar Series"
+   },
+   {
+    "name": "Brown Sugar Boba Fresh Milk",
+    "price": "$5.85",
+    "section": "Brown Sugar Series"
+   },
+   {
+    "name": "Salted Cheese Dirty Boba Milk Tea",
+    "price": "$7.10",
+    "section": "Brown Sugar Series"
+   },
+   {
+    "name": "Oreo Salted Cheese Dirty Boba Milk Tea",
+    "price": "$7.35",
+    "section": "Brown Sugar Series"
+   },
+   {
+    "name": "Toasted Salted Cheese Boba Milk Tea",
+    "price": "$7.35",
+    "section": "Brown Sugar Series"
+   },
+   {
+    "name": "Toasted Brûlée Boba Milk Tea",
+    "price": "$7.35",
+    "section": "Brown Sugar Series"
+   },
+   {
+    "name": "Brown Sugar Boba Oat Milk",
+    "price": "$6.85",
+    "section": "Brown Sugar Series"
+   },
+   {
+    "name": "Brown Sugar Earl Grey Boba Milk Tea",
+    "price": "$5.85",
+    "section": "Brown Sugar Series"
+   },
+   {
+    "name": "Classic Boba Milk Tea",
+    "price": "$5.65",
+    "section": "Traditional Milk Tea"
+   },
+   {
+    "name": "Muddy Taro Boba Milk Tea",
+    "price": "$6.10",
+    "section": "Traditional Milk Tea"
+   },
+   {
+    "name": "Muddy Taro Jasmine Boba Milk Tea",
+    "price": "$6.10",
+    "section": "Traditional Milk Tea"
+   },
+   {
+    "name": "Muddy Taro Boba Latte",
+    "price": "$6.10",
+    "section": "Traditional Milk Tea"
+   },
+   {
+    "name": "Roasted Oolong Boba Milk Tea",
+    "price": "$5.65",
+    "section": "Traditional Milk Tea"
+   },
+   {
+    "name": "Peach Oolong Boba Milk Tea",
+    "price": "$5.65",
+    "section": "Traditional Milk Tea"
+   },
+   {
+    "name": "Osmanthus Oolong Boba Milk Tea",
+    "price": "$5.65",
+    "section": "Traditional Milk Tea"
+   },
+   {
+    "name": "Grape Oolong Boba Milk Tea",
+    "price": "$5.65",
+    "section": "Traditional Milk Tea"
+   },
+   {
+    "name": "Rose Oolong Boba Milk Tea",
+    "price": "$5.65",
+    "section": "Traditional Milk Tea"
+   },
+   {
+    "name": "Jasmine Green Boba Milk Tea",
+    "price": "$5.65",
+    "section": "Traditional Milk Tea"
+   },
+   {
+    "name": "Honey Jasmine Boba Milk Tea",
+    "price": "$5.85",
+    "section": "Traditional Milk Tea"
+   },
+   {
+    "name": "Earl Grey Boba Milk Tea",
+    "price": "$5.65",
+    "section": "Traditional Milk Tea"
+   },
+   {
+    "name": "Pure Black Tea",
+    "price": "$5.00",
+    "section": "Pure Teas"
+   },
+   {
+    "name": "Lemon Galaxy",
+    "price": "$7.50",
+    "section": "Specialty Drinks"
+   },
+   {
+    "name": "Yogurt Strawberry Blend",
+    "price": "$7.25",
+    "section": "Specialty Drinks"
+   },
+   {
+    "name": "Yogurt Mango Blend",
+    "price": "$7.25",
+    "section": "Specialty Drinks"
+   },
+   {
+    "name": "Mango Pomelo Slushy",
+    "price": "$9.00",
+    "section": "Specialty Drinks"
+   },
+   {
+    "name": "Oreo Brûlée Boba Milk Tea",
+    "price": "$7.75",
+    "section": "Specialty Drinks"
+   },
+   {
+    "name": "Super Oreo Blend",
+    "price": "$7.25",
+    "section": "Specialty Drinks"
+   },
+   {
+    "name": "Oreo Brûlée Boba Latte",
+    "price": "$7.75",
+    "section": "Specialty Drinks"
+   },
+   {
+    "name": "Thai Iced Tea",
+    "price": "$6.25",
+    "section": "Specialty Drinks"
+   },
+   {
+    "name": "Signature Avocado Smoothie",
+    "price": "$7.25",
+    "section": "Specialty Drinks"
+   },
+   {
+    "name": "Steamed Pork Dumplings 8pcs",
+    "price": null,
+    "section": "Food & Snacks"
+   },
+   {
+    "name": "Steamed Chicken Dumplings 8pcs",
+    "price": null,
+    "section": "Food & Snacks"
+   },
+   {
+    "name": "Soup Dumplings 8pcs",
+    "price": null,
+    "section": "Food & Snacks"
+   },
+   {
+    "name": "Mini Steamed Custard Buns 8pc",
+    "price": null,
+    "section": "Food & Snacks"
+   },
+   {
+    "name": "Steamed BBQ Pork Buns 6pc",
+    "price": null,
+    "section": "Food & Snacks"
+   },
+   {
+    "name": "Purple Taro Paste Buns 5pc",
+    "price": null,
+    "section": "Food & Snacks"
+   },
+   {
+    "name": "Steamed Shrimp Dumplings 8pc",
+    "price": null,
+    "section": "Food & Snacks"
+   },
+   {
+    "name": "Red Bean Paste Buns 5pcs",
+    "price": null,
+    "section": "Food & Snacks"
+   },
+   {
+    "name": "Lotus Nut Paste Buns 5pcs",
+    "price": null,
+    "section": "Food & Snacks"
+   },
+   {
+    "name": "Black Sesame Buns 5pcs",
+    "price": null,
+    "section": "Food & Snacks"
+   },
+   {
+    "name": "Peach Buns 5pcs",
+    "price": null,
+    "section": "Food & Snacks"
+   },
+   {
+    "name": "Handmade Xiaolongbao(6)",
+    "price": null,
+    "section": "Food & Snacks"
+   },
+   {
+    "name": "Pan-Fried Pork Buns(6)",
+    "price": null,
+    "section": "Food & Snacks"
+   },
+   {
+    "name": "Taro Paste Buns(6)",
+    "price": null,
+    "section": "Food & Snacks"
+   },
+   {
+    "name": "Vegetable Buns(6)",
+    "price": null,
+    "section": "Food & Snacks"
+   },
+   {
+    "name": "Uji Matcha Latte W. Boba",
+    "price": "$6.85",
+    "section": "Matcha Series"
+   },
+   {
+    "name": "Salted Cheese Uji Matcha Latte",
+    "price": "$7.25",
+    "section": "Matcha Series"
+   },
+   {
+    "name": "Oreo Salted Cheese Uji Matcha Boba Latte",
+    "price": "$8.35",
+    "section": "Matcha Series"
+   },
+   {
+    "name": "Strawberry Matcha Latte",
+    "price": "$6.75",
+    "section": "Matcha Series"
+   },
+   {
+    "name": "Strawberry Matcha Oat Milk Cheese Tea",
+    "price": "$8.85",
+    "section": "Matcha Series"
+   },
+   {
+    "name": "Matcha Smoothie",
+    "price": "$7.75",
+    "section": "Matcha Series"
+   },
+   {
+    "name": "Passionfruit Duet (comes w. Boba & Lychee Jelly)",
+    "price": "$7.50",
+    "section": "Creative Fruit Teas"
+   },
+   {
+    "name": "Super Grapefruit",
+    "price": "$7.75",
+    "section": "Creative Fruit Teas"
+   },
+   {
+    "name": "Colorful Fruit",
+    "price": "$7.50",
+    "section": "Creative Fruit Teas"
+   },
+   {
+    "name": "Passion Lime",
+    "price": "$6.75",
+    "section": "Creative Fruit Teas"
+   },
+   {
+    "name": "Guava Burst",
+    "price": "$6.75",
+    "section": "Creative Fruit Teas"
+   },
+   {
+    "name": "Pineapple Citrus",
+    "price": "$7.00",
+    "section": "Creative Fruit Teas"
+   },
+   {
+    "name": "Orange Sunset",
+    "price": "$7.00",
+    "section": "Creative Fruit Teas"
+   },
+   {
+    "name": "Kiwi Forest",
+    "price": "$6.75",
+    "section": "Creative Fruit Teas"
+   },
+   {
+    "name": "Mango Slushies",
+    "price": "$6.00",
+    "section": "Slushies"
+   },
+   {
+    "name": "Strawberry Slushies",
+    "price": "$6.00",
+    "section": "Slushies"
+   },
+   {
+    "name": "Pineapple Slushies",
+    "price": "$6.00",
+    "section": "Slushies"
+   },
+   {
+    "name": "Peach Slushies",
+    "price": "$6.00",
+    "section": "Slushies"
+   },
+   {
+    "name": "Passionfruit Slushies",
+    "price": "$6.00",
+    "section": "Slushies"
+   },
+   {
+    "name": "Mocha Slushies",
+    "price": "$6.00",
+    "section": "Slushies"
+   },
+   {
+    "name": "Lychee Slushies",
+    "price": "$6.00",
+    "section": "Slushies"
+   },
+   {
+    "name": "Grape Slushies",
+    "price": "$6.00",
+    "section": "Slushies"
+   },
+   {
+    "name": "Honeydew Slushies",
+    "price": "$6.00",
+    "section": "Slushies"
+   },
+   {
+    "name": "Taro Slushies",
+    "price": "$6.00",
+    "section": "Slushies"
+   },
+   {
+    "name": "Kiwi Slushies",
+    "price": "$6.00",
+    "section": "Slushies"
+   },
+   {
+    "name": "Flavored Tea",
+    "price": "$6.50",
+    "section": "Flavored Tea"
+   },
+   {
+    "name": "Classic Lemonade",
+    "price": "$4.50",
+    "section": "Lemon Series"
+   },
+   {
+    "name": "Strawberry Lemonade",
+    "price": "$5.25",
+    "section": "Lemon Series"
+   },
+   {
+    "name": "Lavender Lemonade",
+    "price": "$5.25",
+    "section": "Lemon Series"
+   },
+   {
+    "name": "Raspberry Lemonade",
+    "price": "$5.25",
+    "section": "Lemon Series"
+   },
+   {
+    "name": "Peach Lemonade",
+    "price": "$5.25",
+    "section": "Lemon Series"
+   },
+   {
+    "name": "Lemon Ocean Water",
+    "price": "$6.75",
+    "section": "Lemon Series"
+   },
+   {
+    "name": "Lemon Passionfruit Tea",
+    "price": "$6.50",
+    "section": "Lemon Series"
+   },
+   {
+    "name": "Lemon Honey Tea",
+    "price": "$6.50",
+    "section": "Lemon Series"
+   }
+  ],
+  "note": "lowest size price used where several; food and snack items show no price on source"
+ },
+ {
+  "restaurantId": "mizzou-w521046722",
+  "name": "IHOP",
+  "priceStatus": "menu_no_prices",
+  "population": "ok",
+  "winningMethod": "allmenus",
+  "sourceUrl": "https://www.allmenus.com/mo/columbia/96642-ihop/menu/",
+  "priceSource": "none",
+  "sourceYear": null,
+  "identity": {
+   "matched": true,
+   "evidence": "allmenus: IHOP 51 Conley Rd, Columbia MO 65201, (573) 442-9242, matches OSM coords area"
+  },
+  "totalSeconds": 5,
+  "refusals": [],
+  "failureReason": null,
+  "closedConfidence": null,
+  "dishes": [
+   {
+    "name": "Chicken Fajita Quesadilla",
+    "price": null,
+    "section": "Appetizer"
+   },
+   {
+    "name": "Steak Fajita Quesadilla",
+    "price": null,
+    "section": "Appetizer"
+   },
+   {
+    "name": "Crispy Chicken Strips & Fries",
+    "price": null,
+    "section": "Appetizer"
+   },
+   {
+    "name": "Appetizer Sampler",
+    "price": null,
+    "section": "Appetizer"
+   },
+   {
+    "name": "Monster Mozza Sticks",
+    "price": null,
+    "section": "Appetizer"
+   },
+   {
+    "name": "Onion Rings",
+    "price": null,
+    "section": "Appetizer"
+   },
+   {
+    "name": "Grilled Chicken Caesar Salad",
+    "price": null,
+    "section": "Fresh Salads"
+   },
+   {
+    "name": "Crispy Chicken Salad",
+    "price": null,
+    "section": "Fresh Salads"
+   },
+   {
+    "name": "Fresh Fruit & Yogurt Bowl",
+    "price": null,
+    "section": "Fresh Salads - Simple & Fit"
+   },
+   {
+    "name": "Fruit Bowl",
+    "price": null,
+    "section": "Fresh Salads - Simple & Fit"
+   },
+   {
+    "name": "House Salad",
+    "price": null,
+    "section": "Fresh Salads - Simple & Fit"
+   },
+   {
+    "name": "Side Caesar Salad",
+    "price": null,
+    "section": "Fresh Salads - Simple & Fit"
+   },
+   {
+    "name": "Loaded Potato & Bacon Soup",
+    "price": null,
+    "section": "Signature Soups"
+   },
+   {
+    "name": "Soup of the Day.",
+    "price": null,
+    "section": "Signature Soups"
+   },
+   {
+    "name": "House Salad",
+    "price": null,
+    "section": "Take Two Combos"
+   },
+   {
+    "name": "Side Caesar Salad",
+    "price": null,
+    "section": "Take Two Combos"
+   },
+   {
+    "name": "Seasonal Fresh Fruit",
+    "price": null,
+    "section": "Take Two Combos"
+   },
+   {
+    "name": "Loaded Potato & Bacon Soup",
+    "price": null,
+    "section": "Take Two Combos"
+   },
+   {
+    "name": "Soup of the Day",
+    "price": null,
+    "section": "Take Two Combos"
+   },
+   {
+    "name": "Half Turkey Sandwich",
+    "price": null,
+    "section": "Take Two Combos"
+   },
+   {
+    "name": "Half Pot Roast Melt Sandwich",
+    "price": null,
+    "section": "Take Two Combos"
+   },
+   {
+    "name": "Half Double BLT Sandwich",
+    "price": null,
+    "section": "Take Two Combos"
+   },
+   {
+    "name": "Philly Cheese Steak Stacker",
+    "price": null,
+    "section": "Sandwiches & Burgers"
+   },
+   {
+    "name": "Turkey & Bacon Club Sandwich",
+    "price": null,
+    "section": "Sandwiches & Burgers"
+   },
+   {
+    "name": "Double BLT",
+    "price": null,
+    "section": "Sandwiches & Burgers"
+   },
+   {
+    "name": "Ham & Egg Melt",
+    "price": null,
+    "section": "Sandwiches & Burgers"
+   },
+   {
+    "name": "Tuscan Chicken Griller",
+    "price": null,
+    "section": "Sandwiches & Burgers"
+   },
+   {
+    "name": "Simple & Fit Simply Chicken Sandwich",
+    "price": null,
+    "section": "Sandwiches & Burgers"
+   },
+   {
+    "name": "Pot Roast Melt",
+    "price": null,
+    "section": "Sandwiches & Burgers"
+   },
+   {
+    "name": "Bacon N Beef Cheeseburger",
+    "price": null,
+    "section": "Bacon N Beef Burgers"
+   },
+   {
+    "name": "Bacon N Beef Bacon Cheeseburger",
+    "price": null,
+    "section": "Bacon N Beef Burgers"
+   },
+   {
+    "name": "Bacon N Beef Mega Mushroom Burger",
+    "price": null,
+    "section": "Bacon N Beef Burgers"
+   },
+   {
+    "name": "Monster Bacon N Beef Cheeseburger",
+    "price": null,
+    "section": "Bacon N Beef Burgers"
+   },
+   {
+    "name": "T-Bone Steak",
+    "price": null,
+    "section": "Hearty Dinner Favourites"
+   },
+   {
+    "name": "Sirloin Steak Tips Dinner",
+    "price": null,
+    "section": "Hearty Dinner Favourites"
+   },
+   {
+    "name": "Thick-Cut Bone-In Ham Dinner",
+    "price": null,
+    "section": "Hearty Dinner Favourites"
+   },
+   {
+    "name": "Country Fried Steak",
+    "price": null,
+    "section": "Hearty Dinner Favourites"
+   },
+   {
+    "name": "Grilled Tilapia Hollandaise",
+    "price": null,
+    "section": "Hearty Dinner Favourites"
+   },
+   {
+    "name": "Simple & Fit Grilled Tilapia",
+    "price": null,
+    "section": "Hearty Dinner Favourites"
+   },
+   {
+    "name": "Maui-style Crunchy Shrimp",
+    "price": null,
+    "section": "Hearty Dinner Favourites"
+   },
+   {
+    "name": "Mediterranean Lemon Chicken",
+    "price": null,
+    "section": "Hearty Dinner Favourites"
+   },
+   {
+    "name": "Simple & Fit Grilled Balsamic-Glazed Chicken",
+    "price": null,
+    "section": "Hearty Dinner Favourites"
+   },
+   {
+    "name": "Crispy Chicken Strips",
+    "price": null,
+    "section": "Hearty Dinner Favourites"
+   },
+   {
+    "name": "French Onion Pot Roast",
+    "price": null,
+    "section": "Hearty Dinner Favourites"
+   },
+   {
+    "name": "Senior Omelette",
+    "price": null,
+    "section": "55 Specialty Entree"
+   },
+   {
+    "name": "Senior Sampler",
+    "price": null,
+    "section": "55 Specialty Entree"
+   },
+   {
+    "name": "Senior Two x Two x Two",
+    "price": null,
+    "section": "55 Specialty Entree"
+   },
+   {
+    "name": "Rise N Shine",
+    "price": null,
+    "section": "55 Specialty Entree"
+   },
+   {
+    "name": "Senior French Toast",
+    "price": null,
+    "section": "55 Specialty Entree"
+   },
+   {
+    "name": "Simple & Fit Senior Buttermilk Pancakes",
+    "price": null,
+    "section": "55 Specialty Entree"
+   },
+   {
+    "name": "Senior Grilled Tilapia Hollandaise",
+    "price": null,
+    "section": "55 Specialty Entree"
+   },
+   {
+    "name": "Senior Pot Roast",
+    "price": null,
+    "section": "55 Specialty Entree"
+   },
+   {
+    "name": "Senior Mediterranean Lemon Chicken",
+    "price": null,
+    "section": "55 Specialty Entree"
+   },
+   {
+    "name": "Create-A-Face Pancake",
+    "price": null,
+    "section": "Just For Kids"
+   },
+   {
+    "name": "Rooty Jr.",
+    "price": null,
+    "section": "Just For Kids"
+   },
+   {
+    "name": "Funny Face",
+    "price": null,
+    "section": "Just For Kids"
+   },
+   {
+    "name": "Silver Five",
+    "price": null,
+    "section": "Just For Kids"
+   },
+   {
+    "name": "French Toast",
+    "price": null,
+    "section": "Just For Kids"
+   },
+   {
+    "name": "Cheese Omelette",
+    "price": null,
+    "section": "Just For Kids"
+   },
+   {
+    "name": "Baby Cakes",
+    "price": null,
+    "section": "Just For Kids"
+   },
+   {
+    "name": "Jr. Scrambled Egg & Pancake",
+    "price": null,
+    "section": "Just For Kids"
+   },
+   {
+    "name": "Crispy Chicken Strips",
+    "price": null,
+    "section": "Just For Kids"
+   },
+   {
+    "name": "Cheeseburger",
+    "price": null,
+    "section": "Just For Kids"
+   },
+   {
+    "name": "Grilled Cheese Sandwich",
+    "price": null,
+    "section": "Just For Kids"
+   },
+   {
+    "name": "Macaroni & Cheese",
+    "price": null,
+    "section": "Just For Kids"
+   },
+   {
+    "name": "Jr. Fish",
+    "price": null,
+    "section": "Just For Kids"
+   },
+   {
+    "name": "Jr. Fresh Fruit Dish",
+    "price": null,
+    "section": "Just For Kids"
+   },
+   {
+    "name": "Soft Drinks.",
+    "price": null,
+    "section": "Kids Beverages & Desserts"
+   },
+   {
+    "name": "Chocolate Milk",
+    "price": null,
+    "section": "Kids Beverages & Desserts"
+   },
+   {
+    "name": "Milk",
+    "price": null,
+    "section": "Kids Beverages & Desserts"
+   },
+   {
+    "name": "Hot Chocolate",
+    "price": null,
+    "section": "Kids Beverages & Desserts"
+   },
+   {
+    "name": "Kid s Ice Cream Sundae",
+    "price": null,
+    "section": "Kids Beverages & Desserts"
+   },
+   {
+    "name": "Ice Cream Sundae",
+    "price": null,
+    "section": "Delicious Desserts"
+   },
+   {
+    "name": "Ice Cream",
+    "price": null,
+    "section": "Delicious Desserts"
+   },
+   {
+    "name": "Fruit Crepe",
+    "price": null,
+    "section": "Delicious Desserts"
+   },
+   {
+    "name": "Crispy Strawberry Banana Cheesecake",
+    "price": null,
+    "section": "Delicious Desserts"
+   },
+   {
+    "name": "Old-Fashioned Chocolate Cake",
+    "price": null,
+    "section": "Delicious Desserts"
+   },
+   {
+    "name": "Iced Coffee",
+    "price": null,
+    "section": "Beverages"
+   },
+   {
+    "name": "IHOP Splashers",
+    "price": null,
+    "section": "Beverages"
+   },
+   {
+    "name": "Splashberry",
+    "price": null,
+    "section": "Beverages"
+   },
+   {
+    "name": "Tropical Island Twist",
+    "price": null,
+    "section": "Beverages"
+   },
+   {
+    "name": "Iced Tea",
+    "price": null,
+    "section": "Beverages"
+   },
+   {
+    "name": "Lemonade",
+    "price": null,
+    "section": "Beverages"
+   },
+   {
+    "name": "Soft Drinks",
+    "price": null,
+    "section": "Beverages"
+   },
+   {
+    "name": "International House Roast Flavored Coffee",
+    "price": null,
+    "section": "Beverages"
+   },
+   {
+    "name": "Premium Orange Juice",
+    "price": null,
+    "section": "Beverages"
+   },
+   {
+    "name": "Apple Juice",
+    "price": null,
+    "section": "Beverages"
+   },
+   {
+    "name": "Tomato Juice",
+    "price": null,
+    "section": "Beverages"
+   },
+   {
+    "name": "Grapefruit Juice",
+    "price": null,
+    "section": "Beverages"
+   },
+   {
+    "name": "2% Milk",
+    "price": null,
+    "section": "Beverages"
+   },
+   {
+    "name": "Chocolate Milk",
+    "price": null,
+    "section": "Beverages"
+   },
+   {
+    "name": "Hot Chocolate",
+    "price": null,
+    "section": "Beverages"
+   },
+   {
+    "name": "Hot Tea",
+    "price": null,
+    "section": "Beverages"
+   },
+   {
+    "name": "Big Steak Omelette",
+    "price": null,
+    "section": "Hearty Omeletts"
+   },
+   {
+    "name": "Country Omelette",
+    "price": null,
+    "section": "Hearty Omeletts"
+   },
+   {
+    "name": "Hearty Ham & Cheese Omelette",
+    "price": null,
+    "section": "Hearty Omeletts"
+   },
+   {
+    "name": "Bacon Temptation Omelette",
+    "price": null,
+    "section": "Hearty Omeletts"
+   },
+   {
+    "name": "Spinach & Mushroom Omelette",
+    "price": null,
+    "section": "Hearty Omeletts"
+   },
+   {
+    "name": "Colorado Omelette",
+    "price": null,
+    "section": "Hearty Omeletts"
+   },
+   {
+    "name": "Garden Omelette",
+    "price": null,
+    "section": "Hearty Omeletts"
+   },
+   {
+    "name": "Chicken Fajita Omelette",
+    "price": null,
+    "section": "Hearty Omeletts"
+   },
+   {
+    "name": "Create Your Own Omelette",
+    "price": null,
+    "section": "Hearty Omeletts"
+   },
+   {
+    "name": "Spinach, Mushroom & Tomato Omelette",
+    "price": null,
+    "section": "Hearty Omeletts - Simple & Fit"
+   },
+   {
+    "name": "Turkey Bacon Omelette",
+    "price": null,
+    "section": "Hearty Omeletts - Simple & Fit"
+   },
+   {
+    "name": "Veggie Omelette",
+    "price": null,
+    "section": "Hearty Omeletts - Simple & Fit"
+   },
+   {
+    "name": "Create Your Own Viva La French Toast Combo",
+    "price": null,
+    "section": "French Toast, Waffels & Sweet Crepes"
+   },
+   {
+    "name": "Stuffed French Toast Combo",
+    "price": null,
+    "section": "French Toast, Waffels & Sweet Crepes"
+   },
+   {
+    "name": "Strawberry Banana French Toast",
+    "price": null,
+    "section": "French Toast, Waffels & Sweet Crepes"
+   },
+   {
+    "name": "Simple & Fit Whole Wheat French Toast Combo",
+    "price": null,
+    "section": "French Toast, Waffels & Sweet Crepes"
+   },
+   {
+    "name": "French Toast",
+    "price": null,
+    "section": "French Toast, Waffels & Sweet Crepes"
+   },
+   {
+    "name": "Original French Toast",
+    "price": null,
+    "section": "French Toast, Waffels & Sweet Crepes"
+   },
+   {
+    "name": "Belgian Waffle Combo",
+    "price": null,
+    "section": "French Toast, Waffels & Sweet Crepes"
+   },
+   {
+    "name": "Belgian Waffle",
+    "price": null,
+    "section": "French Toast, Waffels & Sweet Crepes"
+   },
+   {
+    "name": "Strawberry Banana Danish Fruit Crepes",
+    "price": null,
+    "section": "French Toast, Waffels & Sweet Crepes"
+   },
+   {
+    "name": "Nutella Crepes",
+    "price": null,
+    "section": "French Toast, Waffels & Sweet Crepes"
+   },
+   {
+    "name": "Swedish Crepes",
+    "price": null,
+    "section": "French Toast, Waffels & Sweet Crepes"
+   },
+   {
+    "name": "International Crepe Passport",
+    "price": null,
+    "section": "French Toast, Waffels & Sweet Crepes"
+   },
+   {
+    "name": "Strawberry Banana Danish Fruit Crepe",
+    "price": null,
+    "section": "French Toast, Waffels & Sweet Crepes"
+   },
+   {
+    "name": "Fresh Fruit Crepe",
+    "price": null,
+    "section": "French Toast, Waffels & Sweet Crepes"
+   },
+   {
+    "name": "Simple & Fit Seasonal Fresh Fruit Crepes",
+    "price": null,
+    "section": "French Toast, Waffels & Sweet Crepes"
+   },
+   {
+    "name": "Breakfast Sampler",
+    "price": null,
+    "section": "Breakfast Combinations"
+   },
+   {
+    "name": "T-Bone Steak & Eggs",
+    "price": null,
+    "section": "Breakfast Combinations"
+   },
+   {
+    "name": "Sirloin Tips & Eggs",
+    "price": null,
+    "section": "Breakfast Combinations"
+   },
+   {
+    "name": "Country Fried Steak & Eggs",
+    "price": null,
+    "section": "Breakfast Combinations"
+   },
+   {
+    "name": "Smokehouse Combo",
+    "price": null,
+    "section": "Breakfast Combinations"
+   },
+   {
+    "name": "Biscuits & Gravy Combo",
+    "price": null,
+    "section": "Breakfast Combinations"
+   },
+   {
+    "name": "Split Decision Breakfast",
+    "price": null,
+    "section": "Breakfast Combinations"
+   },
+   {
+    "name": "Thick-Cut Bone-In Ham & Eggs",
+    "price": null,
+    "section": "Breakfast Combinations"
+   },
+   {
+    "name": "Quick Two-Egg Breakfast",
+    "price": null,
+    "section": "Breakfast Combinations"
+   },
+   {
+    "name": "Simple & Fit Two-Egg Breakfast",
+    "price": null,
+    "section": "Breakfast Combinations"
+   },
+   {
+    "name": "Pick-A-Pancake Combo",
+    "price": null,
+    "section": "World Famous Pancakes Combos"
+   },
+   {
+    "name": "Pancake Platter",
+    "price": null,
+    "section": "World Famous Pancakes Combos"
+   },
+   {
+    "name": "Rooty Tooty Fresh N Fruity",
+    "price": null,
+    "section": "World Famous Pancakes Combos"
+   },
+   {
+    "name": "Simple & Fit Blueberry Harvest Grain N Nut Combo",
+    "price": null,
+    "section": "World Famous Pancakes Combos"
+   },
+   {
+    "name": "Two x Two x Two",
+    "price": null,
+    "section": "World Famous Pancakes Combos"
+   },
+   {
+    "name": "Simple & Fit Two X Two X Two",
+    "price": null,
+    "section": "World Famous Pancakes Combos"
+   },
+   {
+    "name": "Three Eggs & Pancakes",
+    "price": null,
+    "section": "World Famous Pancakes Combos"
+   },
+   {
+    "name": "Double Blueberry Pancakes",
+    "price": null,
+    "section": "World Famous Pancakes Combos - Pancake Flavours"
+   },
+   {
+    "name": "Chocolate Chip Pancakes",
+    "price": null,
+    "section": "World Famous Pancakes Combos - Pancake Flavours"
+   },
+   {
+    "name": "Pancakes",
+    "price": null,
+    "section": "World Famous Pancakes Combos - Pancake Flavours"
+   },
+   {
+    "name": "New York Cheesecake Pancakes",
+    "price": null,
+    "section": "World Famous Pancakes Combos - Pancake Flavours"
+   },
+   {
+    "name": "Strawberry Banana Pancakes",
+    "price": null,
+    "section": "World Famous Pancakes Combos - Pancake Flavours"
+   },
+   {
+    "name": "Harvest Grain N Nut Pancakes",
+    "price": null,
+    "section": "World Famous Pancakes Combos - Pancake Flavours"
+   },
+   {
+    "name": "Original Buttermilk Pancakes",
+    "price": null,
+    "section": "World Famous Pancakes Combos - Pancake Flavours"
+   },
+   {
+    "name": "Garden Stuffed Crepes",
+    "price": null,
+    "section": "Savory Crepes"
+   },
+   {
+    "name": "Chicken Florentine Crepes",
+    "price": null,
+    "section": "Savory Crepes"
+   },
+   {
+    "name": "Bacon & Cheddar Stuffed Crepes",
+    "price": null,
+    "section": "Savory Crepes"
+   }
+  ],
+  "note": "allmenus, may be old"
+ },
+ {
+  "restaurantId": "mizzou-n12685101338",
+  "name": "Kinkao",
+  "priceStatus": "none",
+  "population": "ok",
+  "winningMethod": "none",
+  "sourceUrl": "https://kinkaothai.com/",
+  "priceSource": "none",
+  "sourceYear": null,
+  "identity": {
+   "matched": true,
+   "evidence": "904 E Broadway per OSM and a MapQuest search listing"
+  },
+  "totalSeconds": 16,
+  "refusals": [
+   {
+    "host": "kinkaothai.com",
+    "kind": "bot-check"
+   }
+  ],
+  "failureReason": "own site is bot-check 403; two searches found only a MapQuest listing without a menu; allmenus 904 E Broadway listing is a different name (Chims Thai Kitchen)",
+  "closedConfidence": null,
+  "dishes": []
+ },
+ {
+  "restaurantId": "mizzou-n12700460516",
+  "name": "Savor Kitchen",
+  "priceStatus": "none",
+  "population": "ok",
+  "winningMethod": "none",
+  "sourceUrl": "https://dining.missouri.edu/locations/savor-kitchen/",
+  "priceSource": "none",
+  "sourceYear": null,
+  "identity": {
+   "matched": true,
+   "evidence": "MU Campus Dining page: Savor Kitchen, 900 Virginia Avenue, Columbia MO; only such place"
+  },
+  "totalSeconds": 12,
+  "refusals": [],
+  "failureReason": "official menu says currently unavailable during winter break",
+  "closedConfidence": null,
+  "dishes": [],
+  "note": "MU campus cafe; winter break, retry from 2027-01-04 (page says closed Dec 19 - Jan 9)"
+ },
+ {
+  "restaurantId": "mizzou-n5294903846",
+  "name": "Andy's Frozen Custard",
+  "priceStatus": "menu_no_prices",
+  "population": "ok",
+  "winningMethod": "national menu (own site)",
+  "sourceUrl": "https://www.eatandys.com/menu/",
+  "priceSource": "none",
+  "sourceYear": null,
+  "identity": {
+   "matched": true,
+   "evidence": "Brand match only: OSM name Andy's Frozen Custard, Columbia MO coords (w907759436 also 15 N Stadium Blvd); store page not verified (locator JS shows default region, its API gave 401)"
+  },
+  "totalSeconds": 14,
+  "refusals": [
+   {
+    "host": "uberall.com",
+    "kind": "401"
+   }
+  ],
+  "failureReason": null,
+  "closedConfidence": null,
+  "dishes": [
+   {
+    "name": "Reindeer Tracks Pint",
+    "price": null,
+    "section": "Seasonal Treats"
+   },
+   {
+    "name": "Andy Nog Shake",
+    "price": null,
+    "section": "Shakes, Malts & Freezes"
+   },
+   {
+    "name": "Andy Nog Yummy Latte℠",
+    "price": null,
+    "section": "Seasonal Treats"
+   },
+   {
+    "name": "Candy Cane Yummy Latte℠",
+    "price": null,
+    "section": "Seasonal Treats"
+   },
+   {
+    "name": "Santa Brownie Jackhammer™",
+    "price": null,
+    "section": "Seasonal Treats"
+   },
+   {
+    "name": "Santa Brownie Sundae",
+    "price": null,
+    "section": "Seasonal Treats"
+   },
+   {
+    "name": "Reindeer Tracks Concrete",
+    "price": null,
+    "section": "Seasonal Treats"
+   },
+   {
+    "name": "Apple Pie Sundae",
+    "price": null,
+    "section": "Seasonal Treats"
+   },
+   {
+    "name": "Apple Pie Concrete",
+    "price": null,
+    "section": "Seasonal Treats"
+   },
+   {
+    "name": "Build Your Own Jackhammer™",
+    "price": null,
+    "section": "Concretes & Jackhammers"
+   },
+   {
+    "name": "Build Your Own Concrete",
+    "price": null,
+    "section": "Concretes & Jackhammers"
+   },
+   {
+    "name": "The Jackhammer (Custom)",
+    "price": null,
+    "section": "Concretes & Jackhammers"
+   },
+   {
+    "name": "Almond Delight Concrete",
+    "price": null,
+    "section": "Concretes & Jackhammers"
+   },
+   {
+    "name": "German Chocolate Concrete",
+    "price": null,
+    "section": "Concretes & Jackhammers"
+   },
+   {
+    "name": "Pretzel Caramel Crunch Concrete",
+    "price": null,
+    "section": "Concretes & Jackhammers"
+   },
+   {
+    "name": "The Jackhammer",
+    "price": null,
+    "section": "Concretes & Jackhammers"
+   },
+   {
+    "name": "Rico Suave Jackhammer",
+    "price": null,
+    "section": "Concretes & Jackhammers"
+   },
+   {
+    "name": "James Brownie Funky Jackhammer",
+    "price": null,
+    "section": "Concretes & Jackhammers"
+   },
+   {
+    "name": "Cherry Bash Concrete",
+    "price": null,
+    "section": "Concretes & Jackhammers"
+   },
+   {
+    "name": "Choc-O-Rocko Concrete",
+    "price": null,
+    "section": "Concretes & Jackhammers"
+   },
+   {
+    "name": "Strawberry and Oreo® Concrete",
+    "price": null,
+    "section": "Concretes & Jackhammers"
+   },
+   {
+    "name": "Jitterbug Concrete",
+    "price": null,
+    "section": "Concretes & Jackhammers"
+   },
+   {
+    "name": "Mint Chip Concrete",
+    "price": null,
+    "section": "Concretes & Jackhammers"
+   },
+   {
+    "name": "Butter Pecan Concrete",
+    "price": null,
+    "section": "Concretes & Jackhammers"
+   },
+   {
+    "name": "Snowmonster Concrete",
+    "price": null,
+    "section": "Concretes & Jackhammers"
+   },
+   {
+    "name": "Ooey Gooey Concrete",
+    "price": null,
+    "section": "Concretes & Jackhammers"
+   },
+   {
+    "name": "Triple Chocolate Concrete",
+    "price": null,
+    "section": "Concretes & Jackhammers"
+   },
+   {
+    "name": "BootDaddy Concrete",
+    "price": null,
+    "section": "Concretes & Jackhammers"
+   },
+   {
+    "name": "Andy's Kids' Sundae",
+    "price": null,
+    "section": "Sundaes"
+   },
+   {
+    "name": "Andy's Turtle Split",
+    "price": null,
+    "section": "Sundaes"
+   },
+   {
+    "name": "Andy's Banana Split",
+    "price": null,
+    "section": "Sundaes"
+   },
+   {
+    "name": "Stolen Brownie Sundae",
+    "price": null,
+    "section": "Sundaes"
+   },
+   {
+    "name": "Andy's Hot Fudge Sundae with Pecans",
+    "price": null,
+    "section": "Sundaes"
+   },
+   {
+    "name": "The Original Straw-Ana Sundae",
+    "price": null,
+    "section": "Sundaes"
+   },
+   {
+    "name": "Tin Roof Sundae",
+    "price": null,
+    "section": "Sundaes"
+   },
+   {
+    "name": "Andy's Ozark Turtle Sundae",
+    "price": null,
+    "section": "Sundaes"
+   },
+   {
+    "name": "Mixed Up Cup",
+    "price": null,
+    "section": "Cups & Cones"
+   },
+   {
+    "name": "Vanilla Cup",
+    "price": null,
+    "section": "Cups & Cones"
+   },
+   {
+    "name": "Vanilla Cone",
+    "price": null,
+    "section": "Cups & Cones"
+   },
+   {
+    "name": "Chocolate Cone",
+    "price": null,
+    "section": "Cups & Cones"
+   },
+   {
+    "name": "Vanilla Fudge Yummy Latte",
+    "price": null,
+    "section": "Drinks"
+   },
+   {
+    "name": "Chocolate Fudge Yummy Latte",
+    "price": null,
+    "section": "Drinks"
+   },
+   {
+    "name": "Vanilla Caramel Yummy Latte",
+    "price": null,
+    "section": "Drinks"
+   },
+   {
+    "name": "Chocolate Caramel Yummy Latte",
+    "price": null,
+    "section": "Drinks"
+   },
+   {
+    "name": "Bottled Sprecher™ Cream Soda",
+    "price": null,
+    "section": "Drinks"
+   },
+   {
+    "name": "Bottled Sprecher™ Root Beer",
+    "price": null,
+    "section": "Drinks"
+   },
+   {
+    "name": "Root Beer Float",
+    "price": null,
+    "section": "Drinks"
+   },
+   {
+    "name": "Strawberry Old-Fashioned Soda",
+    "price": null,
+    "section": "Drinks"
+   },
+   {
+    "name": "Raspberry Old-Fashioned Soda",
+    "price": null,
+    "section": "Drinks"
+   },
+   {
+    "name": "Key Lime Old-Fashioned Soda",
+    "price": null,
+    "section": "Drinks"
+   },
+   {
+    "name": "Chocolate Old-Fashioned Soda",
+    "price": null,
+    "section": "Drinks"
+   },
+   {
+    "name": "Dr Pepper Yummy Soda",
+    "price": null,
+    "section": "Drinks"
+   },
+   {
+    "name": "Cherry Limeade Yummy Soda",
+    "price": null,
+    "section": "Drinks"
+   },
+   {
+    "name": "Cherry Coke Yummy Soda",
+    "price": null,
+    "section": "Drinks"
+   },
+   {
+    "name": "Butterscotch Brew Yummy Soda",
+    "price": null,
+    "section": "Drinks"
+   },
+   {
+    "name": "Yummy Latte",
+    "price": null,
+    "section": "Drinks"
+   },
+   {
+    "name": "Fresh Brewed Iced Tea",
+    "price": null,
+    "section": "Drinks"
+   },
+   {
+    "name": "Soft Drinks",
+    "price": null,
+    "section": "Drinks"
+   },
+   {
+    "name": "Sprecher Soda",
+    "price": null,
+    "section": "Drinks"
+   },
+   {
+    "name": "Cream Soda Float",
+    "price": null,
+    "section": "Drinks"
+   },
+   {
+    "name": "Old-Fashioned Sodas",
+    "price": null,
+    "section": "Drinks"
+   },
+   {
+    "name": "Double Double Malt",
+    "price": null,
+    "section": "Shakes, Malts & Freezes"
+   },
+   {
+    "name": "Birthday Cake Shakes",
+    "price": null,
+    "section": "Shakes, Malts & Freezes"
+   },
+   {
+    "name": "Strawberry Oreo® Cookie Shake",
+    "price": null,
+    "section": "Shakes, Malts & Freezes"
+   },
+   {
+    "name": "Choco Express Shake",
+    "price": null,
+    "section": "Shakes, Malts & Freezes"
+   },
+   {
+    "name": "Root Beer Freeze",
+    "price": null,
+    "section": "Shakes, Malts & Freezes"
+   },
+   {
+    "name": "Cream Soda Freeze",
+    "price": null,
+    "section": "Shakes, Malts & Freezes"
+   },
+   {
+    "name": "Zarlengo's Italian Ice",
+    "price": null,
+    "section": "Shakes, Malts & Freezes"
+   },
+   {
+    "name": "Old-Fashioned Freezes",
+    "price": null,
+    "section": "Shakes, Malts & Freezes"
+   },
+   {
+    "name": "Shakes",
+    "price": null,
+    "section": "Shakes, Malts & Freezes"
+   },
+   {
+    "name": "Malts",
+    "price": null,
+    "section": "Shakes, Malts & Freezes"
+   },
+   {
+    "name": "Specialty Pint Flavors",
+    "price": null,
+    "section": "Andy's Anywhere"
+   },
+   {
+    "name": "Quarts and Pints",
+    "price": null,
+    "section": "Andy's Anywhere"
+   },
+   {
+    "name": "Quart Combo",
+    "price": null,
+    "section": "Andy's Anywhere"
+   },
+   {
+    "name": "Pick 6™",
+    "price": null,
+    "section": "Andy's Anywhere"
+   }
+  ],
+  "note": "national menu, no prices shown; branch not confirmed open"
+ },
+ {
+  "restaurantId": "mizzou-w546912116",
+  "name": "Andy's Frozen Custard",
+  "priceStatus": "menu_no_prices",
+  "population": "ok",
+  "winningMethod": "national menu (own site)",
+  "sourceUrl": "https://www.eatandys.com/menu/",
+  "priceSource": "none",
+  "sourceYear": null,
+  "identity": {
+   "matched": true,
+   "evidence": "Brand match only: OSM name Andy's Frozen Custard, Columbia MO coords (w907759436 also 15 N Stadium Blvd); store page not verified (locator JS shows default region, its API gave 401)"
+  },
+  "totalSeconds": 14,
+  "refusals": [
+   {
+    "host": "uberall.com",
+    "kind": "401"
+   }
+  ],
+  "failureReason": null,
+  "closedConfidence": null,
+  "dishes": [
+   {
+    "name": "Reindeer Tracks Pint",
+    "price": null,
+    "section": "Seasonal Treats"
+   },
+   {
+    "name": "Andy Nog Shake",
+    "price": null,
+    "section": "Shakes, Malts & Freezes"
+   },
+   {
+    "name": "Andy Nog Yummy Latte℠",
+    "price": null,
+    "section": "Seasonal Treats"
+   },
+   {
+    "name": "Candy Cane Yummy Latte℠",
+    "price": null,
+    "section": "Seasonal Treats"
+   },
+   {
+    "name": "Santa Brownie Jackhammer™",
+    "price": null,
+    "section": "Seasonal Treats"
+   },
+   {
+    "name": "Santa Brownie Sundae",
+    "price": null,
+    "section": "Seasonal Treats"
+   },
+   {
+    "name": "Reindeer Tracks Concrete",
+    "price": null,
+    "section": "Seasonal Treats"
+   },
+   {
+    "name": "Apple Pie Sundae",
+    "price": null,
+    "section": "Seasonal Treats"
+   },
+   {
+    "name": "Apple Pie Concrete",
+    "price": null,
+    "section": "Seasonal Treats"
+   },
+   {
+    "name": "Build Your Own Jackhammer™",
+    "price": null,
+    "section": "Concretes & Jackhammers"
+   },
+   {
+    "name": "Build Your Own Concrete",
+    "price": null,
+    "section": "Concretes & Jackhammers"
+   },
+   {
+    "name": "The Jackhammer (Custom)",
+    "price": null,
+    "section": "Concretes & Jackhammers"
+   },
+   {
+    "name": "Almond Delight Concrete",
+    "price": null,
+    "section": "Concretes & Jackhammers"
+   },
+   {
+    "name": "German Chocolate Concrete",
+    "price": null,
+    "section": "Concretes & Jackhammers"
+   },
+   {
+    "name": "Pretzel Caramel Crunch Concrete",
+    "price": null,
+    "section": "Concretes & Jackhammers"
+   },
+   {
+    "name": "The Jackhammer",
+    "price": null,
+    "section": "Concretes & Jackhammers"
+   },
+   {
+    "name": "Rico Suave Jackhammer",
+    "price": null,
+    "section": "Concretes & Jackhammers"
+   },
+   {
+    "name": "James Brownie Funky Jackhammer",
+    "price": null,
+    "section": "Concretes & Jackhammers"
+   },
+   {
+    "name": "Cherry Bash Concrete",
+    "price": null,
+    "section": "Concretes & Jackhammers"
+   },
+   {
+    "name": "Choc-O-Rocko Concrete",
+    "price": null,
+    "section": "Concretes & Jackhammers"
+   },
+   {
+    "name": "Strawberry and Oreo® Concrete",
+    "price": null,
+    "section": "Concretes & Jackhammers"
+   },
+   {
+    "name": "Jitterbug Concrete",
+    "price": null,
+    "section": "Concretes & Jackhammers"
+   },
+   {
+    "name": "Mint Chip Concrete",
+    "price": null,
+    "section": "Concretes & Jackhammers"
+   },
+   {
+    "name": "Butter Pecan Concrete",
+    "price": null,
+    "section": "Concretes & Jackhammers"
+   },
+   {
+    "name": "Snowmonster Concrete",
+    "price": null,
+    "section": "Concretes & Jackhammers"
+   },
+   {
+    "name": "Ooey Gooey Concrete",
+    "price": null,
+    "section": "Concretes & Jackhammers"
+   },
+   {
+    "name": "Triple Chocolate Concrete",
+    "price": null,
+    "section": "Concretes & Jackhammers"
+   },
+   {
+    "name": "BootDaddy Concrete",
+    "price": null,
+    "section": "Concretes & Jackhammers"
+   },
+   {
+    "name": "Andy's Kids' Sundae",
+    "price": null,
+    "section": "Sundaes"
+   },
+   {
+    "name": "Andy's Turtle Split",
+    "price": null,
+    "section": "Sundaes"
+   },
+   {
+    "name": "Andy's Banana Split",
+    "price": null,
+    "section": "Sundaes"
+   },
+   {
+    "name": "Stolen Brownie Sundae",
+    "price": null,
+    "section": "Sundaes"
+   },
+   {
+    "name": "Andy's Hot Fudge Sundae with Pecans",
+    "price": null,
+    "section": "Sundaes"
+   },
+   {
+    "name": "The Original Straw-Ana Sundae",
+    "price": null,
+    "section": "Sundaes"
+   },
+   {
+    "name": "Tin Roof Sundae",
+    "price": null,
+    "section": "Sundaes"
+   },
+   {
+    "name": "Andy's Ozark Turtle Sundae",
+    "price": null,
+    "section": "Sundaes"
+   },
+   {
+    "name": "Mixed Up Cup",
+    "price": null,
+    "section": "Cups & Cones"
+   },
+   {
+    "name": "Vanilla Cup",
+    "price": null,
+    "section": "Cups & Cones"
+   },
+   {
+    "name": "Vanilla Cone",
+    "price": null,
+    "section": "Cups & Cones"
+   },
+   {
+    "name": "Chocolate Cone",
+    "price": null,
+    "section": "Cups & Cones"
+   },
+   {
+    "name": "Vanilla Fudge Yummy Latte",
+    "price": null,
+    "section": "Drinks"
+   },
+   {
+    "name": "Chocolate Fudge Yummy Latte",
+    "price": null,
+    "section": "Drinks"
+   },
+   {
+    "name": "Vanilla Caramel Yummy Latte",
+    "price": null,
+    "section": "Drinks"
+   },
+   {
+    "name": "Chocolate Caramel Yummy Latte",
+    "price": null,
+    "section": "Drinks"
+   },
+   {
+    "name": "Bottled Sprecher™ Cream Soda",
+    "price": null,
+    "section": "Drinks"
+   },
+   {
+    "name": "Bottled Sprecher™ Root Beer",
+    "price": null,
+    "section": "Drinks"
+   },
+   {
+    "name": "Root Beer Float",
+    "price": null,
+    "section": "Drinks"
+   },
+   {
+    "name": "Strawberry Old-Fashioned Soda",
+    "price": null,
+    "section": "Drinks"
+   },
+   {
+    "name": "Raspberry Old-Fashioned Soda",
+    "price": null,
+    "section": "Drinks"
+   },
+   {
+    "name": "Key Lime Old-Fashioned Soda",
+    "price": null,
+    "section": "Drinks"
+   },
+   {
+    "name": "Chocolate Old-Fashioned Soda",
+    "price": null,
+    "section": "Drinks"
+   },
+   {
+    "name": "Dr Pepper Yummy Soda",
+    "price": null,
+    "section": "Drinks"
+   },
+   {
+    "name": "Cherry Limeade Yummy Soda",
+    "price": null,
+    "section": "Drinks"
+   },
+   {
+    "name": "Cherry Coke Yummy Soda",
+    "price": null,
+    "section": "Drinks"
+   },
+   {
+    "name": "Butterscotch Brew Yummy Soda",
+    "price": null,
+    "section": "Drinks"
+   },
+   {
+    "name": "Yummy Latte",
+    "price": null,
+    "section": "Drinks"
+   },
+   {
+    "name": "Fresh Brewed Iced Tea",
+    "price": null,
+    "section": "Drinks"
+   },
+   {
+    "name": "Soft Drinks",
+    "price": null,
+    "section": "Drinks"
+   },
+   {
+    "name": "Sprecher Soda",
+    "price": null,
+    "section": "Drinks"
+   },
+   {
+    "name": "Cream Soda Float",
+    "price": null,
+    "section": "Drinks"
+   },
+   {
+    "name": "Old-Fashioned Sodas",
+    "price": null,
+    "section": "Drinks"
+   },
+   {
+    "name": "Double Double Malt",
+    "price": null,
+    "section": "Shakes, Malts & Freezes"
+   },
+   {
+    "name": "Birthday Cake Shakes",
+    "price": null,
+    "section": "Shakes, Malts & Freezes"
+   },
+   {
+    "name": "Strawberry Oreo® Cookie Shake",
+    "price": null,
+    "section": "Shakes, Malts & Freezes"
+   },
+   {
+    "name": "Choco Express Shake",
+    "price": null,
+    "section": "Shakes, Malts & Freezes"
+   },
+   {
+    "name": "Root Beer Freeze",
+    "price": null,
+    "section": "Shakes, Malts & Freezes"
+   },
+   {
+    "name": "Cream Soda Freeze",
+    "price": null,
+    "section": "Shakes, Malts & Freezes"
+   },
+   {
+    "name": "Zarlengo's Italian Ice",
+    "price": null,
+    "section": "Shakes, Malts & Freezes"
+   },
+   {
+    "name": "Old-Fashioned Freezes",
+    "price": null,
+    "section": "Shakes, Malts & Freezes"
+   },
+   {
+    "name": "Shakes",
+    "price": null,
+    "section": "Shakes, Malts & Freezes"
+   },
+   {
+    "name": "Malts",
+    "price": null,
+    "section": "Shakes, Malts & Freezes"
+   },
+   {
+    "name": "Specialty Pint Flavors",
+    "price": null,
+    "section": "Andy's Anywhere"
+   },
+   {
+    "name": "Quarts and Pints",
+    "price": null,
+    "section": "Andy's Anywhere"
+   },
+   {
+    "name": "Quart Combo",
+    "price": null,
+    "section": "Andy's Anywhere"
+   },
+   {
+    "name": "Pick 6™",
+    "price": null,
+    "section": "Andy's Anywhere"
+   }
+  ],
+  "note": "national menu, no prices shown; branch not confirmed open"
+ },
+ {
+  "restaurantId": "mizzou-w907759436",
+  "name": "Andy's Frozen Custard",
+  "priceStatus": "menu_no_prices",
+  "population": "ok",
+  "winningMethod": "national menu (own site)",
+  "sourceUrl": "https://www.eatandys.com/menu/",
+  "priceSource": "none",
+  "sourceYear": null,
+  "identity": {
+   "matched": true,
+   "evidence": "Brand match only: OSM name Andy's Frozen Custard, Columbia MO coords (w907759436 also 15 N Stadium Blvd); store page not verified (locator JS shows default region, its API gave 401)"
+  },
+  "totalSeconds": 14,
+  "refusals": [
+   {
+    "host": "uberall.com",
+    "kind": "401"
+   }
+  ],
+  "failureReason": null,
+  "closedConfidence": null,
+  "dishes": [
+   {
+    "name": "Reindeer Tracks Pint",
+    "price": null,
+    "section": "Seasonal Treats"
+   },
+   {
+    "name": "Andy Nog Shake",
+    "price": null,
+    "section": "Shakes, Malts & Freezes"
+   },
+   {
+    "name": "Andy Nog Yummy Latte℠",
+    "price": null,
+    "section": "Seasonal Treats"
+   },
+   {
+    "name": "Candy Cane Yummy Latte℠",
+    "price": null,
+    "section": "Seasonal Treats"
+   },
+   {
+    "name": "Santa Brownie Jackhammer™",
+    "price": null,
+    "section": "Seasonal Treats"
+   },
+   {
+    "name": "Santa Brownie Sundae",
+    "price": null,
+    "section": "Seasonal Treats"
+   },
+   {
+    "name": "Reindeer Tracks Concrete",
+    "price": null,
+    "section": "Seasonal Treats"
+   },
+   {
+    "name": "Apple Pie Sundae",
+    "price": null,
+    "section": "Seasonal Treats"
+   },
+   {
+    "name": "Apple Pie Concrete",
+    "price": null,
+    "section": "Seasonal Treats"
+   },
+   {
+    "name": "Build Your Own Jackhammer™",
+    "price": null,
+    "section": "Concretes & Jackhammers"
+   },
+   {
+    "name": "Build Your Own Concrete",
+    "price": null,
+    "section": "Concretes & Jackhammers"
+   },
+   {
+    "name": "The Jackhammer (Custom)",
+    "price": null,
+    "section": "Concretes & Jackhammers"
+   },
+   {
+    "name": "Almond Delight Concrete",
+    "price": null,
+    "section": "Concretes & Jackhammers"
+   },
+   {
+    "name": "German Chocolate Concrete",
+    "price": null,
+    "section": "Concretes & Jackhammers"
+   },
+   {
+    "name": "Pretzel Caramel Crunch Concrete",
+    "price": null,
+    "section": "Concretes & Jackhammers"
+   },
+   {
+    "name": "The Jackhammer",
+    "price": null,
+    "section": "Concretes & Jackhammers"
+   },
+   {
+    "name": "Rico Suave Jackhammer",
+    "price": null,
+    "section": "Concretes & Jackhammers"
+   },
+   {
+    "name": "James Brownie Funky Jackhammer",
+    "price": null,
+    "section": "Concretes & Jackhammers"
+   },
+   {
+    "name": "Cherry Bash Concrete",
+    "price": null,
+    "section": "Concretes & Jackhammers"
+   },
+   {
+    "name": "Choc-O-Rocko Concrete",
+    "price": null,
+    "section": "Concretes & Jackhammers"
+   },
+   {
+    "name": "Strawberry and Oreo® Concrete",
+    "price": null,
+    "section": "Concretes & Jackhammers"
+   },
+   {
+    "name": "Jitterbug Concrete",
+    "price": null,
+    "section": "Concretes & Jackhammers"
+   },
+   {
+    "name": "Mint Chip Concrete",
+    "price": null,
+    "section": "Concretes & Jackhammers"
+   },
+   {
+    "name": "Butter Pecan Concrete",
+    "price": null,
+    "section": "Concretes & Jackhammers"
+   },
+   {
+    "name": "Snowmonster Concrete",
+    "price": null,
+    "section": "Concretes & Jackhammers"
+   },
+   {
+    "name": "Ooey Gooey Concrete",
+    "price": null,
+    "section": "Concretes & Jackhammers"
+   },
+   {
+    "name": "Triple Chocolate Concrete",
+    "price": null,
+    "section": "Concretes & Jackhammers"
+   },
+   {
+    "name": "BootDaddy Concrete",
+    "price": null,
+    "section": "Concretes & Jackhammers"
+   },
+   {
+    "name": "Andy's Kids' Sundae",
+    "price": null,
+    "section": "Sundaes"
+   },
+   {
+    "name": "Andy's Turtle Split",
+    "price": null,
+    "section": "Sundaes"
+   },
+   {
+    "name": "Andy's Banana Split",
+    "price": null,
+    "section": "Sundaes"
+   },
+   {
+    "name": "Stolen Brownie Sundae",
+    "price": null,
+    "section": "Sundaes"
+   },
+   {
+    "name": "Andy's Hot Fudge Sundae with Pecans",
+    "price": null,
+    "section": "Sundaes"
+   },
+   {
+    "name": "The Original Straw-Ana Sundae",
+    "price": null,
+    "section": "Sundaes"
+   },
+   {
+    "name": "Tin Roof Sundae",
+    "price": null,
+    "section": "Sundaes"
+   },
+   {
+    "name": "Andy's Ozark Turtle Sundae",
+    "price": null,
+    "section": "Sundaes"
+   },
+   {
+    "name": "Mixed Up Cup",
+    "price": null,
+    "section": "Cups & Cones"
+   },
+   {
+    "name": "Vanilla Cup",
+    "price": null,
+    "section": "Cups & Cones"
+   },
+   {
+    "name": "Vanilla Cone",
+    "price": null,
+    "section": "Cups & Cones"
+   },
+   {
+    "name": "Chocolate Cone",
+    "price": null,
+    "section": "Cups & Cones"
+   },
+   {
+    "name": "Vanilla Fudge Yummy Latte",
+    "price": null,
+    "section": "Drinks"
+   },
+   {
+    "name": "Chocolate Fudge Yummy Latte",
+    "price": null,
+    "section": "Drinks"
+   },
+   {
+    "name": "Vanilla Caramel Yummy Latte",
+    "price": null,
+    "section": "Drinks"
+   },
+   {
+    "name": "Chocolate Caramel Yummy Latte",
+    "price": null,
+    "section": "Drinks"
+   },
+   {
+    "name": "Bottled Sprecher™ Cream Soda",
+    "price": null,
+    "section": "Drinks"
+   },
+   {
+    "name": "Bottled Sprecher™ Root Beer",
+    "price": null,
+    "section": "Drinks"
+   },
+   {
+    "name": "Root Beer Float",
+    "price": null,
+    "section": "Drinks"
+   },
+   {
+    "name": "Strawberry Old-Fashioned Soda",
+    "price": null,
+    "section": "Drinks"
+   },
+   {
+    "name": "Raspberry Old-Fashioned Soda",
+    "price": null,
+    "section": "Drinks"
+   },
+   {
+    "name": "Key Lime Old-Fashioned Soda",
+    "price": null,
+    "section": "Drinks"
+   },
+   {
+    "name": "Chocolate Old-Fashioned Soda",
+    "price": null,
+    "section": "Drinks"
+   },
+   {
+    "name": "Dr Pepper Yummy Soda",
+    "price": null,
+    "section": "Drinks"
+   },
+   {
+    "name": "Cherry Limeade Yummy Soda",
+    "price": null,
+    "section": "Drinks"
+   },
+   {
+    "name": "Cherry Coke Yummy Soda",
+    "price": null,
+    "section": "Drinks"
+   },
+   {
+    "name": "Butterscotch Brew Yummy Soda",
+    "price": null,
+    "section": "Drinks"
+   },
+   {
+    "name": "Yummy Latte",
+    "price": null,
+    "section": "Drinks"
+   },
+   {
+    "name": "Fresh Brewed Iced Tea",
+    "price": null,
+    "section": "Drinks"
+   },
+   {
+    "name": "Soft Drinks",
+    "price": null,
+    "section": "Drinks"
+   },
+   {
+    "name": "Sprecher Soda",
+    "price": null,
+    "section": "Drinks"
+   },
+   {
+    "name": "Cream Soda Float",
+    "price": null,
+    "section": "Drinks"
+   },
+   {
+    "name": "Old-Fashioned Sodas",
+    "price": null,
+    "section": "Drinks"
+   },
+   {
+    "name": "Double Double Malt",
+    "price": null,
+    "section": "Shakes, Malts & Freezes"
+   },
+   {
+    "name": "Birthday Cake Shakes",
+    "price": null,
+    "section": "Shakes, Malts & Freezes"
+   },
+   {
+    "name": "Strawberry Oreo® Cookie Shake",
+    "price": null,
+    "section": "Shakes, Malts & Freezes"
+   },
+   {
+    "name": "Choco Express Shake",
+    "price": null,
+    "section": "Shakes, Malts & Freezes"
+   },
+   {
+    "name": "Root Beer Freeze",
+    "price": null,
+    "section": "Shakes, Malts & Freezes"
+   },
+   {
+    "name": "Cream Soda Freeze",
+    "price": null,
+    "section": "Shakes, Malts & Freezes"
+   },
+   {
+    "name": "Zarlengo's Italian Ice",
+    "price": null,
+    "section": "Shakes, Malts & Freezes"
+   },
+   {
+    "name": "Old-Fashioned Freezes",
+    "price": null,
+    "section": "Shakes, Malts & Freezes"
+   },
+   {
+    "name": "Shakes",
+    "price": null,
+    "section": "Shakes, Malts & Freezes"
+   },
+   {
+    "name": "Malts",
+    "price": null,
+    "section": "Shakes, Malts & Freezes"
+   },
+   {
+    "name": "Specialty Pint Flavors",
+    "price": null,
+    "section": "Andy's Anywhere"
+   },
+   {
+    "name": "Quarts and Pints",
+    "price": null,
+    "section": "Andy's Anywhere"
+   },
+   {
+    "name": "Quart Combo",
+    "price": null,
+    "section": "Andy's Anywhere"
+   },
+   {
+    "name": "Pick 6™",
+    "price": null,
+    "section": "Andy's Anywhere"
+   }
+  ],
+  "note": "national menu, no prices shown; branch not confirmed open"
+ },
+ {
+  "restaurantId": "mizzou-w555334633",
+  "name": "Cheddar's",
+  "priceStatus": "menu_no_prices",
+  "population": "ok",
+  "winningMethod": "national menu (own site JSON)",
+  "sourceUrl": "https://www.cheddars.com/menu",
+  "priceSource": "none",
+  "sourceYear": null,
+  "identity": {
+   "matched": true,
+   "evidence": "Brand name + OSM coords; allmenus lists Cheddar's Scratch Kitchen, 1010 Interstate 70 Dr SW Columbia MO"
+  },
+  "totalSeconds": 46,
+  "refusals": [],
+  "failureReason": null,
+  "closedConfidence": null,
+  "dishes": [
+   {
+    "name": "CHICKEN TENDER BUNDLE",
+    "price": null,
+    "section": "FAMILY BUNDLES"
+   },
+   {
+    "name": "HOUSE-SMOKED BABY BACK RIBS BUNDLE",
+    "price": null,
+    "section": "FAMILY BUNDLES"
+   },
+   {
+    "name": "GRILLED SALMON* BUNDLE",
+    "price": null,
+    "section": "FAMILY BUNDLES"
+   },
+   {
+    "name": "GRILLED SALMON* & CHICKEN TENDERS BUNDLE",
+    "price": null,
+    "section": "FAMILY BUNDLES"
+   },
+   {
+    "name": "HOUSE-SMOKED BABY BACK RIBS & CHICKEN TENDERS BUNDLE",
+    "price": null,
+    "section": "FAMILY BUNDLES"
+   },
+   {
+    "name": "FAMILY HOUSE SALAD",
+    "price": null,
+    "section": "FAMILY BUNDLES"
+   },
+   {
+    "name": "GALLON ICED TEA",
+    "price": null,
+    "section": "FAMILY BUNDLES"
+   },
+   {
+    "name": "GALLON LEMONADE",
+    "price": null,
+    "section": "FAMILY BUNDLES"
+   },
+   {
+    "name": "HONEY BUTTER CROISSANTS",
+    "price": null,
+    "section": "LARGE PARTY PANS / APPETIZERS & SIDES"
+   },
+   {
+    "name": "SANTA FE SPINACH DIP",
+    "price": null,
+    "section": "LARGE PARTY PANS / APPETIZERS & SIDES"
+   },
+   {
+    "name": "BROCCOLI CHEESE CASSEROLE",
+    "price": null,
+    "section": "LARGE PARTY PANS / APPETIZERS & SIDES"
+   },
+   {
+    "name": "IDAHO MASHED POTATOES",
+    "price": null,
+    "section": "LARGE PARTY PANS / APPETIZERS & SIDES"
+   },
+   {
+    "name": "RED BEANS & RICE**",
+    "price": null,
+    "section": "LARGE PARTY PANS / APPETIZERS & SIDES"
+   },
+   {
+    "name": "SWEET BABY CARROTS",
+    "price": null,
+    "section": "LARGE PARTY PANS / APPETIZERS & SIDES"
+   },
+   {
+    "name": "FRESH STEAMED BROCCOLI",
+    "price": null,
+    "section": "LARGE PARTY PANS / APPETIZERS & SIDES"
+   },
+   {
+    "name": "SOUTHERN GREEN BEANS**",
+    "price": null,
+    "section": "LARGE PARTY PANS / APPETIZERS & SIDES"
+   },
+   {
+    "name": "BUTTERED OFF-THE-COB CORN",
+    "price": null,
+    "section": "LARGE PARTY PANS / APPETIZERS & SIDES"
+   },
+   {
+    "name": "FRESHLY MADE COLESLAW",
+    "price": null,
+    "section": "LARGE PARTY PANS / APPETIZERS & SIDES"
+   },
+   {
+    "name": "SEASONED RICE",
+    "price": null,
+    "section": "LARGE PARTY PANS / APPETIZERS & SIDES"
+   },
+   {
+    "name": "CARROT CAKE",
+    "price": null,
+    "section": "LARGE PARTY PANS / DESSERTS"
+   },
+   {
+    "name": "CLASSIC CHEESECAKE",
+    "price": null,
+    "section": "LARGE PARTY PANS / DESSERTS"
+   },
+   {
+    "name": "CHEDDAR’S TRIO SAMPLER",
+    "price": null,
+    "section": "APPETIZERS"
+   },
+   {
+    "name": "HOMEMADE ONION RINGS",
+    "price": null,
+    "section": "APPETIZERS"
+   },
+   {
+    "name": "BUFFALO BEER-BATTERED SHRIMP",
+    "price": null,
+    "section": "APPETIZERS"
+   },
+   {
+    "name": "CHIPS & HOMEMADE QUESO",
+    "price": null,
+    "section": "APPETIZERS"
+   },
+   {
+    "name": "HONEY BUTTER CROISSANTS",
+    "price": null,
+    "section": "APPETIZERS"
+   },
+   {
+    "name": "CHEDDAR’S QUESO FRIES",
+    "price": null,
+    "section": "APPETIZERS"
+   },
+   {
+    "name": "SANTA FE SPINACH DIP",
+    "price": null,
+    "section": "APPETIZERS"
+   },
+   {
+    "name": "WISCONSIN CHEESE BITES",
+    "price": null,
+    "section": "APPETIZERS"
+   },
+   {
+    "name": "CRISPY CHICKEN TENDER SALAD",
+    "price": null,
+    "section": "SALADS & SOUP"
+   },
+   {
+    "name": "GRILLED CHICKEN PECAN SALAD",
+    "price": null,
+    "section": "SALADS & SOUP"
+   },
+   {
+    "name": "GRILLED CHICKEN CAESAR SALAD",
+    "price": null,
+    "section": "SALADS & SOUP"
+   },
+   {
+    "name": "SIDE HOUSE SALAD",
+    "price": null,
+    "section": "SALADS & SOUP"
+   },
+   {
+    "name": "SIDE CAESAR SALAD",
+    "price": null,
+    "section": "SALADS & SOUP"
+   },
+   {
+    "name": "BAKED POTATO SOUP",
+    "price": null,
+    "section": "SALADS & SOUP"
+   },
+   {
+    "name": "VEGGIE PHILLY",
+    "price": null,
+    "section": "WEEKDAY LUNCH"
+   },
+   {
+    "name": "WEEKDAY LUNCH SPECIAL: CLASSIC CHEESEBURGER* (MON-FRI, OPEN-3PM)",
+    "price": null,
+    "section": "WEEKDAY LUNCH"
+   },
+   {
+    "name": "CLASSIC CHICKEN SANDWICH",
+    "price": null,
+    "section": "WEEKDAY LUNCH"
+   },
+   {
+    "name": "FISH AND CHIPS",
+    "price": null,
+    "section": "WEEKDAY LUNCH"
+   },
+   {
+    "name": "CAJUN CHICKEN BOWL",
+    "price": null,
+    "section": "WEEKDAY LUNCH"
+   },
+   {
+    "name": "WEEKDAY LUNCH SPECIAL: HOMEMADE CHICKEN POT PIE (MON-FRI, OPEN-3PM)",
+    "price": null,
+    "section": "WEEKDAY LUNCH"
+   },
+   {
+    "name": "PHILLY CHEESESTEAK",
+    "price": null,
+    "section": "WEEKDAY LUNCH"
+   },
+   {
+    "name": "GRILLED WHITE FISH",
+    "price": null,
+    "section": "WEEKDAY LUNCH"
+   },
+   {
+    "name": "DIJON CHICKEN & MUSHROOMS",
+    "price": null,
+    "section": "CHICKEN"
+   },
+   {
+    "name": "KEY WEST CHICKEN & SHRIMP",
+    "price": null,
+    "section": "CHICKEN"
+   },
+   {
+    "name": "CLASSIC HAND-BREADED TENDERS",
+    "price": null,
+    "section": "CHICKEN"
+   },
+   {
+    "name": "COUNTRY FRIED CHICKEN",
+    "price": null,
+    "section": "CHICKEN"
+   },
+   {
+    "name": "GRILLED CHICKEN ALFREDO",
+    "price": null,
+    "section": "CHICKEN"
+   },
+   {
+    "name": "GARLIC HERB CHICKEN",
+    "price": null,
+    "section": "CHICKEN"
+   },
+   {
+    "name": "TOP SIRLOIN STEAK*",
+    "price": null,
+    "section": "STEAKS & RIBS"
+   },
+   {
+    "name": "14 OZ. RIBEYE STEAK*",
+    "price": null,
+    "section": "STEAKS & RIBS"
+   },
+   {
+    "name": "BABY BACK RIBS",
+    "price": null,
+    "section": "STEAKS & RIBS"
+   },
+   {
+    "name": "COUNTRY FRIED STEAK",
+    "price": null,
+    "section": "STEAKS & RIBS"
+   },
+   {
+    "name": "16 OZ. BONE-IN RIBEYE*",
+    "price": null,
+    "section": "STEAKS & RIBS"
+   },
+   {
+    "name": "BOURBON-GLAZED SALMON & SHRIMP",
+    "price": null,
+    "section": "SEAFOOD"
+   },
+   {
+    "name": "BEER-BATTERED FISH & SHRIMP PLATTER",
+    "price": null,
+    "section": "SEAFOOD"
+   },
+   {
+    "name": "WEEKDAY LUNCH SPECIAL: BEER-BATTERED FISH & SHRIMP PLATTER (MON-FRI, OPEN-3PM)",
+    "price": null,
+    "section": "SEAFOOD"
+   },
+   {
+    "name": "GRILLED SHRIMP ALFREDO",
+    "price": null,
+    "section": "SEAFOOD"
+   },
+   {
+    "name": "GRILLED SALMON*",
+    "price": null,
+    "section": "SEAFOOD"
+   },
+   {
+    "name": "GRILLED WHITE FISH",
+    "price": null,
+    "section": "SEAFOOD"
+   },
+   {
+    "name": "BEER-BATTERED SHRIMP PLATTER",
+    "price": null,
+    "section": "SEAFOOD"
+   },
+   {
+    "name": "FISH & CHIPS",
+    "price": null,
+    "section": "SEAFOOD"
+   },
+   {
+    "name": "HAND-BREADED TENDERS & SHRIMP",
+    "price": null,
+    "section": "COMBINATIONS"
+   },
+   {
+    "name": "HALF RACK OF RIBS & HAND-BREADED TENDERS",
+    "price": null,
+    "section": "COMBINATIONS"
+   },
+   {
+    "name": "HALF RACK OF RIBS & SHRIMP",
+    "price": null,
+    "section": "COMBINATIONS"
+   },
+   {
+    "name": "TOP SIRLOIN STEAK* & HAND-BREADED TENDERS",
+    "price": null,
+    "section": "COMBINATIONS"
+   },
+   {
+    "name": "TOP SIRLOIN STEAK* & RIBS",
+    "price": null,
+    "section": "COMBINATIONS"
+   },
+   {
+    "name": "TOP SIRLOIN STEAK* & SHRIMP",
+    "price": null,
+    "section": "COMBINATIONS"
+   },
+   {
+    "name": "BUFFALO CHICKEN WRAPPER",
+    "price": null,
+    "section": "SANDWICHES & HALF-POUND BURGERS"
+   },
+   {
+    "name": "MONTE CRISTO",
+    "price": null,
+    "section": "SANDWICHES & HALF-POUND BURGERS"
+   },
+   {
+    "name": "BACON CHEESEBURGER*",
+    "price": null,
+    "section": "SANDWICHES & HALF-POUND BURGERS"
+   },
+   {
+    "name": "CLASSIC CHEESEBURGER*",
+    "price": null,
+    "section": "SANDWICHES & HALF-POUND BURGERS"
+   },
+   {
+    "name": "WEEKDAY LUNCH SPECIAL: CLASSIC CHEESEBURGER* (MON-FRI, OPEN-3PM)",
+    "price": null,
+    "section": "SANDWICHES & HALF-POUND BURGERS"
+   },
+   {
+    "name": "SMOKEHOUSE BURGER*",
+    "price": null,
+    "section": "SANDWICHES & HALF-POUND BURGERS"
+   },
+   {
+    "name": "STEAK TIPS*",
+    "price": null,
+    "section": "COMFORT FOOD"
+   },
+   {
+    "name": "SPASAGNA",
+    "price": null,
+    "section": "COMFORT FOOD"
+   },
+   {
+    "name": "NEW ORLEANS PASTA",
+    "price": null,
+    "section": "COMFORT FOOD"
+   },
+   {
+    "name": "VEGETABLE PLATE",
+    "price": null,
+    "section": "COMFORT FOOD"
+   },
+   {
+    "name": "HOMEMADE CHICKEN POT PIE",
+    "price": null,
+    "section": "COMFORT FOOD"
+   },
+   {
+    "name": "WEEKDAY LUNCH SPECIAL: HOMEMADE CHICKEN POT PIE (MON-FRI, OPEN-3PM)",
+    "price": null,
+    "section": "COMFORT FOOD"
+   },
+   {
+    "name": "COUNTRY FRIED CHICKEN",
+    "price": null,
+    "section": "COMFORT FOOD"
+   },
+   {
+    "name": "COUNTRY FRIED STEAK",
+    "price": null,
+    "section": "COMFORT FOOD"
+   },
+   {
+    "name": "HOMESTYLE MEATLOAF",
+    "price": null,
+    "section": "COMFORT FOOD"
+   },
+   {
+    "name": "GRILLED PORK CHOPS",
+    "price": null,
+    "section": "COMFORT FOOD"
+   },
+   {
+    "name": "SIDE HOUSE SALAD",
+    "price": null,
+    "section": "HOMESTYLE SIDES"
+   },
+   {
+    "name": "SIDE CAESAR SALAD",
+    "price": null,
+    "section": "HOMESTYLE SIDES"
+   },
+   {
+    "name": "BROCCOLI CHEESE CASSEROLE",
+    "price": null,
+    "section": "HOMESTYLE SIDES"
+   },
+   {
+    "name": "IDAHO MASHED POTATOES",
+    "price": null,
+    "section": "HOMESTYLE SIDES"
+   },
+   {
+    "name": "CHEESE & BACON MASHED POTATOES",
+    "price": null,
+    "section": "HOMESTYLE SIDES"
+   },
+   {
+    "name": "LOADED BAKED POTATO",
+    "price": null,
+    "section": "HOMESTYLE SIDES"
+   },
+   {
+    "name": "LOADED BAKED POTATO WITH BACON",
+    "price": null,
+    "section": "HOMESTYLE SIDES"
+   },
+   {
+    "name": "FRENCH FRIES",
+    "price": null,
+    "section": "HOMESTYLE SIDES"
+   },
+   {
+    "name": "HOMEMADE QUESO & BACON FRENCH FRIES",
+    "price": null,
+    "section": "HOMESTYLE SIDES"
+   },
+   {
+    "name": "SOUTHERN GREEN BEANS",
+    "price": null,
+    "section": "HOMESTYLE SIDES"
+   },
+   {
+    "name": "BUTTERED OFF-THE-COB CORN",
+    "price": null,
+    "section": "HOMESTYLE SIDES"
+   },
+   {
+    "name": "FRESH STEAMED BROCCOLI",
+    "price": null,
+    "section": "HOMESTYLE SIDES"
+   },
+   {
+    "name": "SWEET BABY CARROTS",
+    "price": null,
+    "section": "HOMESTYLE SIDES"
+   },
+   {
+    "name": "SEASONED RICE",
+    "price": null,
+    "section": "HOMESTYLE SIDES"
+   },
+   {
+    "name": "FRESHLY MADE COLESLAW",
+    "price": null,
+    "section": "HOMESTYLE SIDES"
+   },
+   {
+    "name": "RED BEANS & RICE",
+    "price": null,
+    "section": "HOMESTYLE SIDES"
+   },
+   {
+    "name": "CLASSIC HAND-BREADED TENDERS",
+    "price": null,
+    "section": "KIDS"
+   },
+   {
+    "name": "JUNIOR BURGER",
+    "price": null,
+    "section": "KIDS"
+   },
+   {
+    "name": "GRILLED CHICKEN",
+    "price": null,
+    "section": "KIDS"
+   },
+   {
+    "name": "GRILLED CHEESE",
+    "price": null,
+    "section": "KIDS"
+   },
+   {
+    "name": "GRILLED CHICKEN ALFREDO",
+    "price": null,
+    "section": "KIDS"
+   },
+   {
+    "name": "FRIED SHRIMP",
+    "price": null,
+    "section": "KIDS"
+   },
+   {
+    "name": "PENNE PASTA",
+    "price": null,
+    "section": "KIDS"
+   },
+   {
+    "name": "FRIED APPLE PIE",
+    "price": null,
+    "section": "DESSERTS"
+   },
+   {
+    "name": "CARROT CAKE",
+    "price": null,
+    "section": "DESSERTS"
+   },
+   {
+    "name": "CLASSIC CHEESECAKE",
+    "price": null,
+    "section": "DESSERTS"
+   },
+   {
+    "name": "CHEDDAR’S LEGENDARY MONSTER COOKIE",
+    "price": null,
+    "section": "DESSERTS"
+   },
+   {
+    "name": "HOT FUDGE CAKE SUNDAE",
+    "price": null,
+    "section": "DESSERTS"
+   },
+   {
+    "name": "FRESH-BREWED ICED TEAS",
+    "price": null,
+    "section": "TEAS, LEMONADES, SOFT DRINKS"
+   },
+   {
+    "name": "HAND-CRAFTED LEMONADES",
+    "price": null,
+    "section": "TEAS, LEMONADES, SOFT DRINKS"
+   },
+   {
+    "name": "SOFT DRINKS",
+    "price": null,
+    "section": "TEAS, LEMONADES, SOFT DRINKS"
+   },
+   {
+    "name": "GALLON ICED TEA",
+    "price": null,
+    "section": "TEAS, LEMONADES, SOFT DRINKS"
+   },
+   {
+    "name": "GALLON LEMONADE",
+    "price": null,
+    "section": "TEAS, LEMONADES, SOFT DRINKS"
+   }
+  ],
+  "note": "national menu loaded with default restaurantNum 2214; local prices may differ; branch not confirmed open (locator city page unreadable; allmenus lists 1010 I-70 Dr SW) Prices removed in review: they belonged to the brand site's default store, not Columbia."
+ }
+]

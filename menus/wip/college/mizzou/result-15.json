@@ -1,0 +1,3267 @@
+[
+ {
+  "restaurantId": "mizzou-w234174658",
+  "name": "Pizza Hut",
+  "priceStatus": "none",
+  "population": "closed",
+  "winningMethod": "brand store locator",
+  "sourceUrl": "https://locations.pizzahut.com/mo/columbia",
+  "priceSource": "none",
+  "sourceYear": null,
+  "identity": {
+   "matched": true,
+   "evidence": "Store page for 3307 Clark Ln redirects to the Columbia city page, which lists only 2000 W Worley St and 715 E Nifong Blvd"
+  },
+  "totalSeconds": 13,
+  "refusals": [],
+  "failureReason": "branch no longer on Pizza Hut's locator",
+  "closedConfidence": "low",
+  "dishes": [],
+  "note": "allmenus page for 3307 Clark Ln says menu not currently available"
+ },
+ {
+  "restaurantId": "mizzou-w522324344",
+  "name": "Pizza Hut",
+  "priceStatus": "partial",
+  "population": "ok",
+  "winningMethod": "own store page (pizza names only)",
+  "sourceUrl": "https://locations.pizzahut.com/mo/columbia/2000-w-worley-st",
+  "priceSource": "none",
+  "sourceYear": null,
+  "identity": {
+   "matched": true,
+   "evidence": "own store page and city locator show 2000 W Worley St, (573) 886-6681"
+  },
+  "totalSeconds": 62,
+  "refusals": [],
+  "failureReason": "pizzahut.com/menu not reachable (502 / connection error); allmenus pages say menu not available",
+  "closedConfidence": null,
+  "dishes": [
+   {
+    "name": "Ultimate Cheese Lover's",
+    "price": null,
+    "section": "Pizza"
+   },
+   {
+    "name": "Pepperoni Lover's",
+    "price": null,
+    "section": "Pizza"
+   },
+   {
+    "name": "Meat Lover's",
+    "price": null,
+    "section": "Pizza"
+   },
+   {
+    "name": "Veggie Lover's",
+    "price": null,
+    "section": "Pizza"
+   },
+   {
+    "name": "Supreme",
+    "price": null,
+    "section": "Pizza"
+   }
+  ],
+  "note": "store page text names pizza recipes only; no prices"
+ },
+ {
+  "restaurantId": "mizzou-w543812414",
+  "name": "Pizza Hut",
+  "priceStatus": "partial",
+  "population": "ok",
+  "winningMethod": "own store page (pizza names only)",
+  "sourceUrl": "https://locations.pizzahut.com/mo/columbia/715-e-nifong-blvd",
+  "priceSource": "none",
+  "sourceYear": null,
+  "identity": {
+   "matched": true,
+   "evidence": "own store page and city locator show 715 E Nifong Blvd, (573) 886-6679"
+  },
+  "totalSeconds": 0,
+  "refusals": [],
+  "failureReason": "pizzahut.com/menu not reachable (502 / connection error); allmenus pages say menu not available",
+  "closedConfidence": null,
+  "dishes": [
+   {
+    "name": "Ultimate Cheese Lover's",
+    "price": null,
+    "section": "Pizza"
+   },
+   {
+    "name": "Pepperoni Lover's",
+    "price": null,
+    "section": "Pizza"
+   },
+   {
+    "name": "Meat Lover's",
+    "price": null,
+    "section": "Pizza"
+   },
+   {
+    "name": "Veggie Lover's",
+    "price": null,
+    "section": "Pizza"
+   },
+   {
+    "name": "Supreme",
+    "price": null,
+    "section": "Pizza"
+   }
+  ],
+  "note": "store page text names pizza recipes only; no prices"
+ },
+ {
+  "restaurantId": "mizzou-w152941270",
+  "name": "Bandana's Bar-B-Q",
+  "priceStatus": "full_with_prices",
+  "population": "ok",
+  "winningMethod": "allmenus",
+  "sourceUrl": "https://www.allmenus.com/mo/columbia/578460-bandanas-bar-b-q/menu/",
+  "priceSource": "directory",
+  "sourceYear": null,
+  "identity": {
+   "matched": true,
+   "evidence": "brand locations page lists 3405 Clark Lane, 573-256-2229; allmenus address 3405 Clark Ln"
+  },
+  "totalSeconds": 20,
+  "refusals": [],
+  "failureReason": null,
+  "closedConfidence": null,
+  "dishes": [
+   {
+    "name": "Pepsi",
+    "price": "$4.00",
+    "section": "NA BEVERAGE"
+   },
+   {
+    "name": "Diet Pepsi",
+    "price": "$4.00",
+    "section": "NA BEVERAGE"
+   },
+   {
+    "name": "Mountain Dew",
+    "price": "$4.00",
+    "section": "NA BEVERAGE"
+   },
+   {
+    "name": "Dr. Pepper",
+    "price": "$4.00",
+    "section": "NA BEVERAGE"
+   },
+   {
+    "name": "Diet Dr. Pepper",
+    "price": "$4.00",
+    "section": "NA BEVERAGE"
+   },
+   {
+    "name": "Starry",
+    "price": "$4.00",
+    "section": "NA BEVERAGE"
+   },
+   {
+    "name": "Lemonade",
+    "price": "$4.00",
+    "section": "NA BEVERAGE"
+   },
+   {
+    "name": "Iced Tea",
+    "price": "$4.00",
+    "section": "NA BEVERAGE"
+   },
+   {
+    "name": "Sweet Tea",
+    "price": "$4.00",
+    "section": "NA BEVERAGE"
+   },
+   {
+    "name": "Btl Root Beer",
+    "price": "$4.00",
+    "section": "NA BEVERAGE"
+   },
+   {
+    "name": "Btl Diet Root Beer",
+    "price": "$4.00",
+    "section": "NA BEVERAGE"
+   },
+   {
+    "name": "20oz Big Red",
+    "price": "$4.00",
+    "section": "NA BEVERAGE"
+   },
+   {
+    "name": "20oz Dr. Pepper",
+    "price": "$4.00",
+    "section": "NA BEVERAGE"
+   },
+   {
+    "name": "20oz Diet Dr. Pepper",
+    "price": "$4.00",
+    "section": "NA BEVERAGE"
+   },
+   {
+    "name": "Gal Iced Tea",
+    "price": "$11.00",
+    "section": "NA BEVERAGE"
+   },
+   {
+    "name": "Gal Sweet Tea",
+    "price": "$11.00",
+    "section": "NA BEVERAGE"
+   },
+   {
+    "name": "Gal Lemonade",
+    "price": "$11.00",
+    "section": "NA BEVERAGE"
+   },
+   {
+    "name": "BBQ Chicken Nachos Large",
+    "price": "$16.23",
+    "section": "STARTERS"
+   },
+   {
+    "name": "Fried Okra Basket",
+    "price": "$9.90",
+    "section": "STARTERS"
+   },
+   {
+    "name": "Smoked Chicken Wings",
+    "price": "$17.33",
+    "section": "STARTERS"
+   },
+   {
+    "name": "Loaded Fries",
+    "price": "$12.10",
+    "section": "STARTERS"
+   },
+   {
+    "name": "Full Slab For Two",
+    "price": "$41.80",
+    "section": "FEASTS"
+   },
+   {
+    "name": "Bar-B-Q For Two",
+    "price": "$53.90",
+    "section": "FEASTS"
+   },
+   {
+    "name": "Pork Lovers Feast For Three",
+    "price": "$64.90",
+    "section": "FEASTS"
+   },
+   {
+    "name": "Bar-B-Q For Four",
+    "price": "$96.80",
+    "section": "FEASTS"
+   },
+   {
+    "name": "Smoked Pork Lunch",
+    "price": "$14.03",
+    "section": "LUNCH PLATES"
+   },
+   {
+    "name": "Smoked Brisket Lunch",
+    "price": "$21.45",
+    "section": "LUNCH PLATES"
+   },
+   {
+    "name": "Smoked Chicken Lunch",
+    "price": "$14.03",
+    "section": "LUNCH PLATES"
+   },
+   {
+    "name": "Smoked Turkey Lunch",
+    "price": "$14.30",
+    "section": "LUNCH PLATES"
+   },
+   {
+    "name": "Smoked Sausage Lunch",
+    "price": "$13.48",
+    "section": "LUNCH PLATES"
+   },
+   {
+    "name": "Burnt Ends Lunch",
+    "price": "$21.45",
+    "section": "LUNCH PLATES"
+   },
+   {
+    "name": "Pork And Burnt End Lunch",
+    "price": "$17.60",
+    "section": "LUNCH PLATES"
+   },
+   {
+    "name": "Pork And Brisket Lunch",
+    "price": "$17.33",
+    "section": "LUNCH PLATES"
+   },
+   {
+    "name": "Smoked Pork Dinner",
+    "price": "$18.15",
+    "section": "DINNER PLATTERS"
+   },
+   {
+    "name": "Smoked Brisket Dinner",
+    "price": "$29.15",
+    "section": "DINNER PLATTERS"
+   },
+   {
+    "name": "Smoked Chicken Dinner",
+    "price": "$18.43",
+    "section": "DINNER PLATTERS"
+   },
+   {
+    "name": "Smoked Turkey Dinner",
+    "price": "$18.15",
+    "section": "DINNER PLATTERS"
+   },
+   {
+    "name": "Smoked Sausage Dinner",
+    "price": "$17.60",
+    "section": "DINNER PLATTERS"
+   },
+   {
+    "name": "Burnt Ends Dinner",
+    "price": "$27.23",
+    "section": "DINNER PLATTERS"
+   },
+   {
+    "name": "Pork And Burnt Ends Dinner",
+    "price": "$22.00",
+    "section": "DINNER PLATTERS"
+   },
+   {
+    "name": "Pork And Brisket Dinner",
+    "price": "$21.73",
+    "section": "DINNER PLATTERS"
+   },
+   {
+    "name": "Chicken Tenders Platter",
+    "price": "$17.60",
+    "section": "DINNER PLATTERS"
+   },
+   {
+    "name": "Catfish Platter",
+    "price": "$17.05",
+    "section": "DINNER PLATTERS"
+   },
+   {
+    "name": "Full Slab For Two",
+    "price": "$41.80",
+    "section": "RIBS"
+   },
+   {
+    "name": "1/2 Slab Of Smoked Ribs",
+    "price": "$25.30",
+    "section": "RIBS"
+   },
+   {
+    "name": "1/3 Slab of Smoked Ribs",
+    "price": "$19.80",
+    "section": "RIBS"
+   },
+   {
+    "name": "Bar-B-Q Salad",
+    "price": null,
+    "section": "BBQ EXTRAS"
+   },
+   {
+    "name": "Loaded Baker",
+    "price": "$15.13",
+    "section": "BBQ EXTRAS"
+   },
+   {
+    "name": "Budget Buster Pork",
+    "price": "$10.45",
+    "section": "BUDGET BUSTERS"
+   },
+   {
+    "name": "Budget Buster Brisket",
+    "price": "$12.93",
+    "section": "BUDGET BUSTERS"
+   },
+   {
+    "name": "Budget Buster Chicken",
+    "price": "$10.73",
+    "section": "BUDGET BUSTERS"
+   },
+   {
+    "name": "Budget Buster Turkey",
+    "price": "$10.73",
+    "section": "BUDGET BUSTERS"
+   },
+   {
+    "name": "Budget Buster Sausage",
+    "price": "$10.45",
+    "section": "BUDGET BUSTERS"
+   },
+   {
+    "name": "Budget Buster Ribs",
+    "price": "$11.28",
+    "section": "BUDGET BUSTERS"
+   },
+   {
+    "name": "Choose Two Combo Platter",
+    "price": "$26.40",
+    "section": "COMBO PLATTERS"
+   },
+   {
+    "name": "Choose Three Combo Platter",
+    "price": "$30.80",
+    "section": "COMBO PLATTERS"
+   },
+   {
+    "name": "Brisket Melt",
+    "price": "$19.80",
+    "section": "SANDWICHES"
+   },
+   {
+    "name": "Brisket Sandwich",
+    "price": "$18.15",
+    "section": "SANDWICHES"
+   },
+   {
+    "name": "Burnt End Sandwich",
+    "price": "$18.70",
+    "section": "SANDWICHES"
+   },
+   {
+    "name": "Catfish Sandwich",
+    "price": "$12.65",
+    "section": "SANDWICHES"
+   },
+   {
+    "name": "Chicken Melt Dark Meat",
+    "price": "$14.56",
+    "section": "SANDWICHES"
+   },
+   {
+    "name": "Chicken Melt White Meat",
+    "price": "$15.13",
+    "section": "SANDWICHES"
+   },
+   {
+    "name": "Chicken Sandwich Dark Meat",
+    "price": "$12.93",
+    "section": "SANDWICHES"
+   },
+   {
+    "name": "Chicken Sandwich White Meat",
+    "price": "$13.48",
+    "section": "SANDWICHES"
+   },
+   {
+    "name": "Fried Chicken Tender Sandwich",
+    "price": "$10.18",
+    "section": "SANDWICHES"
+   },
+   {
+    "name": "Pork And Brisket Sandwich",
+    "price": "$14.58",
+    "section": "SANDWICHES"
+   },
+   {
+    "name": "Pork Sandwich",
+    "price": "$12.65",
+    "section": "SANDWICHES"
+   },
+   {
+    "name": "Sausage Sandwich",
+    "price": "$12.93",
+    "section": "SANDWICHES"
+   },
+   {
+    "name": "Southern Style Pork Sandwich",
+    "price": "$14.30",
+    "section": "SANDWICHES"
+   },
+   {
+    "name": "Turkey Sandwich",
+    "price": "$14.03",
+    "section": "SANDWICHES"
+   },
+   {
+    "name": "Wet Bandana",
+    "price": "$14.03",
+    "section": "SANDWICHES"
+   },
+   {
+    "name": "Apple Sauce",
+    "price": "$4.40",
+    "section": "SIDE ORDERS"
+   },
+   {
+    "name": "Baked Potato",
+    "price": "$4.40",
+    "section": "SIDE ORDERS"
+   },
+   {
+    "name": "Bar-B-Q Beans",
+    "price": "$4.40",
+    "section": "SIDE ORDERS"
+   },
+   {
+    "name": "Coleslaw",
+    "price": "$4.40",
+    "section": "SIDE ORDERS"
+   },
+   {
+    "name": "French Fries",
+    "price": "$4.40",
+    "section": "SIDE ORDERS"
+   },
+   {
+    "name": "Fried Okra",
+    "price": "$4.40",
+    "section": "SIDE ORDERS"
+   },
+   {
+    "name": "Garlic Bread (3)",
+    "price": "$4.40",
+    "section": "SIDE ORDERS"
+   },
+   {
+    "name": "Green Beans",
+    "price": "$4.40",
+    "section": "SIDE ORDERS"
+   },
+   {
+    "name": "Potato Salad",
+    "price": "$4.40",
+    "section": "SIDE ORDERS"
+   },
+   {
+    "name": "Side Salad",
+    "price": "$4.68",
+    "section": "SIDE ORDERS"
+   },
+   {
+    "name": "Sweet Cut Corn",
+    "price": "$4.40",
+    "section": "SIDE ORDERS"
+   },
+   {
+    "name": "Mac & Cheese",
+    "price": "$4.68",
+    "section": "PREMIUM SIDES"
+   },
+   {
+    "name": "Side Salad",
+    "price": "$4.68",
+    "section": "PREMIUM SIDES"
+   },
+   {
+    "name": "Slab of Ribs",
+    "price": "$33.00",
+    "section": "BULK MEATS"
+   },
+   {
+    "name": "1/2 Slab of Ribs",
+    "price": "$20.90",
+    "section": "BULK MEATS"
+   },
+   {
+    "name": "Pork/Lb",
+    "price": "$19.80",
+    "section": "BULK MEATS"
+   },
+   {
+    "name": "1/2# Pork",
+    "price": "$12.10",
+    "section": "BULK MEATS"
+   },
+   {
+    "name": "Turkey/Lb",
+    "price": "$19.00",
+    "section": "BULK MEATS"
+   },
+   {
+    "name": "1/2# Turkey",
+    "price": "$12.00",
+    "section": "BULK MEATS"
+   },
+   {
+    "name": "Sausage/Lb",
+    "price": "$18.00",
+    "section": "BULK MEATS"
+   },
+   {
+    "name": "1/2# Sausage",
+    "price": "$11.00",
+    "section": "BULK MEATS"
+   },
+   {
+    "name": "Brisket/Lb",
+    "price": "$27.00",
+    "section": "BULK MEATS"
+   },
+   {
+    "name": "1/2# Brisket",
+    "price": "$15.00",
+    "section": "BULK MEATS"
+   },
+   {
+    "name": "Burnt Ends/Lb",
+    "price": "$28.00",
+    "section": "BULK MEATS"
+   },
+   {
+    "name": "1/2# Burnt Ends",
+    "price": "$16.00",
+    "section": "BULK MEATS"
+   },
+   {
+    "name": "Whole Chicken",
+    "price": "$19.00",
+    "section": "BULK MEATS"
+   },
+   {
+    "name": "1/2 Whole Chicken",
+    "price": "$11.00",
+    "section": "BULK MEATS"
+   },
+   {
+    "name": "Pulled Chicken/LB",
+    "price": "$21.00",
+    "section": "BULK MEATS"
+   },
+   {
+    "name": "1/2# Pulled Chicken",
+    "price": "$12.00",
+    "section": "BULK MEATS"
+   },
+   {
+    "name": "Donut Holes Dozen",
+    "price": "$7.98",
+    "section": "DESSERTS"
+   },
+   {
+    "name": "Ice Cream Sundae",
+    "price": "$4.95",
+    "section": "DESSERTS"
+   },
+   {
+    "name": "Root Beer Float",
+    "price": "$7.70",
+    "section": "DESSERTS"
+   },
+   {
+    "name": "RETAIL Sweet and Smoky BOTTLE",
+    "price": "$6.59",
+    "section": "RETAIL"
+   },
+   {
+    "name": "RETAIL Spicy BOTTLE",
+    "price": "$6.59",
+    "section": "RETAIL"
+   },
+   {
+    "name": "RETAIL Original BOTTLE",
+    "price": "$6.59",
+    "section": "RETAIL"
+   },
+   {
+    "name": "RETAIL Chicago BOTTLE",
+    "price": "$6.59",
+    "section": "RETAIL"
+   },
+   {
+    "name": "RETAIL KC BOTTLE",
+    "price": "$6.59",
+    "section": "RETAIL"
+   },
+   {
+    "name": "Retail Rib Rub",
+    "price": "$7.25",
+    "section": "RETAIL"
+   },
+   {
+    "name": "Retail All Purpose Seasoning",
+    "price": "$7.25",
+    "section": "RETAIL"
+   },
+   {
+    "name": "Retail Bandana",
+    "price": "$5.50",
+    "section": "RETAIL"
+   },
+   {
+    "name": "Kid Chicken Tenders",
+    "price": "$7.70",
+    "section": "KID ENTRÉE"
+   },
+   {
+    "name": "Kid Grilled Cheese",
+    "price": "$5.78",
+    "section": "KID ENTRÉE"
+   },
+   {
+    "name": "Kid Mac & Cheese",
+    "price": "$7.15",
+    "section": "KID ENTRÉE"
+   },
+   {
+    "name": "Kid Pork Sandwich",
+    "price": "$5.78",
+    "section": "KID ENTRÉE"
+   },
+   {
+    "name": "Kid Turkey Sandwich",
+    "price": "$5.78",
+    "section": "KID ENTRÉE"
+   },
+   {
+    "name": "Kid Chicken Sandwich",
+    "price": "$5.78",
+    "section": "KID ENTRÉE"
+   },
+   {
+    "name": "Kid Brisket Sandwich",
+    "price": "$7.98",
+    "section": "KID ENTRÉE"
+   },
+   {
+    "name": "Kid Wet Bandana",
+    "price": "$5.78",
+    "section": "KID ENTRÉE"
+   },
+   {
+    "name": "Kid Pepsi",
+    "price": "$2.48",
+    "section": "KID BEVERAGE"
+   },
+   {
+    "name": "Kid Diet Pepsi",
+    "price": "$2.48",
+    "section": "KID BEVERAGE"
+   },
+   {
+    "name": "Kid Mountain Dew",
+    "price": "$2.48",
+    "section": "KID BEVERAGE"
+   },
+   {
+    "name": "Kid Starry",
+    "price": "$2.48",
+    "section": "KID BEVERAGE"
+   },
+   {
+    "name": "Kid Dr. Pepper",
+    "price": "$2.48",
+    "section": "KID BEVERAGE"
+   },
+   {
+    "name": "Kid Diet Dr. Pepper",
+    "price": "$2.48",
+    "section": "KID BEVERAGE"
+   },
+   {
+    "name": "Kid Lemonade",
+    "price": "$2.48",
+    "section": "KID BEVERAGE"
+   }
+  ],
+  "note": "allmenus, may be old; own site menu has no prices"
+ },
+ {
+  "restaurantId": "mizzou-n4546287752",
+  "name": "Curry-osity",
+  "priceStatus": "full_with_prices",
+  "population": "ok",
+  "winningMethod": "own site menu (dinner, drinks, vegan)",
+  "sourceUrl": "https://www.curryositycomo.com/menu?location=West+Broadway&menu=dinner-menu",
+  "priceSource": "own",
+  "sourceYear": null,
+  "identity": {
+   "matched": true,
+   "evidence": "own site shows 3101 W Broadway suite 101, 573-777-3101"
+  },
+  "totalSeconds": 18,
+  "refusals": [],
+  "failureReason": null,
+  "closedConfidence": null,
+  "dishes": [
+   {
+    "name": "Corn-Ribs (Veg)",
+    "price": "$10.00",
+    "section": "Appetizers"
+   },
+   {
+    "name": "Roasted Peanut Bhel (Salad)",
+    "price": "$10.00",
+    "section": "Appetizers"
+   },
+   {
+    "name": "Vegetable Samosa (2 pcs)",
+    "price": "$8.00",
+    "section": "Appetizers"
+   },
+   {
+    "name": "Samosa Chaat",
+    "price": "$12.00",
+    "section": "Appetizers"
+   },
+   {
+    "name": "Chicken Samosa (8 pcs)",
+    "price": "$12.00",
+    "section": "Appetizers"
+   },
+   {
+    "name": "Aloo Vada (4 pcs) (Potato fritter)",
+    "price": "$9.00",
+    "section": "Appetizers"
+   },
+   {
+    "name": "Vada Pav (2 pcs) (Veg. Sliders)",
+    "price": "$12.00",
+    "section": "Appetizers"
+   },
+   {
+    "name": "Garlic Crunch Cauliflower",
+    "price": "$14.00",
+    "section": "Appetizers"
+   },
+   {
+    "name": "Chicken Lollipop",
+    "price": "$19.00",
+    "section": "Appetizers"
+   },
+   {
+    "name": "Chilli (Indo-chinese)",
+    "price": "$14.00",
+    "section": "Appetizers"
+   },
+   {
+    "name": "Manchurian (Indo-Chinese)",
+    "price": "$14.00",
+    "section": "Appetizers"
+   },
+   {
+    "name": "Tropical Mango Coconut Shrimp",
+    "price": "$18.00",
+    "section": "Appetizers"
+   },
+   {
+    "name": "Chicken 65",
+    "price": "$15.00",
+    "section": "Appetizers"
+   },
+   {
+    "name": "Paneer Tikka",
+    "price": "$16.00",
+    "section": "Tandoor Delicacies"
+   },
+   {
+    "name": "Tandoori Shrimp",
+    "price": "$19.00",
+    "section": "Tandoor Delicacies"
+   },
+   {
+    "name": "Tandoori Fish (Salmon)",
+    "price": "$22.00",
+    "section": "Tandoor Delicacies"
+   },
+   {
+    "name": "Chicken Seekh Kabob (8 Skewers)",
+    "price": "$19.00",
+    "section": "Tandoor Delicacies"
+   },
+   {
+    "name": "Lamb Chops",
+    "price": "$23.00",
+    "section": "Tandoor Delicacies"
+   },
+   {
+    "name": "Malai Chicken Kebab",
+    "price": "$18.00",
+    "section": "Tandoor Delicacies"
+   },
+   {
+    "name": "Chicken Tikka",
+    "price": "$17.00",
+    "section": "Tandoor Delicacies"
+   },
+   {
+    "name": "Tandoori Chicken",
+    "price": "$19.00",
+    "section": "Tandoor Delicacies"
+   },
+   {
+    "name": "Hariyali Chicken Tikka",
+    "price": "$17.00",
+    "section": "Tandoor Delicacies"
+   },
+   {
+    "name": "Assorted Tandoor Platter",
+    "price": "$29.00",
+    "section": "Tandoor Delicacies"
+   },
+   {
+    "name": "Meat Paradise Platter",
+    "price": "$42.00",
+    "section": "Tandoor Delicacies"
+   },
+   {
+    "name": "Butter Curry",
+    "price": "$19.00",
+    "section": "Mains"
+   },
+   {
+    "name": "Tikka Masala",
+    "price": "$18.00",
+    "section": "Mains"
+   },
+   {
+    "name": "Chicken Curry-osity",
+    "price": "$21.00",
+    "section": "Mains"
+   },
+   {
+    "name": "Shahi Paneer",
+    "price": "$19.00",
+    "section": "Mains"
+   },
+   {
+    "name": "Paneer Bhurji",
+    "price": "$19.00",
+    "section": "Mains"
+   },
+   {
+    "name": "Saagwala",
+    "price": "$18.00",
+    "section": "Mains"
+   },
+   {
+    "name": "Smoked Baigan Bhartaa",
+    "price": "$19.00",
+    "section": "Mains"
+   },
+   {
+    "name": "Nawabi Korma",
+    "price": "$18.00",
+    "section": "Mains"
+   },
+   {
+    "name": "Aloo Gobi",
+    "price": "$18.00",
+    "section": "Mains"
+   },
+   {
+    "name": "Jeera Aloo",
+    "price": "$16.00",
+    "section": "Mains"
+   },
+   {
+    "name": "Aloo Matar (v)",
+    "price": "$16.00",
+    "section": "Mains"
+   },
+   {
+    "name": "Matar Paneer",
+    "price": "$18.00",
+    "section": "Mains"
+   },
+   {
+    "name": "Dal Makhani",
+    "price": "$17.00",
+    "section": "Mains"
+   },
+   {
+    "name": "Dal Tadka (v)",
+    "price": "$16.00",
+    "section": "Mains"
+   },
+   {
+    "name": "Chana Masala (v)",
+    "price": "$16.00",
+    "section": "Mains"
+   },
+   {
+    "name": "Biryani",
+    "price": "$17.00",
+    "section": "Mains"
+   },
+   {
+    "name": "Fried Rice - Indo-Chinese style",
+    "price": "$13.00",
+    "section": "Mains"
+   },
+   {
+    "name": "Saucy Vindaloo",
+    "price": "$22.00",
+    "section": "Mains"
+   },
+   {
+    "name": "Kadai Masala",
+    "price": "$18.00",
+    "section": "Mains"
+   },
+   {
+    "name": "Shrimp Curry",
+    "price": "$23.00",
+    "section": "Mains"
+   },
+   {
+    "name": "Lamb Curry",
+    "price": "$23.00",
+    "section": "Mains"
+   },
+   {
+    "name": "Goat Nihari",
+    "price": "$25.00",
+    "section": "Mains"
+   },
+   {
+    "name": "Pomfret Fish Fry",
+    "price": "$25.00",
+    "section": "Mains"
+   },
+   {
+    "name": "Naan",
+    "price": "$5.00",
+    "section": "Breads"
+   },
+   {
+    "name": "Naan Royale",
+    "price": "$19.00",
+    "section": "Breads"
+   },
+   {
+    "name": "Tandoori Roti",
+    "price": "$5.00",
+    "section": "Breads"
+   },
+   {
+    "name": "Veg Lunch Thaali",
+    "price": "$17.99",
+    "section": "Lunch Specials"
+   },
+   {
+    "name": "Chicken Lunch Thaali",
+    "price": "$19.99",
+    "section": "Lunch Specials"
+   },
+   {
+    "name": "Shrimp Lunch Thaali",
+    "price": "$21.99",
+    "section": "Lunch Specials"
+   },
+   {
+    "name": "Lamb Lunch Thaali",
+    "price": "$22.99",
+    "section": "Lunch Specials"
+   },
+   {
+    "name": "Goat Lunch Thaali",
+    "price": "$24.99",
+    "section": "Lunch Specials"
+   },
+   {
+    "name": "Raita",
+    "price": "$4.00",
+    "section": "Sides"
+   },
+   {
+    "name": "Flavored Basmati Rice",
+    "price": "$4.00",
+    "section": "Sides"
+   },
+   {
+    "name": "Mixed Pickle",
+    "price": "$3.00",
+    "section": "Sides"
+   },
+   {
+    "name": "Jeera Rice",
+    "price": "$7.00",
+    "section": "Sides"
+   },
+   {
+    "name": "Onion Chilli",
+    "price": "$3.00",
+    "section": "Sides"
+   },
+   {
+    "name": "Velvety Mango Mousse",
+    "price": "$8.00",
+    "section": "Desserts"
+   },
+   {
+    "name": "Gulab Jamun",
+    "price": "$5.00",
+    "section": "Desserts"
+   },
+   {
+    "name": "Ras Malai",
+    "price": "$6.00",
+    "section": "Desserts"
+   },
+   {
+    "name": "Mango Lassi",
+    "price": "$6.00",
+    "section": "Drinks"
+   },
+   {
+    "name": "Indian Mango Drink (Frooti)",
+    "price": "$3.50",
+    "section": "Drinks"
+   },
+   {
+    "name": "Masala Chai",
+    "price": "$5.00",
+    "section": "Drinks"
+   },
+   {
+    "name": "Green Tea",
+    "price": "$5.00",
+    "section": "Drinks"
+   },
+   {
+    "name": "Shikanji (Indian Lemonade)",
+    "price": "$5.00",
+    "section": "Drinks"
+   },
+   {
+    "name": "Soft Drinks",
+    "price": "$3.00",
+    "section": "Drinks"
+   },
+   {
+    "name": "Sparkling Mineral Water (Perrier/Pellegrino)",
+    "price": "$5.00",
+    "section": "Drinks"
+   },
+   {
+    "name": "Taj Mahal Black Label 7.1% ABV (22 oz)",
+    "price": "$12.50",
+    "section": "Beer"
+   },
+   {
+    "name": "Taj Mahal 4.5% ABV (11 oz)",
+    "price": "$5.50",
+    "section": "Beer"
+   },
+   {
+    "name": "Godfather 6.8% ABV (22 oz)",
+    "price": "$13.75",
+    "section": "Beer"
+   },
+   {
+    "name": "Old Monk 8% ABV (22 oz)",
+    "price": "$14.00",
+    "section": "Beer"
+   },
+   {
+    "name": "Maharaja 5% ABV (11 oz)",
+    "price": "$6.00",
+    "section": "Beer"
+   },
+   {
+    "name": "Mango Cart 4.0% ABV (12 oz)",
+    "price": "$4.75",
+    "section": "Beer"
+   },
+   {
+    "name": "Logboat - Shiphead 5.5% ABV (12 oz)",
+    "price": "$4.75",
+    "section": "Beer"
+   },
+   {
+    "name": "Logboat - Snapper 7.2% ABV (12 oz)",
+    "price": "$4.75",
+    "section": "Beer"
+   },
+   {
+    "name": "Athletic Upside Dawn (Non-alcoholic)",
+    "price": "$4.75",
+    "section": "Beer"
+   },
+   {
+    "name": "Athletic Run Wild (Non-alcoholic)",
+    "price": "$4.75",
+    "section": "Beer"
+   },
+   {
+    "name": "House White - Pinot Grigio",
+    "price": "$7.00",
+    "section": "Wine"
+   },
+   {
+    "name": "House White - Chardonnay",
+    "price": "$7.00",
+    "section": "Wine"
+   },
+   {
+    "name": "House Red - Cabernet Sauvignon",
+    "price": "$7.00",
+    "section": "Wine"
+   },
+   {
+    "name": "Sula - RĀSĀ - Cabernet Sauvignon (India)",
+    "price": "$15.00",
+    "section": "Wine"
+   },
+   {
+    "name": "Sula - Shenin Blanc (India)",
+    "price": "$8.00",
+    "section": "Wine"
+   },
+   {
+    "name": "Sula - Shiraz (India)",
+    "price": "$8.00",
+    "section": "Wine"
+   },
+   {
+    "name": "Bonterra - Cabernet Sauvignon (California)",
+    "price": "$14.00",
+    "section": "Wine"
+   },
+   {
+    "name": "Giesen - Sauvignon Blanc (<0.5% ABV)",
+    "price": "$10.00",
+    "section": "Wine"
+   },
+   {
+    "name": "Chai Hard",
+    "price": "$12.50",
+    "section": "Cocktails"
+   },
+   {
+    "name": "Forbidden Coconut (Curry-osity Signature Drink)",
+    "price": "$22.00",
+    "section": "Cocktails"
+   },
+   {
+    "name": "Paan Mojito",
+    "price": "$12.00",
+    "section": "Cocktails"
+   },
+   {
+    "name": "Mumbai Mule",
+    "price": "$11.00",
+    "section": "Cocktails"
+   },
+   {
+    "name": "High on the Hog",
+    "price": "$11.50",
+    "section": "Cocktails"
+   },
+   {
+    "name": "Penicillin",
+    "price": "$12.50",
+    "section": "Cocktails"
+   },
+   {
+    "name": "Mango Jalapeno Margarita",
+    "price": "$13.00",
+    "section": "Cocktails"
+   },
+   {
+    "name": "Jamuntini",
+    "price": "$15.50",
+    "section": "Cocktails"
+   },
+   {
+    "name": "Long Island Ice tea",
+    "price": "$13.00",
+    "section": "Cocktails"
+   },
+   {
+    "name": "Amrut",
+    "price": "$12.00",
+    "section": "Whiskey"
+   },
+   {
+    "name": "Amrut - Peated",
+    "price": "$14.00",
+    "section": "Whiskey"
+   },
+   {
+    "name": "Indri",
+    "price": "$12.50",
+    "section": "Whiskey"
+   },
+   {
+    "name": "Glenlivet - 12 yr",
+    "price": "$12.00",
+    "section": "Whiskey"
+   },
+   {
+    "name": "Maker's Mark",
+    "price": "$12.00",
+    "section": "Whiskey"
+   },
+   {
+    "name": "Johnnie Walker - Blue Label",
+    "price": "$35.00",
+    "section": "Whiskey"
+   },
+   {
+    "name": "Bank Note Whiskey",
+    "price": "$5.00",
+    "section": "Whiskey"
+   },
+   {
+    "name": "Angel's Envy - Bourbon",
+    "price": "$15.00",
+    "section": "Bourbon"
+   },
+   {
+    "name": "Bulleit Bourbon",
+    "price": "$8.00",
+    "section": "Bourbon"
+   },
+   {
+    "name": "Whistlepig Bourbon",
+    "price": "$7.50",
+    "section": "Bourbon"
+   },
+   {
+    "name": "Captain Morgan",
+    "price": "$5.50",
+    "section": "Rum"
+   },
+   {
+    "name": "Old Monk Rum",
+    "price": "$6.00",
+    "section": "Rum"
+   },
+   {
+    "name": "Bacardi Rum",
+    "price": "$5.00",
+    "section": "Rum"
+   },
+   {
+    "name": "Jamun Gin",
+    "price": "$11.00",
+    "section": "Gin"
+   },
+   {
+    "name": "Don Julio - Reposado",
+    "price": "$12.75",
+    "section": "Tequila"
+   },
+   {
+    "name": "Ghost Tequila (Spicy)",
+    "price": "$6.00",
+    "section": "Tequila"
+   },
+   {
+    "name": "1800 Tequila Silver",
+    "price": "$6.00",
+    "section": "Tequila"
+   },
+   {
+    "name": "Deep Eddy Vodka",
+    "price": "$5.00",
+    "section": "Vodka"
+   },
+   {
+    "name": "Vegan Vegetable Biryani",
+    "price": "$17.00",
+    "section": "Mains"
+   },
+   {
+    "name": "Tandoori Roti",
+    "price": "$5.00",
+    "section": "Bread"
+   }
+  ],
+  "note": "proteins listed as one dish at lowest price"
+ },
+ {
+  "restaurantId": "mizzou-n12181010912",
+  "name": "Murry's",
+  "priceStatus": "menu_no_prices",
+  "population": "ok",
+  "winningMethod": "own site menu page",
+  "sourceUrl": "https://www.murrysrestaurant.net/menu",
+  "priceSource": "none",
+  "sourceYear": null,
+  "identity": {
+   "matched": true,
+   "evidence": "own site shows 3107 Green Meadows Way, (573) 442-4969"
+  },
+  "totalSeconds": 11,
+  "refusals": [],
+  "failureReason": null,
+  "closedConfidence": null,
+  "dishes": [
+   {
+    "name": "Garlic Cheese Bread",
+    "price": null,
+    "section": "Appetizers"
+   },
+   {
+    "name": "Craig's Bread",
+    "price": null,
+    "section": "Appetizers"
+   },
+   {
+    "name": "Blue Chips Cheese Bread",
+    "price": null,
+    "section": "Appetizers"
+   },
+   {
+    "name": "Chicken Livers",
+    "price": null,
+    "section": "Appetizers"
+   },
+   {
+    "name": "Mom's Onion Rings",
+    "price": null,
+    "section": "Appetizers"
+   },
+   {
+    "name": "Sautéed Artichoke Hearts",
+    "price": null,
+    "section": "Appetizers"
+   },
+   {
+    "name": "Fried Eggplant",
+    "price": null,
+    "section": "Appetizers"
+   },
+   {
+    "name": "Soup of the Day",
+    "price": null,
+    "section": "Appetizers"
+   },
+   {
+    "name": "Calamari",
+    "price": null,
+    "section": "Appetizers"
+   },
+   {
+    "name": "Buffalo Wings",
+    "price": null,
+    "section": "Appetizers"
+   },
+   {
+    "name": "Fried Oysters",
+    "price": null,
+    "section": "Appetizers"
+   },
+   {
+    "name": "Sardines & Crackers",
+    "price": null,
+    "section": "Appetizers"
+   },
+   {
+    "name": "Brock's Green Pepper Rings",
+    "price": null,
+    "section": "Appetizers"
+   },
+   {
+    "name": "Sautéed Mushrooms",
+    "price": null,
+    "section": "Appetizers"
+   },
+   {
+    "name": "Bob's Bobs",
+    "price": null,
+    "section": "Appetizers"
+   },
+   {
+    "name": "French Fries",
+    "price": null,
+    "section": "Appetizers"
+   },
+   {
+    "name": "Frog Legs",
+    "price": null,
+    "section": "Appetizers"
+   },
+   {
+    "name": "Shrimp (Cold or Hot & Spicy)",
+    "price": null,
+    "section": "Appetizers"
+   },
+   {
+    "name": "Murry's Special",
+    "price": null,
+    "section": "Salads"
+   },
+   {
+    "name": "Deb's Garlic Salad",
+    "price": null,
+    "section": "Salads"
+   },
+   {
+    "name": "Tomatoes Onions & Anchovies (Seasonal)",
+    "price": null,
+    "section": "Salads"
+   },
+   {
+    "name": "Italian Salad",
+    "price": null,
+    "section": "Salads"
+   },
+   {
+    "name": "Dinner Salad",
+    "price": null,
+    "section": "Salads"
+   },
+   {
+    "name": "Greek Salad",
+    "price": null,
+    "section": "Salads"
+   },
+   {
+    "name": "Steak Sandwich",
+    "price": null,
+    "section": "Sandwiches"
+   },
+   {
+    "name": "Grilled Eggplant",
+    "price": null,
+    "section": "Sandwiches"
+   },
+   {
+    "name": "Double Pork Burger",
+    "price": null,
+    "section": "Sandwiches"
+   },
+   {
+    "name": "Chicken Breast",
+    "price": null,
+    "section": "Sandwiches"
+   },
+   {
+    "name": "Pork Tenderloin",
+    "price": null,
+    "section": "Sandwiches"
+   },
+   {
+    "name": "Grilled Cheese",
+    "price": null,
+    "section": "Sandwiches"
+   },
+   {
+    "name": "J.P.'s Grilled Cheese",
+    "price": null,
+    "section": "Sandwiches"
+   },
+   {
+    "name": "Pastrami & Swiss",
+    "price": null,
+    "section": "Sandwiches"
+   },
+   {
+    "name": "Tuna, Pesto & Feta",
+    "price": null,
+    "section": "Sandwiches"
+   },
+   {
+    "name": "Oyster Grinder",
+    "price": null,
+    "section": "Sandwiches"
+   },
+   {
+    "name": "Hamburger",
+    "price": null,
+    "section": "Sandwiches"
+   },
+   {
+    "name": "Chicken Philly",
+    "price": null,
+    "section": "Sandwiches"
+   },
+   {
+    "name": "Cold Roast Beef",
+    "price": null,
+    "section": "Sandwiches"
+   },
+   {
+    "name": "Ham & Cheese",
+    "price": null,
+    "section": "Sandwiches"
+   },
+   {
+    "name": "Chicken Salad",
+    "price": null,
+    "section": "Sandwiches"
+   },
+   {
+    "name": "Philly Cheese Steak",
+    "price": null,
+    "section": "Sandwiches"
+   },
+   {
+    "name": "French Dip",
+    "price": null,
+    "section": "Sandwiches"
+   },
+   {
+    "name": "Catfish",
+    "price": null,
+    "section": "Sandwiches"
+   },
+   {
+    "name": "Mahi2",
+    "price": null,
+    "section": "Main Courses"
+   },
+   {
+    "name": "Ahi Tuna",
+    "price": null,
+    "section": "Main Courses"
+   },
+   {
+    "name": "Lemon Pesto Chicken",
+    "price": null,
+    "section": "Main Courses"
+   },
+   {
+    "name": "Linguini with Pesto and Tomatoes",
+    "price": null,
+    "section": "Main Courses"
+   },
+   {
+    "name": "14oz Strip",
+    "price": null,
+    "section": "Main Courses"
+   },
+   {
+    "name": "8oz Filet",
+    "price": null,
+    "section": "Main Courses"
+   },
+   {
+    "name": "Salmon",
+    "price": null,
+    "section": "Main Courses"
+   },
+   {
+    "name": "Bone-In Pork Chop",
+    "price": null,
+    "section": "Main Courses"
+   },
+   {
+    "name": "Chicken Poblano",
+    "price": null,
+    "section": "Main Courses"
+   },
+   {
+    "name": "Linguini with Clams, Shrimp, Mushrooms",
+    "price": null,
+    "section": "Main Courses"
+   },
+   {
+    "name": "Jim Bob’s",
+    "price": null,
+    "section": "Main Courses"
+   },
+   {
+    "name": "Fettucine",
+    "price": null,
+    "section": "Main Courses"
+   },
+   {
+    "name": "Butter-Garlic Pasta",
+    "price": null,
+    "section": "Sides"
+   },
+   {
+    "name": "Black Beans, Corn Salsa",
+    "price": null,
+    "section": "Sides"
+   },
+   {
+    "name": "Buttered New Potatoes",
+    "price": null,
+    "section": "Sides"
+   },
+   {
+    "name": "Broccoli",
+    "price": null,
+    "section": "Sides"
+   },
+   {
+    "name": "Murry's Mashed Potatoes",
+    "price": null,
+    "section": "Sides"
+   },
+   {
+    "name": "Lucy's Brownies",
+    "price": null,
+    "section": "Desserts"
+   },
+   {
+    "name": "Bread Pudding",
+    "price": null,
+    "section": "Desserts"
+   },
+   {
+    "name": "Casey's Cake",
+    "price": null,
+    "section": "Desserts"
+   },
+   {
+    "name": "Oreo Ice Cream",
+    "price": null,
+    "section": "Desserts"
+   },
+   {
+    "name": "Chocolate Chip Blondies",
+    "price": null,
+    "section": "Desserts"
+   },
+   {
+    "name": "Chocolate Chip Ice Cream Torte",
+    "price": null,
+    "section": "Desserts"
+   },
+   {
+    "name": "Pistachio Cheese Cake",
+    "price": null,
+    "section": "Desserts"
+   },
+   {
+    "name": "Chocolate Monster",
+    "price": null,
+    "section": "Desserts"
+   },
+   {
+    "name": "Chocolate Oatmeal Squares",
+    "price": null,
+    "section": "Desserts"
+   },
+   {
+    "name": "Cream Cheese Brownies",
+    "price": null,
+    "section": "Desserts"
+   },
+   {
+    "name": "Death by Chocolate",
+    "price": null,
+    "section": "Desserts"
+   },
+   {
+    "name": "Gil's Cheesecake Squares",
+    "price": null,
+    "section": "Desserts"
+   },
+   {
+    "name": "Jamie Cake",
+    "price": null,
+    "section": "Desserts"
+   },
+   {
+    "name": "Blueberry Ice Cream Torte",
+    "price": null,
+    "section": "Desserts"
+   },
+   {
+    "name": "Oompa Loompa",
+    "price": null,
+    "section": "Desserts"
+   },
+   {
+    "name": "Orange Almond Ice Cream Torte",
+    "price": null,
+    "section": "Desserts"
+   },
+   {
+    "name": "Cheesecake with Mixed Berries",
+    "price": null,
+    "section": "Desserts"
+   },
+   {
+    "name": "Peanut Butter Pie",
+    "price": null,
+    "section": "Desserts"
+   },
+   {
+    "name": "Pecan Squares",
+    "price": null,
+    "section": "Desserts"
+   },
+   {
+    "name": "Chocolate Marble Cheesecake",
+    "price": null,
+    "section": "Desserts"
+   },
+   {
+    "name": "Strawberry Ice Cream",
+    "price": null,
+    "section": "Desserts"
+   },
+   {
+    "name": "Strawberry Ice Cream Torte",
+    "price": null,
+    "section": "Desserts"
+   },
+   {
+    "name": "Chocolate Sheba",
+    "price": null,
+    "section": "Desserts"
+   },
+   {
+    "name": "Fudge Chip Pie",
+    "price": null,
+    "section": "Desserts"
+   },
+   {
+    "name": "Gooey Butter Cake",
+    "price": null,
+    "section": "Desserts"
+   }
+  ],
+  "note": "no prices on own site; allmenus 757022 has 51 much older prices, not used; desserts rotate nightly"
+ },
+ {
+  "restaurantId": "mizzou-n3509935173",
+  "name": "Uprise Bakery",
+  "priceStatus": "menu_no_prices",
+  "population": "ok",
+  "winningMethod": "own site eat and bread pages",
+  "sourceUrl": "https://www.uprisebakery.com/eat/",
+  "priceSource": "none",
+  "sourceYear": null,
+  "identity": {
+   "matched": true,
+   "evidence": "own site shows 10 Hitt Street, 573-256-2265"
+  },
+  "totalSeconds": 14,
+  "refusals": [],
+  "failureReason": null,
+  "closedConfidence": null,
+  "dishes": [
+   {
+    "name": "Biscuits and Gravy",
+    "price": null,
+    "section": "Morning"
+   },
+   {
+    "name": "Ham and Cheese Croissant",
+    "price": null,
+    "section": "Morning"
+   },
+   {
+    "name": "Egg Croissant",
+    "price": null,
+    "section": "Morning"
+   },
+   {
+    "name": "Granola",
+    "price": null,
+    "section": "Morning"
+   },
+   {
+    "name": "Sausage Biscuit",
+    "price": null,
+    "section": "Morning"
+   },
+   {
+    "name": "Red Pepper and Egg Croissant",
+    "price": null,
+    "section": "Morning"
+   },
+   {
+    "name": "House Salad",
+    "price": null,
+    "section": "Salads"
+   },
+   {
+    "name": "Thai Caesar Salad",
+    "price": null,
+    "section": "Salads"
+   },
+   {
+    "name": "Tossed Salad",
+    "price": null,
+    "section": "Salads"
+   },
+   {
+    "name": "Big Salad",
+    "price": null,
+    "section": "Salads"
+   },
+   {
+    "name": "Cuban Pulled Pork",
+    "price": null,
+    "section": "Sandwiches"
+   },
+   {
+    "name": "Reuben",
+    "price": null,
+    "section": "Sandwiches"
+   },
+   {
+    "name": "Banh Mi",
+    "price": null,
+    "section": "Sandwiches"
+   },
+   {
+    "name": "Apple Bacon Cheddar",
+    "price": null,
+    "section": "Sandwiches"
+   },
+   {
+    "name": "BLT",
+    "price": null,
+    "section": "Sandwiches"
+   },
+   {
+    "name": "Roasted Chicken",
+    "price": null,
+    "section": "Sandwiches"
+   },
+   {
+    "name": "Ham & Swiss",
+    "price": null,
+    "section": "Sandwiches"
+   },
+   {
+    "name": "Grilled Ham",
+    "price": null,
+    "section": "Sandwiches"
+   },
+   {
+    "name": "Roasted Vegetable",
+    "price": null,
+    "section": "Sandwiches"
+   },
+   {
+    "name": "Hummus",
+    "price": null,
+    "section": "Sandwiches"
+   },
+   {
+    "name": "PB&J",
+    "price": null,
+    "section": "Sandwiches"
+   },
+   {
+    "name": "Grilled Cheese",
+    "price": null,
+    "section": "Sandwiches"
+   },
+   {
+    "name": "Boursin",
+    "price": null,
+    "section": "Sandwiches"
+   },
+   {
+    "name": "Hummus Bread Plate",
+    "price": null,
+    "section": "Bread Plates"
+   },
+   {
+    "name": "Flatbread Pizza",
+    "price": null,
+    "section": "Bread Plates"
+   },
+   {
+    "name": "Three Cheese",
+    "price": null,
+    "section": "Bread Plates"
+   },
+   {
+    "name": "Bacon, Red Onion & Jack",
+    "price": null,
+    "section": "Bread Plates"
+   },
+   {
+    "name": "Black Bean Quesadilla",
+    "price": null,
+    "section": "Bread Plates"
+   },
+   {
+    "name": "Quiche",
+    "price": null,
+    "section": "Bread Plates"
+   },
+   {
+    "name": "Beef Empanada",
+    "price": null,
+    "section": "Hot Case"
+   },
+   {
+    "name": "Potato Knish",
+    "price": null,
+    "section": "Hot Case"
+   },
+   {
+    "name": "Spinach Turnover",
+    "price": null,
+    "section": "Hot Case"
+   },
+   {
+    "name": "Focaccia Pizza",
+    "price": null,
+    "section": "Hot Case"
+   },
+   {
+    "name": "Mini Mushroom Turnover",
+    "price": null,
+    "section": "Hot Case"
+   },
+   {
+    "name": "Croissant",
+    "price": null,
+    "section": "Pastry & Treats"
+   },
+   {
+    "name": "Chocolate Croissant",
+    "price": null,
+    "section": "Pastry & Treats"
+   },
+   {
+    "name": "Cinnamon Roll",
+    "price": null,
+    "section": "Pastry & Treats"
+   },
+   {
+    "name": "Scone",
+    "price": null,
+    "section": "Pastry & Treats"
+   },
+   {
+    "name": "Muffin",
+    "price": null,
+    "section": "Pastry & Treats"
+   },
+   {
+    "name": "Cappuccino Brownie",
+    "price": null,
+    "section": "Pastry & Treats"
+   },
+   {
+    "name": "Turtle Brownie",
+    "price": null,
+    "section": "Pastry & Treats"
+   },
+   {
+    "name": "Raspberry Cream Cheese Brownie",
+    "price": null,
+    "section": "Pastry & Treats"
+   },
+   {
+    "name": "Leroy Brownie",
+    "price": null,
+    "section": "Pastry & Treats"
+   },
+   {
+    "name": "Blondie",
+    "price": null,
+    "section": "Pastry & Treats"
+   },
+   {
+    "name": "Classic Chocolate Chip Cookie",
+    "price": null,
+    "section": "Pastry & Treats"
+   },
+   {
+    "name": "Cranberry Chocolate Chip Cookie",
+    "price": null,
+    "section": "Pastry & Treats"
+   },
+   {
+    "name": "Walnut Chocolate Chip Cookie",
+    "price": null,
+    "section": "Pastry & Treats"
+   },
+   {
+    "name": "German Chocolate Cookie",
+    "price": null,
+    "section": "Pastry & Treats"
+   },
+   {
+    "name": "Peanut Butter Cookie",
+    "price": null,
+    "section": "Pastry & Treats"
+   },
+   {
+    "name": "Spiced Oatmeal Cookie",
+    "price": null,
+    "section": "Pastry & Treats"
+   },
+   {
+    "name": "Sunny Oatmeal Cookie",
+    "price": null,
+    "section": "Pastry & Treats"
+   },
+   {
+    "name": "Almond Biscotti",
+    "price": null,
+    "section": "Pastry & Treats"
+   },
+   {
+    "name": "Granola Bar",
+    "price": null,
+    "section": "Pastry & Treats"
+   },
+   {
+    "name": "Lemon Bar",
+    "price": null,
+    "section": "Pastry & Treats"
+   },
+   {
+    "name": "Baguette",
+    "price": null,
+    "section": "Bread"
+   },
+   {
+    "name": "Ciabatta",
+    "price": null,
+    "section": "Bread"
+   },
+   {
+    "name": "Columbia Sourdough",
+    "price": null,
+    "section": "Bread"
+   },
+   {
+    "name": "Cranberry Pecan",
+    "price": null,
+    "section": "Bread"
+   },
+   {
+    "name": "Broadway Rye",
+    "price": null,
+    "section": "Bread"
+   },
+   {
+    "name": "Natural Bâtard",
+    "price": null,
+    "section": "Bread"
+   },
+   {
+    "name": "Nine Grain",
+    "price": null,
+    "section": "Bread"
+   },
+   {
+    "name": "Olive",
+    "price": null,
+    "section": "Bread"
+   },
+   {
+    "name": "Rosemary Olive Oil",
+    "price": null,
+    "section": "Bread"
+   }
+  ],
+  "note": "no prices; eat page dated 2021, bread 2025"
+ },
+ {
+  "restaurantId": "mizzou-n12313760791",
+  "name": "Chris McD's Restaurant & Wine Bar",
+  "priceStatus": "full_with_prices",
+  "population": "ok",
+  "winningMethod": "own site food and drink menus",
+  "sourceUrl": "https://chrismcds.com/columbia-chris-mcd-s-restaurant-and-wine-bar-food-menu",
+  "priceSource": "own",
+  "sourceYear": null,
+  "identity": {
+   "matched": true,
+   "evidence": "own site and allmenus show 1400 Forum Blvd, Columbia MO 65203"
+  },
+  "totalSeconds": 28,
+  "refusals": [],
+  "failureReason": null,
+  "closedConfidence": null,
+  "dishes": [
+   {
+    "name": "Ahi Poke",
+    "price": "$17.00",
+    "section": "Appetizers"
+   },
+   {
+    "name": "Winter Berry Flatbread",
+    "price": "$19.00",
+    "section": "Appetizers"
+   },
+   {
+    "name": "Jumbo Lump Crab Cakes",
+    "price": "$25.00",
+    "section": "Appetizers"
+   },
+   {
+    "name": "Baked Shrimp and Crab Dip",
+    "price": "$18.00",
+    "section": "Appetizers"
+   },
+   {
+    "name": "Charcuterie Board",
+    "price": "$18.00",
+    "section": "Appetizers"
+   },
+   {
+    "name": "Coconut Shrimp",
+    "price": "$25.00",
+    "section": "Appetizers"
+   },
+   {
+    "name": "Harbor Banks Mussel Pot",
+    "price": "$23.00",
+    "section": "Appetizers"
+   },
+   {
+    "name": "Pepper Crusted Sliced Sirloin",
+    "price": "$23.00",
+    "section": "Appetizers"
+   },
+   {
+    "name": "Jumbo Shrimp Cocktail",
+    "price": "$14.00",
+    "section": "Appetizers"
+   },
+   {
+    "name": "Fried Calamari",
+    "price": "$17.00",
+    "section": "Appetizers"
+   },
+   {
+    "name": "McD's Wings",
+    "price": "$15.00",
+    "section": "Appetizers"
+   },
+   {
+    "name": "Huli-Huli Steak Skewers",
+    "price": "$25.00",
+    "section": "Appetizers"
+   },
+   {
+    "name": "Chris McD's House",
+    "price": "$11.00",
+    "section": "Salads"
+   },
+   {
+    "name": "Traditional Caesar",
+    "price": "$12.00",
+    "section": "Salads"
+   },
+   {
+    "name": "Steak House Wedge",
+    "price": "$14.00",
+    "section": "Salads"
+   },
+   {
+    "name": "Warm Spinach Salad",
+    "price": "$14.00",
+    "section": "Salads"
+   },
+   {
+    "name": "Elk",
+    "price": "$89.00",
+    "section": "Seasonal Special Entrees"
+   },
+   {
+    "name": "Prime Beef Stroganoff",
+    "price": "$35.00",
+    "section": "Seasonal Special Entrees"
+   },
+   {
+    "name": "Wild Boar",
+    "price": "$55.00",
+    "section": "Seasonal Special Entrees"
+   },
+   {
+    "name": "Quail",
+    "price": "$39.00",
+    "section": "Seasonal Special Entrees"
+   },
+   {
+    "name": "Seafood Pasta",
+    "price": "$28.00",
+    "section": "House Classic Entrees"
+   },
+   {
+    "name": "Split Roasted Marinated Fresh Amish Chicken",
+    "price": "$32.00",
+    "section": "House Classic Entrees"
+   },
+   {
+    "name": "Faroe Island Salmon",
+    "price": "$32.00",
+    "section": "House Classic Entrees"
+   },
+   {
+    "name": "Barrel Cut Filet Mignon",
+    "price": "$36.00",
+    "section": "House Classic Entrees"
+   },
+   {
+    "name": "Prime Kansas City Strip",
+    "price": "$47.00",
+    "section": "House Classic Entrees"
+   },
+   {
+    "name": "Center Cut Prime Filet and Lobster",
+    "price": "$69.00",
+    "section": "House Classic Entrees"
+   },
+   {
+    "name": "14 oz CAB Ribeye",
+    "price": "$59.00",
+    "section": "House Classic Entrees"
+   },
+   {
+    "name": "Lobster Risotto",
+    "price": "$49.00",
+    "section": "House Classic Entrees"
+   },
+   {
+    "name": "Roasted Chicken & Fusilli Pasta",
+    "price": "$24.00",
+    "section": "House Classic Entrees"
+   },
+   {
+    "name": "Garlic Cream Potatoes",
+    "price": "$7.00",
+    "section": "Steakhouse Sides"
+   },
+   {
+    "name": "Garlic Mashed Potatoes",
+    "price": "$7.00",
+    "section": "Steakhouse Sides"
+   },
+   {
+    "name": "Roasted New Potatoes",
+    "price": "$6.00",
+    "section": "Steakhouse Sides"
+   },
+   {
+    "name": "House Truffle Fries",
+    "price": "$7.00",
+    "section": "Steakhouse Sides"
+   },
+   {
+    "name": "Local Mushroom Risotto",
+    "price": "$9.00",
+    "section": "Steakhouse Sides"
+   },
+   {
+    "name": "Vegetable of the Day",
+    "price": "$7.00",
+    "section": "Steakhouse Sides"
+   },
+   {
+    "name": "Asparagus",
+    "price": "$7.00",
+    "section": "Steakhouse Sides"
+   },
+   {
+    "name": "Broccolini",
+    "price": "$7.00",
+    "section": "Steakhouse Sides"
+   },
+   {
+    "name": "Gorgonzola Cream Sauce",
+    "price": "$3.00",
+    "section": "Steakhouse Sides"
+   },
+   {
+    "name": "House Filet Sauce",
+    "price": "$8.00",
+    "section": "Steakhouse Sides"
+   },
+   {
+    "name": "Beef Demi Glacé",
+    "price": "$2.00",
+    "section": "Steakhouse Sides"
+   },
+   {
+    "name": "Fried Shoestring Onions",
+    "price": "$4.00",
+    "section": "Steakhouse Sides"
+   },
+   {
+    "name": "Assorted Desserts",
+    "price": "$11.00",
+    "section": "Desserts"
+   },
+   {
+    "name": "Gin & Fig",
+    "price": "$12.00",
+    "section": "Cocktails"
+   },
+   {
+    "name": "The White Pumpkin",
+    "price": "$13.00",
+    "section": "Cocktails"
+   },
+   {
+    "name": "Caramel Apple Old Fashioned",
+    "price": "$14.00",
+    "section": "Cocktails"
+   },
+   {
+    "name": "The Perfect Pear",
+    "price": "$13.00",
+    "section": "Cocktails"
+   },
+   {
+    "name": "Pumpkin Pie Espresso Martini",
+    "price": "$16.00",
+    "section": "Cocktails"
+   },
+   {
+    "name": "Apple Cider Mule",
+    "price": "$10.00",
+    "section": "Cocktails"
+   },
+   {
+    "name": "2023 Cakebread Chardonnay",
+    "price": "$20.00",
+    "section": "Wine"
+   },
+   {
+    "name": "2021 Tenuta Di Nozzle",
+    "price": "$13.00",
+    "section": "Wine"
+   },
+   {
+    "name": "Ben Holladay Bottled-in-Bond",
+    "price": "$14.00",
+    "section": "Bourbon"
+   },
+   {
+    "name": "Mary Dowling",
+    "price": null,
+    "section": "Bourbon"
+   },
+   {
+    "name": "Legent 5-Year Sherry Cask",
+    "price": null,
+    "section": "Bourbon"
+   },
+   {
+    "name": "Fall Sangria",
+    "price": "$11.00",
+    "section": "Sangrias, Spritzers, and Bellini's"
+   },
+   {
+    "name": "Aper-Fall Spritz",
+    "price": "$12.00",
+    "section": "Sangrias, Spritzers, and Bellini's"
+   },
+   {
+    "name": "Pomegranate Bellini",
+    "price": "$10.00",
+    "section": "Sangrias, Spritzers, and Bellini's"
+   },
+   {
+    "name": "Limoncello Spritz",
+    "price": "$10.00",
+    "section": "Sangrias, Spritzers, and Bellini's"
+   },
+   {
+    "name": "Lemon Drop Martini",
+    "price": "$12.00",
+    "section": "Signature Martinis"
+   },
+   {
+    "name": "McD's Pine-tini",
+    "price": "$10.00",
+    "section": "Signature Martinis"
+   },
+   {
+    "name": "Espresso Martini",
+    "price": "$16.00",
+    "section": "Signature Martinis"
+   },
+   {
+    "name": "Chocolate Martini",
+    "price": "$16.00",
+    "section": "Signature Martinis"
+   },
+   {
+    "name": "McD's Martini",
+    "price": "$17.00",
+    "section": "Signature Martinis"
+   },
+   {
+    "name": "Top Shelf Margarita",
+    "price": "$15.00",
+    "section": "McD's Classics"
+   },
+   {
+    "name": "McD's Whiskey Sour",
+    "price": "$12.00",
+    "section": "McD's Classics"
+   },
+   {
+    "name": "Vanilla White Russian",
+    "price": "$10.00",
+    "section": "McD's Classics"
+   },
+   {
+    "name": "BSE",
+    "price": "$13.00",
+    "section": "McD's Classics"
+   },
+   {
+    "name": "Maple Walnut Old Fashioned",
+    "price": "$14.00",
+    "section": "McD's Classics"
+   },
+   {
+    "name": "Luccio, Moscato d\"asti",
+    "price": "$11.00",
+    "section": "Sparkling"
+   },
+   {
+    "name": "La Marca, Prosecco",
+    "price": "$11.00",
+    "section": "Sparkling"
+   },
+   {
+    "name": "Chandon, Brut",
+    "price": "$13.00",
+    "section": "Sparkling"
+   },
+   {
+    "name": "August Kessler, \"Off Dry\"",
+    "price": "$11.00",
+    "section": "Riesling"
+   },
+   {
+    "name": "Bottega Vinaia",
+    "price": "$10.00",
+    "section": "Pinot Grigio"
+   },
+   {
+    "name": "Kim Crawford, \"Marlborough\"",
+    "price": "$9.00",
+    "section": "Sauvignon Blanc"
+   },
+   {
+    "name": "Crowded House, New Zealand",
+    "price": "$12.00",
+    "section": "Sauvignon Blanc"
+   },
+   {
+    "name": "Domaine Pichot, Le Marigny, France",
+    "price": "$13.00",
+    "section": "Chenin Blanc"
+   },
+   {
+    "name": "Justin Rosé, California",
+    "price": "$11.00",
+    "section": "Rosé"
+   },
+   {
+    "name": "Simi, \"Sonoma\", California",
+    "price": "$10.00",
+    "section": "Chardonnay"
+   },
+   {
+    "name": "Bezel by Cakebread",
+    "price": "$14.00",
+    "section": "Chardonnay"
+   },
+   {
+    "name": "Cakebread, Napa Valley",
+    "price": "$20.00",
+    "section": "Chardonnay"
+   },
+   {
+    "name": "*Rotating, Sancerre, France",
+    "price": "$18.00",
+    "section": "World Whites"
+   },
+   {
+    "name": "Joseph Drouhin, \"Macon-Villages\"",
+    "price": "$15.00",
+    "section": "World Whites"
+   },
+   {
+    "name": "Maison Albert Bichot, Macon Villages",
+    "price": "$13.00",
+    "section": "Bourgogne"
+   },
+   {
+    "name": "Misfits & Mavens, California",
+    "price": "$11.00",
+    "section": "Pinot Noir"
+   },
+   {
+    "name": "Salem, Eola-Amity Hills",
+    "price": "$13.00",
+    "section": "Pinot Noir"
+   },
+   {
+    "name": "\"J\", California",
+    "price": "$15.00",
+    "section": "Pinot Noir"
+   },
+   {
+    "name": "Cristom, Oregon",
+    "price": "$17.00",
+    "section": "Pinot Noir"
+   },
+   {
+    "name": "Chateau St. Michelle, Indian Wells, WA",
+    "price": "$12.00",
+    "section": "Merlot"
+   },
+   {
+    "name": "Decoy, California",
+    "price": "$13.00",
+    "section": "Merlot"
+   },
+   {
+    "name": "Unshackled, California",
+    "price": "$9.00",
+    "section": "Cabernet Sauvignon"
+   },
+   {
+    "name": "Penfolds Max's, Australia",
+    "price": "$13.00",
+    "section": "Cabernet Sauvignon"
+   },
+   {
+    "name": "Mulian Road Cellars, by Cakebread, WA State",
+    "price": "$19.00",
+    "section": "Cabernet Sauvignon"
+   },
+   {
+    "name": "Caymus, Napa Valley",
+    "price": "$28.00",
+    "section": "Cabernet Sauvignon"
+   },
+   {
+    "name": "Silver Oak, Alexander Valley",
+    "price": "$28.00",
+    "section": "Cabernet Sauvignon"
+   },
+   {
+    "name": "Toso, Argentina",
+    "price": "$9.00",
+    "section": "Malbec"
+   },
+   {
+    "name": "Saldo, Dry Creek Valley",
+    "price": "$15.00",
+    "section": "Zinfandel"
+   },
+   {
+    "name": "Louis Jadot, Beaujolais-Villages",
+    "price": "$9.00",
+    "section": "World Reds"
+   },
+   {
+    "name": "Famille Perrin, Cotes du Rhone, Rouge",
+    "price": "$10.00",
+    "section": "World Reds"
+   },
+   {
+    "name": "Tenuta de \"Nozzole\", Chianti Classico Riserva",
+    "price": "$13.00",
+    "section": "World Reds"
+   },
+   {
+    "name": "Black Slate, Mas Alta, Prioriat",
+    "price": "$13.00",
+    "section": "World Reds"
+   },
+   {
+    "name": "Marques De Cacares, Temperanillo",
+    "price": "$22.00",
+    "section": "World Reds"
+   },
+   {
+    "name": "Conundrum, by Caymus, California",
+    "price": "$9.00",
+    "section": "Red Blends"
+   },
+   {
+    "name": "Threadcount, by Quilt, Sonoma County",
+    "price": "$11.00",
+    "section": "Red Blends"
+   },
+   {
+    "name": "Michel Chapoutier, Luberon Region, Rhone",
+    "price": "$12.00",
+    "section": "Red Blends"
+   },
+   {
+    "name": "Chateau Laribotte Sauternes",
+    "price": "$11.00",
+    "section": "Dessert Wine"
+   },
+   {
+    "name": "M. Chapoutier Banyuis",
+    "price": "$9.00",
+    "section": "Dessert Wine"
+   },
+   {
+    "name": "Taylor Fladgate, Late Bottled Vintage Port",
+    "price": "$7.00",
+    "section": "Dessert Wine"
+   },
+   {
+    "name": "Palmer & Co. Brut",
+    "price": "$70.00",
+    "section": "Sparkling"
+   },
+   {
+    "name": "Veuve Clicquot Pansardin \"Yellow Label\" Brut",
+    "price": "$140.00",
+    "section": "Sparkling"
+   },
+   {
+    "name": "Dom Perignon",
+    "price": "$305.00",
+    "section": "Sparkling"
+   },
+   {
+    "name": "Unsanctioned - Pinot Gris",
+    "price": "$37.00",
+    "section": "Pinot Gris and Grigio"
+   },
+   {
+    "name": "Lucy - Pico Blanco",
+    "price": "$60.00",
+    "section": "Pinot Gris and Grigio"
+   },
+   {
+    "name": "Pine Ridge",
+    "price": "$45.00",
+    "section": "Chenin Blanc"
+   },
+   {
+    "name": "Twomey (by Silver Oak)",
+    "price": "$70.00",
+    "section": "Sauvignon Blanc"
+   },
+   {
+    "name": "Cakebread Cellars",
+    "price": "$69.00",
+    "section": "Chardonnay"
+   },
+   {
+    "name": "Far Niente",
+    "price": "$90.00",
+    "section": "Chardonnay"
+   },
+   {
+    "name": "Louis Jadot, Meursault",
+    "price": "$102.00",
+    "section": "Chardonnay"
+   },
+   {
+    "name": "Donnafugata \"Anthilia\" Etna Bianco",
+    "price": "$35.00",
+    "section": "World Whites"
+   },
+   {
+    "name": "Pazo Cileiro, Albarino",
+    "price": "$42.00",
+    "section": "World Whites"
+   },
+   {
+    "name": "Twomey",
+    "price": "$90.00",
+    "section": "Pinot Noir"
+   },
+   {
+    "name": "Concha y Toro Amelia",
+    "price": "$62.00",
+    "section": "Pinot Noir"
+   },
+   {
+    "name": "Pinot Noir by Duckhorn",
+    "price": "$88.00",
+    "section": "Pinot Noir"
+   },
+   {
+    "name": "Matanzas Creek",
+    "price": "$60.00",
+    "section": "Merlot"
+   },
+   {
+    "name": "Pascual Toso",
+    "price": "$27.00",
+    "section": "Malbec"
+   },
+   {
+    "name": "Marques De Casa Concha",
+    "price": "$46.00",
+    "section": "Cabernet Sauvignon"
+   },
+   {
+    "name": "Charles Krug",
+    "price": "$60.00",
+    "section": "Cabernet Sauvignon"
+   },
+   {
+    "name": "Booker Vineyard's My Favorite Neighbor",
+    "price": "$78.00",
+    "section": "Cabernet Sauvignon"
+   },
+   {
+    "name": "Quilt",
+    "price": "$80.00",
+    "section": "Cabernet Sauvignon"
+   },
+   {
+    "name": "Groth",
+    "price": "$91.00",
+    "section": "Cabernet Sauvignon"
+   },
+   {
+    "name": "Stag's Leap",
+    "price": "$102.00",
+    "section": "Cabernet Sauvignon"
+   },
+   {
+    "name": "Mount Brave",
+    "price": "$180.00",
+    "section": "Cabernet Sauvignon"
+   },
+   {
+    "name": "Dry Creek, Heritage Vines",
+    "price": "$60.00",
+    "section": "Zinfandel"
+   },
+   {
+    "name": "Bodegas Muriel Gran Reserva",
+    "price": "$60.00",
+    "section": "World Reds"
+   },
+   {
+    "name": "Chateau Tournefeuille Lalande-de-Pomeral",
+    "price": "$72.00",
+    "section": "World Reds"
+   },
+   {
+    "name": "Renya, Barolo",
+    "price": "$95.00",
+    "section": "World Reds"
+   },
+   {
+    "name": "Chateau de Beaucastel, Chateauneuf-du-Pape",
+    "price": "$150.00",
+    "section": "World Reds"
+   },
+   {
+    "name": "Roederer Cristal Champagne Brut",
+    "price": "$560.00",
+    "section": "Limited Cellar Selections"
+   },
+   {
+    "name": "Justin \"Isosceles\" Red Blend",
+    "price": "$150.00",
+    "section": "Limited Cellar Selections"
+   },
+   {
+    "name": "\"Timeless\" by Silver Oak Red Blend",
+    "price": "$295.00",
+    "section": "Limited Cellar Selections"
+   },
+   {
+    "name": "Silver Oak Vineyards",
+    "price": "$219.00",
+    "section": "Limited Cellar Selections"
+   },
+   {
+    "name": "Kathryn Hall Cabernet Sauvignon",
+    "price": "$208.00",
+    "section": "Limited Cellar Selections"
+   },
+   {
+    "name": "Tenuta San Guido Sassicaia",
+    "price": "$293.00",
+    "section": "Limited Cellar Selections"
+   },
+   {
+    "name": "Augusta, Vidat Blanc, 2021",
+    "price": "$15.00",
+    "section": "Selection"
+   },
+   {
+    "name": "Montelle, Vidat BLanc, 2021",
+    "price": "$20.00",
+    "section": "Selection"
+   },
+   {
+    "name": "Nobilo, Sauvignon Blanc, 2022",
+    "price": "$15.00",
+    "section": "Selection"
+   },
+   {
+    "name": "Elouan, Chardonnay, 2021",
+    "price": "$25.00",
+    "section": "Selection"
+   },
+   {
+    "name": "Trevento, Malbec, 2022",
+    "price": "$15.00",
+    "section": "Selection"
+   },
+   {
+    "name": "Chateau Lasseque, Gran Cru, Bordeaux, 2013",
+    "price": "$65.00",
+    "section": "Selection"
+   },
+   {
+    "name": "Los Vascos, Cromas, Red Blend, 2020",
+    "price": "$30.00",
+    "section": "Selection"
+   },
+   {
+    "name": "Lechinon Moulin, Chapitre, 2020",
+    "price": "$30.00",
+    "section": "Selection"
+   },
+   {
+    "name": "Simi Landslide, Cabernet Sauvignon, 2019",
+    "price": "$30.00",
+    "section": "Selection"
+   },
+   {
+    "name": "Chateau De Rouanne, Vinsobres, 2019",
+    "price": "$30.00",
+    "section": "Selection"
+   },
+   {
+    "name": "The Steading, Grenacha, 2021",
+    "price": "$35.00",
+    "section": "Selection"
+   },
+   {
+    "name": "Capture, Cabernet Sauvignon, 2019",
+    "price": "$55.00",
+    "section": "Selection"
+   },
+   {
+    "name": "Threadcount, Sauvignon Blanc, NV",
+    "price": "$25.00",
+    "section": "Selection"
+   },
+   {
+    "name": "Pedronalli, Charndonnay, 2022",
+    "price": "$22.00",
+    "section": "Selection"
+   },
+   {
+    "name": "Booker Fracture, Cabernet Sauvignon, 2019",
+    "price": "$85.00",
+    "section": "Selection"
+   },
+   {
+    "name": "Penfolds Max's, Shiraz, 2021",
+    "price": "$35.00",
+    "section": "Selection"
+   },
+   {
+    "name": "Bud Light",
+    "price": "$3.50",
+    "section": "Bottled Beer"
+   },
+   {
+    "name": "Budweiser",
+    "price": "$3.50",
+    "section": "Bottled Beer"
+   },
+   {
+    "name": "Coors Light",
+    "price": "$3.50",
+    "section": "Bottled Beer"
+   },
+   {
+    "name": "Corona",
+    "price": "$4.00",
+    "section": "Bottled Beer"
+   },
+   {
+    "name": "Guinness",
+    "price": "$6.00",
+    "section": "Bottled Beer"
+   },
+   {
+    "name": "Heineken",
+    "price": "$4.25",
+    "section": "Bottled Beer"
+   },
+   {
+    "name": "Michelob Ultra",
+    "price": "$3.75",
+    "section": "Bottled Beer"
+   },
+   {
+    "name": "Miller Lite",
+    "price": "$3.75",
+    "section": "Bottled Beer"
+   },
+   {
+    "name": "Blue Moon",
+    "price": "$6.50",
+    "section": "Draft Beer"
+   },
+   {
+    "name": "Boulevard Seasonal",
+    "price": "$6.50",
+    "section": "Draft Beer"
+   },
+   {
+    "name": "Bur Oak Boone County Brown",
+    "price": "$6.50",
+    "section": "Draft Beer"
+   },
+   {
+    "name": "Logboat Seasonal",
+    "price": "$6.50",
+    "section": "Draft Beer"
+   },
+   {
+    "name": "Stella Artois",
+    "price": "$7.00",
+    "section": "Draft Beer"
+   },
+   {
+    "name": "Yuengling Flight",
+    "price": "$7.00",
+    "section": "Draft Beer"
+   },
+   {
+    "name": "Basil Hayden",
+    "price": "$11.00",
+    "section": "Bourbon"
+   },
+   {
+    "name": "Bookers",
+    "price": "$19.00",
+    "section": "Bourbon"
+   },
+   {
+    "name": "Buffalo Trace",
+    "price": "$10.00",
+    "section": "Bourbon"
+   },
+   {
+    "name": "Jim Beam",
+    "price": "$5.00",
+    "section": "Bourbon"
+   },
+   {
+    "name": "Knob Creek 100",
+    "price": "$9.00",
+    "section": "Bourbon"
+   },
+   {
+    "name": "Maker's Mark",
+    "price": "$8.00",
+    "section": "Bourbon"
+   },
+   {
+    "name": "Woodford Reserve",
+    "price": "$10.00",
+    "section": "Bourbon"
+   },
+   {
+    "name": "Blantons",
+    "price": "$17.00",
+    "section": "Bourbon"
+   },
+   {
+    "name": "Templeton",
+    "price": "$6.00",
+    "section": "Bourbon"
+   },
+   {
+    "name": "Canadian Club",
+    "price": "$5.00",
+    "section": "Bourbon"
+   },
+   {
+    "name": "Canadian Club 12 yr.",
+    "price": "$6.00",
+    "section": "Bourbon"
+   },
+   {
+    "name": "Seagram's",
+    "price": "$7.00",
+    "section": "Bourbon"
+   },
+   {
+    "name": "Jack Daniels",
+    "price": "$7.00",
+    "section": "Bourbon"
+   },
+   {
+    "name": "Jack Daniels Single Barrel",
+    "price": "$7.00",
+    "section": "Bourbon"
+   },
+   {
+    "name": "Jameson",
+    "price": "$7.00",
+    "section": "Bourbon"
+   },
+   {
+    "name": "Crown Royal",
+    "price": "$7.00",
+    "section": "Bourbon"
+   },
+   {
+    "name": "Noble Oak, Double Oak",
+    "price": "$7.00",
+    "section": "Bourbon"
+   },
+   {
+    "name": "Red Breast 12",
+    "price": "$7.00",
+    "section": "Bourbon"
+   },
+   {
+    "name": "Tullamore DEW",
+    "price": "$7.00",
+    "section": "Bourbon"
+   },
+   {
+    "name": "Bulliet Bourbon",
+    "price": "$8.00",
+    "section": "Bourbon"
+   },
+   {
+    "name": "Uncle Nearest 1856",
+    "price": "$8.00",
+    "section": "Bourbon"
+   },
+   {
+    "name": "Horse Soldier",
+    "price": "$8.00",
+    "section": "Bourbon"
+   },
+   {
+    "name": "Angels Envy",
+    "price": "$9.00",
+    "section": "Bourbon"
+   },
+   {
+    "name": "Suntory Toki",
+    "price": "$9.00",
+    "section": "Bourbon"
+   },
+   {
+    "name": "Whistle Pig, Piggy Back",
+    "price": "$9.00",
+    "section": "Bourbon"
+   },
+   {
+    "name": "High West Midwinters Night Dream",
+    "price": "$9.00",
+    "section": "Bourbon"
+   },
+   {
+    "name": "Yellow Stone, Rum Cask",
+    "price": "$12.00",
+    "section": "Bourbon"
+   },
+   {
+    "name": "Legent",
+    "price": "$12.00",
+    "section": "Bourbon"
+   },
+   {
+    "name": "High West Campfire",
+    "price": "$15.00",
+    "section": "Bourbon"
+   },
+   {
+    "name": "Basil Haden Toast",
+    "price": "$15.00",
+    "section": "Bourbon"
+   },
+   {
+    "name": "Nikka, From the Barrel",
+    "price": "$16.00",
+    "section": "Bourbon"
+   },
+   {
+    "name": "Dovetail Barrel",
+    "price": "$18.00",
+    "section": "Bourbon"
+   },
+   {
+    "name": "High West Double Rye",
+    "price": "$8.00",
+    "section": "Rye"
+   },
+   {
+    "name": "Knob Creek Rye",
+    "price": "$10.00",
+    "section": "Rye"
+   },
+   {
+    "name": "Bulliet Rye",
+    "price": "$8.00",
+    "section": "Rye"
+   },
+   {
+    "name": "Uncle Nearest Rye",
+    "price": "$8.00",
+    "section": "Rye"
+   },
+   {
+    "name": "Withered Oak",
+    "price": "$8.00",
+    "section": "Rye"
+   },
+   {
+    "name": "Sagamore Rye",
+    "price": "$9.00",
+    "section": "Rye"
+   },
+   {
+    "name": "Basil Hayden Dark Rye",
+    "price": "$11.00",
+    "section": "Rye"
+   }
+  ],
+  "note": "drink list from the drink-menu page; happy-hour discounts and half salads left out"
+ },
+ {
+  "restaurantId": "mizzou-n12685188288",
+  "name": "Klik's LLC",
+  "priceStatus": "none",
+  "population": "ok",
+  "winningMethod": "none",
+  "sourceUrl": null,
+  "priceSource": "none",
+  "sourceYear": null,
+  "identity": {
+   "matched": true,
+   "evidence": "search results place KLiK's at 205 N 10th St (Columbia Business Times, phone 573-449-6692); not independently fetched"
+  },
+  "totalSeconds": 8,
+  "refusals": [],
+  "failureReason": "bar with no website and no published menu found",
+  "closedConfidence": null,
+  "dishes": []
+ },
+ {
+  "restaurantId": "mizzou-n11352620488",
+  "name": "Szechuan House",
+  "priceStatus": "none",
+  "population": "ok",
+  "winningMethod": "none",
+  "sourceUrl": null,
+  "priceSource": "none",
+  "sourceYear": null,
+  "identity": {
+   "matched": true,
+   "evidence": "search results (MapQuest) show 21 N Providence Rd, (573) 442-8383, consistent with row coords; not independently fetched"
+  },
+  "totalSeconds": 28,
+  "refusals": [
+   {
+    "host": "restaurantji.com",
+    "kind": "bot-check"
+   },
+   {
+    "host": "www.restaurantji.com",
+    "kind": "bot-check"
+   }
+  ],
+  "failureReason": "no own website, not on allmenus, menupages page gone, restaurantji refused",
+  "closedConfidence": null,
+  "dishes": [],
+  "note": "one search summary says MapQuest shows it Closed; unconfirmed"
+ }
+]
