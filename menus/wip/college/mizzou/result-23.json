@@ -1079,52 +1079,534 @@
  {
   "restaurantId": "mizzou-n5334383417",
   "name": "Little Caesars",
-  "priceStatus": "none",
+  "priceStatus": "menu_no_prices",
   "population": "ok",
-  "winningMethod": "none",
-  "sourceUrl": null,
+  "winningMethod": "national nutrition guide PDF (own site)",
+  "sourceUrl": "https://littlecaesars.com/static/usnutritionguide.pdf",
   "priceSource": "none",
   "sourceYear": null,
   "identity": {
-   "matched": false,
-   "evidence": "Row has no street address; store URL /store/8096/ returned an empty app shell"
+   "matched": true,
+   "evidence": "littlecaesars.com store 8096: 2901 West Broadway, Columbia, MO 65203, (573) 449-9909, open, coords 38.954756,-92.38081 (checked 2026-12-23)"
   },
-  "totalSeconds": 11,
-  "refusals": [
+  "totalSeconds": 60,
+  "refusals": [],
+  "failureReason": null,
+  "closedConfidence": null,
+  "dishes": [
    {
-    "host": "littlecaesars.com",
-    "kind": "bot-check"
+    "name": "Pepperoni",
+    "price": null,
+    "section": "Large ExtraMostBestest Pizzas"
+   },
+   {
+    "name": "Cheese",
+    "price": null,
+    "section": "Large ExtraMostBestest Pizzas"
+   },
+   {
+    "name": "Italian Sausage",
+    "price": null,
+    "section": "Large ExtraMostBestest Pizzas"
+   },
+   {
+    "name": "5 Meat Feast®",
+    "price": null,
+    "section": "Large Specialty Pizzas"
+   },
+   {
+    "name": "Ultimate Supreme",
+    "price": null,
+    "section": "Large Specialty Pizzas"
+   },
+   {
+    "name": "3 Meat Treat®",
+    "price": null,
+    "section": "Large Specialty Pizzas"
+   },
+   {
+    "name": "Hula Hawaiian®",
+    "price": null,
+    "section": "Large Specialty Pizzas"
+   },
+   {
+    "name": "Veggie",
+    "price": null,
+    "section": "Large Specialty Pizzas"
+   },
+   {
+    "name": "Slices-N-Stix®",
+    "price": null,
+    "section": "Large Specialty Pizzas"
+   },
+   {
+    "name": "Slices-N-Stix® Bacon",
+    "price": null,
+    "section": "Large Specialty Pizzas"
+   },
+   {
+    "name": "Slices-N-Stix® Jalapeño",
+    "price": null,
+    "section": "Large Specialty Pizzas"
+   },
+   {
+    "name": "Stuffed Crust Pepperoni",
+    "price": null,
+    "section": "Large Specialty Pizzas"
+   },
+   {
+    "name": "Pretzel Crust Pizza with Pizza Sauce",
+    "price": null,
+    "section": "Large Specialty Pizzas"
+   },
+   {
+    "name": "Cheese Pretzel Crust Pizza with Cheese Sauce",
+    "price": null,
+    "section": "Large Specialty Pizzas"
+   },
+   {
+    "name": "Pretzel Crust Pizza with Cheese Sauce",
+    "price": null,
+    "section": "Large Specialty Pizzas"
+   },
+   {
+    "name": "Old World Fanceroni Pepperoni™",
+    "price": null,
+    "section": "Large Specialty Pizzas"
+   },
+   {
+    "name": "Pepperoni",
+    "price": null,
+    "section": "Large Classic Pizzas"
+   },
+   {
+    "name": "Cheese",
+    "price": null,
+    "section": "Large Classic Pizzas"
+   },
+   {
+    "name": "Italian Sausage",
+    "price": null,
+    "section": "Large Classic Pizzas"
+   },
+   {
+    "name": "Pepperoni",
+    "price": null,
+    "section": "Detroit-Style Deep Dish Pizzas"
+   },
+   {
+    "name": "Cheese",
+    "price": null,
+    "section": "Detroit-Style Deep Dish Pizzas"
+   },
+   {
+    "name": "Italian Sausage",
+    "price": null,
+    "section": "Detroit-Style Deep Dish Pizzas"
+   },
+   {
+    "name": "Ultimate Supreme",
+    "price": null,
+    "section": "Detroit-Style Deep Dish Pizzas Specialty"
+   },
+   {
+    "name": "3 Meat Treat",
+    "price": null,
+    "section": "Detroit-Style Deep Dish Pizzas Specialty"
+   },
+   {
+    "name": "Hula Hawaiian",
+    "price": null,
+    "section": "Detroit-Style Deep Dish Pizzas Specialty"
+   },
+   {
+    "name": "Veggie",
+    "price": null,
+    "section": "Detroit-Style Deep Dish Pizzas Specialty"
+   },
+   {
+    "name": "5 Meat Feast",
+    "price": null,
+    "section": "Detroit-Style Deep Dish Pizzas Specialty"
+   },
+   {
+    "name": "Pepperoni",
+    "price": null,
+    "section": "Thin Crust Pizzas"
+   },
+   {
+    "name": "Cheese",
+    "price": null,
+    "section": "Thin Crust Pizzas"
+   },
+   {
+    "name": "Crazy Combo®",
+    "price": null,
+    "section": "Sides"
+   },
+   {
+    "name": "Crazy Bread®",
+    "price": null,
+    "section": "Sides"
+   },
+   {
+    "name": "Crazy Sauce®",
+    "price": null,
+    "section": "Sides"
+   },
+   {
+    "name": "Italian Cheese Bread",
+    "price": null,
+    "section": "Sides"
+   },
+   {
+    "name": "Pepperoni Cheese Bread",
+    "price": null,
+    "section": "Sides"
+   },
+   {
+    "name": "Zesty Cheese Bread",
+    "price": null,
+    "section": "Sides"
+   },
+   {
+    "name": "Stuffed Crazy Bread®",
+    "price": null,
+    "section": "Sides"
+   },
+   {
+    "name": "Pepperoni Crazy Puffs®",
+    "price": null,
+    "section": "Sides"
+   },
+   {
+    "name": "4 Cheese Crazy Puffs",
+    "price": null,
+    "section": "Sides"
+   },
+   {
+    "name": "Cookie Dough Brownie made with M&M’S®",
+    "price": null,
+    "section": "Sides"
+   },
+   {
+    "name": "Cookie Dough Brownie made with TWIX®",
+    "price": null,
+    "section": "Sides"
+   },
+   {
+    "name": "Oven Roasted",
+    "price": null,
+    "section": "Caesar Wings"
+   },
+   {
+    "name": "Buffalo",
+    "price": null,
+    "section": "Caesar Wings"
+   },
+   {
+    "name": "BBQ",
+    "price": null,
+    "section": "Caesar Wings"
+   },
+   {
+    "name": "Garlic Parmesan",
+    "price": null,
+    "section": "Caesar Wings"
+   },
+   {
+    "name": "Cheezy Jalapeño",
+    "price": null,
+    "section": "Caesar Dips"
+   },
+   {
+    "name": "Ranch",
+    "price": null,
+    "section": "Caesar Dips"
+   },
+   {
+    "name": "Buffalo Ranch",
+    "price": null,
+    "section": "Caesar Dips"
+   },
+   {
+    "name": "Butter Garlic Flavor",
+    "price": null,
+    "section": "Caesar Dips"
+   },
+   {
+    "name": "Cheddar Cheese Sauce",
+    "price": null,
+    "section": "Caesar Dips"
    }
   ],
-  "failureReason": "littlecaesars.com is a JavaScript shell and was refused (bot-check) for this run; no allmenus listing; no search spent on chains",
-  "closedConfidence": null,
-  "dishes": [],
-  "note": "branch not confirmed open"
+  "note": "national menu, no prices; toppings and add-ons left out; not every store sells every item; earlier bot-check mark was a false alarm; branch confirmed on the brand site 2026-12-23"
  },
  {
   "restaurantId": "mizzou-n10035430262",
   "name": "Little Caesars",
-  "priceStatus": "none",
+  "priceStatus": "menu_no_prices",
   "population": "ok",
-  "winningMethod": "none",
-  "sourceUrl": null,
+  "winningMethod": "national nutrition guide PDF (own site)",
+  "sourceUrl": "https://littlecaesars.com/static/usnutritionguide.pdf",
   "priceSource": "none",
   "sourceYear": null,
   "identity": {
-   "matched": false,
-   "evidence": "Row has no street address; store URL /store/10277/ not fetched (host refused)"
+   "matched": true,
+   "evidence": "littlecaesars.com store 10277: 100 Brickton Rd Suite 108, Columbia, MO 65202, (573) 817-8178, open, coords 38.948085,-92.29606 (checked 2026-12-23)"
   },
-  "totalSeconds": 0,
-  "refusals": [
+  "totalSeconds": 60,
+  "refusals": [],
+  "failureReason": null,
+  "closedConfidence": null,
+  "dishes": [
    {
-    "host": "littlecaesars.com",
-    "kind": "bot-check"
+    "name": "Pepperoni",
+    "price": null,
+    "section": "Large ExtraMostBestest Pizzas"
+   },
+   {
+    "name": "Cheese",
+    "price": null,
+    "section": "Large ExtraMostBestest Pizzas"
+   },
+   {
+    "name": "Italian Sausage",
+    "price": null,
+    "section": "Large ExtraMostBestest Pizzas"
+   },
+   {
+    "name": "5 Meat Feast®",
+    "price": null,
+    "section": "Large Specialty Pizzas"
+   },
+   {
+    "name": "Ultimate Supreme",
+    "price": null,
+    "section": "Large Specialty Pizzas"
+   },
+   {
+    "name": "3 Meat Treat®",
+    "price": null,
+    "section": "Large Specialty Pizzas"
+   },
+   {
+    "name": "Hula Hawaiian®",
+    "price": null,
+    "section": "Large Specialty Pizzas"
+   },
+   {
+    "name": "Veggie",
+    "price": null,
+    "section": "Large Specialty Pizzas"
+   },
+   {
+    "name": "Slices-N-Stix®",
+    "price": null,
+    "section": "Large Specialty Pizzas"
+   },
+   {
+    "name": "Slices-N-Stix® Bacon",
+    "price": null,
+    "section": "Large Specialty Pizzas"
+   },
+   {
+    "name": "Slices-N-Stix® Jalapeño",
+    "price": null,
+    "section": "Large Specialty Pizzas"
+   },
+   {
+    "name": "Stuffed Crust Pepperoni",
+    "price": null,
+    "section": "Large Specialty Pizzas"
+   },
+   {
+    "name": "Pretzel Crust Pizza with Pizza Sauce",
+    "price": null,
+    "section": "Large Specialty Pizzas"
+   },
+   {
+    "name": "Cheese Pretzel Crust Pizza with Cheese Sauce",
+    "price": null,
+    "section": "Large Specialty Pizzas"
+   },
+   {
+    "name": "Pretzel Crust Pizza with Cheese Sauce",
+    "price": null,
+    "section": "Large Specialty Pizzas"
+   },
+   {
+    "name": "Old World Fanceroni Pepperoni™",
+    "price": null,
+    "section": "Large Specialty Pizzas"
+   },
+   {
+    "name": "Pepperoni",
+    "price": null,
+    "section": "Large Classic Pizzas"
+   },
+   {
+    "name": "Cheese",
+    "price": null,
+    "section": "Large Classic Pizzas"
+   },
+   {
+    "name": "Italian Sausage",
+    "price": null,
+    "section": "Large Classic Pizzas"
+   },
+   {
+    "name": "Pepperoni",
+    "price": null,
+    "section": "Detroit-Style Deep Dish Pizzas"
+   },
+   {
+    "name": "Cheese",
+    "price": null,
+    "section": "Detroit-Style Deep Dish Pizzas"
+   },
+   {
+    "name": "Italian Sausage",
+    "price": null,
+    "section": "Detroit-Style Deep Dish Pizzas"
+   },
+   {
+    "name": "Ultimate Supreme",
+    "price": null,
+    "section": "Detroit-Style Deep Dish Pizzas Specialty"
+   },
+   {
+    "name": "3 Meat Treat",
+    "price": null,
+    "section": "Detroit-Style Deep Dish Pizzas Specialty"
+   },
+   {
+    "name": "Hula Hawaiian",
+    "price": null,
+    "section": "Detroit-Style Deep Dish Pizzas Specialty"
+   },
+   {
+    "name": "Veggie",
+    "price": null,
+    "section": "Detroit-Style Deep Dish Pizzas Specialty"
+   },
+   {
+    "name": "5 Meat Feast",
+    "price": null,
+    "section": "Detroit-Style Deep Dish Pizzas Specialty"
+   },
+   {
+    "name": "Pepperoni",
+    "price": null,
+    "section": "Thin Crust Pizzas"
+   },
+   {
+    "name": "Cheese",
+    "price": null,
+    "section": "Thin Crust Pizzas"
+   },
+   {
+    "name": "Crazy Combo®",
+    "price": null,
+    "section": "Sides"
+   },
+   {
+    "name": "Crazy Bread®",
+    "price": null,
+    "section": "Sides"
+   },
+   {
+    "name": "Crazy Sauce®",
+    "price": null,
+    "section": "Sides"
+   },
+   {
+    "name": "Italian Cheese Bread",
+    "price": null,
+    "section": "Sides"
+   },
+   {
+    "name": "Pepperoni Cheese Bread",
+    "price": null,
+    "section": "Sides"
+   },
+   {
+    "name": "Zesty Cheese Bread",
+    "price": null,
+    "section": "Sides"
+   },
+   {
+    "name": "Stuffed Crazy Bread®",
+    "price": null,
+    "section": "Sides"
+   },
+   {
+    "name": "Pepperoni Crazy Puffs®",
+    "price": null,
+    "section": "Sides"
+   },
+   {
+    "name": "4 Cheese Crazy Puffs",
+    "price": null,
+    "section": "Sides"
+   },
+   {
+    "name": "Cookie Dough Brownie made with M&M’S®",
+    "price": null,
+    "section": "Sides"
+   },
+   {
+    "name": "Cookie Dough Brownie made with TWIX®",
+    "price": null,
+    "section": "Sides"
+   },
+   {
+    "name": "Oven Roasted",
+    "price": null,
+    "section": "Caesar Wings"
+   },
+   {
+    "name": "Buffalo",
+    "price": null,
+    "section": "Caesar Wings"
+   },
+   {
+    "name": "BBQ",
+    "price": null,
+    "section": "Caesar Wings"
+   },
+   {
+    "name": "Garlic Parmesan",
+    "price": null,
+    "section": "Caesar Wings"
+   },
+   {
+    "name": "Cheezy Jalapeño",
+    "price": null,
+    "section": "Caesar Dips"
+   },
+   {
+    "name": "Ranch",
+    "price": null,
+    "section": "Caesar Dips"
+   },
+   {
+    "name": "Buffalo Ranch",
+    "price": null,
+    "section": "Caesar Dips"
+   },
+   {
+    "name": "Butter Garlic Flavor",
+    "price": null,
+    "section": "Caesar Dips"
+   },
+   {
+    "name": "Cheddar Cheese Sauce",
+    "price": null,
+    "section": "Caesar Dips"
    }
   ],
-  "failureReason": "littlecaesars.com is a JavaScript shell and was refused (bot-check) for this run; no allmenus listing; no search spent on chains",
-  "closedConfidence": null,
-  "dishes": [],
-  "note": "branch not confirmed open"
+  "note": "national menu, no prices; toppings and add-ons left out; not every store sells every item; earlier bot-check mark was a false alarm; branch confirmed on the brand site 2026-12-23"
  },
  {
   "restaurantId": "mizzou-n12685217744",
