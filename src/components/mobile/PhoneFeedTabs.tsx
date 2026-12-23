@@ -1,5 +1,6 @@
 "use client";
 
+import { useLayoutEffect, useRef } from "react";
 import type { FeedTab } from "@/components/feed/types";
 import { useSlidingIndicator } from "@/lib/tabMotion";
 
@@ -68,8 +69,9 @@ export function PhoneFeedTabs({
   active: FeedTab;
   onChange: (tab: FeedTab) => void;
   onDark?: boolean;
-  /** Inside the glass bubble: equal thirds, a sliding lens instead of the
-      underline, and "Friends" for short so the search and bell fit beside it. */
+  /** Inside the glass pill: equal thirds, an underline the width of the word,
+      and "Friends" for short so search and the bell fit either side of it. No white
+      lens: that is the bottom nav's. */
   glass?: boolean;
 }) {
   /* text-base, not the web's text-sm: these are read at arm's length, and the
@@ -80,6 +82,22 @@ export function PhoneFeedTabs({
      has nothing else on it — the sort switch and search sit on the row below
      (see PhoneFeedScreen). Anything that joins this row has to re-measure. */
   const { listRef, indicatorRef, tabRef } = useSlidingIndicator(active, "phone-feed-tabs");
+
+  /* Glass: the indicator is a whole third wide and the line inside it takes the
+     width of the current word, measured, so it stretches as it slides. */
+  const lineRef = useRef<HTMLSpanElement>(null);
+  useLayoutEffect(() => {
+    const line = lineRef.current;
+    const word = listRef.current?.querySelector<HTMLElement>('[aria-selected="true"] > span');
+    if (!glass || !line || !word) return;
+    const fit = () => {
+      line.style.width = `${word.offsetWidth}px`;
+    };
+    fit();
+    const observer = new ResizeObserver(fit);
+    observer.observe(word);
+    return () => observer.disconnect();
+  }, [active, glass, listRef]);
   return (
     <div
       ref={listRef}
@@ -91,10 +109,13 @@ export function PhoneFeedTabs({
         <span
           ref={indicatorRef}
           aria-hidden="true"
-          className={`pointer-events-none absolute inset-y-0 left-0 w-1/3 rounded-full opacity-0 ${
-            onDark ? "bg-white/15" : "pm-glass-lens"
-          }`}
-        />
+          className="pointer-events-none absolute inset-y-0 left-0 flex w-1/3 items-end justify-center pb-[5px] opacity-0"
+        >
+          <span
+            ref={lineRef}
+            className="h-[3px] rounded-full bg-pm-orange transition-[width] duration-[240ms] ease-[cubic-bezier(0.2,0.8,0.3,1)] motion-reduce:transition-none"
+          />
+        </span>
       )}
       {TABS.map((tab) => {
         const on = tab.value === active;
@@ -122,7 +143,7 @@ export function PhoneFeedTabs({
             } ${
               glass && !onDark
                 ? on
-                  ? "font-semibold text-[#9a3a0f]"
+                  ? "font-bold text-[#17140f]"
                   : "font-medium text-[#2b261d]"
                 : onDark
                 ? /* Cream for the active tab and the switch's own muted
@@ -143,7 +164,7 @@ export function PhoneFeedTabs({
                     "text-pm-grey-text"
             }`}
           >
-            {glass && tab.value === "friends" ? "Friends" : tab.label}
+            {glass ? <span>{tab.value === "friends" ? "Friends" : tab.label}</span> : tab.label}
           </button>
         );
       })}

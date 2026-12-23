@@ -1,8 +1,7 @@
 "use client";
 
-import { useLayoutEffect, useRef } from "react";
 import { FEED_SORTS, type FeedSort } from "@/lib/feedSort";
-import { MOTION_EASE, prefersReducedMotion } from "@/lib/tabMotion";
+import { useSlidingPill } from "@/lib/useSlidingPill";
 import { FlameIcon } from "@/components/icons";
 
 /** The same brick-red `RestaurantMap.tsx`'s `heatColorForPercent` gives a
@@ -10,6 +9,86 @@ import { FlameIcon } from "@/components/icons";
     "Trending" reads with the same warmth the app already uses for a
     scorching number instead of a second, unrelated red. */
 const HEAT_RED = "#9a2c10";
+
+type SortProps = {
+  active: FeedSort;
+  onChange: (sort: FeedSort) => void;
+};
+
+/** The small mark beside each word. Its moving parts are classed for phone.css
+    ("New / Trending marks"), which plays them when the word is picked. */
+const SORT_MARKS: Record<FeedSort, React.ReactNode> = {
+  new: (
+    <>
+      <path className="pm-mark-spark" d="M11 2c.8 6 4 9.2 10 10-6 .8-9.2 4-10 10-.8-6-4-9.2-10-10 6-.8 9.2-4 10-10z" />
+      <path
+        className="pm-mark-twinkle"
+        fill="currentColor"
+        stroke="none"
+        d="M19.5 0c.4 2.9 1.6 4.1 4.5 4.5-2.9.4-4.1 1.6-4.5 4.5-.4-2.9-1.6-4.1-4.5-4.5 2.9-.4 4.1-1.6 4.5-4.5z"
+      />
+    </>
+  ),
+  trending: (
+    <>
+      <path className="pm-mark-line" pathLength={1} d="M2 18l7-7 4 4 8-8" />
+      <path className="pm-mark-head" d="M14.5 7H21v6.5" />
+    </>
+  ),
+};
+
+/**
+ * New / Trending on the phone: two words on the second line of the feed's glass
+ * pill, centred with near me under the camera (Calvin, 2026-12-21: the pills
+ * under the bar were "too many", so there is no track, no lens and no flame).
+ * The mark beside the picked one turns orange and moves once: New's sparkle
+ * spins in and twinkles, Trending's arrow draws itself upward.
+ *
+ * It must not compete with Feed / Friends / Map above (Calvin, same day): same
+ * typeface but clearly smaller, lighter and softer, with the orange underline
+ * left to the row that picks the feed. The ink cannot go any paler than this and
+ * still clear 4.5:1 when the bar is over a black photo.
+ */
+export function FeedSortWords({ active, onChange }: SortProps) {
+  return (
+    <div role="tablist" aria-label="Feed order" className="flex">
+      {FEED_SORTS.map((sort) => {
+        const on = sort.value === active;
+        return (
+          <button
+            key={sort.value}
+            type="button"
+            role="tab"
+            aria-selected={on}
+            onClick={() => onChange(sort.value)}
+            className={`flex h-11 items-center gap-[5px] rounded-full px-3 text-[12.5px] text-[#3b3325] focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-pm-orange ${
+              on ? "font-semibold" : "font-normal"
+            }`}
+          >
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth={2}
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+              className={`h-[15px] w-[15px] shrink-0 overflow-visible transition-colors ${
+                on ? "text-pm-orange" : "text-[#5c5140]"
+              }`}
+            >
+              {SORT_MARKS[sort.value]}
+            </svg>
+            {/* Holds the heavier width in both states, so nothing shifts. */}
+            <span className="pm-glass-word" data-word={sort.label}>
+              {sort.label}
+            </span>
+          </button>
+        );
+      })}
+    </div>
+  );
+}
 
 /**
  * Trending / New, for the Discover feed.
@@ -22,82 +101,22 @@ const HEAT_RED = "#9a2c10";
  * wear the same clothes, and a sort that looked like a tab would read as a
  * fourth feed.
  *
- * Shared by `/feed` and `/m/feed` rather than written twice: the two surfaces
- * duplicate layout on purpose, but an ordering they disagree about is a bug,
- * not a phone shape. It is sized to the labels rather than stretched full
+ * `/feed` draws this one and `/m/feed` draws `FeedSortWords` above, both from
+ * `FEED_SORTS`, so the two cannot disagree about the orderings. It is sized to the labels rather than stretched full
  * width — this is a modifier on the feed, not the feed's own navigation.
  *
  * Only ever rendered on Discover. The Friends feed is chronological by
  * specification, so there is nothing there to switch between.
  */
-export function FeedSortSwitch({
-  active,
-  onChange,
-  glass = false,
-}: {
-  active: FeedSort;
-  onChange: (sort: FeedSort) => void;
-  /** Its own see-through bubble over the feed (phone.css, "Glass bars"). */
-  glass?: boolean;
-}) {
-  const trackRef = useRef<HTMLDivElement | null>(null);
-  const pillRef = useRef<HTMLSpanElement | null>(null);
-  const btns = useRef(new Map<string, HTMLButtonElement>());
-  const placed = useRef(false);
-
-  /* The white segment glides (220ms) to the selected option. It is sized to the
-     option instantly and moved FLIP-style with transform only: the pill is
-     given its final left/width, then animated from the previous visual
-     rectangle (translateX + scaleX) back to identity, so it rests undistorted
-     and a second tap mid-glide restarts from where the pill currently is. */
-  useLayoutEffect(() => {
-    const pill = pillRef.current;
-    const track = trackRef.current;
-    if (!pill || !track) return;
-    const place = () => {
-      const el = btns.current.get(active);
-      if (!el) return;
-      const before = placed.current ? pill.getBoundingClientRect() : null;
-      pill.getAnimations().forEach((a) => a.cancel());
-      pill.style.left = `${el.offsetLeft}px`;
-      pill.style.width = `${el.offsetWidth}px`;
-      pill.style.opacity = "1";
-      placed.current = true;
-      if (!before || before.width === 0 || prefersReducedMotion()) return;
-      const after = pill.getBoundingClientRect();
-      const dx = before.left - after.left;
-      const sx = before.width / after.width;
-      if (Math.abs(dx) < 0.5 && Math.abs(sx - 1) < 0.01) return;
-      pill.animate(
-        [
-          { transform: `translateX(${dx}px) scaleX(${sx})` },
-          { transform: "translateX(0) scaleX(1)" },
-        ],
-        { duration: 220, easing: MOTION_EASE },
-      );
-    };
-    place();
-    let initial = true;
-    const ro = new ResizeObserver(() => {
-      /* Observing fires once straight away; that is not a resize. */
-      if (initial) {
-        initial = false;
-        return;
-      }
-      /* A re-measure from a size change must snap, not glide. */
-      placed.current = false;
-      place();
-    });
-    ro.observe(track);
-    return () => ro.disconnect();
-  }, [active]);
+export function FeedSortSwitch({ active, onChange }: SortProps) {
+  const { trackRef, pillRef, item } = useSlidingPill(active);
 
   return (
     <div
       ref={trackRef}
       role="tablist"
       aria-label="Feed order"
-      className={`relative inline-flex rounded-full p-1 ${glass ? "pm-glass pm-glass-thick" : "bg-pm-grey-tint"}`}
+      className="relative inline-flex rounded-full bg-pm-grey-tint p-1"
     >
       <span
         ref={pillRef}
@@ -111,10 +130,7 @@ export function FeedSortSwitch({
         return (
           <button
             key={sort.value}
-            ref={(el) => {
-              if (el) btns.current.set(sort.value, el);
-              else btns.current.delete(sort.value);
-            }}
+            ref={item(sort.value)}
             type="button"
             role="tab"
             aria-selected={on}
@@ -124,14 +140,10 @@ export function FeedSortSwitch({
               trending
                 ? on
                   ? ""
-                  : glass
-                    ? "text-[#7a2b06]"
-                    : "text-pm-orange-text/80 hover:text-pm-orange-text"
+                  : "text-pm-orange-text/80 hover:text-pm-orange-text"
                 : on
                   ? "text-zinc-900"
-                  : glass
-                    ? "text-[#2b261d]"
-                    : "text-pm-grey-text hover:text-zinc-900"
+                  : "text-pm-grey-text hover:text-zinc-900"
             }`}
           >
             {/* The flame's fills are its own fixed orange-to-red gradient

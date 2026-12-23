@@ -8,6 +8,7 @@ import { packBy } from "@/lib/photoShape";
 import { useAuth, useForMeAccess } from "@/lib/auth";
 import { formatMiles, milesBetween } from "@/lib/geo";
 import { useNearby } from "@/lib/nearby";
+import { useOnPhone } from "@/lib/useOnPhone";
 import type { ShelfPost } from "@/components/ProfileShelves";
 
 /**
@@ -211,16 +212,58 @@ const toneBg = (t: number) => ({ backgroundColor: `var(--pm-tone-${t})` });
 /** The corner bookmark: a real un-save button when the profile can remove, a plain mark in the preview. */
 function CornerMark({ it, photo = false }: { it: SavedItem; photo?: boolean }) {
   const ctx = useProfileSaved();
+  const onPhone = useOnPhone();
   if (!ctx?.remove) return photo ? null : <BookmarkIcon filled className="absolute right-2 top-2 h-4 w-4 text-pm-orange" />;
   return (
     <button
       type="button"
       aria-label="Remove from Saved"
       onClick={() => ctx.remove?.(it)}
-      className={`absolute z-10 flex items-center justify-center text-pm-orange focus-visible:outline-2 focus-visible:outline-offset-[-4px] focus-visible:outline-pm-orange ${photo ? "right-1 top-1 h-11 w-11 rounded-full bg-white/90" : "right-0 top-0 h-11 w-11"}`}
+      className={`absolute z-10 flex h-11 w-11 items-center justify-center focus-visible:outline-2 focus-visible:outline-offset-[-4px] focus-visible:outline-pm-orange ${
+        onPhone
+          ? "right-0.5 top-0.5 rounded-full text-[#9a3a0f]"
+          : `text-pm-orange ${photo ? "right-1 top-1 rounded-full bg-white/90" : "right-0 top-0"}`
+      }`}
     >
-      <BookmarkIcon filled className="h-4 w-4" />
+      {/* The phone's disc is glass, and smaller than the 44px that takes the tap. */}
+      {onPhone && photo && <span aria-hidden="true" className="pm-glass absolute inset-1 rounded-full" />}
+      <BookmarkIcon filled className="relative h-4 w-4" />
     </button>
+  );
+}
+
+/**
+ * Whose plate it is, on the photo's other corner. On the phone it is glass and
+ * opens that person's profile. It sits beside the tile's own button, never in it.
+ */
+function ByTag({ by, userId }: { by: string; userId?: string }) {
+  const onPhone = useOnPhone();
+  const { account } = useAuth();
+  if (!onPhone) {
+    return (
+      <span className="pointer-events-none absolute left-1.5 top-1.5 inline-flex items-center gap-1 rounded-full bg-white/90 py-0.5 pl-0.5 pr-2 font-mono text-[10px] font-medium text-zinc-800">
+        <span className="flex h-[18px] w-[18px] items-center justify-center rounded-full bg-[#b9a48a] text-[9px] font-semibold text-white">{by[0]}</span>
+        {by}
+      </span>
+    );
+  }
+  const look =
+    "pm-glass absolute left-1.5 top-2.5 z-10 inline-flex h-7 max-w-[calc(100%-58px)] items-center gap-1.5 rounded-full pl-1 pr-2.5 font-mono text-xs font-medium text-[#17140f]";
+  const inside = (
+    <>
+      <span aria-hidden="true" className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#7d6a50] text-[10px] font-semibold text-white">{by[0]}</span>
+      <span className="truncate">{by}</span>
+    </>
+  );
+  if (!userId) return <span className={`${look} pointer-events-none`}>{inside}</span>;
+  return (
+    <Link
+      href={userId === account?.id ? "/m/account" : `/m/u/${userId}`}
+      aria-label={`View ${by}'s profile`}
+      className={`${look} after:absolute after:-inset-y-2 after:inset-x-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pm-orange`}
+    >
+      {inside}
+    </Link>
   );
 }
 
@@ -321,10 +364,7 @@ export function SavedGrid({
               <div key={it.post.id} className="relative">
                 {renderPost(it.post, ((i + 2) % 3) + 1, it.href)}
                 <CornerMark it={it} photo />
-                <span className="pointer-events-none absolute left-1.5 top-1.5 inline-flex items-center gap-1 rounded-full bg-white/90 py-0.5 pl-0.5 pr-2 font-mono text-[10px] font-medium text-zinc-800">
-                  <span className="flex h-[18px] w-[18px] items-center justify-center rounded-full bg-[#b9a48a] text-[9px] font-semibold text-white">{it.by[0]}</span>
-                  {it.by}
-                </span>
+                <ByTag by={it.by} userId={it.post.userId} />
                 {/* Sample posts have no photo, so say what the tone block stands for. */}
                 {!it.post.media?.length && (
                   <span className="pointer-events-none absolute inset-x-2.5 bottom-[44px] block">

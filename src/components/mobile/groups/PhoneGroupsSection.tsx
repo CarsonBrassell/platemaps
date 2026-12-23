@@ -56,8 +56,11 @@ export function PhoneGroupsSection({ to }: { to: (href: string) => string }) {
         <h2 className="font-display text-[20px] font-semibold tracking-tight text-zinc-900">Groups</h2>
         <Link
           href={to("/m/groups/new")}
-          className={`flex min-h-11 items-center rounded-full bg-pm-grey-tint px-4 text-sm font-medium text-zinc-900 transition-transform active:scale-[0.97] ${FOCUS}`}
+          className={`flex min-h-11 items-center gap-1.5 rounded-lg text-sm font-semibold text-pm-orange-text ${FOCUS}`}
         >
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true">
+            <path d="M12 5v14M5 12h14" />
+          </svg>
           New group
         </Link>
       </div>
@@ -93,40 +96,31 @@ export function PhoneGroupsSection({ to }: { to: (href: string) => string }) {
       {data?.groups.map((g) => {
         const over = g.state === "over";
         const lobby = g.state === "lobby";
-        const first = g.yourRank === 1;
         const unread = g.chat?.unread ?? 0;
         const latest = g.chat?.latest;
         return (
-          <Link key={g.id} href={to(`/m/groups/${g.id}`)} className={`mb-[9px] block rounded-[18px] bg-white p-3 ${unread > 0 ? "ring-2 ring-pm-orange" : ""} ${FOCUS}`}>
-            <span className="flex items-center justify-between gap-2">
-              <span className="font-display min-w-0 flex-1 truncate text-[18px] font-semibold leading-[1.15] tracking-tight text-zinc-900">{g.name}</span>
-              <span className={`whitespace-nowrap rounded-full px-[9px] py-1 font-mono text-[11px] font-bold ${over || lobby ? "bg-pm-grey-tint text-pm-grey-text" : "bg-pm-orange-tint text-pm-orange-text"}`}>
-                {lobby ? "Not started" : over ? "Round over" : timeLeft(g.endsAt, new Date().toISOString())}
+          <Link key={g.id} href={to(`/m/groups/${g.id}`)} className={`mb-[9px] block rounded-[18px] bg-white px-4 pt-4 ${latest ? "" : "pb-4"} ${FOCUS}`}>
+            <span className="flex items-start gap-3">
+              <span className="min-w-0 flex-1">
+                <span className="font-display block truncate text-[20px] font-semibold leading-[1.3] tracking-tight text-zinc-900">{g.name}</span>
+                {g.stakeLine && <span className="mt-0.5 block truncate text-[13px] text-pm-grey-text">{g.stakeLine}</span>}
               </span>
-            </span>
-            <span className="mb-2 mt-[9px] flex items-center justify-between">
-              <BubbleStack people={g.members} youId={account?.id} />
               {!lobby && g.yourRank && (
-                <span className={`whitespace-nowrap rounded-full px-2.5 py-1 font-mono text-[11px] font-bold text-[#F7F4EC] ${first ? "bg-pm-orange" : "bg-pm-charcoal"}`}>
-                  You&apos;re {ordinal(g.yourRank)}
+                <span className="shrink-0">
+                  <span className="sr-only">You&apos;re </span>
+                  <span className="pm-rank-heat block pr-px font-mono text-[30px] font-bold leading-none tracking-[-0.05em]">{ordinal(g.yourRank)}</span>
                 </span>
               )}
             </span>
-            {g.stakeLine && <span className="mb-[7px] block font-mono text-[10.5px] leading-[1.35] text-pm-grey-text">&#127869; {g.stakeLine}</span>}
-            {!lobby && g.yourDone > 0 && (
-              <span className="block font-mono text-[10.5px] font-semibold text-pm-grey-text">
-                {g.yourDone} {g.yourDone === 1 ? "challenge" : "challenges"} done
+            <span className={`mt-3 flex items-center justify-between gap-3 ${latest ? "mb-3.5" : ""}`}>
+              <BubbleStack people={g.members} youId={account?.id} />
+              <span className="whitespace-nowrap font-mono text-xs text-pm-grey-text">
+                {lobby ? "Not started" : over ? "Round over" : timeLeft(g.endsAt, new Date().toISOString())}
               </span>
-            )}
+            </span>
             {latest && (
-              <span className="mt-[9px] flex items-center gap-2 border-t border-pm-grey-tint pt-[9px]">
-                {unread > 0 && <span className="h-[9px] w-[9px] shrink-0 rounded-full bg-pm-orange" aria-hidden="true" />}
-                <span
-                  className={`shrink-0 whitespace-nowrap rounded-full px-[9px] py-[3px] font-mono text-[10.5px] font-bold ${unread > 0 ? "bg-pm-orange text-white" : "bg-pm-grey-tint text-pm-grey-text"}`}
-                >
-                  {unread === 0 ? "No new" : unread === 1 ? "1 new message" : `${unread} new messages`}
-                </span>
-                <span className="min-w-0 flex-1 truncate text-[12px] text-pm-grey-text">
+              <span className="flex min-h-[46px] items-center gap-2.5 border-t border-pm-grey-tint text-[13.5px] text-pm-grey-text">
+                <span className="min-w-0 flex-1 truncate">
                   {latest.spot ? (
                     <>
                       <b className="font-bold text-pm-charcoal">{latest.name}</b> suggested {latest.text}
@@ -137,6 +131,11 @@ export function PhoneGroupsSection({ to }: { to: (href: string) => string }) {
                     </>
                   )}
                 </span>
+                {unread > 0 && (
+                  <span className="shrink-0 font-mono text-xs font-bold text-pm-orange-text">
+                    {unread} new<span className="sr-only"> {unread === 1 ? "message" : "messages"}</span>
+                  </span>
+                )}
               </span>
             )}
           </Link>

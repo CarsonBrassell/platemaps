@@ -975,19 +975,27 @@ html.pm-lock-scroll .pm-phone-content {
 /*
  * --- Glass bars ------------------------------------------------------------
  *
- * The see-through tab bar and feed bubble (lib/forMeGate.ts isGlassBarsUser;
- * DESIGN.md, "Glass bars"). Warm tint over a blur, a hairline of light on the
- * edge, one soft shadow. The tint is as thin as it can be with 11px labels
+ * The see-through tab bar and feed pieces (lib/forMeGate.ts GLASS_BARS;
+ * DESIGN.md, "Glass bars"). Warm tint over a blur, light along the edge, one
+ * soft shadow. The light is measured off iOS: a hairline at the rim, then a long
+ * glow fading inward, along the top and bottom only and gone by the sides. That
+ * is what the negative spreads do: they pull each inset shadow off the sides.
+ * The tint is as thin as it can be with 11px labels
  * still clearing 4.5:1 over a black photo, so do not lower it without measuring.
  */
 .pm-glass {
-  background: rgb(240 234 221 / 0.66);
+  background: var(--pm-glass-tint, rgb(240 234 221 / 0.66));
   -webkit-backdrop-filter: blur(20px) saturate(1.7) brightness(1.08);
   backdrop-filter: blur(20px) saturate(1.7) brightness(1.08);
+  --shine: 255 255 255;
+  --shine-line: 0.95;
+  --shine-glow: 0.8;
   box-shadow:
-    inset 0 1px 0.5px rgb(255 255 255 / 0.75),
-    inset 0 -1px 0.5px rgb(255 255 255 / 0.28),
-    0 0 0 0.5px rgb(70 55 30 / 0.13),
+    inset 0 2px 1px -1px rgb(var(--shine) / var(--shine-line)),
+    inset 0 -2px 1px -1px rgb(var(--shine) / var(--shine-line)),
+    inset 0 11px 9px -9px rgb(var(--shine) / var(--shine-glow)),
+    inset 0 -11px 9px -9px rgb(var(--shine) / var(--shine-glow)),
+    0 0 0 0.5px rgb(70 55 30 / 0.12),
     0 8px 24px rgb(35 25 10 / 0.18);
 }
 
@@ -996,64 +1004,562 @@ html.pm-lock-scroll .pm-phone-content {
   background: rgb(242 236 224 / 0.82);
 }
 
-.pm-glass-night {
-  background: rgb(35 32 25 / 0.72);
-  -webkit-backdrop-filter: blur(20px) saturate(1.8);
-  backdrop-filter: blur(20px) saturate(1.8);
+/* Where the feed's three pieces start: just under the camera, which ends 11px above
+   the inset, and right under the clock on phones with no notch. */
+.pm-phone-shell {
+  --pm-glass-top: max(
+    env(safe-area-inset-top, 0px) - clamp(0px, env(safe-area-inset-top, 0px) - 20px, 5px),
+    8px
+  );
 }
 
-/* Hangs from the screen's top edge: round below, no light line above. */
-.pm-glass-hang {
-  border-radius: 0 0 32px 32px;
-  box-shadow:
-    inset 0 -1px 0.5px rgb(255 255 255 / 0.8),
-    0 0 0 0.5px rgb(70 55 30 / 0.13),
-    0 8px 24px rgb(35 25 10 / 0.16);
+/* Search, Feed / Friends / Map, and the bell: three pieces of glass side by side,
+   never one inside another. Search is lifted out of the row because it grows
+   across all of it. */
+.pm-glass-pieces {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin-top: var(--pm-glass-top);
 }
-.pm-glass-night.pm-glass-hang {
+.pm-glass-pieces > * {
+  pointer-events: auto;
+}
+.pm-glass-disc {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 46px;
+  height: 48px;
+  border-radius: 24px;
+}
+/* The bell draws nothing signed out: its circle folds and the pill takes the room. */
+.pm-glass-disc:empty {
+  display: none;
+}
+.pm-glass-seek {
+  position: absolute;
+  z-index: 1;
+  left: 0;
+  top: 0;
+  justify-content: flex-start;
+  padding-left: 1px;
+}
+.pm-glass-pill {
+  flex: 1;
+  min-width: 0;
+  margin-left: 54px;
+  padding-top: 2px;
+  border-radius: 30px;
+}
+
+/* Over the night tiles the usual tint goes grey and brown, so while the map is up
+   every bar carries enough of it to land on the cream it has over the feed
+   (Calvin, 2026-12-21). Bottom bar included. */
+.pm-phone-shell:has(.pm-map-glass) {
+  --pm-glass-tint: rgb(250 246 236 / 0.98);
+}
+
+/* MapLibre builds the zoom and locate buttons itself, so they cannot wear the
+   class. `!important` because the web map's night look (globals.css) uses it. */
+.pm-map-glass .maplibregl-ctrl-group {
+  border: 0;
+  border-radius: 23px;
+  background: var(--pm-glass-tint) !important;
+  -webkit-backdrop-filter: blur(20px) saturate(1.7) brightness(1.08);
+  backdrop-filter: blur(20px) saturate(1.7) brightness(1.08);
   box-shadow:
-    inset 0 -1px 0.5px rgb(255 255 255 / 0.3),
-    0 8px 24px rgb(0 0 0 / 0.3);
+    inset 0 2px 1px -1px rgb(255 255 255 / 0.95),
+    inset 0 -2px 1px -1px rgb(255 255 255 / 0.95),
+    inset 0 11px 9px -9px rgb(255 255 255 / 0.8),
+    inset 0 -11px 9px -9px rgb(255 255 255 / 0.8),
+    0 8px 24px rgb(0 0 0 / 0.3) !important;
+}
+.pm-map-glass .maplibregl-ctrl-top-left .maplibregl-ctrl {
+  margin-left: 12px;
+}
+.pm-map-glass .maplibregl-ctrl-group button {
+  width: 46px;
+  height: 46px;
+}
+/* :hover too, or the web's dark hover sticks after a tap. */
+.pm-map-glass .maplibregl-ctrl-group button,
+.pm-map-glass .map-fun-tiles .maplibregl-ctrl-group button:hover {
+  background: transparent !important;
+}
+.pm-map-glass .maplibregl-ctrl-group button + button {
+  border-top: 1px solid rgb(43 38 29 / 0.16) !important;
+}
+.pm-map-glass .maplibregl-ctrl-group button .maplibregl-ctrl-icon {
+  filter: none;
+}
+.pm-map-glass .map-locate-btn {
+  color: #2b261d;
+}
+.pm-map-glass .map-locate-btn[data-state="locating"] {
+  color: #8a3510;
+}
+.pm-map-glass .map-locate-btn[data-state="ready"] {
+  color: #0b5480;
+}
+.pm-map-glass .map-locate-btn:disabled {
+  color: #6f685a;
 }
 
 .pm-glass-lens {
   background: rgb(255 255 255 / 0.72);
 }
 
-/* New / Trending and Near me, floating under the bubble. The fade is on each
-   bubble, not on the row: a half-faded parent switches off its children's blur. */
-.pm-glass-row {
+/* The + stays the loudest thing on the bar: orange to the rim, lifted a little. */
+.pm-glass-plus {
+  box-shadow:
+    inset 0 2px 1px -1px rgb(255 255 255 / 0.6),
+    inset 0 -2px 1px -1px rgb(255 255 255 / 0.4),
+    inset 0 12px 10px -9px rgb(255 255 255 / 0.3),
+    inset 0 -12px 10px -9px rgb(255 255 255 / 0.18),
+    0 4px 14px rgb(120 45 5 / 0.32);
+}
+
+/* The pieces leave and return together. A transform,
+   never opacity: a half-faded parent switches off its children's blur. */
+.pm-glass-frame {
+  --pm-spring: cubic-bezier(0.34, 1.3, 0.5, 1);
+  --pm-out: cubic-bezier(0.2, 0.85, 0.25, 1);
+  transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.3, 1);
+}
+@supports (transition-timing-function: linear(0, 1)) {
+  .pm-glass-frame {
+    --pm-spring: linear(
+      0, 0.032, 0.117 6.1%, 0.445 15.6%, 0.744 24.6%, 0.908 31.4%, 1.003 38.4%,
+      1.037 44.4%, 1.044 51%, 1.03 60.4%, 1.006 74.3%, 0.999 86%, 1
+    );
+  }
+}
+/* Scrolled away: up until only a 14px lip of the pill sticks out of the top of
+ * the screen, enough to say it is still there. What is on the glass fades, or it
+ * would pass behind the clock and the camera pill on the way. */
+.pm-glass-frame[data-away] {
+  transform: translateY(calc(14px - var(--pm-glass-top) - var(--pm-row, 0px)));
+  transition-duration: 0.24s;
+}
+.pm-glass-frame .pm-glass > * {
+  transition: opacity 0.2s ease-out 0.06s, visibility 0s;
+}
+.pm-glass-frame[data-away] .pm-glass > * {
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.12s linear, visibility 0s linear 0.12s;
+}
+/* The pill's second line, New / Trending and near me. Its height is part of the
+   pill, so the bar's own measuring covers it. */
+.pm-glass-order {
+  position: relative;
   display: flex;
   justify-content: center;
-  gap: 8px;
-  padding: 0 12px;
+  height: 0;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    height 0.24s cubic-bezier(0.2, 0.8, 0.3, 1),
+    opacity 0.1s linear,
+    visibility 0s linear 0.1s;
 }
-.pm-glass-row > * {
-  margin-top: 8px;
+.pm-glass-order[data-on] {
+  height: 34px;
+  opacity: 1;
+  visibility: inherit;
+  transition:
+    height 0.24s cubic-bezier(0.2, 0.8, 0.3, 1),
+    opacity 0.2s ease-out 0.08s,
+    visibility 0s;
+}
+/* The buttons keep 44px of height by reaching past the line above and below. */
+.pm-glass-order > * {
+  margin-top: -7px;
+}
+/* Phones under 390 wide: near me's name needs the room between the words. */
+@media (min-width: 340px) and (max-width: 389px) {
+  .pm-glass-order:has(.pm-near[data-on]) button {
+    padding-inline: 5px;
+  }
+}
+/* 320 wide: always, and the pin only fills, its name has no room to open. */
+@media (max-width: 339px) {
+  .pm-glass-order button {
+    padding-inline: 6px;
+  }
+  .pm-glass-order .pm-near::before {
+    right: -18px;
+  }
+  .pm-glass-order .pm-near-label {
+    display: none;
+  }
+}
+.pm-glass-word {
+  display: inline-grid;
+  justify-items: center;
+}
+.pm-glass-word::after {
+  content: attr(data-word) / "";
+  height: 0;
+  overflow: hidden;
+  visibility: hidden;
+  font-weight: 600;
+}
+
+/* Search: its circle grows across the row, the pill and the bell shrink away from
+ * it, and the close button pops up where the bell was. The pill keeps its height
+ * in the row, so the feed underneath stays put. */
+.pm-glass-frame .pm-glass-seek {
+  transition: width 0.4s var(--pm-out), background-color 0.3s ease-out;
+}
+.pm-glass-frame[data-search] .pm-glass-seek {
+  width: calc(100% - 54px);
+  background-color: rgb(255 255 255 / 0.8);
+}
+.pm-glass-frame :is(.pm-glass-pill, .pm-glass-bell) {
+  transform-origin: 100% 24px;
+  transition:
+    opacity 0.22s ease-out 0.1s,
+    visibility 0s,
+    scale 0.42s var(--pm-spring) 0.06s;
+}
+.pm-glass-frame .pm-glass-bell {
+  transform-origin: center;
+}
+.pm-glass-frame[data-search] :is(.pm-glass-pill, .pm-glass-bell) {
+  opacity: 0;
+  visibility: hidden;
+  scale: 0.35;
+  transition:
+    opacity 0.14s linear 0.04s,
+    visibility 0s linear 0.2s,
+    scale 0.2s ease-in;
+}
+
+.pm-glass-field {
+  position: absolute;
+  inset: 2px 16px auto 48px;
+  height: 44px;
+  caret-color: var(--pm-orange);
+}
+.pm-glass-field > input::-webkit-search-cancel-button {
+  display: none;
+}
+.pm-glass-frame .pm-glass-field {
+  opacity: 0;
+  translate: 24px 0;
+  pointer-events: none;
+  transition: opacity 0.1s linear, translate 0.2s ease-in;
+}
+.pm-glass-frame[data-search] .pm-glass-field {
+  opacity: 1;
+  translate: 0 0;
   pointer-events: auto;
   transition:
-    opacity 0.2s ease-out,
-    transform 0.2s ease-out;
+    opacity 0.2s ease-out 0.2s,
+    translate 0.4s var(--pm-out) 0.16s;
 }
-.pm-glass-row[data-away] > * {
+
+.pm-glass-close {
+  position: absolute;
+  z-index: 2;
+  top: 0;
+  right: 0;
   opacity: 0;
-  transform: translateY(-12px);
-  pointer-events: none;
+  visibility: hidden;
+  scale: 0.3;
+  transition:
+    opacity 0.12s linear 0.06s,
+    visibility 0s linear 0.24s,
+    scale 0.24s ease-in;
+}
+.pm-glass-frame[data-search] .pm-glass-close {
+  opacity: 1;
+  visibility: visible;
+  scale: 1;
+  transition:
+    opacity 0.1s linear 0.1s,
+    visibility 0s,
+    scale 0.48s var(--pm-spring) 0.1s;
+}
+.pm-glass-frame[data-search] .pm-glass-close:active {
+  scale: 0.9;
+}
+
+/* New / Trending marks: the picked one plays once, and New's small star keeps
+   twinkling. Held still while the bar is tucked away. */
+.pm-mark-spark {
+  transform-origin: 11px 12px;
+}
+.pm-mark-twinkle {
+  transform: scale(0);
+  transform-origin: 19.5px 4.5px;
+}
+.pm-mark-head {
+  transform-origin: 21px 7px;
+}
+[aria-selected="true"] .pm-mark-spark {
+  animation: pm-mark-spark 0.7s cubic-bezier(0.3, 1.4, 0.5, 1);
+}
+[aria-selected="true"] .pm-mark-twinkle {
+  animation: pm-mark-twinkle 2.8s ease-in-out 0.5s infinite both;
+}
+[aria-selected="true"] .pm-mark-line {
+  stroke-dasharray: 1;
+  animation: pm-mark-draw 0.55s cubic-bezier(0.5, 0, 0.2, 1) both;
+}
+[aria-selected="true"] .pm-mark-head {
+  animation: pm-mark-pop 0.3s cubic-bezier(0.3, 1.5, 0.5, 1) 0.4s both;
+}
+.pm-glass-frame[data-away] .pm-mark-twinkle {
+  animation-play-state: paused;
+}
+@keyframes pm-mark-spark {
+  from { transform: scale(0.2) rotate(-90deg); }
+  to { transform: none; }
+}
+@keyframes pm-mark-twinkle {
+  0%, 75%, 100% { transform: scale(0); }
+  18%, 55% { transform: scale(1); }
+}
+@keyframes pm-mark-draw {
+  from { stroke-dashoffset: 1; }
+  to { stroke-dashoffset: 0; }
+}
+@keyframes pm-mark-pop {
+  from { transform: scale(0); }
+  to { transform: none; }
+}
+
+/* Near me: the pin hops once and fills, and its name opens to the right of it.
+   The row is centred, so it re-centres as the name grows. */
+.pm-near:active {
+  transform: scale(0.92);
+}
+.pm-near-label {
+  display: grid;
+  grid-template-columns: 0fr;
+  margin-left: 0;
+  opacity: 0;
+  transition:
+    grid-template-columns 0.34s cubic-bezier(0.2, 0.8, 0.3, 1),
+    margin 0.34s cubic-bezier(0.2, 0.8, 0.3, 1),
+    opacity 0.12s linear;
+}
+.pm-near-label > span {
+  min-width: 0;
+  overflow: hidden;
+}
+.pm-near[data-on] .pm-near-label {
+  grid-template-columns: 1fr;
+  margin-left: 5px;
+  opacity: 1;
+  transition:
+    grid-template-columns 0.42s cubic-bezier(0.2, 0.8, 0.3, 1),
+    margin 0.42s cubic-bezier(0.2, 0.8, 0.3, 1),
+    opacity 0.2s ease-out 0.1s;
+}
+.pm-near-fill {
+  opacity: 0;
+  transform: scale(0.3);
+  transition:
+    opacity 0.16s linear,
+    transform 0.42s var(--pm-spring);
+}
+.pm-near-line {
+  transition: opacity 0.16s linear;
+}
+.pm-near[data-on] .pm-near-line {
+  opacity: 0;
+}
+.pm-near[data-on] .pm-near-fill {
+  opacity: 1;
+  transform: none;
+}
+.pm-near[data-on] .pm-near-pin {
+  animation: pm-near-hop 0.56s cubic-bezier(0.3, 0.7, 0.3, 1);
+}
+.pm-near-burst {
+  opacity: 0;
+  animation: pm-near-burst 0.6s cubic-bezier(0.1, 0.7, 0.3, 1) 0.16s;
+}
+@keyframes pm-near-hop {
+  0% { transform: none; }
+  18% { transform: translateY(1px) scale(1.12, 0.84); }
+  46% { transform: translateY(-6px) scale(0.94, 1.1); }
+  72% { transform: translateY(0) scale(1.14, 0.86); }
+  100% { transform: none; }
+}
+@keyframes pm-near-burst {
+  0% { opacity: 0.9; transform: scale(0.4); }
+  100% { opacity: 0; transform: scale(2.1); }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .pm-glass-row > * {
-    transition: none;
+  .pm-glass-frame,
+  .pm-glass-frame *,
+  .pm-near-label,
+  .pm-near[data-on] .pm-near-label,
+  .pm-near-line,
+  .pm-near-fill {
+    transition: none !important;
+  }
+  .pm-near[data-on] .pm-near-pin,
+  .pm-near-burst,
+  [aria-selected="true"] :is(.pm-mark-spark, .pm-mark-twinkle, .pm-mark-line, .pm-mark-head) {
+    animation: none;
+  }
+  [aria-selected="true"] .pm-mark-twinkle {
+    transform: none;
   }
 }
 
+/*
+ * --- Glass sheets, menus and docks -----------------------------------------
+ *
+ * The same glass for things that come up over a screen (DESIGN.md, "Glass bars").
+ * Always worn with `.pm-glass`. Long text sits on these, so they carry much more
+ * tint than a bar. Small grey text on them is #4f4839, not zinc-500.
+ */
+.pm-glass-sheet {
+  background: rgb(243 238 227 / 0.88);
+  -webkit-backdrop-filter: blur(40px) saturate(1.7) brightness(1.08);
+  backdrop-filter: blur(40px) saturate(1.7) brightness(1.08);
+  flex: 1 1 0%;
+  width: auto;
+  max-width: none;
+  margin: 0 8px 8px;
+  border-radius: 34px;
+}
+
+/* The dim behind one. The color fades in, never the opacity, and it has no blur
+   of its own: either would leave the sheet's glass with nothing to blur. */
+.pm-scrim {
+  background: rgb(35 32 25 / 0.32);
+  animation: pm-scrim-in 0.2s ease-out;
+}
+.pm-scrim-out {
+  background: transparent;
+  animation: none;
+  transition: background-color 0.18s ease-in;
+}
+@keyframes pm-scrim-in {
+  from { background-color: transparent; }
+}
+
+/* The ... menus and small popups. */
+.pm-glass-menu {
+  background: rgb(243 238 227 / 0.88);
+  border-radius: 22px;
+  padding: 6px;
+}
+
+/* A text field and its button, floating over what scrolls under them. */
+.pm-glass-dock {
+  background: rgb(243 238 227 / 0.86);
+}
+
+/* Behind a switch that floats under a plain cream header: the list fades out
+   before it reaches the header, so no half-cut words show above the switch. */
+.pm-float-fade {
+  padding-bottom: 14px;
+  background: linear-gradient(#f7f4ec 40%, rgb(247 244 236 / 0));
+}
+
+/* --- Glass: plates, dishes and upvoters --- */
+
+/* A sheet that floats 8px up has to travel its height plus that gap and its
+   shadow, or a strip of it waits at the bottom edge before and after. */
+.pm-glass-sheet.animate-sheet-in,
+.pm-float-sheet.animate-sheet-in {
+  animation-name: pm-float-sheet-in;
+}
+.pm-glass-sheet.animate-sheet-out,
+.pm-float-sheet.animate-sheet-out {
+  animation-name: pm-float-sheet-out;
+}
+@keyframes pm-float-sheet-in {
+  from { transform: translateY(calc(100% + 40px)); }
+}
+@keyframes pm-float-sheet-out {
+  to { transform: translateY(calc(100% + 40px)); }
+}
+
+/* The dish sheet's glass is a layer behind its content, not the sheet itself:
+   a blur on the sheet would trap the Report dialog that opens inside it. */
+.pm-glass-back {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+}
+
+.pm-photo-sheet {
+  border-top-left-radius: 34px;
+  border-top-right-radius: 34px;
+}
+
+/* The dock is the field: a second fill inside it reads as a box in a box. */
+.pm-glass-dock input {
+  background: transparent;
+  outline: none;
+}
+/* So the focus ring goes around the dock too. */
+.pm-glass-dock:has(input:focus-visible) {
+  outline: 2px solid var(--pm-orange);
+}
+.pm-glass-dock input::placeholder {
+  color: #4f4839;
+}
+
+/* --- Glass: friends and groups --- */
+
+/* Challenges / Feed / Chat scrolls with the page, then holds just below the
+   camera. The scroller already spends the inset, so this is only the extra gap
+   a phone without one needs to keep off the screen's edge. */
+.pm-group-switch {
+  top: max(0px, 8px - env(safe-area-inset-top, 0px));
+}
+/* In chat the messages fade out before they reach it, up through the clock. */
+.pm-group-fade {
+  position: absolute;
+  z-index: -1;
+  inset: calc(-8px - env(safe-area-inset-top, 0px)) -16px -16px;
+  background: linear-gradient(#f7f4ec calc(100% - 44px), rgb(247 244 236 / 0));
+}
+
+/* Friends' search bar: one glass capsule holding the field and Requests. It
+   sits under the title, then holds just below the camera as the page scrolls.
+   The leaderboard's black strip passes under it, so it carries a little more
+   tint than the feed's: at 0.74 its text still clears 4.5:1 there. */
+.pm-find-row {
+  --pm-glass-tint: rgb(240 234 221 / 0.74);
+  top: max(0px, 8px - env(safe-area-inset-top, 0px));
+  padding: 3px 4px;
+  border-radius: 25px;
+}
+.pm-find-row:has(input:focus-visible) {
+  outline: 2px solid var(--pm-orange);
+  outline-offset: 2px;
+}
+
+/* A place ("2nd") in the feed's rating heat. The light end stays at 3:1 on white. */
+.pm-rank-heat {
+  background: linear-gradient(100deg, #dc7230, #c9591f 45%, #a92d12);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* --- Glass: end --- */
+
 @media (prefers-reduced-transparency: reduce) {
-  .pm-glass {
-    background: #ede8dc;
+  .pm-glass,
+  .pm-map-glass .maplibregl-ctrl-group {
+    background: #ede8dc !important;
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
-  }
-  .pm-glass-night {
-    background: #232019;
   }
 }

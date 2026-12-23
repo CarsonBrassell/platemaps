@@ -120,20 +120,16 @@ export function isLeaderboardNudgeUser(id?: string | null): boolean {
 }
 
 /**
- * Who gets the glass bars on the phone app (phone.css, "Glass bars"): the see-through
- * tab bar on every screen, and on Feed the bubble hanging from the top edge with
- * New / Trending as its own bubble under it. Calvin only while it is tried on a
- * real phone (2026-12-21); everyone else keeps the tan bar and the cream header.
+ * The glass bars on the phone app (phone.css, "Glass bars"): the see-through tab
+ * bar on every screen, and on Feed the three floating pieces at the top: search,
+ * Feed / Friends / Map over New / Trending, and the bell.
+ *
+ * Everyone, signed in or out, since 2026-12-21 (Calvin), after a day on his
+ * account alone. A plain constant and not a field on the account, so the first
+ * paint is already right. Setting it to false brings back the tan bar and the
+ * cream header everywhere; once that is not wanted, delete it with those branches.
  */
-export const GLASS_BARS_USER_IDS: ReadonlySet<string> = new Set([
-  /* Calvin Lensink */
-  "940561ca-05c8-4010-b8a9-f397235378b9",
-]);
-
-/** Whether the account with this id gets the glass bars. Signed out is never. */
-export function isGlassBarsUser(id?: string | null): boolean {
-  return typeof id === "string" && GLASS_BARS_USER_IDS.has(id);
-}
+export const GLASS_BARS: boolean = true;
 
 /**
  * Who sees the Invite card on Friends (components/ReferralCard.tsx) and gets an

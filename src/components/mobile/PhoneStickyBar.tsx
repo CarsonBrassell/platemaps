@@ -147,7 +147,7 @@ export function PhoneStickyBar({
   gap,
   lower,
   glass = false,
-  holdLower = false,
+  searching = false,
 }: {
   children: React.ReactNode;
   className?: string;
@@ -169,14 +169,17 @@ export function PhoneStickyBar({
    */
   lower?: React.ReactNode;
   /**
-   * Pinned only. No ground of its own: the first tier is a see-through bubble
-   * hanging from the top edge of the screen (its glass is what sits behind the
-   * clock), and the second floats over the feed. The bubble therefore never
-   * leaves; only the lower tier hides on the way down and returns on the way up.
+   * Pinned only. No ground of its own: `children` are pieces of glass floating
+   * in a row under the clock, which stays bare. They leave on the way down and
+   * return on the way up, except while a field in them has the keyboard. `lower`
+   * is not drawn: a second row belongs inside a piece.
    */
   glass?: boolean;
-  /** Glass only: keep the lower tier in place, e.g. while a search is open. */
-  holdLower?: boolean;
+  /**
+   * Glass only. The search piece takes the whole row and the others shrink away
+   * (phone.css).
+   */
+  searching?: boolean;
 }) {
   const anchorRef = useRef<HTMLDivElement>(null);
   const barRef = useRef<HTMLDivElement>(null);
@@ -314,6 +317,14 @@ export function PhoneStickyBar({
 
       if (delta < 4) return;
 
+      /* Glass only: opening the keyboard can nudge the scroller, and the field
+         being typed in must not slide off with the bar. */
+      const typing = document.activeElement;
+      if (glass && typing instanceof HTMLInputElement && frameBox?.contains(typing)) {
+        last = y;
+        return;
+      }
+
       setHidden(true);
       last = y;
     };
@@ -372,32 +383,33 @@ export function PhoneStickyBar({
           {mountFrame(
             /* Keyed so the account flag landing mounts this fresh: reused, the
                tabs keep an indicator that was measured in the other layout. */
-            <div key="glass" ref={frameRef} className="pointer-events-none fixed inset-x-0 top-0 z-30">
-              {/* The inset is padding on the bubble, not on `barRef`: the
-                  scroller already reserves it, so the spacer must not. */}
+            <div
+              key="glass"
+              ref={frameRef}
+              data-away={hidden ? "" : undefined}
+              data-search={searching && !hidden ? "" : undefined}
+              className="pm-glass-frame pointer-events-none fixed inset-x-0 top-0 z-30"
+              style={{ "--pm-row": `${height}px` } as React.CSSProperties}
+            >
+              {/* Away, the bottom edge of the glass stays on screen, and
+                  tapping that edge brings the rest back. */}
               <div
-                className="pm-glass pm-glass-hang pointer-events-auto relative z-[1] mx-3"
-                style={{ paddingTop: "env(safe-area-inset-top, 0px)" }}
+                ref={barRef}
+                className={`pm-glass-pieces mx-3 ${className}`}
+                onClick={hidden ? () => setHidden(false) : undefined}
               >
-                <div ref={barRef} className={className}>
-                  {children}
-                </div>
+                {children}
               </div>
               {gap}
-              <div
-                ref={lowerRef}
-                className="pm-glass-row"
-                data-away={hidden && !holdLower ? "" : undefined}
-                inert={hidden && !holdLower ? true : undefined}
-              >
-                {lower}
-              </div>
             </div>,
           )}
           <div
             aria-hidden="true"
             className="pm-sticky-spacer"
-            style={{ height: `calc(${height + lowerHeight}px + var(--pm-pull, 0px))` }}
+            style={{
+              /* The scroller already reserves the inset (phone.css). */
+              height: `calc(${height}px + var(--pm-glass-top, 0px) - env(safe-area-inset-top, 0px) + var(--pm-pull, 0px))`,
+            }}
           />
         </>
       );

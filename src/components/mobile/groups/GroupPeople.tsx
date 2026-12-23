@@ -70,9 +70,9 @@ function PeopleSheet({ title, people, tag, youId, onClose }: { title: string; pe
         role="dialog"
         aria-label={title}
         tabIndex={-1}
-        className="absolute left-1/2 top-full z-50 mt-1 flex max-h-[50dvh] w-72 -translate-x-1/2 flex-col rounded-2xl bg-zinc-900 p-1.5 text-white outline-none"
+        className="pm-glass pm-glass-menu absolute left-1/2 top-full z-50 mt-1 flex max-h-[50dvh] w-72 -translate-x-1/2 flex-col text-[#17140f] outline-none"
       >
-        <p className="px-2.5 pb-1 pt-1.5 font-mono text-[11px] font-bold uppercase tracking-wide text-zinc-400">
+        <p className="px-2.5 pb-1 pt-1.5 font-mono text-[11px] font-bold uppercase tracking-wide text-[#4f4839]">
           {title} &middot; {people.length}
         </p>
         <ul className="min-h-0 flex-1 overflow-y-auto">
@@ -81,7 +81,7 @@ function PeopleSheet({ title, people, tag, youId, onClose }: { title: string; pe
               <Link href={`/m/u/${w.id}`} className={`flex min-h-11 items-center gap-2.5 rounded-xl px-2.5 py-1.5 ${FOCUS}`}>
                 <Bubble who={w} size={30} you={!!youId && w.id === youId} />
                 <span className="min-w-0 flex-1 truncate font-mono text-[13px] font-medium">{w.name}</span>
-                {tag && <span className="rounded-full bg-white/15 px-2 py-0.5 font-mono text-[10px] text-zinc-300">{tag}</span>}
+                {tag && <span className="rounded-full bg-white/70 px-2 py-0.5 font-mono text-[10px] text-[#4f4839]">{tag}</span>}
               </Link>
             </li>
           ))}

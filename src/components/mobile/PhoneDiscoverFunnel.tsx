@@ -32,7 +32,7 @@ import { useMyLocation } from "@/lib/myLocation";
 import type { RestaurantView } from "@/data/restaurantTypes";
 import type { PlateScore } from "@/lib/plateScore";
 import { CENTRAL_MIN, GROUPS, MEALS, PRICE_STOPS, centrality, groupOf as cuisineGroup, hasHours, inRange, isFullPriceRange, mealMatch, priceFits, rankFunnel, rankScored, sdDay, venueAllowed, type MenuItem } from "@/lib/discoverFunnel";
-import { CodesPage, DealsButton } from "@/components/mobile/PhoneDeals";
+import { DiscountsPage, DealsButton } from "@/components/mobile/PhoneDeals";
 
 /**
  * The phone Discover screen: search, a pulsing discounts button, the recommended strip, the map with the
@@ -815,7 +815,7 @@ export function PhoneDiscoverFunnel({ slots = {} }: { slots?: DiscoverSlots }) {
         </div>
         {slots.afterSearch}
         <div className="mt-2 mb-4"><DealsButton onClick={() => setDealsOpen(true)} /></div>
-        {dealsOpen && <CodesPage overlay onBack={() => setDealsOpen(false)} />}
+        {dealsOpen && <DiscountsPage overlay onBack={() => setDealsOpen(false)} />}
         {searching ? (
           <div>
             <Title sub={all.length === 0 ? "Loading restaurants…" : `${hits.length}${hits.length === 30 ? "+" : ""} ${hits.length === 1 ? "place" : "places"}`}>Results</Title>

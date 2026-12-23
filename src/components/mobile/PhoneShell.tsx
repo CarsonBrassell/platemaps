@@ -1,5 +1,7 @@
 "use client";
 
+import { useLayoutEffect } from "react";
+import { usePathname } from "next/navigation";
 import { useQueryParams } from "@/lib/queryString";
 import { PhoneNav, parseNavVariant } from "@/components/mobile/PhoneNav";
 import { useAuth } from "@/lib/auth";
@@ -57,6 +59,17 @@ export function PhoneShell({ children }: { children: React.ReactNode }) {
   const { account } = useAuth();
   /* The whole screen slides toward the tab you picked (usePageSlide). */
   const contentRef = usePageSlide<HTMLDivElement>(SLIDE_ORDER, onTab);
+
+  /* Every screen opens at the very top. They all share this one scroller, and
+     Next's own scroll-to-top does not cover it: it aligns the new page's first
+     element with the scroller's edge, which skips the safe-area padding above
+     it (59px on an iPhone), and leaves a short scroll where it was. Keyed on
+     the pathname alone, so a filter or tab in the query string keeps its place;
+     a screen that scrolls to a linked post does so in a later effect. */
+  const pathname = usePathname();
+  useLayoutEffect(() => {
+    if (contentRef.current) contentRef.current.scrollTop = 0;
+  }, [pathname, contentRef]);
 
   return (
     <div className="pm-phone-shell" data-nav={variant}>

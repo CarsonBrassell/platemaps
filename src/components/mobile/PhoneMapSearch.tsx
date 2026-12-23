@@ -53,10 +53,6 @@ import { useMapSearch, type MapMatches } from "@/components/useMapSearch";
  * thing that gives the map back.
  */
 
-/** The switch's own muted ink, so the two controls bracketing the bottom of the
-    map agree about what an unpressed label looks like. */
-const GLASS_TEXT = "text-[#d3dae1]";
-
 /* The two bottom offsets are one layout and the control moves between them: at
    rest it sits on the source switch's line (`--phone-nav-space` + 4px, the
    number PhoneFeedMapPanel's switch uses), and open it takes the 52px row above
@@ -72,11 +68,10 @@ const RESTING_WIDTH = "max-w-[11rem]";
 const FOCUS =
   "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pm-orange";
 
-/** Both sizes are the same object, so they are the same capsule: the switch's
-    exact clothes, and 52px tall in either state so the bottom band reads as one
-    line rather than two things that nearly agree. */
-const SHELL =
-  "flex min-h-[3.25rem] w-full items-center gap-2 rounded-full bg-black/45 backdrop-blur-md";
+/** Both sizes are the same capsule, 52px tall in either state so the bottom band
+    reads as one line, in the glass and the ink of the switch beside it (phone.css,
+    "Glass bars"). */
+const SHELL = "pm-glass flex min-h-[3.25rem] w-full items-center gap-2 rounded-full text-[#2b261d]";
 
 export function PhoneMapSearch({
   mapRef,
@@ -92,6 +87,10 @@ export function PhoneMapSearch({
    * collapsed pill must NOT clear the term (see the header comment).
    */
   const [expanded, setExpanded] = useState(false);
+
+  /** Whether the field was reached by keyboard. A focused text field always
+      matches `:focus-visible`, so CSS alone would ring it on every tap. */
+  const [byKeyboard, setByKeyboard] = useState(false);
 
   /** The whole control, for the outside-tap listener below. The hook holds no
       ref of its own — it knows nothing about the shape wrapped around it. */
@@ -126,21 +125,30 @@ export function PhoneMapSearch({
   }, [expanded, wrapRef]);
 
   /* One box, two sizes, one transition. `ml-auto` is what pins the resting
-     width to the RIGHT edge: the box is `inset-x-4` in both states, so the
-     max-width leaves slack and the auto margin puts all of it on the left. */
+     width to the RIGHT edge: the box spans the map in both states, so the
+     max-width leaves slack and the auto margin puts all of it on the left. The
+     12px margin is the one the glass bars above and below it keep. */
   return (
     <div
       ref={wrapRef}
-      className={`absolute inset-x-4 z-10 ml-auto transition-[max-width,bottom] duration-200 ease-out motion-reduce:transition-none ${
+      onKeyUp={(e) => {
+        if (e.key === "Tab") setByKeyboard(true);
+      }}
+      onPointerDown={() => setByKeyboard(false)}
+      className={`absolute inset-x-3 z-10 ml-auto transition-[max-width,bottom] duration-200 ease-out motion-reduce:transition-none ${
         expanded ? `max-w-full ${OPEN_ROW}` : `${RESTING_WIDTH} ${RESTING_ROW}`
       }`}
     >
       {expanded ? (
         <div
           role="search"
-          className={`${SHELL} py-1 pl-4 pr-1 focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-pm-orange`}
+          className={`${SHELL} py-1 pl-[18px] pr-1 ${
+            byKeyboard
+              ? "has-[input:focus]:outline-2 has-[input:focus]:outline-offset-2 has-[input:focus]:outline-pm-orange"
+              : ""
+          }`}
         >
-          <SearchGlyph className={`shrink-0 ${GLASS_TEXT}`} />
+          <SearchGlyph className="shrink-0" />
           <input
             ref={inputRef}
             type="text"
@@ -164,7 +172,7 @@ export function PhoneMapSearch({
             /* 16px, not the 13 the resting pill wears: iOS Safari zooms the
                whole page in when a focused field sets below 16px, and a screen
                that jumps scale on a tap reads as a bug. */
-            className="min-h-11 w-full min-w-0 bg-transparent text-[16px] text-[#F7F4EC] placeholder:text-[#9aa3ac] focus:outline-none"
+            className="min-h-11 w-full min-w-0 bg-transparent text-[16px] text-[#17140f] placeholder:text-[#4a4337] focus:outline-none"
           />
           {/* One button, and which job it does is the honest reading of a × on
               a field: with a term it empties the field and gives the map back;
@@ -181,7 +189,7 @@ export function PhoneMapSearch({
               }
             }}
             aria-label={query ? "Clear map search" : "Close search"}
-            className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-full ${GLASS_TEXT} transition-colors hover:text-[#F7F4EC] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-pm-orange`}
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-pm-orange"
           >
             <CloseIcon className="h-[18px] w-[18px]" />
           </button>
@@ -189,10 +197,16 @@ export function PhoneMapSearch({
       ) : (
         <button
           type="button"
-          onClick={() => setExpanded(true)}
+          onClick={(e) => {
+            /* A click made with a key has no pointer behind it: detail 0. */
+            setByKeyboard(e.detail === 0);
+            setExpanded(true);
+          }}
           aria-label="Search the map"
+          /* Pressed by the search circle in the top bar too (PhoneFeedScreen). */
+          data-map-search
           aria-expanded={false}
-          className={`${SHELL} px-4 text-[13px] font-medium ${GLASS_TEXT} transition-transform active:scale-95 motion-reduce:transition-none ${FOCUS}`}
+          className={`${SHELL} px-4 text-[13px] font-medium transition-transform active:scale-95 motion-reduce:transition-none ${FOCUS}`}
         >
           <SearchGlyph className="shrink-0" />
           {/* The term survives a collapse, so the pill has to say so — a map

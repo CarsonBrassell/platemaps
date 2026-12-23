@@ -118,10 +118,10 @@
    a tap; only the banner does, so nothing under it is ever blocked. */
 .pm-phone-shell .rival-toast-layer {
   position: fixed;
-  inset: 0 0 auto 0;
+  inset: auto 0 0 0;
   z-index: 46;
   pointer-events: none;
-  padding: calc(env(safe-area-inset-top) + 8px) 12px 0;
+  padding: 0 12px calc(var(--phone-nav-space) + 8px);
 }
 
 .rival-toast {
@@ -130,8 +130,8 @@
   display: flex;
   align-items: center;
   gap: 0.25rem;
-  border-radius: 1rem;
-  padding: 0.35rem 0.4rem 0.35rem 0.35rem;
+  border-radius: 2rem;
+  padding: 5px 7px;
   animation: rival-toast-in 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) both;
 }
 
@@ -143,9 +143,9 @@
     rival-toast-thump 0.5s ease-out 0.55s both;
 }
 
+/* Its ground is `.pm-glass` (phone.css). */
 .rival-toast--chase {
-  background: var(--pm-charcoal);
-  color: #f7f4ec;
+  color: #17140f;
 }
 
 .rival-toast--out {
@@ -159,7 +159,7 @@
   min-height: 2.75rem;
   align-items: center;
   gap: 0.75rem;
-  border-radius: 0.75rem;
+  border-radius: 9999px;
   padding: 0.35rem 0.4rem;
   color: inherit;
   text-align: left;
@@ -202,8 +202,9 @@
   pointer-events: none;
 }
 
+/* Darker than --pm-orange-text: photos pass under the glass. */
 .rival-toast-num {
-  color: #f2a46f;
+  color: #8a3510;
 }
 
 .rival-toast-link {
@@ -224,8 +225,8 @@
 }
 
 .rival-toast--chase .rival-toast-link {
-  background: rgba(247, 244, 236, 0.14);
-  color: #f7f4ec;
+  background: rgba(255, 255, 255, 0.72);
+  color: #7a2b06;
 }
 
 /* Sparks burst from behind the faces. Each takes an angle from --i. */
@@ -285,7 +286,7 @@
 @keyframes rival-toast-in {
   from {
     opacity: 0;
-    transform: translateY(-130%) scale(0.92);
+    transform: translateY(28px) scale(0.86);
   }
   to {
     opacity: 1;
@@ -311,7 +312,7 @@
 @keyframes rival-toast-out {
   to {
     opacity: 0;
-    transform: translateY(-120%);
+    transform: translateY(20px) scale(0.94);
   }
 }
 

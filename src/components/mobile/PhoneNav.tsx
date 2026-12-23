@@ -7,7 +7,8 @@ import { NavDot, NotificationCount } from "@/components/NavDot";
 import { COACH_KEYS } from "@/components/MobileNav";
 import { useNavMorph } from "@/components/mobile/NavMorph";
 import { useNavAlerts } from "@/lib/navAlerts";
-import { useAuth, useGlassBars } from "@/lib/auth";
+import { useAuth } from "@/lib/auth";
+import { GLASS_BARS } from "@/lib/forMeGate";
 import { useGroupChatUnread } from "@/lib/useGroupChatUnread";
 import { OPEN_BROWSING } from "@/lib/signInGate";
 import { HomeIcon, CompassIcon, UsersIcon, UserIcon, PlusIcon } from "@/components/icons";
@@ -292,9 +293,10 @@ function StripNav({ to, isCurrent, dotFor, showCreate, slots }: VariantProps) {
  * ------------------------------------------------------------------------ */
 function ArcNav({ to, isCurrent, dotFor, showCreate, slots, postCurrent }: VariantProps) {
   /* The glass version (lib/forMeGate.ts, phone.css "Glass bars"): same slots and
-     same Morph, see-through capsule, a white lens behind the current tab, and the
-     + inside the row as a white disc so nothing breaks the capsule's outline. */
-  const glass = useGlassBars();
+     same Morph and same raised +, on a see-through capsule with a white lens behind
+     the current tab. The + drops its cream ring here: over glass it reads as a
+     sticker edge, so the disc is orange to the rim and keeps the same 56px. */
+  const glass = GLASS_BARS;
   /* The active tab drives the orange "Morph" (NavMorph.tsx): matter flows from
      the old icon to the new one and the real icon + the nav-kick land at the
      end, replacing the old kick-on-tap. Colour follows `lit`, which lags the
@@ -350,7 +352,7 @@ function ArcNav({ to, isCurrent, dotFor, showCreate, slots, postCurrent }: Varia
       >
         {/* Raised, and centred on the bar's own top edge rather than the
             viewport — the bar is inset, so those are not the same line. */}
-        {showCreate && !glass && (
+        {showCreate && (
           <Link
             href={to(CREATE.href)}
             aria-label={CREATE.label}
@@ -360,7 +362,7 @@ function ArcNav({ to, isCurrent, dotFor, showCreate, slots, postCurrent }: Varia
           >
             <span
               data-nav-icon="post"
-              className={`flex h-14 w-14 items-center justify-center rounded-full border-4 border-[#F7F4EC] bg-pm-orange text-[#F7F4EC] transition-transform active:scale-95 ${
+              className={`flex h-14 w-14 items-center justify-center rounded-full ${glass ? "pm-glass-plus" : "border-4 border-[#F7F4EC]"} bg-pm-orange text-[#F7F4EC] transition-transform active:scale-95 ${
                 morph.plusHidden ? "[&>svg]:invisible" : ""
               }`}
             >
@@ -371,22 +373,8 @@ function ArcNav({ to, isCurrent, dotFor, showCreate, slots, postCurrent }: Varia
 
         <div className="flex items-stretch">
           {slots.slice(0, 2).map(slot)}
-          {glass && showCreate ? (
-            /* No data-nav-icon: the Morph lands cream dots on an orange disc,
-               which would vanish on this white one, so Post lights instantly. */
-            <Link
-              href={to(CREATE.href)}
-              aria-label={CREATE.label}
-              data-coach="post"
-              onClick={() => morph.tap("post")}
-              className={`pm-glass-lens mx-1.5 flex h-12 w-12 shrink-0 items-center justify-center rounded-full text-pm-orange transition-transform active:scale-95 ${FOCUS}`}
-            >
-              <PlusIcon className="h-[22px] w-[22px]" />
-            </Link>
-          ) : (
-            /* Holds the gap the raised button sits in. */
-            <div className="w-16 shrink-0" aria-hidden="true" />
-          )}
+          {/* Holds the gap the raised button sits in. */}
+          <div className="w-16 shrink-0" aria-hidden="true" />
           {slots.slice(2).map(slot)}
         </div>
         {morph.overlay}

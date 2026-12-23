@@ -46,16 +46,50 @@ export function NearbyChip({
 }: {
   on: boolean;
   onToggle: () => void;
-  /** Its own see-through circle over the feed (phone.css, "Glass bars"). */
+  /** On the second line of the feed's glass pill, beside New / Trending. */
   glass?: boolean;
 }) {
+  if (glass) {
+    /* Only the pin until it is on; then its name opens beside it (phone.css) and
+       the centred row slides over, so the three stay balanced. The name is always
+       in the tree at zero width, so on and off are the same move. Dark ink, not
+       orange: small orange text is too faint on the bar over a photo. */
+    return (
+      <button
+        type="button"
+        aria-pressed={on}
+        aria-label={on ? "Near me" : `Only show plates within ${NEARBY_RADIUS_MI} mi`}
+        onClick={onToggle}
+        data-on={on ? "" : undefined}
+        className="pm-near relative flex h-11 shrink-0 items-center whitespace-nowrap rounded-full px-3 text-[12.5px] font-semibold text-[#3b3325] before:absolute before:inset-y-0 before:-right-2 before:left-0 focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-pm-orange"
+      >
+        {/* The filled pin fades in over the outline one, so it fills up. */}
+        <span className="relative block h-3.5 w-3.5 shrink-0">
+          {on && (
+            <span
+              aria-hidden="true"
+              className="pm-near-burst pointer-events-none absolute -inset-[3px] rounded-full border-[1.5px] border-pm-orange"
+            />
+          )}
+          <span className="pm-near-pin absolute inset-0">
+            <PinIcon className="pm-near-line absolute inset-0 h-full w-full text-[#5c5140]" />
+            <PinIcon filled className="pm-near-fill absolute inset-0 h-full w-full text-pm-orange" />
+          </span>
+        </span>
+        <span aria-hidden="true" className="pm-near-label">
+          <span>Near me</span>
+        </span>
+      </button>
+    );
+  }
+
   return (
     <button
       type="button"
       aria-pressed={on}
       aria-label={on ? undefined : `Only show plates within ${NEARBY_RADIUS_MI} mi`}
       onClick={onToggle}
-      className={`inline-flex h-10 min-h-10 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full pl-0 ${glass ? `pm-glass pm-glass-thick ${on ? "pr-3.5" : "pr-0"}` : "pr-2"} font-mono text-[11px] font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pm-orange ${
+      className={`inline-flex h-10 min-h-10 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full pl-0 pr-2 font-mono text-[11px] font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pm-orange ${
         on ? "text-pm-orange-text" : "text-pm-grey-text hover:text-zinc-900"
       }`}
     >

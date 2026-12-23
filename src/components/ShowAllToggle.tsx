@@ -53,6 +53,7 @@ export function ShowAllToggle({
   controls,
   background = "bg-white",
   moreLabel = "Show all",
+  plain = false,
 }: {
   expanded: boolean;
   onChange: (expanded: boolean) => void;
@@ -62,6 +63,8 @@ export function ShowAllToggle({
   background?: string;
   /** The folded-state label; the profile's plates say "See more". */
   moreLabel?: string;
+  /** The phone profile: orange words on the page, no pill (Calvin, 2026-12-22). */
+  plain?: boolean;
 }) {
   const ref = useRef<HTMLButtonElement>(null);
 
@@ -77,11 +80,15 @@ export function ShowAllToggle({
           requestAnimationFrame(() => ref.current?.scrollIntoView({ block: "center" }));
         }
       }}
-      className={`mx-auto mt-3 flex min-h-11 items-center gap-1.5 rounded-full ${background} pl-5 pr-4 font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-zinc-900 transition-transform active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pm-orange`}
+      className={`mx-auto flex min-h-11 items-center gap-1.5 rounded-full ${
+        plain
+          ? "mt-1.5 pl-4 pr-3 text-[14px] font-semibold text-pm-orange-text"
+          : `mt-3 ${background} pl-5 pr-4 font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-zinc-900`
+      } transition-transform active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pm-orange`}
     >
       {expanded ? "Show less" : moreLabel}
       <ChevronIcon
-        className={`h-4 w-4 text-zinc-500 transition-transform duration-300 motion-reduce:transition-none ${
+        className={`h-4 w-4 ${plain ? "" : "text-zinc-500"} transition-transform duration-300 motion-reduce:transition-none ${
           expanded ? "-rotate-90" : "rotate-90"
         }`}
       />

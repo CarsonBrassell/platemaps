@@ -209,7 +209,18 @@ type SharedCardProps = {
   /** Hold this card's photos until it nears the screen. The feed sets it on
       every card past `EAGER_CARDS`; see PostMediaCarousel's `lazy`. */
   lazyMedia?: boolean;
+  /** The opened post only: the photo is the top of the screen, edge to edge and
+      behind the clock, so the poster and the slide count sit below Back. */
+  bleed?: boolean;
+  /** Hidden, reported, blocked or deleted from here: the photo has given way to
+      a notice, or come back with Undo. */
+  onNotice?: (up: boolean) => void;
 };
+
+const MENU_ITEM =
+  "flex min-h-11 w-full items-center gap-2 rounded-2xl px-3 text-left text-[15px] font-medium focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-pm-orange";
+/** Darker than the app's red-700, which falls under 4.5:1 on glass over a dark photo. */
+const MENU_RED = "text-[#9f1515]";
 
 /**
  * `surface` decides which reaction the card offers, and it is a discriminated
@@ -243,6 +254,8 @@ export function PhoneFeedPostCard(props: PhoneFeedPostCardProps) {
     onDelete,
     onRequireSignIn,
     lazyMedia = false,
+    bleed = false,
+    onNotice,
   } = props;
 
   /* Flattened out of the union once, here: narrowing a parameter doesn't
@@ -299,6 +312,9 @@ export function PhoneFeedPostCard(props: PhoneFeedPostCardProps) {
   const [status, setStatus] = useState<"live" | "hidden" | "reported" | "deleted" | "blocked">(
     "live",
   );
+  useEffect(() => {
+    onNotice?.(status !== "live");
+  }, [status, onNotice]);
   const [blocking, setBlocking] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
   const reviewRef = useRef<HTMLHeadingElement>(null);
@@ -496,7 +512,7 @@ export function PhoneFeedPostCard(props: PhoneFeedPostCardProps) {
        * clip gone the menu escaped the card and ran off the bottom of the
        * screen instead, so the direction it opens is measured per tap.
        */
-      className="relative touch-manipulation rounded-2xl bg-white"
+      className={`relative touch-manipulation bg-white ${bleed ? "rounded-b-2xl" : "rounded-2xl"}`}
     >
       {!showsHero && <DoubleTapPop kind={popKind} popKey={doubleTap.popKey} />}
       {/*
@@ -514,7 +530,7 @@ export function PhoneFeedPostCard(props: PhoneFeedPostCardProps) {
         and costs the options menu nothing — see the long note on the article.
       */}
       {showsHero && (
-        <div className="relative overflow-hidden rounded-t-2xl">
+        <div className={`relative overflow-hidden ${bleed ? "" : "rounded-t-2xl"}`}>
           {isMeal ? (
             <MealCollage
               plates={collagePlatesFor(post)}
@@ -532,6 +548,7 @@ export function PhoneFeedPostCard(props: PhoneFeedPostCardProps) {
               dishName={post.dishName}
               restaurant={post.restaurant}
               lazy={lazyMedia}
+              countClass={bleed ? "z-20 top-[calc(env(safe-area-inset-top)+3.5rem)]" : undefined}
             />
           )}
           <DoubleTapPop kind={popKind} popKey={doubleTap.popKey} />
@@ -539,10 +556,26 @@ export function PhoneFeedPostCard(props: PhoneFeedPostCardProps) {
               photo keeps its taps; only the link takes them. The carousel's
               slide counter is top-right, so the two never meet. */}
           <div
-            className="pointer-events-none absolute inset-x-0 top-0 z-10 h-[90px]"
+            className={`pointer-events-none absolute inset-x-0 top-0 z-10 ${
+              !bleed
+                ? "h-[90px]"
+                : isMeal
+                  ? "h-[calc(5.5rem+env(safe-area-inset-top))]"
+                  : "h-[calc(9.5rem+env(safe-area-inset-top))]"
+            }`}
             style={{ background: "linear-gradient(rgba(0,0,0,.55), rgba(0,0,0,0))" }}
           />
-          <div className="pointer-events-none absolute left-3 right-16 top-3 z-10 flex">
+          <div
+            className={`pointer-events-none absolute right-16 z-10 flex ${
+              !bleed
+                ? "left-3 top-3"
+                : isMeal
+                  ? /* Beside Back, not under it: a meal's top tiles are short, and
+                       the row below would land on the first dish's name. */
+                    "left-[5.75rem] top-[calc(env(safe-area-inset-top)+0.25rem)]"
+                  : "left-4 top-[calc(env(safe-area-inset-top)+3rem)]"
+            }`}
+          >
             <Link
               href={authorHref}
               aria-label={authorLabel}
@@ -836,12 +869,12 @@ export function PhoneFeedPostCard(props: PhoneFeedPostCardProps) {
             type="button"
             onClick={(e) => {
               /* Measured off the trigger rather than the menu, because the
-                 menu does not exist yet when this runs. 176px is the three
-                 44px items plus the box's own padding — an over-estimate is
-                 safe here, it just flips a little earlier than it must. */
+                 menu does not exist yet when this runs. 270px is the three
+                 44px items, the box's own padding, and the tab bar with its +
+                 that the last item would otherwise slide under. */
               if (!menuOpen) {
                 const below = window.innerHeight - e.currentTarget.getBoundingClientRect().bottom;
-                setDropUp(below < (admin ? 224 : 176));
+                setDropUp(below < (admin ? 314 : 270));
               }
               setAdminConfirm(false);
               setMenuOpen((o) => !o);
@@ -856,9 +889,8 @@ export function PhoneFeedPostCard(props: PhoneFeedPostCardProps) {
           {menuOpen && (
             <div
               role="menu"
-              /* An overlay edge, not a grouping border — the one place
-                 DESIGN.md allows a ring, and only because this floats over a
-                 white card.
+              /* Glass (phone.css, "Glass sheets, menus and docks"), so it reads
+                 over a photo and over the white card alike.
 
                  This menu hangs well past the bottom of the card, over the
                  cards after it in the feed, and it is allowed to: the article
@@ -868,13 +900,9 @@ export function PhoneFeedPostCard(props: PhoneFeedPostCardProps) {
                  *under* the sticky bar's `z-30` and the nav's `z-40`, which is
                  correct — a menu should never cover the app's chrome, and it
                  never has to, because it opens away from whichever edge is
-                 closest (see `dropUp`).
-
-                 The `overflow-hidden` on this line is only rounding this box's
-                 own items into its corners. It clips nothing that matters, and
-                 it is not the one that caused the bug. */
-              className={`absolute right-0 z-20 w-44 overflow-hidden rounded-xl bg-white p-1 ring-1 ring-zinc-200 ${
-                dropUp ? "bottom-full mb-1" : "top-full mt-1"
+                 closest (see `dropUp`). */
+              className={`pm-glass pm-glass-menu absolute right-0 z-20 w-[212px] ${
+                dropUp ? "bottom-full mb-1.5" : "top-full mt-1.5"
               }`}
             >
               {isOwner ? (
@@ -885,7 +913,7 @@ export function PhoneFeedPostCard(props: PhoneFeedPostCardProps) {
                     setStatus("deleted");
                     onDelete(post.id);
                   }}
-                  className="flex min-h-11 w-full items-center gap-2 rounded-lg px-3 text-left text-sm text-red-700"
+                  className={`${MENU_ITEM} ${MENU_RED}`}
                 >
                   Delete post
                 </button>
@@ -897,7 +925,7 @@ export function PhoneFeedPostCard(props: PhoneFeedPostCardProps) {
                       setMenuOpen(false);
                       setStatus("hidden");
                     }}
-                    className="flex min-h-11 w-full items-center gap-2 rounded-lg px-3 text-left text-sm text-zinc-700"
+                    className={`${MENU_ITEM} text-[#17140f]`}
                   >
                     <EyeOffIcon className="h-4 w-4 shrink-0" />
                     Hide this post
@@ -911,7 +939,7 @@ export function PhoneFeedPostCard(props: PhoneFeedPostCardProps) {
                          without filing anything anywhere. */
                       setReporting(true);
                     }}
-                    className="flex min-h-11 w-full items-center gap-2 rounded-lg px-3 text-left text-sm text-red-700"
+                    className={`${MENU_ITEM} ${MENU_RED}`}
                   >
                     <FlagIcon className="h-4 w-4 shrink-0" />
                     Report post
@@ -923,10 +951,10 @@ export function PhoneFeedPostCard(props: PhoneFeedPostCardProps) {
                       setMenuOpen(false);
                       void handleBlock();
                     }}
-                    className="flex min-h-11 w-full items-center gap-2 rounded-lg px-3 text-left text-sm text-red-700 disabled:opacity-50"
+                    className={`${MENU_ITEM} ${MENU_RED} disabled:opacity-50`}
                   >
                     <CloseIcon className="h-4 w-4 shrink-0" />
-                    Block {handleFor(post.authorName)}
+                    <span className="truncate">Block {handleFor(post.authorName)}</span>
                   </button>
                   {admin && (
                     /* Admin only (lib/adminGate.ts). Two taps, because
@@ -942,7 +970,7 @@ export function PhoneFeedPostCard(props: PhoneFeedPostCardProps) {
                         setStatus("deleted");
                         onDelete(post.id);
                       }}
-                      className="flex min-h-11 w-full items-center gap-2 rounded-lg px-3 text-left text-sm font-medium text-red-700"
+                      className={`${MENU_ITEM} ${MENU_RED}`}
                     >
                       {adminConfirm ? "Delete for good" : "Delete post (admin)"}
                     </button>

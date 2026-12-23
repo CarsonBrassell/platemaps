@@ -117,7 +117,7 @@ export function PhoneFindFriends({
   /** Controlled by the screen, which hides the leaderboard while it is non-empty. */
   query: string;
   onQueryChange: (q: string) => void;
-  /** Sits beside the field in the same row (the Requests pill). */
+  /** Sits beside the field in the same row (the Requests button). */
   trailing?: ReactNode;
   viewerId: string;
   friends: FriendLite[];
@@ -131,6 +131,7 @@ export function PhoneFindFriends({
   const contactsOn = account?.contactsAvailable === true;
   const setQuery = onQueryChange;
   const searchRef = useRef<HTMLInputElement>(null);
+  const rowRef = useRef<HTMLDivElement>(null);
   // Null until the plugin has answered; the row waits rather than flashing in.
   const [contactsSupport, setContactsSupport] = useState<ContactsSupport | null>(null);
   const [contactsOpen, setContactsOpen] = useState(false);
@@ -288,22 +289,31 @@ export function PhoneFindFriends({
   const profileHref = (id: string) => `/m/u/${id}?from=friends`;
 
   return (
+    /* No box of its own: the row can only stick for as long as its parent is
+       tall, and that has to be the whole screen. */
     <div
-      className="px-4"
-      onFocus={() => setFocused(true)}
+      className="contents"
+      onFocus={(e) => {
+        const inField = e.target instanceof HTMLInputElement;
+        // Requests sits in the bar too, and opening the lists from it would push
+        // the page down under a sheet.
+        if (inField || !rowRef.current?.contains(e.target)) setFocused(true);
+        // The lists open under the bar's place on the page, not under the bar.
+        if (inField) rowRef.current?.closest(".pm-phone-content")?.scrollTo({ top: 0 });
+      }}
       onBlur={(e) => {
         // Moving focus to a row inside this block (tapping a recent name)
         // must not collapse the list out from under the tap.
         if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setFocused(false);
       }}
     >
-      <div className="mb-2 flex items-center gap-2">
-      <div
-        className={`flex min-h-11 min-w-0 flex-1 items-center gap-2.5 rounded-full bg-white px-4 focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-pm-orange`}
-      >
+      {/* One glass bar: it starts under the title and holds below the camera
+          for the rest of the page. */}
+      <div ref={rowRef} className="pm-find-row pm-glass sticky z-30 mx-3 mb-3 flex items-center">
+      <div className="flex min-h-11 min-w-0 flex-1 items-center gap-2.5 pl-4 pr-3">
         <svg
-          width="16"
-          height="16"
+          width="18"
+          height="18"
           viewBox="0 0 24 24"
           fill="none"
           stroke="currentColor"
@@ -335,14 +345,14 @@ export function PhoneFindFriends({
           autoCorrect="off"
           spellCheck={false}
           enterKeyHint="search"
-          className="min-w-0 flex-1 bg-transparent text-[16px] text-zinc-900 placeholder:text-zinc-500 focus:outline-none [&::-webkit-search-cancel-button]:hidden"
+          className="min-w-0 flex-1 bg-transparent text-[16px] text-zinc-900 placeholder:text-[#4a4132] focus:outline-none [&::-webkit-search-cancel-button]:hidden"
         />
         {query && (
           <button
             type="button"
             onClick={() => setQuery("")}
             aria-label="Clear search"
-            className={`-mr-1.5 flex h-11 w-8 shrink-0 items-center justify-center rounded-full text-zinc-500 transition-colors ${FOCUS}`}
+            className={`-mr-1.5 flex h-11 w-8 shrink-0 items-center justify-center rounded-full text-[#4a4132] transition-colors ${FOCUS}`}
           >
             <CloseIcon />
           </button>
@@ -351,6 +361,7 @@ export function PhoneFindFriends({
       {trailing}
       </div>
 
+      <div className="px-4">
       {trimmed ? (
         <ul className="mb-2 flex flex-col gap-2" aria-busy={waiting}>
           {shown.length === 0 ? (
@@ -475,6 +486,7 @@ export function PhoneFindFriends({
           )}
         </>
       )}
+      </div>
 
       {contactsOpen && contactsOn && contactsSupport !== null && contactsSupport !== "unsupported" && (
         <PhoneContactsSheet

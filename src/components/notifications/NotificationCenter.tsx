@@ -13,9 +13,11 @@ import {
   type PostVotePatch,
 } from "@/components/PlateDetailSheet";
 import type { ShelfPost } from "@/components/ProfileShelves";
+import { useOnPhone } from "@/lib/useOnPhone";
 import { avatarPalette, initials, relativeTime } from "@/lib/format";
 import { UpvotersSheet } from "@/components/feed/UpvotersSheet";
 import { ShimmerImage } from "@/components/ShimmerImage";
+import { GlassSwitch } from "@/components/mobile/GlassSwitch";
 
 /**
  * The platter: top-right of the feed's tabs row and of the profile. A badge
@@ -36,11 +38,11 @@ import { ShimmerImage } from "@/components/ShimmerImage";
 type Row = NotificationRow;
 
 type Filter = "all" | "comments" | "likes" | "friends";
-const FILTERS: { id: Filter; label: string }[] = [
-  { id: "all", label: "All" },
-  { id: "comments", label: "Comments" },
-  { id: "likes", label: "Likes" },
-  { id: "friends", label: "Friends" },
+const FILTERS: { value: Filter; label: string }[] = [
+  { value: "all", label: "All" },
+  { value: "comments", label: "Comments" },
+  { value: "likes", label: "Likes" },
+  { value: "friends", label: "Friends" },
 ];
 
 /**
@@ -84,9 +86,17 @@ function Face({ name }: { name?: string }) {
   );
 }
 
-export function NotificationCenter({ className = "" }: { className?: string }) {
+export function NotificationCenter({
+  className = "",
+  onOpenChange,
+}: {
+  className?: string;
+  /** The list opened or closed: it covers the clock, and the night map colours that. */
+  onOpenChange?: (open: boolean) => void;
+}) {
   const { signedIn, loaded, rows, badgeCount, acknowledge, reload, markRead, markAllRead, dismiss } =
     useNotifications();
+  const onPhone = useOnPhone();
   const [open, setOpen] = useState(false);
   const [filter, setFilter] = useState<Filter>("all");
   const [mounted, setMounted] = useState(false);
@@ -115,6 +125,7 @@ export function NotificationCenter({ className = "" }: { className?: string }) {
   // for what is listed, and again for anything the refresh brings in.
   const openCenter = () => {
     setOpen(true);
+    onOpenChange?.(true);
     acknowledge();
     void reload().then(acknowledge);
   };
@@ -211,21 +222,34 @@ export function NotificationCenter({ className = "" }: { className?: string }) {
             <Dialog
               title="Notifications"
               variant="screen"
-              onClose={() => setOpen(false)}
+              onClose={() => {
+                setOpen(false);
+                onOpenChange?.(false);
+              }}
+              headerFloat={
+                <GlassSwitch
+                  label="Show"
+                  options={FILTERS}
+                  active={filter}
+                  onChange={setFilter}
+                />
+              }
               headerBelow={
-                <div className="flex gap-1.5 pt-2.5">
-                  {FILTERS.map((f) => (
-                    <button
-                      key={f.id}
-                      type="button"
-                      onClick={() => setFilter(f.id)}
-                      aria-pressed={filter === f.id}
-                      className={`min-h-9 rounded-full px-3 text-[12px] font-medium ${filter === f.id ? "bg-pm-charcoal text-white" : "bg-pm-grey-tint text-pm-charcoal"}`}
-                    >
-                      {f.label}
-                    </button>
-                  ))}
-                </div>
+                onPhone ? undefined : (
+                  <div className="flex gap-1.5 pt-2.5">
+                    {FILTERS.map((f) => (
+                      <button
+                        key={f.value}
+                        type="button"
+                        onClick={() => setFilter(f.value)}
+                        aria-pressed={filter === f.value}
+                        className={`min-h-9 rounded-full px-3 text-[12px] font-medium ${filter === f.value ? "bg-pm-charcoal text-white" : "bg-pm-grey-tint text-pm-charcoal"}`}
+                      >
+                        {f.label}
+                      </button>
+                    ))}
+                  </div>
+                )
               }
             >
               <div className="mx-auto w-full max-w-2xl pb-[max(1.5rem,env(safe-area-inset-bottom))]">

@@ -83,7 +83,7 @@ export function GroupOptions({
             role="menu"
             aria-label="Group options"
             tabIndex={-1}
-            className="absolute right-0 top-12 z-50 w-64 rounded-2xl bg-zinc-900 p-1.5 text-white outline-none"
+            className="pm-glass pm-glass-menu absolute right-0 top-12 z-50 w-64 text-[#17140f] outline-none"
           >
             {!confirm ? (
               <button
@@ -97,10 +97,10 @@ export function GroupOptions({
             ) : (
               <div className="px-2 py-1.5">
                 <p className="text-[14px] font-semibold leading-snug">Leave {groupName}?</p>
-                <p className="mt-1 text-[13px] leading-snug text-zinc-300">
+                <p className="mt-1 text-[13px] leading-snug text-[#4f4839]">
                   Your points in this round go away.{consequence}
                 </p>
-                {error && <p role="alert" className="mt-1.5 text-[13px] font-semibold text-[#ff9b8a]">{error}</p>}
+                {error && <p role="alert" className="mt-1.5 text-[13px] font-semibold text-[#a3190f]">{error}</p>}
                 <div className="mt-2.5 flex gap-1.5">
                   <button
                     type="button"
@@ -114,7 +114,7 @@ export function GroupOptions({
                     type="button"
                     disabled={busy}
                     onClick={close}
-                    className={`min-h-11 flex-1 rounded-full bg-white/15 px-3 text-[14px] font-bold text-white disabled:opacity-60 ${FOCUS}`}
+                    className={`min-h-11 flex-1 rounded-full bg-white/70 px-3 text-[14px] font-bold disabled:opacity-60 ${FOCUS}`}
                   >
                     Cancel
                   </button>

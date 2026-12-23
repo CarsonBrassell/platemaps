@@ -28,6 +28,7 @@ import { MealCollage, collagePlatesFor } from "@/components/feed/MealCollage";
 import { ShimmerImage } from "@/components/ShimmerImage";
 import { PostFlavors } from "@/components/feed/PostFlavors";
 import { UpvotersSheet } from "@/components/feed/UpvotersSheet";
+import { useOnPhone } from "@/lib/useOnPhone";
 
 /**
  * One of your own plates, opened up: the photo, what it scored, who hearted
@@ -662,6 +663,25 @@ function RestaurantLink({ post }: { post: ShelfPost }) {
   );
 }
 
+/**
+ * The name under a flush photo, opening the dish or, when the place is the name,
+ * the restaurant. No chevron: the restaurant line below it carries the only one.
+ */
+function PlateNameLink({ post, name }: { post: ShelfPost; name: string }) {
+  const sh = useSurfaceHref();
+  const id = post.restaurantId ?? post.placeId;
+  if (!id) return <>{name}</>;
+  const dish = name === post.dishName && post.dishId ? `?dish=${post.dishId}` : "";
+  return (
+    <Link
+      href={sh(`/m/restaurant/${id}${dish}`)}
+      className="relative rounded-sm after:absolute after:-inset-y-2 after:inset-x-0 after:content-[''] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pm-orange"
+    >
+      {name}
+    </Link>
+  );
+}
+
 export function PlateDetailSheet({
   post,
   onClose,
@@ -743,6 +763,8 @@ export function PlateDetailSheet({
   const comments = post.comments ?? [];
   const thread = buildComments(comments);
   const name = (isMeal ? post.restaurant : post.dishName) ?? post.restaurant ?? post.text;
+  /** The phone's photo plate: the photo is the top of the sheet, the name under it. */
+  const flush = useOnPhone() && !!photo;
 
   /* The tile behind this sheet is already gone the moment `onDelete` fires —
      `ProfileShelves`' own `handleDeletePost` drops it from `posts`
@@ -937,6 +959,7 @@ export function PlateDetailSheet({
       title={name}
       onClose={onClose}
       variant="sheet"
+      look={photo ? "photo" : undefined}
       background={words ? "var(--pm-tone-2)" : undefined}
       footer={
         <Composer
@@ -952,7 +975,7 @@ export function PlateDetailSheet({
           the Dialog) — words, caption, score, hearts, and the comments under
           them — one object with nothing of it standing on white. So no side
           padding here; the words region and the comments bring their own. */}
-      <div className={words ? "relative pb-5 pt-1" : "px-4 pb-5 pt-1"}>
+      <div className={words ? "relative pb-5 pt-1" : flush ? "px-4 pb-1" : "px-4 pb-5 pt-1"}>
         {/* `overflow-hidden` is the guarantee behind FACES_SHOWN: the column is
             sized to fit the shortest photo anyone plausibly posts, and this
             clips it against the image if that estimate is ever wrong. Escaping
@@ -964,11 +987,11 @@ export function PlateDetailSheet({
              the clipped box, the same reason `PostOptionsMenu` is a sibling
              of the grid tile's own button rather than a child of it — a menu
              popping out of an `overflow-hidden` frame gets cut off by it. */
-          <div className="relative mb-3">
-            <div className="relative overflow-hidden rounded-xl">
+          <div className={flush ? "relative -mx-4 mb-3.5" : "relative mb-3"}>
+            <div className={`relative overflow-hidden ${flush ? "" : "rounded-xl"}`}>
               {/* "Flavors?" — bottom-left (Calvin, 2026-12-08); the options
                   menu moved to the top-left to make room, hearts keep bottom-right. */}
-              <PostFlavors postId={post.id} mode="photo" />
+              <PostFlavors postId={post.id} mode="photo" glass={flush} lift={flush && isMeal} />
               {post.courses?.length ? (
                 <MealCollage
                   plates={collagePlatesFor({ ...post, media: post.media ?? [] })}
@@ -1120,8 +1143,15 @@ export function PlateDetailSheet({
             had pushed aside rather than content it belongs to. */}
         {/* Named the same way the shelf card names it, so the plate you tapped
             is unmistakably the plate you got. */}
+        {/* The sheet has no header over a photo, so the name is printed here. A
+            post that has neither a dish nor a place prints its words once, below. */}
+        {flush && (post.dishName || post.restaurant) && (
+          <p className="font-display text-[22px] font-semibold leading-tight text-zinc-900">
+            <PlateNameLink post={post} name={name} />
+          </p>
+        )}
         {/* The words block already carries the restaurant as its caption. */}
-        {post.restaurant && !words && (post.dishName || isMeal) && (
+        {post.restaurant && !words && (flush ? name !== post.restaurant : post.dishName || isMeal) && (
           <p className="mb-1 text-[13px] text-zinc-500">
             <RestaurantLink post={post} />
           </p>

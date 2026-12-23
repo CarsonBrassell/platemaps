@@ -7,10 +7,8 @@ import { useEffect, useRef, useState } from "react";
  * Live discounts. Real entries go in DEALS as { name, offer }. It starts empty on purpose:
  * nothing here is invented. Opened from the pulsing button on the phone Discover screen.
  */
-export type Deal = { name: string; offer: string; id?: string; code?: string };
-export const DEFAULT_OFFER = "Code PlateMaps at the register";
-export const DEFAULT_CODE = "PLATEMAPS";
-export const DEALS: Deal[] = [{ id: "1947", name: "Bahia PB Mexican Grill And Juice Bar", offer: "15% off the Cali burrito", code: "PLATEMAPS" }];
+export type Deal = { name: string; offer: string; id?: string };
+export const DEALS: Deal[] = [{ id: "1947", name: "Bahia PB Mexican Grill And Juice Bar", offer: "15% off the Cali burrito" }];
 
 export function Search({ value, onChange, placeholder = "Search restaurants, dishes, deals" }: { value?: string; onChange?: (v: string) => void; placeholder?: string }) {
   return (
@@ -38,13 +36,11 @@ function readRedeemed(d: Deal): string | null {
   try { return localStorage.getItem(redeemKey(d)); } catch { return null; }
 }
 
-/** Popup for one deal: the screen a customer shows the cashier. The clock runs live so a screenshot cannot pass for it. */
+/** Popup for one deal: the screen a customer shows the cashier. There is no code to say or type; showing it is the whole thing. The clock runs live so a screenshot cannot pass for it. */
 function DealPopup({ deal, onClose, onRedeemed }: { deal: Deal; onClose: () => void; onRedeemed: () => void }) {
   const [now, setNow] = useState<Date | null>(null);
   const [redeemedAt, setRedeemedAt] = useState<string | null>(() => readRedeemed(deal));
-  const [copied, setCopied] = useState(false);
   const closeRef = useRef<HTMLButtonElement>(null);
-  const code = deal.code || DEFAULT_CODE;
   useEffect(() => {
     const tick = () => setNow(new Date());
     tick();
@@ -65,9 +61,6 @@ function DealPopup({ deal, onClose, onRedeemed }: { deal: Deal; onClose: () => v
     setRedeemedAt(at);
     onRedeemed();
   }
-  async function copy() {
-    try { await navigator.clipboard.writeText(code); setCopied(true); setTimeout(() => setCopied(false), 1500); } catch { /* copy is a convenience */ }
-  }
   return (
     <div className="fixed inset-0 z-[80] flex items-center justify-center bg-black/50 px-4" onClick={onClose}>
       <div role="dialog" aria-modal="true" aria-label={`${deal.name} discount`} onClick={(e) => e.stopPropagation()} className="w-full max-w-sm rounded-2xl bg-white p-5">
@@ -81,11 +74,7 @@ function DealPopup({ deal, onClose, onRedeemed }: { deal: Deal; onClose: () => v
         </div>
         <h4 className="mt-2 font-display text-xl font-semibold text-zinc-900">{deal.name}</h4>
         <p className="mt-1 text-base text-zinc-900">{deal.offer}</p>
-        <button type="button" onClick={copy} aria-label={`Copy code ${code}`} className="mt-4 block min-h-11 w-full rounded-2xl border-2 border-dashed border-zinc-400 px-4 py-4 text-center focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pm-orange">
-          <span className="block font-mono text-3xl font-bold tracking-widest text-zinc-900">{code}</span>
-          <span className="mono-label mt-1 block text-[11px] text-zinc-500">{copied ? "Copied" : "Tap to copy"}</span>
-        </button>
-        <p className="mt-3 text-center text-sm text-zinc-900">Show this screen to the cashier at the register</p>
+        <p className="mt-5 text-center text-base font-semibold text-zinc-900">Show this screen at the register</p>
         <p className="mono-label mt-1 text-center text-[12px] text-zinc-500" aria-live="off">
           {now ? `${now.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric", year: "numeric", timeZone: "America/Los_Angeles" })} · ${now.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit", second: "2-digit", timeZone: "America/Los_Angeles" })}` : "\u00a0"}
         </p>
@@ -108,7 +97,7 @@ function DealPopup({ deal, onClose, onRedeemed }: { deal: Deal; onClose: () => v
 }
 
 /** The page the button opens: a plain list of active discounts. */
-export function CodesPage({ onBack, overlay = false }: { onBack: () => void; overlay?: boolean }) {
+export function DiscountsPage({ onBack, overlay = false }: { onBack: () => void; overlay?: boolean }) {
   const [q, setQ] = useState("");
   const [open, setOpen] = useState<Deal | null>(null);
   const [, bump] = useState(0);
@@ -134,7 +123,7 @@ export function CodesPage({ onBack, overlay = false }: { onBack: () => void; ove
                 <span aria-hidden className="mt-2 h-2.5 w-2.5 shrink-0 rounded-full bg-[#2fb344]" />
                 <span className="min-w-0 flex-1">
                   <span className="block font-display text-base font-semibold text-zinc-900">{d.name}</span>
-                  <span className="mono-label block text-[11px] text-pm-grey-text">{d.offer || DEFAULT_OFFER}</span>
+                  <span className="mono-label block text-[11px] text-pm-grey-text">{d.offer}</span>
                 </span>
                 {readRedeemed(d) ? (
                   <svg aria-label="Redeemed" role="img" viewBox="0 0 16 16" className="mt-1 h-5 w-5 shrink-0 text-[#2fb344]"><path d="M3 8.5l3.2 3.2L13 4.8" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" /></svg>
@@ -151,7 +140,7 @@ export function CodesPage({ onBack, overlay = false }: { onBack: () => void; ove
   );
 }
 
-/** The skinny pulsing entry button. Opens the page of live codes. */
+/** The skinny pulsing entry button. Opens the page of live discounts. */
 export function DealsButton({ onClick }: { onClick: () => void }) {
   return (
     <>
