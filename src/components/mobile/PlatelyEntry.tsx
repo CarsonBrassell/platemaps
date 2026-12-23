@@ -177,7 +177,7 @@ export function PlatelyDiscover() {
   }, []);
   /* The app keeps its page alive in the background, so an old build can outlive a deploy: coming back after a while, load fresh. */
   const idle = useRef(false);
-  idle.current = q === null;
+  useEffect(() => { idle.current = q === null; }, [q]);
   useEffect(() => {
     let hiddenAt = 0;
     const onVis = () => {
