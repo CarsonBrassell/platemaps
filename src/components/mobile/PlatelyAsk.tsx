@@ -15,9 +15,8 @@ import type { Map as MapLibreMap } from "maplibre-gl";
 import type { MapRestaurant } from "@/components/RestaurantMap";
 import { PlatelyChar, foodFor, foodFromText, type FoodKind, type Mood } from "@/components/mobile/PlatelyChar";
 import { line as sayLine } from "@/lib/platelyLines";
-import { SPICY_RE } from "@/lib/dishWords";
 import { understand } from "@/lib/platelyUnderstand";
-import { ASK_ONLY_MILES, offTopicKind, CENTER, MAX_QUESTIONS, MILES_MAX, MILES_MIN, MILES_START, PRICE_BANDS, TARGET, altLabel, balancedPick, cravingPrice, dishMatches, isAddOn, matchedItems, fitAny, parseCravings, pickQuestion, samplePlaces, type Parsed, type Question, type SamplePlace, type Taste } from "@/lib/platelySample";
+import { restrictMenu, ASK_ONLY_MILES, offTopicKind, CENTER, MAX_QUESTIONS, MILES_MAX, MILES_MIN, MILES_START, PRICE_BANDS, TARGET, altLabel, balancedPick, cravingPrice, dishMatches,  matchedItems, fitAny, parseCravings, pickQuestion, samplePlaces, type Parsed, type Question, type SamplePlace, type Taste } from "@/lib/platelySample";
 import { nearbyReal, realPlaces, type RealDish, type RealRow } from "@/lib/platelyReal";
 import { flavorPick } from "@/lib/platelySample";
 
@@ -297,6 +296,21 @@ function useRolling(target: number) {
 }
 
 const FIRST_BATCH = 700;
+/** Where Plately can start from when we don't know where the person is (outside San Diego, or location off). Names match the neighborhoods people type. */
+export const START_SPOTS: Record<string, { lat: number; lng: number }> = {
+  Downtown: { lat: 32.7157, lng: -117.1611 }, Gaslamp: { lat: 32.711, lng: -117.16 }, "Little Italy": { lat: 32.723, lng: -117.169 }, "East Village": { lat: 32.7115, lng: -117.1550 },
+  "North Park": { lat: 32.7415, lng: -117.1297 }, Hillcrest: { lat: 32.748, lng: -117.162 }, "Mission Valley": { lat: 32.768, lng: -117.15 }, "Old Town": { lat: 32.755, lng: -117.195 },
+  "Pacific Beach": { lat: 32.794, lng: -117.235 }, "Ocean Beach": { lat: 32.749, lng: -117.25 }, "Point Loma": { lat: 32.737, lng: -117.225 }, "La Jolla": { lat: 32.847, lng: -117.274 },
+  UTC: { lat: 32.87, lng: -117.22 }, Convoy: { lat: 32.829, lng: -117.157 }, Coronado: { lat: 32.686, lng: -117.183 }, "Chula Vista": { lat: 32.64, lng: -117.084 },
+  "La Mesa": { lat: 32.767, lng: -117.023 }, Encinitas: { lat: 33.037, lng: -117.292 }, Carlsbad: { lat: 33.158, lng: -117.35 },
+};
+/** A stored neighborhood name (as the places carry it) to the starting spot that fits it best. */
+export const spotForHood = (hood: string[] | null | undefined): string | null => {
+  const h = (hood ?? []).map((x) => x.toLowerCase());
+  const alias: Record<string, string> = { "kearny mesa": "Convoy", "university city": "UTC", "east village": "East Village", "cortez hill": "Downtown", marina: "Downtown", "mission hills": "Hillcrest", "bankers hill": "Hillcrest", "barrio logan": "Downtown", "liberty station": "Point Loma", "mission beach": "Pacific Beach", "south park": "North Park", "university heights": "North Park", "normal heights": "North Park" };
+  for (const x of h) { const hit = Object.keys(START_SPOTS).find((k) => k.toLowerCase() === x) ?? alias[x]; if (hit) return hit; }
+  return null;
+};
 const zoomForMiles = (mi: number) => Math.log2((156543 * Math.cos((CENTER.lat * Math.PI) / 180) * 150) / (Math.max(mi, 0.5) * 1609.34));
 const toMap = (p: SamplePlace): MapRestaurant => ({ id: p.id, name: p.name, lat: p.lat, lng: p.lng, rating: 0, hours: null });
 
@@ -306,6 +320,14 @@ export function PlatelyAsk({ finale = 6, demo = false, onClose, onAgain, autoQ, 
   // Invented places for the sample, or the app's real restaurants and menus when `real` is set.
   const [all, setAll] = useState<SamplePlace[]>(() => (real ? [] : samplePlaces()));
   const [ready, setReady] = useState(!real);
+  /* Where the search starts when we don't know where the person is: outside San Diego, or location off or refused. */
+  const [startPick, setStartPick] = useState<string | null>(null);
+  const [fb, setFb] = useState<"off" | "outside" | null>(null);
+  const fbRef = useRef<"off" | "outside" | null>(null);
+  const [startName, setStartName] = useState<string | null>(null);
+  const locOnce = useRef<{ perm: string; fix: { lat: number; lng: number } | null } | null>(null);
+  const moveStart = (name: string) => { setReady(false); setAll([]); setStartPick(name); }; // the places are measured again from the new spot
+  const afterLoad = useRef<string | null>(null); // a craving that named an area: asked again once the places are measured from there
   const [alive, setAlive] = useState<SamplePlace[]>(all);
   const aliveRef = useRef<SamplePlace[]>(all);
   const ctl = useRef<Ctl | null>(null);
@@ -370,11 +392,20 @@ export function PlatelyAsk({ finale = 6, demo = false, onClose, onAgain, autoQ, 
       try {
         // Where the person is: opening Plately is the explained ask (the module asks once per device). Outside San Diego, or
         // with location off, he works from North Park so the map is never empty.
-        const perm = await Promise.race([ensureLocationPermission(), new Promise<"timeout">((r) => setTimeout(() => r("timeout"), 6000))]);
+        if (!locOnce.current) {
+          const perm = await Promise.race([ensureLocationPermission(), new Promise<"timeout">((r) => setTimeout(() => r("timeout"), 6000))]);
+          const fix = perm === "granted" ? await new Promise<{ lat: number; lng: number } | null>((res) => { setTimeout(() => res(null), 5000); currentPosition({ timeout: 5000, maximumAge: 300_000 }, (p) => res(p), () => res(null)); }) : null;
+          locOnce.current = { perm, fix };
+        }
+        const { perm, fix } = locOnce.current;
         if (perm === "granted" || perm === "denied") locState.current = perm;
-        if (perm === "granted") {
-          const fix = await new Promise<{ lat: number; lng: number } | null>((res) => { setTimeout(() => res(null), 5000); currentPosition({ timeout: 5000, maximumAge: 300_000 }, (p) => res(p), () => res(null)); });
-          if (fix && milesBetween(fix, { lat: 32.7415, lng: -117.1297 }) < 60) { CENTER.lat = fix.lat; CENTER.lng = fix.lng; }
+        const inSD = !!fix && milesBetween(fix, { lat: 32.7415, lng: -117.1297 }) < 60;
+        if (inSD && !startPick) { CENTER.lat = fix.lat; CENTER.lng = fix.lng; fbRef.current = null; setFb(null); setStartName(null); }
+        else {
+          // Outside San Diego, location off, or the person chose a spot: start from a San Diego spot and say which.
+          const kind = fbRef.current ?? (fix ? "outside" : "off"); fbRef.current = kind; setFb(kind);
+          const name = startPick && START_SPOTS[startPick] ? startPick : "Downtown"; const c = START_SPOTS[name];
+          CENTER.lat = c.lat; CENTER.lng = c.lng; setStartName(name);
         }
         const d = (await (await fetch("/api/restaurants")).json()) as { restaurants?: RealRow[] };
         const nearAll = nearbyReal(d.restaurants ?? [], CENTER, MILES_MAX, 6000);
@@ -405,13 +436,13 @@ export function PlatelyAsk({ finale = 6, demo = false, onClose, onAgain, autoQ, 
         })();
         if (rows.length < 20) throw new Error("too few");
         aliveRef.current = rows; setAlive(rows); setAll(rows); setReady(true); ctl.current?.map()?.jumpTo({ center: [CENTER.lng, CENTER.lat], zoom: zoomForMiles(6.6) });
-        setLine("Hi! I'm Plately. What are you craving?"); setStatus("Ready");
+        setLine(fbRef.current ? `${fbRef.current === "outside" ? "You're outside San Diego" : "Location is off"}, so I'm searching from ${startPick ?? "Downtown"}. Change the spot below if you like. What are you craving?` : "Hi! I'm Plately. What are you craving?"); setStatus("Ready");
       } catch {
         if (!off) { setLine("I couldn't load the restaurants just now. Close me and try again in a moment."); setStatus("Couldn't load"); }
       }
     })();
     return () => { off = true; };
-  }, [real]);
+  }, [real, startPick]);
   const say = (m: Mood, l: string, s?: string, f?: FoodKind | null) => { setMood(m); setFood(f !== undefined ? f : foodRef.current); setLine(l); if (s) setStatus(s); };
 
   /** Plately sticks a hand out and moves the map: his arm reaches over it for as long as the camera is moving. */
@@ -457,6 +488,8 @@ export function PlatelyAsk({ finale = 6, demo = false, onClose, onAgain, autoQ, 
     const id = ++runId.current; foodRef.current = null;
     // Clearly not food ("what's 6 + 9"): answer at once, no scan and no model call (nothing is spent, so nothing goes uncounted).
     const u = understand(query, all);
+    // Searching from a stand-in spot and they named an area: start from that area, so the miles count from there.
+    if (fbRef.current && u.kind === "search" && !u.weak) { const spot = spotForHood(u.hood); if (spot && spot !== (startPick ?? startName)) { afterLoad.current = query; moveStart(spot); setText(""); say("think", `Starting from ${spot}…`, "Moving the start"); return; } }
     if (u.kind === "off") { setText(""); say(u.reply === "greet" ? "hello" : "shrug", sayLine(u.reply), u.reply === "help" ? "What I can do" : "Food only"); setPhase("idle"); return; }
     { const k = offTopicKind(query, parseCravings(query)[0]); if (k) { setText(""); say(k === "greet" ? "hello" : "shrug", sayLine(k === "greet" ? "greet" : "offTopic"), "Food only"); setPhase("idle"); return; } }
     if (ranBefore.current) { // a second run on the same map (Widen): back to every place, nothing of the last answer left on screen
@@ -628,16 +661,15 @@ export function PlatelyAsk({ finale = 6, demo = false, onClose, onAgain, autoQ, 
   };
 
   /** An "anything" ask: a real, priced dish that respects what was ruled out ("no seafood", "spicy"), the cheapest when they asked for cheap. */
-  const anyDish = (p: SamplePlace, a: Parsed) => {
-    const no = a.not?.length ? new RegExp(`\\b(?:${a.not.join("|")})`, "i") : null, skip = a.skip ? new RegExp(a.skip, "i") : null;
-    const ok = p.menu.filter((m) => !isAddOn(m) && m.price > 0 && !(no && (no.test(m.name) || no.test(m.section))) && !(skip && skip.test(m.section)) && (!a.spicy || SPICY_RE.test(m.name) || SPICY_RE.test(m.section)));
-    return (a.band === "$" ? [...ok].sort((x, y) => x.price - y.price) : ok)[0] ?? p.menu.find((m) => !isAddOn(m)) ?? p.menu[0];
-  };
+  const anyDish = (pf: SamplePlace, a: Parsed) => (a.band === "$" ? [...pf.menu].sort((x, y) => x.price - y.price) : pf.menu)[0] ?? null;
   const makeRows = (final: SamplePlace[], alts: ReturnType<typeof parseCravings>, multi: boolean): Winner[] => final.map((p) => {
-    const f = fitAny(p, alts); const a = alts[f.alt >= 0 ? f.alt : 0];
-    const inBand = bandRef.current; const mine = (a.dish || a.terms.length) ? matchedItems(p, a) : [];
+    const f0 = fitAny(p, alts); const a = alts[f0.alt >= 0 ? f0.alt : 0];
+    const pf = restrictMenu(p, a); // only dishes this craving may show: no drinks or add-ons, nothing ruled out, a diet only by dishes that show it
+    const f = fitAny(pf, alts);
+    const inBand = bandRef.current; const mine = (a.dish || a.terms.length) ? matchedItems(pf, a) : [];
     const fitting = inBand ? mine.filter((m) => inBand(m.price)).sort((x, y) => y.price - x.price)[0] : undefined; // the dish they asked about, at the price they chose
-    const d = flavorPick(p, alts, tasteRef.current, inBand).item ?? fitting ?? (a.dish || a.terms.length ? f.best : anyDish(p, a));
+    const cheap = a.band === "$" ? [...mine].sort((x, y) => x.price - y.price)[0] : undefined;
+    const d = flavorPick(pf, alts, tasteRef.current, inBand).item ?? cheap ?? fitting ?? (a.dish || a.terms.length ? f.best : anyDish(pf, a)) ?? pf.menu[0] ?? p.menu[0];
     return { p, dish: d?.name ?? p.menu[0].name, price: d?.price ?? null, via: f.via, word: a.dish, terms: a.terms, tag: multi ? altLabel(a) : undefined };
   });
 
@@ -771,12 +803,13 @@ export function PlatelyAsk({ finale = 6, demo = false, onClose, onAgain, autoQ, 
   const send = () => { const v = text.replace(/\s+/g, " ").trim(); if (v.length < 2 || !/[a-z0-9\u00c0-\u024f]/i.test(v) || phase !== "idle") return; if (left === 0) { say("hello", sayLine("limit"), "Daily limit reached"); return; }
     if (!ready) { pending.current = v; setText(""); setAsked(v); say("think", "One sec, pulling up the menus. I'll start right away!", "Loading restaurants"); return; }
     void (async () => {
-    if (locState.current === "granted") { setText(""); void run(v); return; }
+    if (locState.current === "granted" || fbRef.current) { setText(""); void run(v); return; } // with no usable location he starts from a San Diego spot instead of refusing
     // Plately needs to know where you are: ask again if location is off (the system prompt if iOS never got an answer), and say where to turn it on if iOS already blocked it.
     if ((await geoPermission()) !== "granted" && (await ensureLocationPermission()) === "denied") { say("hello", "I need your location to find places near you. Turn it on in Settings → PlateMaps → Location, then ask me again!", "Location is off"); return; }
     setText(""); void run(v);
   })(); };
   useEffect(() => { if (!autoQ) return; const t = setTimeout(() => { void run(autoQ); }, 2200); return () => clearTimeout(t); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (ready && afterLoad.current) { const v = afterLoad.current; afterLoad.current = null; void run(v); } }, [ready]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { if (ready && pending.current) { const v = pending.current; pending.current = null; void run(v); } }, [ready]); // eslint-disable-line react-hooks/exhaustive-deps
   // Closing stops whatever he is in the middle of: every step of a run checks its id, so a bumped one ends it quietly.
   useEffect(() => () => { runId.current++; pending.current = null; }, []);
@@ -873,6 +906,14 @@ export function PlatelyAsk({ finale = 6, demo = false, onClose, onAgain, autoQ, 
                 )
               )}
               <div className={`mt-auto ${phase === "asking" ? "hidden" : ""}`}>
+                {phase === "idle" && fb && startName && (
+                  <label className="mono-label mb-2 flex min-h-9 items-center justify-center gap-2 text-[10px] text-zinc-500">
+                    Searching from
+                    <select value={startName} onChange={(e) => moveStart(e.target.value)} aria-label="Where to search from" className="min-h-9 rounded-full bg-[#F7F4EC] px-3 text-[11px] text-pm-orange-text">
+                      {Object.keys(START_SPOTS).map((n) => <option key={n} value={n}>{n}</option>)}
+                    </select>
+                  </label>
+                )}
                 {phase === "idle" && (
                   <div className="mb-2 flex gap-2 overflow-x-auto">
                     {["pasta, italian", "tacos near me", "ramen"].map((s) => <button key={s} type="button" onClick={() => setText(s)} className="mono-label min-h-9 shrink-0 rounded-full bg-[#F7F4EC] px-3 text-[10px] text-pm-orange-text">{s}</button>)}

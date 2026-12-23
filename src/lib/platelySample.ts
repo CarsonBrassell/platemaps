@@ -161,10 +161,14 @@ function editDistance(a: string, b: string) {
   return d[a.length][b.length];
 }
 /** "phoo", "pasat", "italain": a word we don't know, one or two letters off a word we do, is read as that word. */
+/** Words real menus carry. Set by platelyUnderstand when the places load: a real word is never "corrected" into another ("salmon" into "saloon"). */
+const FOOD_WORDS = /^(salmon|shrimp|steak|chicken|brisket|oysters?|lobster|crab|calamari|tuna|bagels?|croissants?|sandwich(?:es)?|salad|wings?|nachos?|quesadillas?|burritos?|tacos?|fries|soup|stew|curry|kebabs?|falafel|hummus|gyros?|waffles?|pancakes?|omelet|benedict|bowls?|sushi|sashimi|ramen|noodles?|dumplings?|gelato|sorbet|dessert|cheesecake|donuts?|muffins?|pastry|pastries|bakery|coffee|latte|boba|smoothie|hotdogs?|sliders?|tamales?|enchiladas?|empanadas?|ceviche|poke|gnocchi|risotto|lasagna|calzone|tiramisu|paella|tapas|mimosas?|margaritas?|cocktails?|burgers?|cheeseburgers?|hamburgers?)$/i;
+let PROTECT: ReadonlySet<string> = new Set();
+export const protectWords = (w: ReadonlySet<string>) => { PROTECT = w; };
 function fixSpelling(s: string) {
   const V = vocab();
   return s.split(/([^a-z']+)/).map((tok) => {
-    if (tok.length < 4 || !/^[a-z']+$/.test(tok) || STOP.has(tok) || V.includes(tok) || V.includes(tok.replace(/s$/, ""))) return tok;
+    if (tok.length < 4 || !/^[a-z']+$/.test(tok) || STOP.has(tok) || PROTECT.has(tok) || PROTECT.has(tok.replace(/s$/, "")) || FOOD_WORDS.test(tok) || V.includes(tok) || V.includes(tok.replace(/s$/, ""))) return tok;
     const lim = tok.length >= 7 ? 2 : 1; let best: string | null = null, bd = 9;
     for (const w of V) { if (w[0] !== tok[0] || Math.abs(w.length - tok.length) > lim) continue; const e = editDistance(tok, w); if (e <= lim && e < bd) { best = w; bd = e; } }
     return best ?? tok;
@@ -343,25 +347,45 @@ export const rankPlaces = (rows: SamplePlace[], bias?: (p: SamplePlace) => numbe
 
 const SPECIFIC_OK = new Set(["asian", "italian", "mexican", "american", "seafood", "pizza", "mediterranean"]); // group names that are also the cuisine
 /** Does the place satisfy this one craving (its cuisine, if named, AND its dish or words, if named)? */
+const DRINK_RE = /\b(pepsi|coke|coca[- ]cola|sprite|fanta|dr\.? pepper|soda|lemonade|iced tea|bottled|water|juice|beer|wine|margaritas?|cocktails?|coffee|latte|espresso|cappuccino|tea|kombucha|smoothie|shake)\b/i;
+const NOT_A_DISH = /\b(out of stock|sold out|unavailable|nalgene|tumbler|bottle|gift ?cards?|cook ?books?|merch\w*|t-?shirts?|hats?|mugs?|stickers?|treats?|dog|pet|tip|donation|fee)\b/i;
+const VEGAN_WORD = /\b(vegan|vegetarian|veggie|plant[- ]based|meatless|tofu)\b/i;
+/** Is this dish one the menu itself shows as meat-free? Only the dish's own words count, never the restaurant's reputation. */
+const meatFree = (m: SampleItem) => (VEGAN_WORD.test(m.name) || VEGAN_WORD.test(m.section) || isVegDish(m.name)) && !MEAT_RE.test(m.name);
+/** The menu as this one craving may use it: no add-ons or non-food rows, nothing ruled out, a diet only by dishes that show it, a cheap ask only by dishes that are cheap. */
+export function restrictMenu(p: SamplePlace, a: Parsed): SamplePlace {
+  const plain = !a.dish && !a.terms.length && !a.cuisine; // anything-asks and moods: a meal, not a drink
+  const no = a.not?.length ? new RegExp(`\\b(?:${a.not.join("|")})`, "i") : null, skip = a.skip ? new RegExp(a.skip, "i") : null;
+  let menu = p.menu.filter((m) => !isAddOn(m) && !NOT_A_DISH.test(m.name) && !(no && (no.test(m.name) || no.test(m.section))) && !(skip && skip.test(m.section)) && !((plain || a.diet || a.any) && (DRINK_RE.test(m.name) || /\b(beverages?|drinks?|soda|bar|wine|beer)\b/i.test(m.section))));
+  if (a.diet === "veg") menu = menu.filter(meatFree);
+  if (a.band === "$") menu = menu.filter((m) => m.price > 0 && m.price <= CHEAP_MAX);
+  return menu.length === p.menu.length ? p : { ...p, menu };
+}
+/** What "cheap" means for one dish. */
+export const CHEAP_MAX = 12;
+
+/** Does the place satisfy this one craving (its cuisine, if named, AND its dish or words, if named)? */
 export function fitAlt(p: SamplePlace, a: Parsed): { ok: boolean; best: SampleItem | null; via: "name" | "cuisine" | "menu" | null } {
   const no = { ok: false, best: null, via: null } as const;
   if (a.hood && !a.hood.some((h) => h.toLowerCase() === (p.hood ?? "").toLowerCase())) return no; // a named area is a filter, the slider still limits distance
   if (a.cuisine && p.group !== a.cuisine) return no;
   // "vietnamese" lumps into the asian group, but a Thai kitchen is not what was asked for: a named cuisine must be the place's own.
-  if (a.cuisineLabel && a.cuisineLabel.toLowerCase() !== a.cuisine && !SPECIFIC_OK.has(a.cuisineLabel.toLowerCase()) && !(p.cuisine ?? "").toLowerCase().includes(a.cuisineLabel.toLowerCase()) && !p.menu.some((m) => m.name.toLowerCase().includes(a.cuisineLabel!.toLowerCase()))) return no;
-  let q = p;
-  if (a.not?.length) { // "no seafood": a place whose name or cuisine is it is out; otherwise only its menu loses those dishes
-    const re = new RegExp(`\\b(?:${a.not.join("|")})`, "i");
-    if (re.test(p.name) || re.test(p.cuisine)) return no;
-    q = { ...p, menu: p.menu.filter((m) => !re.test(m.name) && !re.test(m.section)) };
-    if (!q.menu.length) return no;
+  if (a.cuisineLabel && a.cuisineLabel.toLowerCase() !== a.cuisine && !SPECIFIC_OK.has(a.cuisineLabel.toLowerCase())) {
+    const w = a.cuisineLabel.toLowerCase();
+    if (!(p.cuisine ?? "").toLowerCase().includes(w) && !p.name.toLowerCase().includes(w) && p.menu.filter((m) => m.name.toLowerCase().includes(w)).length < 3) return no;
   }
-  if (a.skip) { const re = new RegExp(a.skip, "i"); q = { ...q, menu: q.menu.filter((m) => !re.test(m.section)) }; if (!q.menu.length) return no; } // a dinner mood never picks the breakfast or kids menu
-  if (a.diet === "veg" && q.veg < 1) return no;
-  if (a.any && a.spicy && !q.menu.some((m) => !isAddOn(m) && (SPICY_RE.test(m.name) || SPICY_RE.test(m.section)))) return no; // "something spicy": the menu must say so
-  if (a.any && !a.dish && !a.terms.length) { const ok = q.menu.some((m) => !isAddOn(m)) || (!q.menu.length && !a.not?.length); return { ok, best: null, via: null }; }
+  const filtered = a.not?.length || a.skip || a.diet || a.band === "$" || a.any;
+  const q = filtered ? restrictMenu(p, a) : p;
+  if (filtered && !q.menu.length && p.menu.length) return no;
+  if (a.not?.length) { const re = new RegExp(`\\b(?:${a.not.join("|")})`, "i"); if (re.test(p.name) || re.test(p.cuisine)) return no; }
+  if (a.any && !a.dish && !a.terms.length) {
+    if (a.spicy && !q.menu.some((m) => SPICY_RE.test(m.name) || SPICY_RE.test(m.section))) return no; // "something spicy": the menu must say so
+    return { ok: q.menu.length > 0 || (!p.menu.length && !a.not?.length && !a.diet && a.band !== "$"), best: null, via: null };
+  }
   if (!a.dish && !a.terms.length) return { ok: !!a.cuisine, best: null, via: null };
-  return fitPlace(q, a);
+  const f = fitPlace(q, a);
+  if (a.band === "$" && f.ok && f.via === "menu" && !f.best) return no;
+  return f;
 }
 /** Does the place satisfy ANY of the cravings? Names which one, so the result can say what it is for. */
 export function fitAny(p: SamplePlace, alts: Parsed[]): { ok: boolean; alt: number; best: SampleItem | null; via: "name" | "cuisine" | "menu" | null } {
