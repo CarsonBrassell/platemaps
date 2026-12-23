@@ -174,7 +174,7 @@ export function PlatelyChar({ mood, className = "", style, halo, food }: { mood:
       {mood === "think" && (
         <g transform="translate(122 -6)"><circle cx="-8" cy="54" r="3" fill="#fff" stroke={INK} strokeWidth="1.5" /><circle cx="4" cy="42" r="4.5" fill="#fff" stroke={INK} strokeWidth="1.5" />
           <rect x="8" y="2" width="82" height="40" rx="20" fill="#fff" stroke={INK} strokeWidth="2" />
-          <text fontFamily="Fraunces, serif" fontWeight="700" fontSize="20" fill={INK}>{"Hmmm".split("").map((c, i) => <tspan key={i} className="hmw" x={21 + i * 12.5} y="30">{c}</tspan>)}</text></g>
+          <text style={{ fontFamily: "var(--font-fraunces), serif" }} fontWeight="700" fontSize="20" fill={INK}>{"Hmmm".split("").map((c, i) => <tspan key={i} className="hmw" x={21 + i * 12.5} y="30">{c}</tspan>)}</text></g>
       )}
       {mood === "idea" && (
         <g transform="translate(128 -12) scale(1.3)">
@@ -186,8 +186,8 @@ export function PlatelyChar({ mood, className = "", style, halo, food }: { mood:
           </g>
         </g>
       )}
-      {mood === "shrug" && <text x="150" y="26" fontSize="40" fontWeight="700" fill={ORANGE} fontFamily="Fraunces, serif" className="sp">?</text>}
-      {mood === "ask" && <text x="168" y="30" fontSize="44" fontWeight="700" fill={ORANGE} fontFamily="Fraunces, serif" className="sp">?</text>}
+      {mood === "shrug" && <text x="150" y="26" fontSize="40" fontWeight="700" fill={ORANGE} style={{ fontFamily: "var(--font-fraunces), serif" }} className="sp">?</text>}
+      {mood === "ask" && <text x="168" y="30" fontSize="44" fontWeight="700" fill={ORANGE} style={{ fontFamily: "var(--font-fraunces), serif" }} className="sp">?</text>}
       {(mood === "cheer" || mood === "found") && [[10, 20], [186, 14], [196, 70], [0, 76]].map(([x, y], i) => <path key={i} className="sp" style={{ animationDelay: `${i * 0.25}s` }} d={`M${x} ${y - 9} L${x + 2.6} ${y - 2.6} L${x + 9} ${y} L${x + 2.6} ${y + 2.6} L${x} ${y + 9} L${x - 2.6} ${y + 2.6} L${x - 9} ${y} L${x - 2.6} ${y - 2.6} Z`} fill={ORANGE} />)}
     </svg>
   );

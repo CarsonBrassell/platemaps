@@ -4,6 +4,34 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 @AGENTS.md
 
+## Always check the galaxy first (Calvin, 2026-12-22)
+
+The "PlateMaps galaxy web" artifact (slug `bb31f10d-7950-4f4c-a0f5-04978ca397c2`)
+is the PlateMaps knowledge graph. This applies to every PlateMaps task, design
+and code included, not only marketing or data questions.
+
+1. **Before starting:** read its database with `mcp__claude-artifacts__db_list`,
+   collections `know` (dated facts and Calvin's standing decisions) and `todos`.
+   For post ideas or restaurant outreach, read `ideas` or `leads` too. For the
+   state of an area, read `window.GWDATA` in its `index.html`.
+2. **Check the plan against it.** If they conflict, say so. What Calvin says now
+   wins over an older fact.
+3. **After a decision or a real change:** add or update a `know` fact in the same
+   session: `{star: "area/cluster/star", t, d: "YYYY-MM-DD", src, links}`. Say
+   plainly whether it is live, committed or only local, and correct it when that
+   changes. Mark a finished `todos` item done.
+4. If the galaxy cannot be reached, say so rather than skipping it quietly.
+5. Invited guests can open it, so never write passwords, keys or private details
+   about people there.
+
+**Step 3 is enforced, not optional.** A hook in `~/.claude/settings.json`
+(`~/.claude/hooks/platemaps-galaxy.mjs`, on Calvin's Mac) records every PlateMaps
+file change, commit and push, in all the `platemaps*` folders, and stops a session
+from finishing until the galaxy has been written to since the last change. So
+write the fact last, after the final edit. If it blocks you, record the real
+change; never write filler to get past it, and never edit or switch off the hook
+unless Calvin asks.
+
 ## Running the menu extraction pipeline
 
 **Start with `probe/RESUME.md`** (~2K tokens) on any fresh or compacted session, and

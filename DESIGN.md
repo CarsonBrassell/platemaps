@@ -11,7 +11,7 @@ Three voices, split by **who produced the text**. Never mix them up.
 
 | Voice | Face | Used for |
 | --- | --- | --- |
-| **Display** | Fraunces, weight 600–700 (`font-display`, applied to `h1–h3` globally) | Proper names and headlines: restaurant names, dish names as titles, screen titles, the wordmark |
+| **Display** | Fraunces, weight 600–700; on the phone (`/m`), Brygada 1918 at 700, swapped in `src/app/m/layout.tsx` (`font-display`, applied to `h1–h3` globally) | Proper names and headlines: restaurant names, dish names as titles, screen titles, the wordmark |
 | **Machine** | Spline Sans Mono (`font-mono`, loaded as `--font-spline-mono`) | Every number and machine-generated value, no exceptions: prices, percentages, vote counts, rating counts, distances, times, timestamps, usernames/handles, record numbers (`SPOT №005`), and all small uppercase section labels |
 | **Human** | System sans (`font-sans`, no webfont) | Body copy, captions, buttons, post text — anything a person wrote in prose |
 

@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import { QuerySync } from "@/components/QuerySync";
 import type { Metadata } from "next";
+import { Brygada_1918 } from "next/font/google";
 import { PhoneShell } from "@/components/mobile/PhoneShell";
 import { PhoneSplash } from "@/components/mobile/PhoneSplash";
 import { PushRegistration } from "@/components/mobile/PushRegistration";
@@ -27,6 +28,19 @@ import "./phone.css";
  * `middleware.ts` without any of this moving.
  */
 
+/* The phone's display face. It replaces Fraunces here (Calvin, 2026-12-22),
+   which had become a font people read as AI-made; Brygada is the closest match
+   to it in weight, width and shape.
+
+   Only the 700 cut is loaded, on purpose: Brygada at 700 is as dark as Fraunces
+   at 600, and with one weight available every `font-semibold` name resolves to
+   it without touching a class. The italic is for `.map-dish-link`. */
+const brygada = Brygada_1918({
+  weight: "700",
+  style: ["normal", "italic"],
+  subsets: ["latin"],
+});
+
 export const metadata: Metadata = {
   title: "PlateMaps",
 };
@@ -40,6 +54,11 @@ export default function PhoneLayout({ children }: { children: React.ReactNode })
        screens read `?nav=` and the rest through lib/queryString.ts, so the
        HTML carries the page. */
     <>
+      {/* Repoints the one display-font variable for the whole document, so
+          sheets portalled into <body> get it too, and leaves with this layout,
+          so the web pages keep Fraunces. `html:root` outranks the class the
+          root layout sets it with. */}
+      <style>{`html:root{--font-fraunces:${brygada.style.fontFamily}}`}</style>
       <Suspense fallback={null}>
         <QuerySync />
       </Suspense>
