@@ -4,6 +4,7 @@ import { useCallback, useLayoutEffect, useRef, useState, type KeyboardEvent } fr
 import { Dialog } from "@/components/feed/Dialog";
 import { RankInsignia } from "@/components/RankInsignia";
 import { formatPoints } from "@/lib/points";
+import { useOnPhone } from "@/lib/useOnPhone";
 import { RANKS, rankFor } from "@/lib/ranks";
 
 /**
@@ -83,13 +84,16 @@ export function RankLadderModal({
     }
   };
 
+  const onPhone = useOnPhone();
   const shown = RANKS[index];
+  /* Small grey text on glass is darker than on the web's white card. */
+  const quiet = onPhone ? "text-[#4f4839]" : "text-zinc-500";
   const arrow = "flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-zinc-700 transition-colors hover:bg-pm-grey-tint disabled:pointer-events-none disabled:opacity-30 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pm-orange";
 
   return (
-    <Dialog title="Ranks" onClose={onClose} variant="sheet">
+    <Dialog title="Ranks" onClose={onClose} variant="sheet" look="glass">
       <div className="py-4" onKeyDown={onKeyDown}>
-        <p className="mb-2 px-5 text-sm leading-relaxed text-zinc-600">
+        <p className={`mb-2 px-5 text-sm leading-relaxed ${onPhone ? "text-[#4f4839]" : "text-zinc-600"}`}>
           Titles are earned on lifetime Plate Points and never lost. {name ? `${name} has` : "You have"}{" "}
           <span className="font-mono font-semibold tabular-nums text-pm-orange-text">{formatPoints(p)}</span>.
         </p>
@@ -119,7 +123,7 @@ export function RankLadderModal({
                 <span className={reached ? "block" : "block opacity-40"}>
                   <RankInsignia rank={rank.key} size={128} />
                 </span>
-                <p className="mono-label mt-2 text-zinc-500">
+                <p className={`mono-label mt-2 ${quiet}`}>
                   Rank {i + 1} of {RANKS.length}
                 </p>
                 <p className="mt-1 font-display text-[26px] font-semibold leading-tight text-zinc-900">{rank.title}</p>
@@ -136,9 +140,9 @@ export function RankLadderModal({
                       Reached
                     </span>
                   ) : name ? (
-                    <span className="font-mono text-[11px] uppercase tracking-[0.12em] text-zinc-500">Not reached yet</span>
+                    <span className={`font-mono text-[11px] uppercase tracking-[0.12em] ${quiet}`}>Not reached yet</span>
                   ) : (
-                    <span className="font-mono text-[11px] uppercase tracking-[0.12em] tabular-nums text-zinc-500">
+                    <span className={`font-mono text-[11px] uppercase tracking-[0.12em] tabular-nums ${quiet}`}>
                       {formatPoints(rank.minPoints - p)} PP to go
                     </span>
                   )}
@@ -168,7 +172,7 @@ export function RankLadderModal({
               <span
                 key={rank.key}
                 className={`block h-1.5 rounded-full transition-[width,background-color] duration-200 motion-reduce:transition-none ${
-                  i === index ? "w-4 bg-pm-orange" : i === currentIndex ? "w-1.5 bg-zinc-700" : "w-1.5 bg-zinc-300"
+                  i === index ? "w-4 bg-pm-orange" : i === currentIndex ? "w-1.5 bg-zinc-700" : onPhone ? "w-1.5 bg-[#b9ae98]" : "w-1.5 bg-zinc-300"
                 }`}
               />
             ))}

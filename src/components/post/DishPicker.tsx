@@ -1,5 +1,7 @@
 "use client";
 
+import { useOnPhone } from "@/lib/useOnPhone";
+import { PHONE_SEARCH_INPUT, PhoneSearchField } from "@/components/mobile/PhoneSearchField";
 import { useEffect, useMemo, useState } from "react";
 import { dishStats, type Dish } from "@/data/dishes";
 import { foldDishName, foldedDishesMatch } from "@/lib/dishNameMatch";
@@ -46,6 +48,7 @@ export function DishPicker({
    * menu appears underneath them.
    */
   const [menu, setMenu] = useState<{ restaurantId: string; dishes: Dish[] } | null>(null);
+  const onPhone = useOnPhone();
   const [query, setQuery] = useState("");
   const [custom, setCustom] = useState("");
   const [typing, setTyping] = useState(false);
@@ -145,11 +148,27 @@ export function DishPicker({
      which is a claim about the restaurant, not about the network. */
   if (loading) {
     return (
-      <div className="rounded-xl bg-pm-grey-tint/50 px-4 py-8 text-center">
+      <div className={`px-4 py-8 text-center ${onPhone ? "rounded-[22px] bg-white" : "rounded-xl bg-pm-grey-tint/50"}`}>
         <p className="text-sm text-zinc-500">Loading {restaurantName}&rsquo;s menu…</p>
       </div>
     );
   }
+
+  const field = (
+    <input
+      id="dish-search"
+      type="search"
+      value={query}
+      onChange={(e) => setQuery(e.target.value)}
+      placeholder={onPhone ? "Search the menu" : `Search ${restaurantName}'s menu`}
+      autoComplete="off"
+      className={
+        onPhone
+          ? PHONE_SEARCH_INPUT
+          : "min-h-11 w-full rounded-xl bg-pm-grey-tint/60 px-3.5 text-base transition-colors placeholder:text-zinc-500 focus:bg-pm-grey-tint/40 focus:outline-2 focus:outline-offset-2 focus:outline-pm-orange"
+      }
+    />
+  );
 
   return (
     <div>
@@ -158,29 +177,25 @@ export function DishPicker({
           <label htmlFor="dish-search" className="sr-only">
             Search the menu
           </label>
-          <input
-            id="dish-search"
-            type="search"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder={`Search ${restaurantName}'s menu`}
-            autoComplete="off"
-            className="min-h-11 w-full rounded-xl bg-pm-grey-tint/60 px-3.5 text-base transition-colors placeholder:text-zinc-500 focus:bg-pm-grey-tint/40 focus:outline-2 focus:outline-offset-2 focus:outline-pm-orange"
-          />
+          {onPhone ? <PhoneSearchField>{field}</PhoneSearchField> : field}
 
           {sections.length === 0 ? (
-            <p className="mt-4 text-sm text-zinc-500">
+            <p className={`mt-4 text-sm ${onPhone ? "text-pm-grey-text" : "text-zinc-500"}`}>
               Nothing on the menu matches “{query.trim()}”.
             </p>
           ) : (
             <div className="mt-4 flex flex-col gap-5">
               {sections.map(([section, list]) => (
                 <div key={section}>
-                  <p className="mb-1 flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-zinc-400">
-                    {section}
-                    <span className="h-px flex-1 bg-zinc-100" aria-hidden="true" />
-                  </p>
-                  <ul className="flex flex-col divide-y divide-zinc-100">
+                  {onPhone ? (
+                    <p className="mono-label mb-2 pl-1 text-pm-grey-text">{section}</p>
+                  ) : (
+                    <p className="mb-1 flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-zinc-400">
+                      {section}
+                      <span className="h-px flex-1 bg-zinc-100" aria-hidden="true" />
+                    </p>
+                  )}
+                  <ul className={`flex flex-col divide-y divide-zinc-100 ${onPhone ? "rounded-[22px] bg-white p-1" : ""}`}>
                     {list.map((dish) => {
                       const { total, pct } = dishStats(dish.yesVotes, dish.noVotes);
                       const on = dish.id === selectedId;
@@ -195,7 +210,7 @@ export function DishPicker({
                             }
                             aria-pressed={on}
                             className={`flex min-h-14 w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-pm-orange ${
-                              on ? "bg-pm-orange-tint/60" : "hover:bg-pm-grey-tint/60"
+                              on ? `bg-pm-orange-tint/60 ${onPhone ? "!rounded-[18px]" : ""}` : "hover:bg-pm-grey-tint/60"
                             }`}
                           >
                             <span className="min-w-0 flex-1">
@@ -228,7 +243,7 @@ export function DishPicker({
         </>
       )}
 
-      <div className="mt-5 border-t border-zinc-100 pt-4">
+      <div className={onPhone ? "mt-4" : "mt-5 border-t border-zinc-100 pt-4"}>
         {typing ? (
           <div>
             <label htmlFor="custom-dish" className="mb-1.5 block text-sm font-medium text-zinc-700">
@@ -243,7 +258,9 @@ export function DishPicker({
                 onChange={(e) => setCustom(e.target.value)}
                 placeholder="Hot honey pepperoni pizza"
                 maxLength={120}
-                className="min-h-11 flex-1 rounded-xl bg-pm-grey-tint/60 px-3.5 text-base transition-colors placeholder:text-zinc-500 focus:bg-pm-grey-tint/40 focus:outline-2 focus:outline-offset-2 focus:outline-pm-orange"
+                className={`min-h-11 min-w-0 flex-1 text-base transition-colors placeholder:text-zinc-500 ${
+                  onPhone ? "rounded-full bg-white px-4" : "rounded-xl bg-pm-grey-tint/60 px-3.5 focus:bg-pm-grey-tint/40"
+                } focus:outline-2 focus:outline-offset-2 focus:outline-pm-orange`}
               />
               <button
                 type="button"
@@ -261,7 +278,7 @@ export function DishPicker({
 
             {nearMenu.length > 0 && (
               <div className="mt-3">
-                <p className="mono-label mb-2 text-zinc-500">Already on the menu?</p>
+                <p className={`mono-label mb-2 ${onPhone ? "text-pm-grey-text" : "text-zinc-500"}`}>Already on the menu?</p>
                 <ul className="flex flex-wrap gap-2">
                   {nearMenu.map((dish) => (
                     <li key={dish.id}>
@@ -272,7 +289,7 @@ export function DishPicker({
                             onSelect({ id: dish.id, name: dish.name, price: dish.price }),
                           )
                         }
-                        className="flex min-h-11 items-center gap-2 rounded-full bg-pm-grey-tint/60 px-4 text-sm font-medium text-zinc-700 transition-colors hover:bg-pm-grey-tint active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pm-orange"
+                        className={`flex min-h-11 items-center gap-2 rounded-full ${onPhone ? "bg-white" : "bg-pm-grey-tint/60"} px-4 text-sm font-medium text-zinc-700 transition-colors hover:bg-pm-grey-tint active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pm-orange`}
                       >
                         {dish.name}
                         {dish.price && (

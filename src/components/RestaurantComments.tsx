@@ -38,6 +38,7 @@ export function RestaurantComments({
   restaurant,
   postHref,
   highlightPostId,
+  floatField = false,
 }: {
   restaurant: Restaurant;
   /**
@@ -54,6 +55,8 @@ export function RestaurantComments({
    * Null or absent leaves the thread exactly as it was.
    */
   highlightPostId?: string | null;
+  /** Phone app: the comment field floats over the tab bar while the thread is on screen. */
+  floatField?: boolean;
 }) {
   const { account, isSignedIn } = useAuth();
   const router = useRouter();
@@ -109,8 +112,23 @@ export function RestaurantComments({
     router.push(signInPath);
   }
 
+  const floating = floatField && isSignedIn;
+  const cardRef = useRef<HTMLDivElement>(null);
+  const [threadShown, setThreadShown] = useState(false);
+  useEffect(() => {
+    const card = cardRef.current;
+    if (!floating || !card) return;
+    /* Not until the thread is a little way up, so the field never lands on the menu. */
+    const watch = new IntersectionObserver(([e]) => setThreadShown(e.isIntersecting), {
+      rootMargin: "0px 0px -220px 0px",
+    });
+    watch.observe(card);
+    return () => watch.disconnect();
+  }, [floating]);
+
   return (
-    <div className="rounded-2xl bg-white px-5 py-5 sm:px-6">
+    <>
+    <div ref={cardRef} className="rounded-2xl bg-white px-5 py-5 sm:px-6">
       <p className="mono-label mb-4 text-zinc-500">Comments &amp; reviews</p>
 
       {!isSignedIn ? (
@@ -123,7 +141,7 @@ export function RestaurantComments({
           </Link>{" "}
           to comment or leave a review.
         </p>
-      ) : (
+      ) : floating ? null : (
         /* A link, not a textarea. It looks like the field it replaced because
            that is where people already reach; what changed is where it lands. */
         <Link
@@ -163,5 +181,20 @@ export function RestaurantComments({
         )}
       </div>
     </div>
+    {floating && (
+      <>
+        {/* Room for the field, so the last comment can be scrolled clear of it. */}
+        <div aria-hidden="true" className="h-16" />
+        {threadShown && (
+          <Link
+            href={postHref}
+            className="pm-glass pm-glass-dock pm-float-dock pm-comment-dock flex h-[52px] items-center rounded-[26px] px-[18px] text-[15px] text-[#4f4839] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pm-orange"
+          >
+            Add a comment or review…
+          </Link>
+        )}
+      </>
+    )}
+    </>
   );
 }

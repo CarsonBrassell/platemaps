@@ -7,6 +7,8 @@ import { ReportButton } from "./ReportButton";
 import { AdminDeleteButton } from "./AdminDeleteButton";
 import { signInPathFor } from "@/lib/signInGate";
 import { Dialog } from "./Dialog";
+import { GlassSwitch } from "@/components/mobile/GlassSwitch";
+import { useOnPhone } from "@/lib/useOnPhone";
 import { Composer } from "./Composer";
 import { ChatIcon, VoteArrowUpIcon, VoteArrowDownIcon } from "@/components/icons";
 import { initials, relativeTime, avatarPalette } from "@/lib/format";
@@ -30,6 +32,11 @@ function score(comment: Comment) {
 const MAX_INDENT_DEPTH = 4;
 
 type Sort = "top" | "new";
+
+const SORT_OPTIONS = [
+  { value: "top", label: "Top" },
+  { value: "new", label: "New" },
+] as const;
 
 /** One comment plus everything hanging off it, ready to render. */
 type ThreadNode = { comment: Comment; replies: ThreadNode[] };
@@ -146,6 +153,7 @@ export function CommentsScreen({
   reactPoints: Record<string, number>;
 }) {
   const pathname = usePathname();
+  const onPhone = useOnPhone();
   const [sort, setSort] = useState<Sort>("top");
   const [collapsed, setCollapsed] = useState<Set<string>>(new Set());
   const [replyTo, setReplyTo] = useState<string | null>(null);
@@ -191,11 +199,19 @@ export function CommentsScreen({
       title={title}
       onClose={onClose}
       variant="screen"
+      look="glass"
       headerAside={
+        onPhone ? (
+          <span className="pr-2 font-mono text-sm font-semibold tabular-nums text-[#6f2a0b]">
+            {post.comments.length}
+            <span className="sr-only"> {post.comments.length === 1 ? "comment" : "comments"}</span>
+          </span>
+        ) : (
         // On the cream header band, so pm-grey-text rather than zinc-500.
         <span className="shrink-0 font-mono text-xs tabular-nums text-pm-grey-text">
           {post.comments.length} {post.comments.length === 1 ? "comment" : "comments"}
         </span>
+        )
       }
       footer={
         currentUserId ? (
@@ -206,7 +222,7 @@ export function CommentsScreen({
             onSubmit={(text) => submit(text, null)}
           />
         ) : (
-          <p className="py-1.5 text-sm text-pm-grey-text">
+          <p className={onPhone ? "px-3 py-3 text-sm text-[#4f4839]" : "py-1.5 text-sm text-pm-grey-text"}>
             <Link
               href={signInPathFor(pathname)}
               className="font-medium text-zinc-900 underline decoration-zinc-300 underline-offset-2 hover:decoration-zinc-500"
@@ -218,10 +234,10 @@ export function CommentsScreen({
         )
       }
     >
-      <div className="mx-auto w-full max-w-2xl px-4 pb-10 pt-4 sm:px-5">
+      <div className={`mx-auto w-full max-w-2xl px-4 pb-10 sm:px-5 ${onPhone ? "pt-2.5" : "pt-4"}`}>
         {/* What everyone below is talking about. The feed card isn't behind
             this any more, so the post travels with the thread. */}
-        <article className="rounded-2xl bg-white px-4 py-3.5">
+        <article className={`bg-white px-4 py-3.5 ${onPhone ? "rounded-[22px]" : "rounded-2xl"}`}>
           <div className="flex items-center gap-2">
             <Avatar name={post.authorName} avatarUrl={post.authorAvatarUrl} size="sm" />
             <span className="font-mono text-[13px] font-medium text-zinc-900">
@@ -245,7 +261,17 @@ export function CommentsScreen({
 
         {/* Sort: a local switch, so it wears the segmented tan track — one
             rank below the screen tabs in the feed behind it. */}
-        {post.comments.length > 1 && (
+        {post.comments.length > 1 && onPhone && (
+          <div className="mt-3.5 flex justify-center">
+            <GlassSwitch
+              label="Sort comments"
+              options={SORT_OPTIONS}
+              active={sort}
+              onChange={chooseSort}
+            />
+          </div>
+        )}
+        {post.comments.length > 1 && !onPhone && (
           <div className="mt-4 flex items-center gap-2">
             <span className="mono-label text-pm-grey-text">Sort</span>
             <div
@@ -282,7 +308,7 @@ export function CommentsScreen({
             </p>
           </div>
         ) : (
-          <ul className="mt-4 divide-y divide-zinc-100 rounded-2xl bg-white px-4 py-1">
+          <ul className={`mt-4 divide-y divide-zinc-100 bg-white px-4 py-1 ${onPhone ? "rounded-[22px]" : "rounded-2xl"}`}>
             {thread.map((node) => (
               <li key={node.comment.id} className="py-3">
                 <CommentNode

@@ -5,6 +5,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { CloseIcon } from "@/components/icons";
 import { useExitAnimation } from "@/lib/useExitAnimation";
 import { useOnPhone } from "@/lib/useOnPhone";
+import { TopBarGlass } from "@/components/mobile/PhoneTopBar";
 
 const FOCUSABLE =
   'a[href],button:not([disabled]),textarea:not([disabled]),input:not([disabled]),select:not([disabled]),[tabindex]:not([tabindex="-1"])';
@@ -141,7 +142,9 @@ export function Dialog({
   background?: string;
   /**
    * Phone app only; the web dialog ignores it (phone.css, "Glass sheets").
-   * `glass`: the sheet floats as see-through glass, off every edge.
+   * `glass`: the sheet floats as see-through glass, off every edge. A `screen`
+   * stays cream instead: its header becomes the floating bar and its footer the
+   * floating field, with the content passing under both.
    * `photo`: the content starts with a photo, so there is no header band. The
    * close button floats on it in glass (a `screen`'s Back sits on it in white and
    * scrolls away with it) and the footer floats over the content as a glass pill.
@@ -152,9 +155,11 @@ export function Dialog({
   headerFloat?: ReactNode;
 }) {
   const onPhone = useOnPhone();
-  const glass = onPhone && look === "glass";
+  const glass = onPhone && look === "glass" && variant !== "screen";
+  const bar = onPhone && look === "glass" && variant === "screen";
   const photo = onPhone && look === "photo";
   const float = onPhone ? headerFloat : undefined;
+  const dock = photo || bar;
   const panelRef = useRef<HTMLDivElement>(null);
   const { closing, requestClose: onClose, exitEndProps } = useExitAnimation(onCloseProp);
   /** Set when a swipe threw the panel away: it keeps sliding from where the
@@ -366,7 +371,7 @@ export function Dialog({
               " " +
               PANEL_EXIT_CLASS[variant]
             : PANEL_CLASS[variant]
-        } ${glass ? "pm-glass pm-glass-sheet" : ""} ${photo ? `relative overflow-hidden ${variant === "screen" ? "" : "pm-photo-sheet"}` : ""}`}
+        } ${glass ? "pm-glass pm-glass-sheet" : ""} ${photo ? `relative overflow-hidden ${variant === "screen" ? "" : "pm-photo-sheet"}` : ""} ${bar ? "relative overflow-hidden" : ""}`}
         {...exitEndProps}
         style={{
           background,
@@ -401,6 +406,19 @@ export function Dialog({
               </button>
             )}
           </>
+        ) : bar ? (
+          <div className="pm-dialog-bar">
+            <span aria-hidden="true" className="pm-top-bar-fade" />
+            <TopBarGlass
+              back={
+                <button type="button" onClick={onClose} aria-label={`Back from ${title}`} className={BACK_CLASS}>
+                  <BackMark />
+                </button>
+              }
+              title={<h2 id={headingId} className="truncate">{title}</h2>}
+              right={headerAside}
+            />
+          </div>
         ) : (
           <div
             className={`shrink-0 px-5 pb-3 ${float || glass ? "" : "border-b"} ${
@@ -469,7 +487,7 @@ export function Dialog({
         )}
 
         <div
-          className={`min-h-0 flex-1 overflow-y-auto overscroll-contain ${photo ? "relative" : ""} ${float ? "pt-12" : ""}`}
+          className={`min-h-0 flex-1 overflow-y-auto overscroll-contain ${photo ? "relative" : ""} ${bar ? "pm-dialog-bar-room" : ""} ${float ? "pt-12" : ""}`}
         >
           {photo && variant === "screen" && (
             <button
@@ -483,16 +501,16 @@ export function Dialog({
           )}
           {children}
           {/* Room for the footer floating over the end of the content. */}
-          {photo && footer && <div aria-hidden="true" className="h-28" />}
+          {dock && footer && <div aria-hidden="true" className="h-28" />}
         </div>
 
-        {photo && footer && (
+        {dock && footer && (
           <div className="pm-glass pm-glass-dock absolute inset-x-3 bottom-[max(0.75rem,calc(env(safe-area-inset-bottom)-0.5rem))] z-[35] rounded-[29px] p-1.5">
             {footer}
           </div>
         )}
 
-        {!photo && footer && (
+        {!dock && footer && (
           <div
             className={`shrink-0 border-t px-5 py-3 ${
               variant === "screen"

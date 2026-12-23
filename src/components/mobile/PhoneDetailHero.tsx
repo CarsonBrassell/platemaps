@@ -142,6 +142,7 @@ export function PhoneDetailHero({
           </>
         )}
         <div
+          data-hero-back=""
           className={`flex min-h-14 items-center gap-3 px-4 ${
             onPhoto ? "absolute inset-x-0 top-[env(safe-area-inset-top)]" : ""
           }`}
@@ -179,7 +180,7 @@ export function PhoneDetailHero({
 
       <div className={`px-4 ${restaurant.photo ? "pt-3.5" : ""}`}>
         <div className="flex items-start justify-between gap-2">
-          <h1 className="font-display min-w-0 text-[26px] font-semibold leading-tight tracking-tight text-zinc-900">
+          <h1 data-hero-name="" className="font-display min-w-0 text-[26px] font-semibold leading-tight tracking-tight text-zinc-900">
             {restaurant.name}
           </h1>
           <SendToGroupButton restaurantId={restaurant.id} className="-mr-2 -mt-1.5" />

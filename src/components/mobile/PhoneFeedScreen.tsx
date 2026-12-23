@@ -31,9 +31,10 @@ import { NotificationCenter } from "@/components/notifications/NotificationCente
 import { PhoneFeedSearch, SearchGlyph } from "./PhoneFeedSearch";
 import { PhoneFeedTabs } from "./PhoneFeedTabs";
 import { PhoneStickyBar } from "./PhoneStickyBar";
-import { PhoneFeedPostCard } from "./PhoneFeedPostCard";
+import { PhoneFeedPostCard, heroPhotoFor } from "./PhoneFeedPostCard";
 import { PhoneFeedMapPanel } from "./PhoneFeedMapPanel";
 import { PhonePullToRefresh } from "./PhonePullToRefresh";
+import { PhoneClockFade } from "./PhoneClockFade";
 import { useTabDirection } from "@/lib/tabMotion";
 import { useFlip } from "@/lib/useFlip";
 
@@ -374,6 +375,18 @@ export function PhoneFeedScreen() {
      same as any other sort. */
   const showNearbyGate = tab === "discover" && nearbyOn && nearby.state !== "ready";
 
+  /* Glass only: when a photo is the first thing in the feed it runs to the top of
+     the screen, behind the clock and the bar. Anything else at the top (a notice,
+     a filter chip, a post without a photo) starts below the bar as before. */
+  const firstPost = listPosts?.[0];
+  const firstId = firstPost?.id;
+  const [noticeOn, setNoticeOn] = useState<string | null>(null);
+  const onFirstNotice = useCallback((up: boolean) => setNoticeOn(up && firstId ? firstId : null), [firstId]);
+  const photoTop =
+    glass && !offline && !showNearbyGate && !restaurantFilter && !!firstPost && noticeOn !== firstId && heroPhotoFor(firstPost) !== null;
+  /* A new object each time the cards or the first card's notice change. */
+  const clockWatch = useMemo(() => ({ listPosts, noticeOn }), [listPosts, noticeOn]);
+
   /*
    * Lock the document while the map is up, and hand the status bar the map's
    * colour.
@@ -497,7 +510,7 @@ export function PhoneFeedScreen() {
               the inset is 0, at the same 8px it always had. */}
           <div
             className={`pointer-events-none absolute inset-x-0 top-0 z-20 ${
-              glass ? "px-3" : "px-4 pt-[max(0.5rem,env(safe-area-inset-top))]"
+              glass ? "px-2.5" : "px-4 pt-[max(0.5rem,env(safe-area-inset-top))]"
             }`}
           >
             {glass ? (
@@ -645,6 +658,7 @@ export function PhoneFeedScreen() {
         }
         glass={glass}
         searching={searchOpen}
+        under={photoTop}
         lower={
           glass ? null : (
           <div className="pt-0.5">
@@ -735,7 +749,9 @@ export function PhoneFeedScreen() {
         )}
       </PhoneStickyBar>
 
-      <div key={tab} className={`px-4 pt-2 ${tabMotion}`}>
+      {glass && <PhoneClockFade watch={clockWatch} />}
+
+      <div key={tab} className={`px-4 ${photoTop ? "" : "pt-2"} ${tabMotion}`}>
         {offline && <OfflineBanner />}
 
         {/* Fixed to the viewport, not this scroll container: an inline block
@@ -885,6 +901,8 @@ export function PhoneFeedScreen() {
                   onDelete: handleDelete,
                   onRequireSignIn: () => setBanner("Sign in to join in — it takes a second."),
                   lazyMedia: cardIndex >= EAGER_CARDS,
+                  underBar: photoTop && cardIndex === 0 ? (tab === "friends" ? ("short" as const) : ("tall" as const)) : undefined,
+                  onNotice: cardIndex === 0 ? onFirstNotice : undefined,
                 };
                 return (
                   /* The wrapper exists so a card arrived at from a map bubble

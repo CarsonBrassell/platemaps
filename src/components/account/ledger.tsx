@@ -23,9 +23,9 @@ import { ChevronIcon } from "@/components/icons";
  * bans borders and hairlines; what separates these rows is ground, the same
  * device the whole app groups with, just at row scale.
  *
- * **The phone is the exception:** there the rows are one plain list split by
- * hairlines (Calvin, 2026-12-21). At 390px the tiles read as boxes inside a box
- * inside a card.
+ * **The phone is the exception:** there each section is its own white card on
+ * the cream, its rows split by hairlines (Calvin, 2026-12-22). At 390px the
+ * tiles read as boxes inside a box inside a card.
  *
  * Note the inversion: on /account these sit inside the profile's white card, so
  * the field is tan and the tiles are white. That is the same figure/ground
@@ -43,7 +43,7 @@ const FOCUS =
  */
 export type LedgerVariant = "web" | "phone";
 
-/** A mono section label over its rows: a tan field on the web, a plain list on the phone. */
+/** A mono section label over its rows: a tan field on the web, a white card on the phone. */
 export function LedgerSection({
   label,
   children,
@@ -57,11 +57,11 @@ export function LedgerSection({
 }) {
   return (
     <section className={`mb-6 ${className}`}>
-      <p className="mono-label mb-2 text-zinc-500">{label}</p>
+      <p className={`mono-label mb-2 ${variant === "phone" ? "pl-4 text-pm-grey-text" : "text-zinc-500"}`}>{label}</p>
       <div
         className={
           variant === "phone"
-            ? "divide-y divide-pm-grey-tint"
+            ? "divide-y divide-[#eee8dc] rounded-[22px] bg-white px-4"
             : "space-y-0.5 rounded-2xl bg-pm-grey-tint/50 p-1.5"
         }
       >

@@ -441,23 +441,20 @@ export function PhoneContactsSheet({
       /* Same shell and the same reasons as PhoneFilterSheet: `overflow-hidden`
          keeps the transformed desktop phone frame from scrolling the sheet
          off its bottom edge, and z-[60] clears PhoneNav. */
-      className={`${closing ? "animate-fade-out" : "animate-fade-in"} fixed inset-0 z-[60] flex items-end justify-center overflow-hidden bg-pm-charcoal/45 backdrop-blur-[2px]`}
+      className={`pm-scrim ${closing ? "pm-scrim-out" : ""} fixed inset-0 z-[60] flex items-end justify-center overflow-hidden`}
       onMouseDown={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      {/* Cream, where the filter sheet is white: this body holds white cards,
-          and a white card needs a ground to sit on. */}
       <div
         ref={panelRef}
         role="dialog"
         aria-modal="true"
         aria-labelledby={headingId}
-        className={`${closing ? "animate-sheet-out" : "animate-sheet-in"} flex max-h-[86dvh] w-full flex-col rounded-t-2xl bg-[#F7F4EC]`}
+        className={`${closing ? "animate-sheet-out" : "animate-sheet-in"} pm-glass pm-glass-sheet flex max-h-[86dvh] flex-col [--pm-grey-text:#4f4839]`}
         {...exitEndProps}
       >
         <div className="shrink-0 px-4 pb-1 pt-2.5">
-          <div className="mx-auto h-1 w-10 rounded-full bg-zinc-300" />
           <div className="mt-1.5 flex items-center gap-2">
             <h2
               id={headingId}
@@ -478,7 +475,7 @@ export function PhoneContactsSheet({
           </div>
         </div>
 
-        <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto overscroll-contain px-4 pb-[var(--phone-nav-space)] pt-1">
+        <div className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto overscroll-contain px-4 pb-5 pt-1">
           {shown === "explain" && (
             <>
               {shownNote && (

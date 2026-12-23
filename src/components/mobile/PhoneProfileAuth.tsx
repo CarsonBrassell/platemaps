@@ -27,11 +27,9 @@ import { useSurfaceHref } from "@/lib/surfaceHref";
 const FOCUS =
   "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pm-orange";
 
-const inputClass =
-  "mb-4 min-h-11 w-full rounded-xl bg-pm-grey-tint/60 px-3.5 py-2.5 text-base transition-colors placeholder:text-zinc-500 focus:bg-pm-grey-tint/40 focus:outline-2 focus:outline-offset-2 focus:outline-pm-orange";
-
-/** What a field looks like when it is the one to fix (a ring costs no layout). */
-const inputInvalidClass = "bg-red-50 ring-1 ring-red-300";
+/** 16px, or iOS zooms. The card around both fields carries the focus ring. */
+const LOGIN_INPUT =
+  "min-h-[54px] min-w-0 flex-1 bg-transparent pr-3 text-base text-[#17140f] outline-none placeholder:text-zinc-500";
 
 /* Deliberately loose; see the signup steps. */
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -167,51 +165,58 @@ export function PhoneProfileAuth({
           Sign in to see your saved spots and Plate Points.
         </p>
 
-        <label htmlFor="phone-auth-email" className="mb-1 block text-sm font-medium text-zinc-700">
-          Email
-        </label>
-        <input
-          id="phone-auth-email"
-          type="email"
-          value={email}
-          onChange={(e) => {
-            setEmail(e.target.value);
-            clear("email");
-          }}
-          placeholder="name@email.com"
-          autoComplete="email"
-          aria-invalid={badFields.includes("email")}
-          className={`${inputClass} ${badFields.includes("email") ? inputInvalidClass : ""}`}
-        />
+        {/* Both fields in one card, so the pair reads as one thing to fill in. */}
+        <div className="mb-3 overflow-hidden rounded-[22px] bg-white has-[input:focus-visible]:outline-2 has-[input:focus-visible]:outline-offset-2 has-[input:focus-visible]:outline-pm-orange">
+          <div className={`flex min-h-[54px] items-center pl-[18px] pr-1 ${badFields.includes("email") ? "bg-red-50" : ""}`}>
+            <label htmlFor="phone-auth-email" className={`w-[84px] shrink-0 text-[15px] ${badFields.includes("email") ? "text-red-700" : "text-[#17140f]"}`}>
+              Email
+            </label>
+            <input
+              id="phone-auth-email"
+              type="email"
+              value={email}
+              onChange={(e) => {
+                setEmail(e.target.value);
+                clear("email");
+              }}
+              placeholder="name@email.com"
+              autoComplete="email"
+              aria-invalid={badFields.includes("email")}
+              className={LOGIN_INPUT}
+            />
+          </div>
+          <div aria-hidden="true" className="mx-[18px] h-px bg-[#eee8dc]" />
+          <div className={`flex min-h-[54px] items-center pl-[18px] pr-1 ${badFields.includes("password") ? "bg-red-50" : ""}`}>
+            <label htmlFor="phone-auth-password" className={`w-[84px] shrink-0 text-[15px] ${badFields.includes("password") ? "text-red-700" : "text-[#17140f]"}`}>
+              Password
+            </label>
+            <input
+              id="phone-auth-password"
+              type="password"
+              value={password}
+              onChange={(e) => {
+                setPassword(e.target.value);
+                clear("password");
+              }}
+              placeholder="Your password"
+              autoComplete="current-password"
+              aria-invalid={badFields.includes("password")}
+              className={LOGIN_INPUT}
+            />
+          </div>
+        </div>
 
-        <label htmlFor="phone-auth-password" className="mb-1 block text-sm font-medium text-zinc-700">
-          Password
-        </label>
-        <input
-          id="phone-auth-password"
-          type="password"
-          value={password}
-          onChange={(e) => {
-            setPassword(e.target.value);
-            clear("password");
-          }}
-          placeholder="Your password"
-          autoComplete="current-password"
-          aria-invalid={badFields.includes("password")}
-          className={`${inputClass} ${badFields.includes("password") ? inputInvalidClass : ""}`}
-        />
-
-        <p className="-mt-2 mb-4">
+        <p className="mb-4 pl-1">
           <Link
             href={sh("/m/forgot-password")}
-            className="inline-flex min-h-11 items-center text-xs text-zinc-500 underline underline-offset-2"
+            className="inline-flex min-h-11 items-center text-xs text-pm-grey-text underline underline-offset-2"
           >
             Forgot your password?
           </Link>
         </p>
 
         {oldBuild && (
-          <p className="mb-4 text-xs leading-relaxed text-zinc-500">
+          <p className="mb-4 text-xs leading-relaxed text-pm-grey-text">
             Signed up with Google or Apple? Update PlateMaps, or use Forgot password to set a
             password.
           </p>

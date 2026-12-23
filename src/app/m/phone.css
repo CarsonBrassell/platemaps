@@ -1020,7 +1020,7 @@ html.pm-lock-scroll .pm-phone-content {
   position: relative;
   display: flex;
   align-items: flex-start;
-  gap: 8px;
+  gap: 6px;
   margin-top: var(--pm-glass-top);
 }
 .pm-glass-pieces > * {
@@ -1031,9 +1031,15 @@ html.pm-lock-scroll .pm-phone-content {
   flex: none;
   align-items: center;
   justify-content: center;
-  width: 46px;
-  height: 48px;
-  border-radius: 24px;
+  width: 42px;
+  height: 42px;
+  margin-top: 3px;
+  border-radius: 21px;
+  /* On Feed the pill has its second line and the circles sit halfway down it. */
+  translate: 0 var(--pm-disc-drop, 0px);
+}
+.pm-glass-pieces:has(.pm-glass-order[data-on]) {
+  --pm-disc-drop: 17px;
 }
 /* The bell draws nothing signed out: its circle folds and the pill takes the room. */
 .pm-glass-disc:empty {
@@ -1045,12 +1051,15 @@ html.pm-lock-scroll .pm-phone-content {
   left: 0;
   top: 0;
   justify-content: flex-start;
-  padding-left: 1px;
+}
+/* 44px to tap, in a 42px circle. */
+.pm-glass-disc > button {
+  margin-inline: -1px;
 }
 .pm-glass-pill {
   flex: 1;
   min-width: 0;
-  margin-left: 54px;
+  margin-left: 48px;
   padding-top: 2px;
   border-radius: 30px;
 }
@@ -1122,9 +1131,58 @@ html.pm-lock-scroll .pm-phone-content {
     0 4px 14px rgb(120 45 5 / 0.32);
 }
 
+/* The feed's first photo starts at the top of the screen, behind the clock and the
+   pieces (PhoneFeedPostCard `underBar`). --pm-under is where the pill ends. */
+.pm-under-bar {
+  --pm-under: calc(var(--pm-glass-top, 8px) + 82px);
+}
+.pm-under-bar-short {
+  --pm-under: calc(var(--pm-glass-top, 8px) + 48px);
+}
+.pm-under-meal {
+  padding-top: var(--pm-under);
+}
+.pm-under-meal-photo {
+  position: absolute;
+  inset: -24px -24px auto;
+  height: calc(var(--pm-under) + 48px);
+  filter: blur(14px);
+}
+
+/* Behind the clock (PhoneClockFade): lighter over a photo, white over a card's
+   words. Sized off the inset, so with no clock to protect it is nothing. */
+.pm-clock-fade {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 20;
+  height: calc(env(safe-area-inset-top, 0px) * 1.76);
+  pointer-events: none;
+}
+.pm-clock-fade::before,
+.pm-clock-fade::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 0.2s ease-out;
+}
+.pm-clock-fade::before {
+  background: linear-gradient(rgb(255 252 245 / 0.54), rgb(255 252 245 / 0.52) 46%, rgb(255 252 245 / 0));
+}
+.pm-clock-fade::after {
+  bottom: 26%;
+  background: linear-gradient(rgb(255 255 255 / 0.97) 62%, rgb(255 255 255 / 0));
+}
+.pm-clock-fade[data-over="photo"]::before,
+.pm-clock-fade[data-over="card"]::after {
+  opacity: 1;
+}
+
 /* The pieces leave and return together. A transform,
    never opacity: a half-faded parent switches off its children's blur. */
 .pm-glass-frame {
+  /* More cream than the bottom bar: over a dark photo the usual tint reads grey. */
+  --pm-glass-tint: rgb(250 245 234 / 0.8);
   --pm-spring: cubic-bezier(0.34, 1.3, 0.5, 1);
   --pm-out: cubic-bezier(0.2, 0.85, 0.25, 1);
   transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.3, 1);
@@ -1213,10 +1271,10 @@ html.pm-lock-scroll .pm-phone-content {
  * it, and the close button pops up where the bell was. The pill keeps its height
  * in the row, so the feed underneath stays put. */
 .pm-glass-frame .pm-glass-seek {
-  transition: width 0.4s var(--pm-out), background-color 0.3s ease-out;
+  transition: width 0.4s var(--pm-out), background-color 0.3s ease-out, translate 0.24s cubic-bezier(0.2, 0.8, 0.3, 1);
 }
 .pm-glass-frame[data-search] .pm-glass-seek {
-  width: calc(100% - 54px);
+  width: calc(100% - 48px);
   background-color: rgb(255 255 255 / 0.8);
 }
 .pm-glass-frame :is(.pm-glass-pill, .pm-glass-bell) {
@@ -1224,7 +1282,8 @@ html.pm-lock-scroll .pm-phone-content {
   transition:
     opacity 0.22s ease-out 0.1s,
     visibility 0s,
-    scale 0.42s var(--pm-spring) 0.06s;
+    scale 0.42s var(--pm-spring) 0.06s,
+    translate 0.24s cubic-bezier(0.2, 0.8, 0.3, 1);
 }
 .pm-glass-frame .pm-glass-bell {
   transform-origin: center;
@@ -1241,7 +1300,7 @@ html.pm-lock-scroll .pm-phone-content {
 
 .pm-glass-field {
   position: absolute;
-  inset: 2px 16px auto 48px;
+  inset: -1px 16px auto 44px;
   height: 44px;
   caret-color: var(--pm-orange);
 }
@@ -1263,6 +1322,11 @@ html.pm-lock-scroll .pm-phone-content {
     translate 0.4s var(--pm-out) 0.16s;
 }
 
+.pm-glass-close::before {
+  content: "";
+  position: absolute;
+  inset: -3px;
+}
 .pm-glass-close {
   position: absolute;
   z-index: 2;
@@ -1430,6 +1494,8 @@ html.pm-lock-scroll .pm-phone-content {
   backdrop-filter: blur(40px) saturate(1.7) brightness(1.08);
   flex: 1 1 0%;
   width: auto;
+  /* Or a row that scrolls sideways inside pushes the sheet off the screen. */
+  min-width: 0;
   max-width: none;
   margin: 0 8px 8px;
   border-radius: 34px;
@@ -1543,6 +1609,93 @@ html.pm-lock-scroll .pm-phone-content {
 .pm-find-row:has(input:focus-visible) {
   outline: 2px solid var(--pm-orange);
   outline-offset: 2px;
+}
+
+/* The bar on a screen you went into (PhoneTopBar), and the one a full-screen
+   dialog draws. The holder sticks; the glass inside it is a sibling of the fade,
+   so the blur has the page to work with. While something opened from the bar is up
+   (Report, from a profile's dots) it has to stand over the tab bar. */
+.pm-top-bar {
+  position: sticky;
+  z-index: 30;
+  top: max(0px, 8px - env(safe-area-inset-top, 0px));
+}
+/* A screen whose photo runs behind the clock has spent the inset already. */
+.pm-phone-content:has(.pm-photo-top) .pm-top-bar {
+  top: max(8px, env(safe-area-inset-top, 0px));
+}
+.pm-top-bar:has([role="dialog"]) {
+  z-index: 50;
+}
+.pm-top-bar-fade {
+  position: absolute;
+  inset: calc(-1 * max(8px, env(safe-area-inset-top, 0px))) 0 auto;
+  height: calc(max(8px, env(safe-area-inset-top, 0px)) + 30px);
+  pointer-events: none;
+  background: linear-gradient(#f7f4ec 60%, rgb(247 244 236 / 0));
+}
+.pm-top-bar-glass {
+  --pm-glass-tint: rgb(245 240 229 / 0.8);
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(max-content, 1fr) minmax(0, auto) minmax(max-content, 1fr);
+  align-items: center;
+  gap: 8px;
+  height: 50px;
+  margin-inline: 12px;
+  padding: 0 6px 0 14px;
+  border-radius: 25px;
+}
+/* A full-screen dialog's own bar, over its scroller, and the room it needs there. */
+.pm-dialog-bar {
+  position: absolute;
+  z-index: 20;
+  inset: max(8px, env(safe-area-inset-top, 0px)) 0 auto;
+}
+.pm-dialog-bar-room {
+  padding-top: calc(max(8px, env(safe-area-inset-top, 0px)) + 56px);
+}
+/* It comes down when the photo's own Back has scrolled away. */
+.pm-top-bar-arrives .pm-top-bar-glass {
+  animation: pm-top-bar-arrive 0.26s cubic-bezier(0.2, 0.8, 0.3, 1);
+}
+@keyframes pm-top-bar-arrive {
+  from { transform: translateY(calc(-60px - env(safe-area-inset-top, 0px))); }
+}
+
+.pm-search-field {
+  --pm-glass-tint: rgb(245 240 229 / 0.8);
+  border-radius: 24px;
+}
+.pm-search-field:has(input:focus-visible) {
+  outline: 2px solid var(--pm-orange);
+  outline-offset: 2px;
+}
+
+/* One button or field floating just over the tab bar. */
+.pm-float-dock {
+  position: fixed;
+  z-index: 30;
+  inset-inline: 12px;
+  bottom: var(--phone-nav-space, 90px);
+  max-width: 366px;
+  margin-inline: auto;
+}
+.pm-comment-dock {
+  animation: pm-comment-dock-in 0.26s cubic-bezier(0.2, 0.8, 0.3, 1);
+}
+@keyframes pm-comment-dock-in {
+  from { transform: translateY(120px); }
+}
+/* Writing a reply in the thread: the floating box would sit on it. */
+.pm-phone-content:has(#restaurant-comments :is(input, textarea):focus) .pm-comment-dock {
+  display: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .pm-top-bar-arrives .pm-top-bar-glass,
+  .pm-comment-dock {
+    animation: none;
+  }
 }
 
 /* A place ("2nd") in the feed's rating heat. The light end stays at 3:1 on white. */

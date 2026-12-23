@@ -1,5 +1,6 @@
 import { notFound, redirect } from "next/navigation";
 import { PhoneProfileCard } from "@/components/mobile/PhoneProfileCard";
+import { PhoneVisitorBar, VISITOR_PLATES_ID } from "@/components/mobile/PhoneVisitorBar";
 import { PhoneProfileTopLock } from "@/components/mobile/PhoneProfileTopLock";
 import {
   getBlockStatus,
@@ -98,15 +99,19 @@ export default async function PhonePublicProfilePage({
 
   return (
     <div className="min-h-dvh">
-      {/* No back arrow (Calvin, 2026-11-28): the card sits at the top of the
-          screen and is held there, so the page cannot be pulled down
-          (PhoneProfileTopLock). Leaving is the left-edge swipe from
-          PhoneSwipeBack or the tab bar. */}
+      {/* The page is held at the top and cannot be pulled down
+          (PhoneProfileTopLock). Back is in the bar (Calvin, 2026-12-22; it had
+          none before), beside the left-edge swipe from PhoneSwipeBack. */}
       <PhoneProfileTopLock />
 
-      <PhoneProfileCard profile={profile} wheel={publicWheel} personality={eater ? { key: eater.key, name: eater.name } : null} />
+      <PhoneVisitorBar userId={profile.id} name={profile.displayName ?? profile.name} plates={posts.length} />
 
-      <div className="mx-4 mt-6">
+      {/* Padding, not a margin: it would collapse into the card's own. */}
+      <div className="pt-2.5">
+      <PhoneProfileCard profile={profile} wheel={publicWheel} personality={eater ? { key: eater.key, name: eater.name } : null} />
+      </div>
+
+      <div id={VISITOR_PLATES_ID} className="mx-4 mt-6">
         <PublicProfilePlates posts={posts} mosaic />
       </div>
     </div>

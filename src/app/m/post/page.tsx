@@ -460,10 +460,10 @@ export default function PhonePost() {
   );
 
   const body = (
-    /* pb-20 on top of the shell's own `--phone-nav-space` padding: the action
-       bar floats above the nav, so the last field has to clear both. On the
-       last step the bar also carries the rival chip, so it clears that too. */
-    <div className={`px-4 pt-4 ${isLast ? "pb-32" : "pb-20"}`}>
+    /* On top of the shell's own `--phone-nav-space` padding: Back and Next float
+       above the nav, so the last field has to clear both. On the last step the
+       rival chip floats over them, so it clears that too. */
+    <div className={`px-4 pt-4 ${isLast ? "pb-36" : "pb-24"}`}>
       <div className="mb-5 flex items-start gap-3">
         <div className="min-w-0 flex-1">
           <h1 className="font-display text-[26px] font-semibold leading-tight tracking-tight text-zinc-900">
@@ -785,35 +785,20 @@ export default function PhonePost() {
 
       {isSignedIn && !loading && !cameraStep && (
         /*
-         * The action bar, lifted clear of the nav.
-         *
-         * A full-screen stepped flow wants the floor and `PhoneNav` already owns
-         * it — and the nav is rendered by the /m layout, which this screen must
-         * not edit, so it cannot be hidden for one route. So the bar stops
-         * short: its box runs to the bottom edge (nothing shows through the gap
-         * between the two) but its padding reserves exactly `--phone-nav-space`,
-         * the number phone.css already publishes for how much floor the current
-         * nav variant covers. On `arc` that is 96px, which is measured to clear
-         * the raised create button, so Next never sits under it. Because the
-         * value is a variable rather than a constant, switching `?nav=` moves
-         * this bar with the nav instead of stranding it.
-         *
-         * Cream rather than the web bar's white-over-border: this is chrome
-         * sitting on the ground the nav also sits on, and DESIGN.md rules out
-         * the border the web version leans on to separate itself. z-30 keeps it
-         * under the nav's z-40, so the two never fight over the same pixels.
-         *
-         * The `min-[480px]` block repeats what phone.css does for the nav —
-         * pinning a fixed element into the 390px desktop preview column instead
-         * of letting it span the whole window.
+         * Back and Next, floating as one piece of glass just over the tab bar
+         * (Calvin, 2026-12-22), with the step passing under it. `PhoneNav` owns
+         * the floor and is drawn by the /m layout, so this stands on
+         * `--phone-nav-space`, the height phone.css publishes for the current nav.
+         * z-30 keeps it under the nav's z-40.
          */
-        <div
-          className="fixed inset-x-0 bottom-0 z-30 bg-[#F7F4EC] min-[480px]:left-1/2 min-[480px]:right-auto min-[480px]:w-[390px] min-[480px]:-translate-x-1/2"
-          style={{ paddingBottom: "var(--phone-nav-space)" }}
-        >
+        <div className="pm-float-dock">
           {/* Display only — what this plate does to the Friends' Table. */}
-          {isLast && <RivalPostChip />}
-          <div className="flex items-center gap-3 px-4 pb-2 pt-2">
+          {isLast && (
+            <div className="mb-2">
+              <RivalPostChip />
+            </div>
+          )}
+          <div className="pm-glass pm-glass-dock flex items-center gap-3 rounded-[28px] p-1.5 pl-4">
             <button
               type="button"
               onClick={() => (index === 0 ? leave() : go(index - 1))}
@@ -839,9 +824,9 @@ export default function PhonePost() {
       )}
 
       {confirmLeave && (
-        <Dialog title="Discard this post?" onClose={keepEditing} variant="sheet">
+        <Dialog title="Discard this post?" onClose={keepEditing} variant="sheet" look="glass">
           <div className="px-5 pb-5 pt-2">
-            <p className="text-sm leading-relaxed text-zinc-600">
+            <p className="text-sm leading-relaxed text-[#4f4839]">
               Your photo and notes will be lost.
             </p>
             <div className="mt-5 flex flex-col gap-2">

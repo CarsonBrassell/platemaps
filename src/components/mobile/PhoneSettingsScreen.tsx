@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { BACK_CLASS, BackMark } from "@/components/BackMark";
+import { PhoneTopBar } from "@/components/mobile/PhoneTopBar";
 import { useQueryParams } from "@/lib/queryString";
 import { AccountLedger } from "@/components/account/AccountLedger";
 import { SettingsLedger } from "@/components/account/SettingsLedger";
@@ -31,8 +32,8 @@ const ROW_CLASS =
  * review has to be able to *find* the last of those. A screen with a URL is
  * findable and linkable; a sheet is neither.
  *
- * The profile is the only way in, so Back names it and sits at the top as plain
- * text. The rows are one list split by hairlines, not boxes inside a box.
+ * The profile is the only way in, so Back names it. Each group is its own white
+ * card on the cream (Calvin, 2026-12-22).
  */
 export function PhoneSettingsScreen() {
   const { isSignedIn, loading, signOut } = useAuth();
@@ -50,82 +51,73 @@ export function PhoneSettingsScreen() {
 
   return (
     <div className="min-h-dvh">
-      <div className="mx-4 overflow-hidden rounded-2xl bg-white">
-        <div className="px-4 pb-6 pt-2">
-          <Link
-            href={to("/m/account")}
-            className={`mb-2 ${BACK_CLASS}`}
-          >
+      <PhoneTopBar
+        back={
+          <Link href={to("/m/account")} className={BACK_CLASS}>
             <BackMark label="Profile" />
           </Link>
+        }
+        title={<h1 className="truncate">Settings</h1>}
+      />
+      <div className="px-4 pb-6 pt-4">
+        {isSignedIn ? (
+          <>
+            <SettingsLedger variant="phone" />
 
-          <h1 className="font-display mb-1 text-[22px] font-semibold leading-tight tracking-tight text-zinc-900">
-            Settings
-          </h1>
+            <AccountLedger variant="phone" />
 
-          {isSignedIn ? (
-            <>
-              <p className="mb-5 text-[13px] leading-snug text-zinc-500">
-                What the app shows about you, and what you can do to the account.
-              </p>
+            {/* Log out is an ordinary action and has to read as one: a
+                plain white pill on the cream, and the same bare
+                `onClick={signOut}` — no navigation. The context drops the
+                account, `isSignedIn` flips, and this screen re-renders into
+                its own signed-out branch, so you land on the settings screen
+                you were already looking at rather than being thrown
+                somewhere. It sits above the delete block, separated by its
+                own space, because the two must never be mistaken for one
+                menu: that one is destructive and wears red. */}
+            <button
+              type="button"
+              onClick={signOut}
+              className="mt-6 min-h-11 w-full rounded-full bg-white px-4 text-sm font-medium text-zinc-900 transition-transform active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pm-orange"
+            >
+              Log out
+            </button>
 
-              <SettingsLedger variant="phone" />
-
-              <AccountLedger variant="phone" />
-
-              {/* Log out is an ordinary action and has to read as one: the same
-                  tan rank-3 pill PhoneProfileScreen uses, and the same bare
-                  `onClick={signOut}` — no navigation. The context drops the
-                  account, `isSignedIn` flips, and this screen re-renders into
-                  its own signed-out branch, so you land on the settings screen
-                  you were already looking at rather than being thrown
-                  somewhere. It sits above the delete block, separated by its
-                  own space, because the two must never be mistaken for one
-                  menu: that one is destructive and wears red. */}
-              <button
-                type="button"
-                onClick={signOut}
-                className="mt-6 min-h-11 w-full rounded-full bg-pm-grey-tint px-4 text-sm font-medium text-pm-grey-text transition-transform active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pm-orange"
-              >
-                Log out
-              </button>
-
-              <PhoneDeleteAccountPanel />
-            </>
-          ) : (
-            <>
-              <p className="mb-5 text-[13px] leading-snug text-zinc-500">
-                Sign in to change how your account is set up.
-              </p>
-              <Link
-                href={to("/m/account")}
-                className="flex min-h-11 w-full items-center justify-center rounded-full bg-pm-orange px-4 text-sm font-medium text-[#F7F4EC] transition-transform active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-900"
-              >
-                Sign in
-              </Link>
-            </>
-          )}
-
-          {/* Reachable signed out as well: the people who most need a way to
-              write to us are the ones who cannot get in. Terms and Privacy are
-              the /m twins, so they open in the app instead of on the desktop
-              site, and Back returns here. Contact is a mailto, which iOS hands
-              to whichever mail app the person has set up. */}
-          <LedgerSection variant="phone" label="Support &amp; legal" className="mb-0 mt-8">
-            <a href={SUPPORT_MAILTO} className={ROW_CLASS}>
-              Contact &amp; support
-              <ChevronIcon className="h-3.5 w-3.5 shrink-0 text-zinc-400" />
-            </a>
-            <Link href={to("/m/terms")} className={ROW_CLASS}>
-              Terms of Service
-              <ChevronIcon className="h-3.5 w-3.5 shrink-0 text-zinc-400" />
+            <PhoneDeleteAccountPanel />
+          </>
+        ) : (
+          <>
+            <p className="mb-5 text-[13px] leading-snug text-pm-grey-text">
+              Sign in to change how your account is set up.
+            </p>
+            <Link
+              href={to("/m/account")}
+              className="flex min-h-11 w-full items-center justify-center rounded-full bg-pm-orange px-4 text-sm font-medium text-[#F7F4EC] transition-transform active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-zinc-900"
+            >
+              Sign in
             </Link>
-            <Link href={to("/m/privacy")} className={ROW_CLASS}>
-              Privacy Policy
-              <ChevronIcon className="h-3.5 w-3.5 shrink-0 text-zinc-400" />
-            </Link>
-          </LedgerSection>
-        </div>
+          </>
+        )}
+
+        {/* Reachable signed out as well: the people who most need a way to
+            write to us are the ones who cannot get in. Terms and Privacy are
+            the /m twins, so they open in the app instead of on the desktop
+            site, and Back returns here. Contact is a mailto, which iOS hands
+            to whichever mail app the person has set up. */}
+        <LedgerSection variant="phone" label="Support &amp; legal" className="mb-0 mt-8">
+          <a href={SUPPORT_MAILTO} className={ROW_CLASS}>
+            Contact &amp; support
+            <ChevronIcon className="h-3.5 w-3.5 shrink-0 text-zinc-400" />
+          </a>
+          <Link href={to("/m/terms")} className={ROW_CLASS}>
+            Terms of Service
+            <ChevronIcon className="h-3.5 w-3.5 shrink-0 text-zinc-400" />
+          </Link>
+          <Link href={to("/m/privacy")} className={ROW_CLASS}>
+            Privacy Policy
+            <ChevronIcon className="h-3.5 w-3.5 shrink-0 text-zinc-400" />
+          </Link>
+        </LedgerSection>
       </div>
     </div>
   );

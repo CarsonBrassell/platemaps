@@ -6,6 +6,8 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useAuth, useLeaderboardNudgeAccess } from "@/lib/auth";
 import { DEFAULT_LENGTH_DAYS, LENGTHS, STAKES, type StakeKind, type ThemeId } from "@/lib/groupChallenges";
+import { PhoneChoiceList } from "@/components/mobile/PhoneChoiceList";
+import { PhoneTopBar } from "@/components/mobile/PhoneTopBar";
 import { Bubble } from "./GroupBubbles";
 import { GroupPeople } from "./GroupPeople";
 import { postJson } from "./groupsClient";
@@ -14,6 +16,8 @@ type Friend = { id: string; name: string; avatarUrl?: string };
 
 const FOCUS = "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pm-orange";
 const LBL = "mono-label mb-1.5 mt-4 block text-pm-grey-text";
+
+const STAKE_OPTIONS = STAKES.map((s) => ({ value: s.kind, label: s.label }));
 
 function newCode() {
   const a = new Uint8Array(8);
@@ -83,17 +87,17 @@ export function PhoneGroupNew() {
     }
   }
 
-  const chip = (on: boolean) =>
-    `min-h-11 rounded-full px-3 py-2 text-left font-mono text-[11px] ${on ? "bg-pm-orange text-white" : "bg-pm-grey-tint text-pm-grey-text"} ${FOCUS}`;
-
   return (
-    <div className="min-h-dvh px-4 pb-64">
-      <div className="flex items-center gap-2 pb-2 pt-4">
-        <Link href="/m/friends" aria-label="Back to Friends" className={BACK_CLASS}>
-      <BackMark />
-    </Link>
-        <h1 className="font-display text-[22px] font-semibold tracking-tight text-zinc-900">New group</h1>
-      </div>
+    <div className="min-h-dvh pb-64">
+      <PhoneTopBar
+        back={
+          <Link href="/m/friends" aria-label="Back to Friends" className={BACK_CLASS}>
+            <BackMark />
+          </Link>
+        }
+        title={<h1 className="truncate">New group</h1>}
+      />
+      <div className="px-4">
 
       <label htmlFor="g-name" className={LBL}>Group name</label>
       <input
@@ -106,18 +110,19 @@ export function PhoneGroupNew() {
       />
 
       <span className={LBL}>Invite friends</span>
-      <div className="rounded-2xl bg-white p-3">
+      <div className="rounded-[22px] bg-white p-3">
         <GroupPeople
           joined={account ? [{ id: account.id, name: account.name, avatarUrl: account.avatarUrl }] : []}
           pending={pickedFriends}
           youId={account?.id}
         />
         {picked.length === 0 && <p className="mt-1 font-mono text-[10.5px] text-pm-grey-text">No one invited yet. Pick friends or share the link.</p>}
-        <div className="mt-2 flex gap-2">
-          <button type="button" onClick={() => setPicking((v) => !v)} className={`min-h-11 flex-1 rounded-full bg-pm-charcoal text-[12px] font-bold text-[#F7F4EC] ${FOCUS}`}>
+        <div className="mt-2.5 flex items-center rounded-[22px] bg-pm-grey-tint">
+          <button type="button" aria-expanded={picking} onClick={() => setPicking((v) => !v)} className={`min-h-11 flex-1 rounded-[22px] text-sm font-semibold text-[#17140f] ${FOCUS}`}>
             Invite from app
           </button>
-          <button type="button" onClick={copy} className={`min-h-11 flex-1 rounded-full bg-pm-grey-tint text-[12px] font-bold text-pm-charcoal ${FOCUS}`}>
+          <span aria-hidden="true" className="h-[22px] w-px bg-[#3c301e]/25" />
+          <button type="button" onClick={copy} className={`min-h-11 flex-1 rounded-[22px] text-sm font-semibold text-[#17140f] ${FOCUS}`}>
             {copied ? "Copied" : "Copy invite link"}
           </button>
         </div>
@@ -146,7 +151,7 @@ export function PhoneGroupNew() {
       </div>
 
       <span className={LBL}>Length</span>
-      <div className="flex gap-1.5" role="radiogroup" aria-label="Length">
+      <div className="pm-glass pm-glass-thick flex rounded-full p-1" role="radiogroup" aria-label="Length">
         {LENGTHS.map((l) => (
           <button
             key={l.days}
@@ -154,7 +159,7 @@ export function PhoneGroupNew() {
             role="radio"
             aria-checked={lengthDays === l.days}
             onClick={() => setLengthDays(l.days)}
-            className={`min-h-11 flex-1 rounded-full font-mono text-[11px] ${lengthDays === l.days ? "bg-pm-charcoal text-[#F7F4EC]" : "bg-pm-grey-tint text-pm-grey-text"} ${FOCUS}`}
+            className={`relative min-h-9 flex-1 rounded-full font-mono text-[13px] text-[#17140f] after:absolute after:-inset-y-1 after:inset-x-0 ${lengthDays === l.days ? "bg-white font-semibold" : ""} ${FOCUS}`}
           >
             {l.label}
           </button>
@@ -166,13 +171,7 @@ export function PhoneGroupNew() {
       </p>
 
       <span className={LBL}>Stakes</span>
-      <div className="flex flex-wrap gap-1.5" role="radiogroup" aria-label="Stakes">
-        {STAKES.map((s) => (
-          <button key={s.kind} type="button" role="radio" aria-checked={stake === s.kind} onClick={() => setStake(s.kind)} className={chip(stake === s.kind)}>
-            {s.label}
-          </button>
-        ))}
-      </div>
+      <PhoneChoiceList label="Stakes" options={STAKE_OPTIONS} value={stake} onChange={setStake} />
       {stake === "custom" && (
         <input
           value={stakeText}
@@ -188,6 +187,7 @@ export function PhoneGroupNew() {
       <p className="mt-3 text-center font-mono text-[10px] text-pm-grey-text">
         Points come from your posts and challenges. Likes don&apos;t count.
       </p>
+      </div>
 
       <div className="pm-glass pm-glass-thick fixed inset-x-3 bottom-[calc(var(--phone-nav-space,72px)+8px)] z-10 mx-auto max-w-[366px] rounded-[33px] p-2">
         {!name.trim() && (

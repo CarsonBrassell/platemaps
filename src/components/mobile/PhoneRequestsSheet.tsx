@@ -103,7 +103,7 @@ export function PhoneRequestsSheet({
 
   return (
     <div
-      className={`${closing ? "animate-fade-out" : "animate-fade-in"} fixed inset-0 z-[60] flex items-end justify-center overflow-hidden bg-pm-charcoal/45`}
+      className={`pm-scrim ${closing ? "pm-scrim-out" : ""} fixed inset-0 z-[60] flex items-end justify-center overflow-hidden`}
       onMouseDown={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
@@ -113,11 +113,10 @@ export function PhoneRequestsSheet({
         role="dialog"
         aria-modal="true"
         aria-labelledby={headingId}
-        className={`${closing ? "animate-sheet-out" : "animate-sheet-in"} flex max-h-[92dvh] w-full max-w-[34rem] flex-col rounded-t-2xl bg-[#F7F4EC] pb-[max(1rem,env(safe-area-inset-bottom))]`}
+        className={`${closing ? "animate-sheet-out" : "animate-sheet-in"} pm-glass pm-glass-sheet flex max-h-[92dvh] flex-col pb-4 [--pm-grey-text:#4f4839]`}
         {...exitEndProps}
       >
-        <span className="mx-auto mt-2.5 h-1 w-10 shrink-0 rounded-full bg-pm-grey-tint" aria-hidden="true" />
-        <div className="flex items-center justify-between px-5 pt-2">
+        <div className="flex items-center justify-between px-5 pt-3.5">
           <h2 id={headingId} className="font-display text-[22px] font-semibold leading-tight text-zinc-900">
             Requests
           </h2>
@@ -144,7 +143,7 @@ export function PhoneRequestsSheet({
 
         <div className="overflow-y-auto px-4 pb-2 pt-1">
           {empty && (
-            <p className="rounded-2xl bg-white px-4 py-8 text-center text-sm text-zinc-500">
+            <p className="rounded-[22px] bg-white px-4 py-8 text-center text-sm text-zinc-500">
               No requests right now.
             </p>
           )}
@@ -152,9 +151,9 @@ export function PhoneRequestsSheet({
           {incoming.length > 0 && (
             <section aria-label="Waiting on you">
               <p className="mono-label mb-2 mt-2 pl-1 text-pm-grey-text">Waiting on you</p>
-              <ul className="flex flex-col gap-2">
+              <ul className="divide-y divide-[#eee8dc] rounded-[22px] bg-white">
                 {incoming.map((r) => (
-                  <li key={r.id} className="flex items-center gap-2 rounded-2xl bg-white py-2 pl-3 pr-2">
+                  <li key={r.id} className="flex items-center gap-2 py-2 pl-3 pr-1">
                     <Avatar entry={r} size={40} />
                     <Link
                       href={profileHref(r.userId)}
@@ -180,7 +179,7 @@ export function PhoneRequestsSheet({
                       onClick={() => onRespond(r.id, "decline")}
                       disabled={busyId === r.id}
                       aria-label={`Decline ${r.name}`}
-                      className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-pm-grey-tint text-pm-grey-text transition-transform active:scale-[0.97] disabled:opacity-50 ${FOCUS}`}
+                      className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-pm-grey-text transition-transform active:scale-[0.97] disabled:opacity-50 ${FOCUS}`}
                     >
                       <svg
                         width="14"
@@ -204,9 +203,9 @@ export function PhoneRequestsSheet({
           {outgoing.length > 0 && (
             <section aria-label="Sent">
               <p className="mono-label mb-2 mt-4 pl-1 text-pm-grey-text">Sent</p>
-              <ul className="flex flex-col gap-2">
+              <ul className="divide-y divide-[#eee8dc] rounded-[22px] bg-white">
                 {outgoing.map((r) => (
-                  <li key={r.id} className="flex items-center gap-3 rounded-2xl bg-white py-2 pl-3 pr-4">
+                  <li key={r.id} className="flex items-center gap-3 py-2 pl-3 pr-4">
                     <Avatar entry={r} size={40} />
                     <Link
                       href={profileHref(r.userId)}
