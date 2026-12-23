@@ -258,11 +258,23 @@ async function aiParse(text: string): Promise<{ alts: Parsed[]; reply: string; r
   } catch { return null; }
 }
 
+/** The person's own taste and prompts left, from the free GET (no model call, nothing counted). Shaped like a parse answer with no alternatives, so the local parse is used. */
+async function freeTaste(): Promise<{ alts: Parsed[]; reply: string; remaining: number | null; want: string[]; taste: { likes: string[]; dislikes: string[] } | null } | null> {
+  try {
+    const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), 3000);
+    const r = await fetch("/api/plately/parse", { signal: ctl.signal }); clearTimeout(t); if (!r.ok) return null;
+    const j = await r.json() as { remaining?: number; taste?: { likes: string[]; dislikes: string[] } | null };
+    return { alts: [], reply: "", remaining: typeof j.remaining === "number" ? j.remaining : null, want: [], taste: j.taste ?? null };
+  } catch { return null; }
+}
+/** Plain cravings ("tacos") skip the model's second look too; set true to let Haiku choose among those as well (costs about $0.00014 more a question). */
+const PICK_CLEAR = false;
+
 /** Asks the server's second look: Haiku picks the best 5 from the short list (ids only; the server builds the prompt from the database). Null on any failure, so the caller keeps its own ranking. */
 async function aiPick(text: string, list: SamplePlace[]): Promise<{ id: string; dish: string | null; why: string }[] | null> {
   try {
     const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), 7000);
-    const r = await fetch("/api/plately/pick", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text, places: list.slice(0, 12).map((p) => ({ id: p.id, mi: Math.round(p.mi * 10) / 10, plate: p.plate })) }), signal: ctl.signal });
+    const r = await fetch("/api/plately/pick", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text, places: list.slice(0, 8).map((p) => ({ id: p.id, mi: Math.round(p.mi * 10) / 10, plate: p.plate })) }), signal: ctl.signal });
     clearTimeout(t); if (!r.ok) return null;
     const j = await r.json() as { picks?: { id: string; dish: string | null; why: string }[] };
     return Array.isArray(j.picks) ? j.picks : null;
@@ -449,7 +461,10 @@ export function PlatelyAsk({ finale = 6, demo = false, onClose, onAgain, autoQ, 
     ranBefore.current = true; setWiden(null);
     setPhase("working"); say("think", sayLine("think"), "Reading your craving");
     // Haiku reads the sentence when it is available (signed in, key set, under the daily cap); otherwise the built-in parser does.
-    const res = parseCache.current?.q === query ? parseCache.current.res : await aiParse(query); if (id !== runId.current) return;
+    // A craving the built-in parser already understands (a dish or a cuisine in every part) costs nothing: no model call at all.
+    // Only the person's own taste is read, which is free. Vague or complex ones ("something cozy", "pho or ribs") go to Haiku.
+    const clear = parseCravings(query).every((a) => a.dish || a.cuisine);
+    const res = parseCache.current?.q === query ? parseCache.current.res : clear ? await freeTaste() : await aiParse(query); if (id !== runId.current) return;
     if (res && !("limited" in res)) parseCache.current = { q: query, res };
     if (res && "limited" in res) { setLeft(0); say("hello", sayLine("limit"), "Daily limit reached"); setPhase("idle"); return; }
     const ai = res; if (ai && ai.remaining !== null) setLeft(ai.remaining);
@@ -587,7 +602,7 @@ export function PlatelyAsk({ finale = 6, demo = false, onClose, onAgain, autoQ, 
       say("phone", sayLine("rank", { n: TARGET }), "Picking the best 5");
       // With the model on, Haiku chooses from the best dozen by our own ranking (the server builds the prompt; the radius was already enforced);
       // without it, or when it fails, the ranking alone chooses. Either way the cut to 5 plays out in about a second and a half.
-      const picks = ai ? await aiPick(query, ranked.slice(0, 12)) : null; if (id !== runId.current) return;
+      const picks = ai && (!clear || PICK_CLEAR) ? await aiPick(query, ranked.slice(0, 8)) : null; if (id !== runId.current) return;
       const byId = new Map(ranked.map((x) => [x.id, x]));
       const chosen: SamplePlace[] = [];
       for (const pk of picks ?? []) { const pl = byId.get(pk.id); if (pl && pl.mi <= limitRef.current && !chosen.includes(pl)) { chosen.push(pl); why.set(pl.id, { dish: pk.dish, why: pk.why }); } }

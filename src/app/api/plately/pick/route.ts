@@ -6,27 +6,24 @@ import { isCrossSiteRequest } from "@/lib/originCheck";
 import { contactsTier } from "@/lib/contactIdentifiers";
 import { getDishesByRestaurant } from "@/lib/db";
 import { sql } from "@/lib/sqlClient";
-import { PICK_UNITS, pickWithHaiku, type ShortPlace } from "@/lib/platelyPick";
+import { pickWithHaiku, type ShortPlace } from "@/lib/platelyPick";
+import { DAILY_LIMIT, HOURLY_LIMIT, PICK_UNITS, STARTER_POOL } from "@/lib/platelyCaps";
 
 /**
  * Ask Plately, second look: Haiku chooses the best 5 from a short list. Built exactly like `/api/plately/parse`
  * (kill switch, same-origin, signed in, failClosed limits, breaker) and it shares that route's app-wide counters, so
  * the dollar ceiling is one number. A pick counts as PICK_UNITS on those counters, because it reads about three times
- * the tokens: one question is a parse (1) plus a pick (3) = 4 units, so the same daily ceiling now allows a quarter as
- * many questions rather than a bigger bill.
+ * the tokens. See platelyCaps.ts for the real prices behind the units.
  *
- * The client sends only ids, a distance and a score for at most 12 places it already kept inside the person's mile
+ * The client sends only ids, a distance and a score for at most 8 places it already kept inside the person's mile
  * limit. Names, cuisines and dishes are read from the database here, so no client text but the craving enters the
  * prompt. The model can only return ids from that list; a refused or failed call is a 503 and the client falls back to
  * its own ranking.
  */
 const PER_PERSON_DAILY = 10;
-const DAILY_LIMIT = Math.max(1, Math.min(5000, Number(process.env.PLATELY_DAILY_LIMIT) || 1000));
-const HOURLY_LIMIT = Math.max(1, Math.ceil(DAILY_LIMIT / 6));
-const STARTER_POOL = Math.max(1, Math.round(DAILY_LIMIT / 10));
 const PER_NETWORK_DAILY = 30;
 const MAX_BODY = 2048;
-const MAX_PLACES = 12;
+const MAX_PLACES = 8;
 const TRIP_SCOPE = "plately:tripped";
 const TRIP_WINDOW = 29 * 1440;
 
@@ -97,7 +94,7 @@ export async function POST(req: Request) {
     places = rows.map((r) => {
       const dishes = (menus[r.id] ?? []).filter((d) => d.name && !addOn.test(d.name));
       const hit = (n: string) => words.some((w) => n.toLowerCase().includes(w));
-      const chosen = [...dishes.filter((d) => hit(d.name)), ...dishes.filter((d) => !hit(d.name))].slice(0, 6);
+      const chosen = [...dishes.filter((d) => hit(d.name)), ...dishes.filter((d) => !hit(d.name))].slice(0, 2);
       const m = meta.get(r.id)!;
       return { id: r.id, name: r.name, cuisine: r.cuisine ?? "Restaurant", plate: m.plate, mi: m.mi, dishes: chosen.map((d) => ({ name: d.name, price: Number.isFinite(Number(String(d.price ?? "").replace(/[^0-9.]/g, ""))) && String(d.price ?? "").match(/\d/) ? Number(String(d.price).replace(/[^0-9.]/g, "")) : null })) };
     });

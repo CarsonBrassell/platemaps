@@ -7,6 +7,7 @@ import { contactsTier } from "@/lib/contactIdentifiers";
 import { sendOwnerAlert } from "@/lib/mail";
 import { parseWithHaiku } from "@/lib/platelyAi";
 import { tasteOf } from "@/lib/platelyTaste";
+import { DAILY_LIMIT, HOURLY_LIMIT, PARSE_UNITS, STARTER_POOL, dollars } from "@/lib/platelyCaps";
 
 /**
  * Ask Plately: reads a craving with Claude Haiku. **Every call costs money, so this route is built to be impossible
@@ -29,9 +30,6 @@ import { tasteOf } from "@/lib/platelyTaste";
  * The only hard guarantee is a monthly spend limit on the key itself, set in the Anthropic Console.
  */
 const PER_PERSON_DAILY = 10;
-const DAILY_LIMIT = Math.max(1, Math.min(5000, Number(process.env.PLATELY_DAILY_LIMIT) || 1000));
-const HOURLY_LIMIT = Math.max(1, Math.ceil(DAILY_LIMIT / 6));
-const STARTER_POOL = Math.max(1, Math.round(DAILY_LIMIT / 10));
 const PER_NETWORK_DAILY = 30;
 const MAX_BODY = 1024;
 const TRIP_HOUR_SHARE = 0.6;     // an hour this full is not a normal hour
@@ -88,6 +86,11 @@ export async function POST(req: Request) {
     { failClosed: true },
   );
   if (limited) return limited;
+  try { // a parse weighs PARSE_UNITS on the shared counters (one was recorded above)
+    await recordHits("plately:global:hour", "all", PARSE_UNITS - 1);
+    await recordHits("plately:global:day", "all", PARSE_UNITS - 1);
+    if (starter) await recordHits("plately:starter:day", "all", PARSE_UNITS - 1);
+  } catch { return unavailable(503); }
 
   const declared = Number(req.headers.get("content-length") ?? 0);
   if (declared > MAX_BODY) return NextResponse.json({ error: "Bad request." }, { status: 413 });
@@ -152,7 +155,7 @@ async function alertIfNearCap() {
       if (!first) {
         await sendOwnerAlert(
           `PlateMaps: Ask Plately is at ${pct}% of today's limit`,
-          `Ask Plately has used ${used} of its ${DAILY_LIMIT} daily questions (about $${(used * 0.0005).toFixed(2)} of Haiku). It stops by itself at ${DAILY_LIMIT}. If this is not real use, set PLATELY_AI_DISABLED=1 in Vercel and redeploy, or revoke the key in the Anthropic Console.`,
+          `Ask Plately has used ${used} of its ${DAILY_LIMIT} daily units (about $${dollars(used).toFixed(3)} of Haiku). It stops by itself at ${DAILY_LIMIT}. If this is not real use, set PLATELY_AI_DISABLED=1 in Vercel and redeploy, or revoke the key in the Anthropic Console.`,
         );
       }
       break;
