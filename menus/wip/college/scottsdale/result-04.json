@@ -1,0 +1,2074 @@
+[
+ {
+  "restaurantId": "scottsdale-n4860843165",
+  "name": "FnB",
+  "priceStatus": "full_with_prices",
+  "population": "ok",
+  "winningMethod": "own site dinner menu PDF",
+  "sourceUrl": "https://www.fnbrestaurant.com/s/FnB-Restaurant-Scottsdale-Dinner-Menu-September-2nd-2026.pdf",
+  "priceSource": "own",
+  "sourceYear": 2026,
+  "identity": {
+   "matched": true,
+   "evidence": "PDF footer: 7125 East 5th Avenue #31, Scottsdale AZ 85251, 480-284-4777"
+  },
+  "totalSeconds": 9,
+  "refusals": [],
+  "failureReason": null,
+  "closedConfidence": null,
+  "note": "food menu only; drink list on page 2 not listed",
+  "dishes": [
+   {
+    "name": "shishitos",
+    "price": "$10.00",
+    "section": "Dinner"
+   },
+   {
+    "name": "grilled chicken hearts",
+    "price": "$12.00",
+    "section": "Dinner"
+   },
+   {
+    "name": "barrio bread super seeded bread",
+    "price": "$14.00",
+    "section": "Dinner"
+   },
+   {
+    "name": "stuffed cabbage",
+    "price": "$16.00",
+    "section": "Dinner"
+   },
+   {
+    "name": "heirloom tomatoes",
+    "price": "$18.00",
+    "section": "Dinner"
+   },
+   {
+    "name": "kuku sabzi",
+    "price": "$19.00",
+    "section": "Dinner"
+   },
+   {
+    "name": "‘green salad’",
+    "price": "$20.00",
+    "section": "Dinner"
+   },
+   {
+    "name": "shredded carrots",
+    "price": "$22.00",
+    "section": "Dinner"
+   },
+   {
+    "name": "mushroom toast",
+    "price": "$22.00",
+    "section": "Dinner"
+   },
+   {
+    "name": "lamb riblets",
+    "price": "$24.00",
+    "section": "Dinner"
+   },
+   {
+    "name": "crispy rice",
+    "price": "$25.00",
+    "section": "Dinner"
+   },
+   {
+    "name": "fresh pasta",
+    "price": "$32.00",
+    "section": "Dinner"
+   },
+   {
+    "name": "grilled creole quail",
+    "price": "$44.00",
+    "section": "Dinner"
+   },
+   {
+    "name": "golden corvina",
+    "price": "$46.00",
+    "section": "Dinner"
+   },
+   {
+    "name": "k4 tri tip",
+    "price": "$48.00",
+    "section": "Dinner"
+   }
+  ]
+ },
+ {
+  "restaurantId": "scottsdale-n4840570382",
+  "name": "Citizen Public House",
+  "priceStatus": "full_with_prices",
+  "population": "ok",
+  "winningMethod": "allmenus page (own site returned 429 before PDFs could be read)",
+  "sourceUrl": "https://www.allmenus.com/az/scottsdale/336962-citizen-public-house/menu/",
+  "priceSource": "directory",
+  "sourceYear": null,
+  "identity": {
+   "matched": true,
+   "evidence": "allmenus 7111 E 5th Ave, Scottsdale 85251; own homepage shows 7111 E. 5th Avenue Ste. E"
+  },
+  "totalSeconds": 17,
+  "refusals": [
+   {
+    "host": "www.citizenpublichouse.com",
+    "kind": "429"
+   }
+  ],
+  "failureReason": null,
+  "closedConfidence": null,
+  "note": "allmenus data is undated and probably older than the current site PDFs; recheck against citizenpublichouse.com/menus",
+  "dishes": [
+   {
+    "name": "Rosemary Roasted Nuts",
+    "price": "$7.00",
+    "section": "Bar Snacks"
+   },
+   {
+    "name": "Bacon-fat Heirloom Popcorn",
+    "price": "$7.00",
+    "section": "Bar Snacks"
+   },
+   {
+    "name": "Kilt Lifter Fondue",
+    "price": "$10.00",
+    "section": "Bar Snacks"
+   },
+   {
+    "name": "Flatbread, Hummus and Tzatziki",
+    "price": "$10.00",
+    "section": "Bar Snacks"
+   },
+   {
+    "name": "Imported Olives",
+    "price": "$6.00",
+    "section": "Bar Snacks"
+   },
+   {
+    "name": "Pork Belly Pastrami",
+    "price": "$15.00",
+    "section": "Starters"
+   },
+   {
+    "name": "The Original Chopped Salad",
+    "price": "$14.00",
+    "section": "Starters"
+   },
+   {
+    "name": "Chilean Crab Cakes",
+    "price": "$20.00",
+    "section": "Starters"
+   },
+   {
+    "name": "Whiskey Steak Salad",
+    "price": "$18.00",
+    "section": "Starters"
+   },
+   {
+    "name": "Noble Bread Plate",
+    "price": "$7.00",
+    "section": "Starters"
+   },
+   {
+    "name": "Local Field Greens",
+    "price": "$9.00",
+    "section": "Starters"
+   },
+   {
+    "name": "Bernie's Mac 'N' Cheese",
+    "price": "$10.00",
+    "section": "Starters"
+   },
+   {
+    "name": "Amaro Meatloaf",
+    "price": "$24.00",
+    "section": "Main Dishes"
+   },
+   {
+    "name": "Free Range Chicken",
+    "price": "$26.00",
+    "section": "Main Dishes"
+   },
+   {
+    "name": "Smoked Duck Breast",
+    "price": "$32.00",
+    "section": "Main Dishes"
+   },
+   {
+    "name": "Chula Red Snapper",
+    "price": "$31.00",
+    "section": "Main Dishes"
+   },
+   {
+    "name": "Green Chile Burger",
+    "price": "$17.00",
+    "section": "Main Dishes"
+   },
+   {
+    "name": "Pan Seared Scallops",
+    "price": "$32.00",
+    "section": "Main Dishes"
+   },
+   {
+    "name": "Fair-trade Short Ribs",
+    "price": "$32.00",
+    "section": "Main Dishes"
+   },
+   {
+    "name": "Filet Mignon",
+    "price": "$45.00",
+    "section": "Main Dishes"
+   },
+   {
+    "name": "Kid's Grilled Cheese",
+    "price": "$8.00",
+    "section": "Kids Menu"
+   },
+   {
+    "name": "Kid's Buttered Noodles",
+    "price": "$7.00",
+    "section": "Kids Menu"
+   },
+   {
+    "name": "Kid's Chicken Wings",
+    "price": "$9.00",
+    "section": "Kids Menu"
+   }
+  ]
+ },
+ {
+  "restaurantId": "scottsdale-n4840570375",
+  "name": "EVO",
+  "priceStatus": "none",
+  "population": "ok",
+  "winningMethod": null,
+  "sourceUrl": null,
+  "priceSource": "none",
+  "sourceYear": null,
+  "identity": {
+   "matched": true,
+   "evidence": "search listings: EVO Old Town at 4175 N Goldwater Blvd (row has no address; name match)"
+  },
+  "totalSeconds": 17,
+  "refusals": [
+   {
+    "host": "evoscottsdale.com",
+    "kind": "403-botcheck"
+   },
+   {
+    "host": "www.toasttab.com",
+    "kind": "403-botcheck"
+   }
+  ],
+  "failureReason": "own site and Toast both refused with bot check; no allmenus entry",
+  "closedConfidence": null,
+  "dishes": []
+ },
+ {
+  "restaurantId": "scottsdale-n4840570386",
+  "name": "Counter Intuitive",
+  "priceStatus": "none",
+  "population": "ok",
+  "winningMethod": null,
+  "sourceUrl": null,
+  "priceSource": "none",
+  "sourceYear": null,
+  "identity": {
+   "matched": true,
+   "evidence": "search results place Counter Intuitive at 7133 E Stetson Drive, Old Town Scottsdale (row has no address; name match)"
+  },
+  "totalSeconds": 21,
+  "refusals": [],
+  "failureReason": "no working site (guessed domain 502); only old Phoenix New Times coverage of rotating themed menus; current status unconfirmed, possibly closed",
+  "closedConfidence": null,
+  "note": "no closure report found",
+  "dishes": []
+ },
+ {
+  "restaurantId": "scottsdale-n4840570373",
+  "name": "Kazimierz World Wine Bar",
+  "priceStatus": "none",
+  "population": "closed",
+  "winningMethod": null,
+  "sourceUrl": null,
+  "priceSource": "none",
+  "sourceYear": null,
+  "identity": {
+   "matched": true,
+   "evidence": "SinglePlatform and allmenus: 7137 E Stetson Dr, 480-946-3004"
+  },
+  "totalSeconds": 32,
+  "refusals": [],
+  "failureReason": "closed; being replaced in the same space by The Ends",
+  "closedConfidence": "high",
+  "note": "Phoenix New Times 2024-05-08 calls it shuttered; Edible Phoenix guide page is marked CLOSED. Old allmenus/SinglePlatform menus not used.",
+  "dishes": []
+ },
+ {
+  "restaurantId": "scottsdale-w1097208900",
+  "name": "TT Roadhouse",
+  "priceStatus": "partial",
+  "population": "ok",
+  "winningMethod": "own site specials and draft board pages",
+  "sourceUrl": "https://www.ttroadhouse.com/specials",
+  "priceSource": "own",
+  "sourceYear": null,
+  "identity": {
+   "matched": true,
+   "evidence": "site footer 2915 N 68th Street, 480-947-8723"
+  },
+  "totalSeconds": 25,
+  "refusals": [],
+  "failureReason": "bar publishes only specials and a few draft favourites; no full drink list; allmenus page has no items",
+  "closedConfidence": null,
+  "note": "draft names from https://www.ttroadhouse.com/beer-board",
+  "dishes": [
+   {
+    "name": "Happy Hour Drafts",
+    "price": "$4.50",
+    "section": "Specials"
+   },
+   {
+    "name": "Trash Can (Hamm's or PBR) & a Well Shot",
+    "price": "$5.00",
+    "section": "Specials"
+   },
+   {
+    "name": "Cans of PBR & Hamm's (Sundays)",
+    "price": "$1.25",
+    "section": "Specials"
+   },
+   {
+    "name": "Huss Koffee Kölsch",
+    "price": "",
+    "section": "Draft Board"
+   },
+   {
+    "name": "SKA Modus Hoperandi",
+    "price": "",
+    "section": "Draft Board"
+   },
+   {
+    "name": "Alaskan Amber",
+    "price": "",
+    "section": "Draft Board"
+   },
+   {
+    "name": "Guinness",
+    "price": "",
+    "section": "Draft Board"
+   }
+  ]
+ },
+ {
+  "restaurantId": "scottsdale-w736544443",
+  "name": "Babbo Italian Eatery",
+  "priceStatus": "full_with_prices",
+  "population": "ok",
+  "winningMethod": "own site dine-in menu PDF, menu page and happy hour page",
+  "sourceUrl": "https://babboitalian.com/dine-in-menu-25.pdf",
+  "priceSource": "own",
+  "sourceYear": 2026,
+  "identity": {
+   "matched": true,
+   "evidence": "site lists 8840 E Talking Stick Way location"
+  },
+  "totalSeconds": 42,
+  "refusals": [],
+  "failureReason": null,
+  "closedConfidence": null,
+  "note": "chain-wide menu for the Valley locations; 98 of 121 priced (PDF); seasonal, kids, lunch combo and dessert names from https://babboitalian.com/menu.php have no price; happy hour from happy-hour.php",
+  "dishes": [
+   {
+    "name": "Scratch-Made Fries",
+    "price": "$7.95",
+    "section": "Appetizers & Sides"
+   },
+   {
+    "name": "Garlic Bread",
+    "price": "$8.50",
+    "section": "Appetizers & Sides"
+   },
+   {
+    "name": "Firecracker Rolls",
+    "price": "$10.50",
+    "section": "Appetizers & Sides"
+   },
+   {
+    "name": "Brussels Sprouts & Beets",
+    "price": "$11.50",
+    "section": "Appetizers & Sides"
+   },
+   {
+    "name": "Baked Meatballs & Mozzarella",
+    "price": "$12.50",
+    "section": "Appetizers & Sides"
+   },
+   {
+    "name": "Pesto Cheese Crostini",
+    "price": "$12.95",
+    "section": "Appetizers & Sides"
+   },
+   {
+    "name": "Pistachio Mozzarella",
+    "price": "$12.95",
+    "section": "Appetizers & Sides"
+   },
+   {
+    "name": "Mozza-Balls",
+    "price": "$14.95",
+    "section": "Appetizers & Sides"
+   },
+   {
+    "name": "Artichoke, Shrimp & Crab Dip",
+    "price": "$15.95",
+    "section": "Appetizers & Sides"
+   },
+   {
+    "name": "Stuffed Portobello",
+    "price": "$16.50",
+    "section": "Appetizers & Sides"
+   },
+   {
+    "name": "Triple Play (Pick 3)",
+    "price": "$25.00",
+    "section": "Appetizers & Sides"
+   },
+   {
+    "name": "Tre Meatballs",
+    "price": "$16.95",
+    "section": "Appetizers & Sides"
+   },
+   {
+    "name": "Parmesan Crusted Eggplant",
+    "price": "$16.95",
+    "section": "Appetizers & Sides"
+   },
+   {
+    "name": "Babbo Antipasto Board",
+    "price": "$23.00",
+    "section": "Appetizers & Sides"
+   },
+   {
+    "name": "Pomodoro Tomatoes",
+    "price": "$6.00",
+    "section": "Petite Salads"
+   },
+   {
+    "name": "Petite Mista, Caesar, or Spring Mix",
+    "price": "$7.50",
+    "section": "Petite Salads"
+   },
+   {
+    "name": "Babbo Simple Salad",
+    "price": "$7.50",
+    "section": "Petite Salads"
+   },
+   {
+    "name": "Mini Wedge",
+    "price": "$8.50",
+    "section": "Petite Salads"
+   },
+   {
+    "name": "Caesar Classica",
+    "price": "$13.95",
+    "section": "Salads"
+   },
+   {
+    "name": "Mista",
+    "price": "$14.95",
+    "section": "Salads"
+   },
+   {
+    "name": "Spring Mix",
+    "price": "$14.95",
+    "section": "Salads"
+   },
+   {
+    "name": "Champagne and Pear",
+    "price": "$15.50",
+    "section": "Salads"
+   },
+   {
+    "name": "The Rocket",
+    "price": "$16.95",
+    "section": "Salads"
+   },
+   {
+    "name": "Roasted Brussels Sprouts & Beets",
+    "price": "$16.95",
+    "section": "Salads"
+   },
+   {
+    "name": "Classic Chicken Caesar",
+    "price": "$17.50",
+    "section": "Salads"
+   },
+   {
+    "name": "Steak 'n Blue",
+    "price": "$17.95",
+    "section": "Salads"
+   },
+   {
+    "name": "Chopped Chicken",
+    "price": "$17.95",
+    "section": "Salads"
+   },
+   {
+    "name": "Chopped Gorgonzola",
+    "price": "$17.95",
+    "section": "Salads"
+   },
+   {
+    "name": "Seared Salmon on Arugula with Lemon-Basil Dressing",
+    "price": "$23.95",
+    "section": "Salads"
+   },
+   {
+    "name": "Steak and Tequila Lime",
+    "price": "$23.95",
+    "section": "Salads"
+   },
+   {
+    "name": "Traditional Cheese",
+    "price": "$14.00",
+    "section": "Pizzas"
+   },
+   {
+    "name": "Pepperoni",
+    "price": "$16.50",
+    "section": "Pizzas"
+   },
+   {
+    "name": "Bianca",
+    "price": "$16.50",
+    "section": "Pizzas"
+   },
+   {
+    "name": "Margherita",
+    "price": "$16.50",
+    "section": "Pizzas"
+   },
+   {
+    "name": "Sweet Roasted Pear & Grape",
+    "price": "$17.95",
+    "section": "Pizzas"
+   },
+   {
+    "name": "Mike's Hot Honey Pepperoni",
+    "price": "$17.95",
+    "section": "Pizzas"
+   },
+   {
+    "name": "The Whiteout",
+    "price": "$17.95",
+    "section": "Pizzas"
+   },
+   {
+    "name": "BBQ Style Chicken",
+    "price": "$18.50",
+    "section": "Pizzas"
+   },
+   {
+    "name": "Buffalo Chicken Gorgonzola",
+    "price": "$18.50",
+    "section": "Pizzas"
+   },
+   {
+    "name": "Chicken Alfredo",
+    "price": "$18.50",
+    "section": "Pizzas"
+   },
+   {
+    "name": "Mushroom-Pepperoni & Sausage",
+    "price": "$18.50",
+    "section": "Pizzas"
+   },
+   {
+    "name": "Sicilian",
+    "price": "$18.50",
+    "section": "Pizzas"
+   },
+   {
+    "name": "16\" Traditional Cheese Pizza",
+    "price": "$19.95",
+    "section": "Pizzas"
+   },
+   {
+    "name": "Chicken Artichoke",
+    "price": "$17.95",
+    "section": "Calzones"
+   },
+   {
+    "name": "Build Your Own Calzone",
+    "price": "$17.95",
+    "section": "Calzones"
+   },
+   {
+    "name": "Build Your Own Bowl",
+    "price": "$16.95",
+    "section": "Bowls"
+   },
+   {
+    "name": "Meatball Panino",
+    "price": "$16.50",
+    "section": "Sandwiches"
+   },
+   {
+    "name": "Tuscan Chicken",
+    "price": "$16.50",
+    "section": "Sandwiches"
+   },
+   {
+    "name": "The Stack",
+    "price": "$16.50",
+    "section": "Sandwiches"
+   },
+   {
+    "name": "Taste of Philly",
+    "price": "$16.50",
+    "section": "Sandwiches"
+   },
+   {
+    "name": "Crispy Chicken Parmesan",
+    "price": "$16.50",
+    "section": "Sandwiches"
+   },
+   {
+    "name": "Steak Panino",
+    "price": "$16.50",
+    "section": "Sandwiches"
+   },
+   {
+    "name": "Hot Honey Crispy Chicken",
+    "price": "$16.50",
+    "section": "Sandwiches"
+   },
+   {
+    "name": "Buffalo Chicken Caesar Sandwich",
+    "price": "$16.50",
+    "section": "Sandwiches"
+   },
+   {
+    "name": "Italiano",
+    "price": "$17.50",
+    "section": "Sandwiches"
+   },
+   {
+    "name": "Marinara",
+    "price": "$12.50",
+    "section": "Pastas"
+   },
+   {
+    "name": "Pomodoro",
+    "price": "$15.50",
+    "section": "Pastas"
+   },
+   {
+    "name": "Lemon Garlic Spaghettini",
+    "price": "$15.50",
+    "section": "Pastas"
+   },
+   {
+    "name": "Creamy Lemon Ricotta",
+    "price": "$16.95",
+    "section": "Pastas"
+   },
+   {
+    "name": "Pete's Pink Fettuccine",
+    "price": "$16.95",
+    "section": "Pastas"
+   },
+   {
+    "name": "Alfredo Supremo",
+    "price": "$16.95",
+    "section": "Pastas"
+   },
+   {
+    "name": "Rustico",
+    "price": "$16.95",
+    "section": "Pastas"
+   },
+   {
+    "name": "Primavera",
+    "price": "$16.95",
+    "section": "Pastas"
+   },
+   {
+    "name": "Creamy Pesto",
+    "price": "$18.50",
+    "section": "Pastas"
+   },
+   {
+    "name": "Valducci",
+    "price": "$18.50",
+    "section": "Pastas"
+   },
+   {
+    "name": "Creamy Mushroom & Asparagus",
+    "price": "$18.50",
+    "section": "Pastas"
+   },
+   {
+    "name": "Gnocchi Trio",
+    "price": "$19.50",
+    "section": "Pastas"
+   },
+   {
+    "name": "Babbo's Bowl O' Bolognese",
+    "price": "$19.50",
+    "section": "Pastas"
+   },
+   {
+    "name": "Chicken Limone",
+    "price": "$19.50",
+    "section": "Pastas"
+   },
+   {
+    "name": "Eggplant Parmesan",
+    "price": "$19.50",
+    "section": "Pastas"
+   },
+   {
+    "name": "Tuscan Sunset Tortelloni",
+    "price": "$19.95",
+    "section": "Pastas"
+   },
+   {
+    "name": "Spaghetti and Meatballs",
+    "price": "$20.50",
+    "section": "Pastas"
+   },
+   {
+    "name": "Italian Sausage",
+    "price": "$20.50",
+    "section": "Pastas"
+   },
+   {
+    "name": "Chipotle Chicken",
+    "price": "$20.50",
+    "section": "Pastas"
+   },
+   {
+    "name": "Creamy Garlic Pasta",
+    "price": "$20.50",
+    "section": "Pastas"
+   },
+   {
+    "name": "Martini",
+    "price": "$20.50",
+    "section": "Pastas"
+   },
+   {
+    "name": "Parmesan Chicken",
+    "price": "$21.50",
+    "section": "Pastas"
+   },
+   {
+    "name": "Lemon Chicken Tortelloni",
+    "price": "$21.95",
+    "section": "Pastas"
+   },
+   {
+    "name": "Chicken Fettuccine",
+    "price": "$21.95",
+    "section": "Pastas"
+   },
+   {
+    "name": "Spicy Alfredo with Italian Sausage",
+    "price": "$21.95",
+    "section": "Pastas"
+   },
+   {
+    "name": "Great White Buffalo",
+    "price": "$21.95",
+    "section": "Pastas"
+   },
+   {
+    "name": "Three Cheese Mac & Cheese",
+    "price": "$24.95",
+    "section": "Pastas"
+   },
+   {
+    "name": "Amy's Lasagna",
+    "price": "$24.95",
+    "section": "Pastas"
+   },
+   {
+    "name": "Cajun Jambalaya",
+    "price": "$24.95",
+    "section": "Pastas"
+   },
+   {
+    "name": "Beef Stroganoff",
+    "price": "$25.95",
+    "section": "Pastas"
+   },
+   {
+    "name": "Fall Festival Salad",
+    "price": "",
+    "section": "Seasonal Menu"
+   },
+   {
+    "name": "Burrata & Pumpkin Pesto Ravioli",
+    "price": "",
+    "section": "Seasonal Menu"
+   },
+   {
+    "name": "Nonno's Sunday Sauce",
+    "price": "",
+    "section": "Seasonal Menu"
+   },
+   {
+    "name": "Pot Roast Pappardelle",
+    "price": "",
+    "section": "Seasonal Menu"
+   },
+   {
+    "name": "Eggplant Caprese",
+    "price": "",
+    "section": "Seasonal Menu"
+   },
+   {
+    "name": "Steak N' Sprouts",
+    "price": "",
+    "section": "Seasonal Menu"
+   },
+   {
+    "name": "Pumpkin Cheesecake Cannolis (3)",
+    "price": "",
+    "section": "Seasonal Menu"
+   },
+   {
+    "name": "Mini Calzone",
+    "price": "",
+    "section": "Kids Stuff"
+   },
+   {
+    "name": "Mini Pizza",
+    "price": "",
+    "section": "Kids Stuff"
+   },
+   {
+    "name": "Pasta Marinara",
+    "price": "",
+    "section": "Kids Stuff"
+   },
+   {
+    "name": "Mac 'n Cheese",
+    "price": "",
+    "section": "Kids Stuff"
+   },
+   {
+    "name": "Alfredo Penne",
+    "price": "",
+    "section": "Kids Stuff"
+   },
+   {
+    "name": "Meatball and Spaghetti",
+    "price": "",
+    "section": "Kids Stuff"
+   },
+   {
+    "name": "Chicken Parm Pasta",
+    "price": "",
+    "section": "Kids Stuff"
+   },
+   {
+    "name": "Crispy Chicken & Zucca Chips",
+    "price": "",
+    "section": "Kids Stuff"
+   },
+   {
+    "name": "Pasta & Petite Salad",
+    "price": "",
+    "section": "Lunch Combos"
+   },
+   {
+    "name": "8\" Pizza & Petite Salad",
+    "price": "",
+    "section": "Lunch Combos"
+   },
+   {
+    "name": "Cinnamon Hot Honey Crunch",
+    "price": "",
+    "section": "Desserts"
+   },
+   {
+    "name": "Tiramisu",
+    "price": "",
+    "section": "Desserts"
+   },
+   {
+    "name": "The Big Baked Babbo Pizza Cookie",
+    "price": "",
+    "section": "Desserts"
+   },
+   {
+    "name": "Zeppoli",
+    "price": "",
+    "section": "Desserts"
+   },
+   {
+    "name": "Raspberry white chocolate brûlée cheesecake",
+    "price": "",
+    "section": "Desserts"
+   },
+   {
+    "name": "Cannolis",
+    "price": "",
+    "section": "Desserts"
+   },
+   {
+    "name": "1 Firecracker Roll",
+    "price": "$4.00",
+    "section": "Happy Hour"
+   },
+   {
+    "name": "1 Meatball and Marinara",
+    "price": "$4.00",
+    "section": "Happy Hour"
+   },
+   {
+    "name": "Zucca Chips",
+    "price": "$4.00",
+    "section": "Happy Hour"
+   },
+   {
+    "name": "1 Cannoli (Choc Chip)",
+    "price": "$4.00",
+    "section": "Happy Hour"
+   },
+   {
+    "name": "Scratch Made Fries",
+    "price": "$6.00",
+    "section": "Happy Hour"
+   },
+   {
+    "name": "8\" Cheese Pizza",
+    "price": "$8.00",
+    "section": "Happy Hour"
+   },
+   {
+    "name": "Firecracker Rolls (3)",
+    "price": "$8.00",
+    "section": "Happy Hour"
+   },
+   {
+    "name": "Baked Meatballs and Mozzarella",
+    "price": "$8.00",
+    "section": "Happy Hour"
+   },
+   {
+    "name": "11\" One Topping Pizza",
+    "price": "$12.00",
+    "section": "Happy Hour"
+   },
+   {
+    "name": "Stuffed Portobella",
+    "price": "$12.00",
+    "section": "Happy Hour"
+   },
+   {
+    "name": "Shrimp and Crab Dip",
+    "price": "$12.00",
+    "section": "Happy Hour"
+   },
+   {
+    "name": "Board and a Bottle",
+    "price": "$35.00",
+    "section": "Happy Hour"
+   },
+   {
+    "name": "Couples Combo",
+    "price": "$35.00",
+    "section": "Happy Hour"
+   }
+  ]
+ },
+ {
+  "restaurantId": "scottsdale-n14314443981",
+  "name": "Society Swan",
+  "priceStatus": "none",
+  "population": "ok",
+  "winningMethod": null,
+  "sourceUrl": null,
+  "priceSource": "none",
+  "sourceYear": null,
+  "identity": {
+   "matched": true,
+   "evidence": "own site and search results: Society Swan (Fox Restaurant Concepts) at Scottsdale Fashion Square"
+  },
+  "totalSeconds": 16,
+  "refusals": [
+   {
+    "host": "societyswan.com",
+    "kind": "200-botcheck"
+   },
+   {
+    "host": "societyswan.com",
+    "kind": "botcheck"
+   }
+  ],
+  "failureReason": "own menu page returned a bot check; no allmenus entry or other menu source found",
+  "closedConfidence": null,
+  "note": "open (opened Oct 2025). Menu is on societyswan.com/locations/scottsdale/?menu=dinner for a manual look; order.foxrc.com not tried (same company as the refusing site)",
+  "dishes": []
+ },
+ {
+  "restaurantId": "scottsdale-n14314443938",
+  "name": "Nobu",
+  "priceStatus": "full_with_prices",
+  "population": "ok",
+  "winningMethod": "own site menus page",
+  "sourceUrl": "https://www.noburestaurants.com/scottsdale/menus",
+  "priceSource": "own",
+  "sourceYear": null,
+  "identity": {
+   "matched": true,
+   "evidence": "page titled Menus - Nobu Scottsdale; row has no street address, matched by name (only Nobu Scottsdale)"
+  },
+  "totalSeconds": 33,
+  "refusals": [],
+  "failureReason": null,
+  "closedConfidence": null,
+  "note": "dinner, weekend lunch and Tanoshi Hour; separate beverage menu not listed",
+  "dishes": [
+   {
+    "name": "Edamame",
+    "price": "$10.00",
+    "section": "Dinner - Shuko"
+   },
+   {
+    "name": "Edamame Tempura",
+    "price": "$16.00",
+    "section": "Dinner - Shuko"
+   },
+   {
+    "name": "Spicy Edamame",
+    "price": "$16.00",
+    "section": "Dinner - Shuko"
+   },
+   {
+    "name": "Grilled Shishito Peppers",
+    "price": "$15.00",
+    "section": "Dinner - Shuko"
+   },
+   {
+    "name": "Crispy Okra",
+    "price": "$14.00",
+    "section": "Dinner - Shuko"
+   },
+   {
+    "name": "Umami Chicken Wings",
+    "price": "$24.00",
+    "section": "Dinner - Shuko"
+   },
+   {
+    "name": "Seasonal Oysters* - Nobu Sauces (3pc)",
+    "price": "$21.00",
+    "section": "Dinner - Cold Dishes"
+   },
+   {
+    "name": "Toro Tartare with Caviar",
+    "price": "$48.00",
+    "section": "Dinner - Cold Dishes"
+   },
+   {
+    "name": "Monkfish Pate with Caviar",
+    "price": "$30.00",
+    "section": "Dinner - Cold Dishes"
+   },
+   {
+    "name": "Yellowtail Sashimi Jalapeño",
+    "price": "$36.00",
+    "section": "Dinner - Cold Dishes"
+   },
+   {
+    "name": "Fluke Sashimi with Dry Miso",
+    "price": "$36.00",
+    "section": "Dinner - Cold Dishes"
+   },
+   {
+    "name": "Tiradito",
+    "price": "$36.00",
+    "section": "Dinner - Cold Dishes"
+   },
+   {
+    "name": "New Style Sashimi",
+    "price": "$36.00",
+    "section": "Dinner - Cold Dishes"
+   },
+   {
+    "name": "Sashimi Salad with Matsuhisa Dressing",
+    "price": "$42.00",
+    "section": "Dinner - Cold Dishes"
+   },
+   {
+    "name": "Tuna Ginger Tosazu",
+    "price": "$36.00",
+    "section": "Dinner - Cold Dishes"
+   },
+   {
+    "name": "Seared Salmon Karashi Sumiso",
+    "price": "$42.00",
+    "section": "Dinner - Cold Dishes"
+   },
+   {
+    "name": "Tai Sweet Shiso with Crispy Shiitake",
+    "price": "$38.00",
+    "section": "Dinner - Cold Dishes"
+   },
+   {
+    "name": "Albacore Meyer Lemon",
+    "price": "$38.00",
+    "section": "Dinner - Cold Dishes"
+   },
+   {
+    "name": "Crispy Rice with Spicy Tuna* (Price per piece - 2 pc min)",
+    "price": "$12.00",
+    "section": "Dinner - Cold Dishes"
+   },
+   {
+    "name": "Seafood Ceviche",
+    "price": "$30.00",
+    "section": "Dinner - Cold Dishes"
+   },
+   {
+    "name": "Lobster Ceviche on Butter Lettuce (2 pc)",
+    "price": "$30.00",
+    "section": "Dinner - Cold Dishes"
+   },
+   {
+    "name": "Field Greens with Matsuhisa Dressing",
+    "price": "$22.00",
+    "section": "Dinner - Cold Dishes"
+   },
+   {
+    "name": "Seaweed Salad",
+    "price": "$16.00",
+    "section": "Dinner - Cold Dishes"
+   },
+   {
+    "name": "Crispy Shiitake Salad",
+    "price": "$26.00",
+    "section": "Dinner - Cold Dishes"
+   },
+   {
+    "name": "Baby Spinach Salad with Dry Miso",
+    "price": "$24.00",
+    "section": "Dinner - Cold Dishes"
+   },
+   {
+    "name": "Lobster Shiitake Salad with Spicy Lemon Dressing",
+    "price": "$80.00",
+    "section": "Dinner - Cold Dishes"
+   },
+   {
+    "name": "Black Cod with Miso",
+    "price": "$48.00",
+    "section": "Dinner - Hot Dishes"
+   },
+   {
+    "name": "Rock Shrimp Tempura with Creamy Spicy Sauce or Ponzu",
+    "price": "$36.00",
+    "section": "Dinner - Hot Dishes"
+   },
+   {
+    "name": "Squid 'Pasta' with Light Garlic Sauce",
+    "price": "$32.00",
+    "section": "Dinner - Hot Dishes"
+   },
+   {
+    "name": "Ocean Trout Crispy Shiso",
+    "price": "$42.00",
+    "section": "Dinner - Hot Dishes"
+   },
+   {
+    "name": "Glacier 51 Sea Bass with Dry Miso",
+    "price": "$52.00",
+    "section": "Dinner - Hot Dishes"
+   },
+   {
+    "name": "Shrimp and Lobster with Spicy Lemon Sauce",
+    "price": "$58.00",
+    "section": "Dinner - Hot Dishes"
+   },
+   {
+    "name": "Scallops Wasabi Pepper",
+    "price": "$54.00",
+    "section": "Dinner - Hot Dishes"
+   },
+   {
+    "name": "Maine Lobster with Spicy Garlic",
+    "price": "$80.00",
+    "section": "Dinner - Hot Dishes"
+   },
+   {
+    "name": "A5 Wagyu Dumplings",
+    "price": "$48.00",
+    "section": "Dinner - Hot Dishes"
+   },
+   {
+    "name": "Jidori Chicken Teriyaki",
+    "price": "$42.00",
+    "section": "Dinner - Hot Dishes"
+   },
+   {
+    "name": "Beef Toban Yaki",
+    "price": "$60.00",
+    "section": "Dinner - Hot Dishes"
+   },
+   {
+    "name": "Ribeye with Truffle Butter Sauce",
+    "price": "$64.00",
+    "section": "Dinner - Hot Dishes"
+   },
+   {
+    "name": "Prime Tenderloin with Miso Ponzu",
+    "price": "$64.00",
+    "section": "Dinner - Hot Dishes"
+   },
+   {
+    "name": "Dover Sole with Crispy Spinach",
+    "price": "$85.00",
+    "section": "Dinner - Hot Dishes"
+   },
+   {
+    "name": "Lobster Tempura Truffle Amazu",
+    "price": "$48.00",
+    "section": "Dinner - Hot Dishes"
+   },
+   {
+    "name": "Rosemary Lamb Chops* (2pc)",
+    "price": "$28.00",
+    "section": "Dinner - Hot Dishes"
+   },
+   {
+    "name": "Shojin Tempura (7pc)",
+    "price": "$28.00",
+    "section": "Dinner - Vegetables"
+   },
+   {
+    "name": "Roasted Cauliflower",
+    "price": "$21.00",
+    "section": "Dinner - Vegetables"
+   },
+   {
+    "name": "Eggplant with Spicy Miso",
+    "price": "$21.00",
+    "section": "Dinner - Vegetables"
+   },
+   {
+    "name": "Warm Mushroom Salad",
+    "price": "$24.00",
+    "section": "Dinner - Vegetables"
+   },
+   {
+    "name": "Vegetable Light Garlic Sauce or Spicy Garlic Sauce",
+    "price": "$28.00",
+    "section": "Dinner - Vegetables"
+   },
+   {
+    "name": "Tuna",
+    "price": "$10.00",
+    "section": "Dinner - Nobu Tacos"
+   },
+   {
+    "name": "Lobster",
+    "price": "$14.00",
+    "section": "Dinner - Nobu Tacos"
+   },
+   {
+    "name": "Ribeye",
+    "price": "$12.00",
+    "section": "Dinner - Nobu Tacos"
+   },
+   {
+    "name": "Wagyu",
+    "price": "$22.00",
+    "section": "Dinner - Nobu Tacos"
+   },
+   {
+    "name": "Caviar",
+    "price": "$25.00",
+    "section": "Dinner - Nobu Tacos"
+   },
+   {
+    "name": "Miso Soup with Tofu",
+    "price": "$9.00",
+    "section": "Dinner - Soups"
+   },
+   {
+    "name": "Wild Mushroom Soup",
+    "price": "$15.00",
+    "section": "Dinner - Soups"
+   },
+   {
+    "name": "Spicy Seafood Soup",
+    "price": "$22.00",
+    "section": "Dinner - Soups"
+   },
+   {
+    "name": "Chef's Tasting Menu",
+    "price": "$155.00",
+    "section": "Dinner - Seasonal Omakase"
+   },
+   {
+    "name": "Bluefin Tuna",
+    "price": "$13.00",
+    "section": "Dinner - Nigiri & Sashimi"
+   },
+   {
+    "name": "Bluefin Toro",
+    "price": "$18.00",
+    "section": "Dinner - Nigiri & Sashimi"
+   },
+   {
+    "name": "Tuna",
+    "price": "$10.00",
+    "section": "Dinner - Nigiri & Sashimi"
+   },
+   {
+    "name": "Fluke",
+    "price": "$10.00",
+    "section": "Dinner - Nigiri & Sashimi"
+   },
+   {
+    "name": "Salmon",
+    "price": "$10.00",
+    "section": "Dinner - Nigiri & Sashimi"
+   },
+   {
+    "name": "Yellowtail",
+    "price": "$10.00",
+    "section": "Dinner - Nigiri & Sashimi"
+   },
+   {
+    "name": "Kanpachi",
+    "price": "$11.00",
+    "section": "Dinner - Nigiri & Sashimi"
+   },
+   {
+    "name": "Japanese Red Snapper",
+    "price": "$10.00",
+    "section": "Dinner - Nigiri & Sashimi"
+   },
+   {
+    "name": "Kinmedai",
+    "price": "$14.00",
+    "section": "Dinner - Nigiri & Sashimi"
+   },
+   {
+    "name": "Shima Aji",
+    "price": "$10.00",
+    "section": "Dinner - Nigiri & Sashimi"
+   },
+   {
+    "name": "Albacore",
+    "price": "$8.00",
+    "section": "Dinner - Nigiri & Sashimi"
+   },
+   {
+    "name": "Mackerel",
+    "price": "$8.00",
+    "section": "Dinner - Nigiri & Sashimi"
+   },
+   {
+    "name": "Japanese Eel",
+    "price": "$12.00",
+    "section": "Dinner - Nigiri & Sashimi"
+   },
+   {
+    "name": "Japanese Sea Urchin",
+    "price": "$20.00",
+    "section": "Dinner - Nigiri & Sashimi"
+   },
+   {
+    "name": "Shrimp",
+    "price": "$7.00",
+    "section": "Dinner - Nigiri & Sashimi"
+   },
+   {
+    "name": "Sweet Shrimp",
+    "price": "$12.00",
+    "section": "Dinner - Nigiri & Sashimi"
+   },
+   {
+    "name": "Scallop",
+    "price": "$10.00",
+    "section": "Dinner - Nigiri & Sashimi"
+   },
+   {
+    "name": "Snow Crab",
+    "price": "$13.00",
+    "section": "Dinner - Nigiri & Sashimi"
+   },
+   {
+    "name": "Octopus",
+    "price": "$8.00",
+    "section": "Dinner - Nigiri & Sashimi"
+   },
+   {
+    "name": "Salmon Egg",
+    "price": "$9.00",
+    "section": "Dinner - Nigiri & Sashimi"
+   },
+   {
+    "name": "Tamago",
+    "price": "$8.00",
+    "section": "Dinner - Nigiri & Sashimi"
+   },
+   {
+    "name": "Japanese A5 Wagyu",
+    "price": "$22.00",
+    "section": "Dinner - Nigiri & Sashimi"
+   },
+   {
+    "name": "Bento Box (Valrhona Dark Chocolate Fondant Cake)",
+    "price": "$20.00",
+    "section": "Dinner - Dessert"
+   },
+   {
+    "name": "STRAWBERRY CHEESECAKE",
+    "price": "$22.00",
+    "section": "Dinner - Dessert"
+   },
+   {
+    "name": "WHISKY CAPPUCCINO",
+    "price": "$18.00",
+    "section": "Dinner - Dessert"
+   },
+   {
+    "name": "DATE CAKE",
+    "price": "$18.00",
+    "section": "Dinner - Dessert"
+   },
+   {
+    "name": "HONEY PISTACHIO SEMIFREDDO",
+    "price": "$18.00",
+    "section": "Dinner - Dessert"
+   },
+   {
+    "name": "ASSORTED MOCHI ICE CREAM",
+    "price": "$15.00",
+    "section": "Dinner - Dessert"
+   },
+   {
+    "name": "HOUSE-MADE ICE CREAM & SORBET",
+    "price": "$15.00",
+    "section": "Dinner - Dessert"
+   },
+   {
+    "name": "PASSION FRUIT SAKE",
+    "price": "$25.00",
+    "section": "Dinner - Dessert"
+   },
+   {
+    "name": "Espresso",
+    "price": "$6.00",
+    "section": "Dinner - Coffee"
+   },
+   {
+    "name": "Double Espresso",
+    "price": "$12.00",
+    "section": "Dinner - Coffee"
+   },
+   {
+    "name": "Americano",
+    "price": "$8.00",
+    "section": "Dinner - Coffee"
+   },
+   {
+    "name": "Latte",
+    "price": "$8.00",
+    "section": "Dinner - Coffee"
+   },
+   {
+    "name": "Cappuccino",
+    "price": "$8.00",
+    "section": "Dinner - Coffee"
+   },
+   {
+    "name": "Macchiato",
+    "price": "$8.00",
+    "section": "Dinner - Coffee"
+   },
+   {
+    "name": "NOBU SHISO TEA",
+    "price": "$7.00",
+    "section": "Dinner - Tea"
+   },
+   {
+    "name": "GENMAI CHA WITH MATCHA",
+    "price": "$7.00",
+    "section": "Dinner - Tea"
+   },
+   {
+    "name": "HOJICHA",
+    "price": "$7.00",
+    "section": "Dinner - Tea"
+   },
+   {
+    "name": "GYOKURO",
+    "price": "$10.00",
+    "section": "Dinner - Tea"
+   },
+   {
+    "name": "SOBACHA (Caffeine-Free)",
+    "price": "$7.00",
+    "section": "Dinner - Tea"
+   },
+   {
+    "name": "SOOTHE (Caffeine-Free)",
+    "price": "$7.00",
+    "section": "Dinner - Tea"
+   },
+   {
+    "name": "LEMONGRASS GINGER (Caffeine-Free)",
+    "price": "$7.00",
+    "section": "Dinner - Tea"
+   },
+   {
+    "name": "IMPERIAL EARL GRAY",
+    "price": "$7.00",
+    "section": "Dinner - Tea"
+   },
+   {
+    "name": "BLACK ORCHID",
+    "price": "$7.00",
+    "section": "Dinner - Tea"
+   },
+   {
+    "name": "Chef's Sushi Selection* (8pc)",
+    "price": "$70.00",
+    "section": "Weekend Lunch - Cold Dishes"
+   },
+   {
+    "name": "Chef's Sashimi Selection* (12pc)",
+    "price": "$80.00",
+    "section": "Weekend Lunch - Cold Dishes"
+   },
+   {
+    "name": "Yellowtail Jalapeno",
+    "price": "$36.00",
+    "section": "Weekend Lunch - Cold Dishes"
+   },
+   {
+    "name": "Fluke Sashimi with Dry Miso",
+    "price": "$36.00",
+    "section": "Weekend Lunch - Cold Dishes"
+   },
+   {
+    "name": "Tiradito",
+    "price": "$36.00",
+    "section": "Weekend Lunch - Cold Dishes"
+   },
+   {
+    "name": "Sashimi Salad with Matsuhisa Dressing",
+    "price": "$42.00",
+    "section": "Weekend Lunch - Cold Dishes"
+   },
+   {
+    "name": "Tuna Ginger Tosazu",
+    "price": "$36.00",
+    "section": "Weekend Lunch - Cold Dishes"
+   },
+   {
+    "name": "Salmon Karashi Sumiso",
+    "price": "$42.00",
+    "section": "Weekend Lunch - Cold Dishes"
+   },
+   {
+    "name": "Tai Sweet Shiso with Crispy Shiitake",
+    "price": "$38.00",
+    "section": "Weekend Lunch - Cold Dishes"
+   },
+   {
+    "name": "Albacore Meyer Lemon",
+    "price": "$38.00",
+    "section": "Weekend Lunch - Cold Dishes"
+   },
+   {
+    "name": "Crispy Rice with Spicy Tuna* (price per piece - 2 pc min)",
+    "price": "$12.00",
+    "section": "Weekend Lunch - Cold Dishes"
+   },
+   {
+    "name": "Field Greens with Matsuhisa Dressing",
+    "price": "$22.00",
+    "section": "Weekend Lunch - Cold Dishes"
+   },
+   {
+    "name": "Seaweed Salad",
+    "price": "$16.00",
+    "section": "Weekend Lunch - Cold Dishes"
+   },
+   {
+    "name": "Baby Spinach Salad with Dry Miso",
+    "price": "$24.00",
+    "section": "Weekend Lunch - Cold Dishes"
+   },
+   {
+    "name": "HASSUN",
+    "price": "$70.00",
+    "section": "Weekend Lunch - Lunch Sets"
+   },
+   {
+    "name": "CLASSIC BENTO BOX",
+    "price": "$85.00",
+    "section": "Weekend Lunch - Lunch Sets"
+   },
+   {
+    "name": "SIGNATURE BENTO BOX",
+    "price": "$105.00",
+    "section": "Weekend Lunch - Lunch Sets"
+   },
+   {
+    "name": "Prime Tenderloin",
+    "price": "$45.00",
+    "section": "Weekend Lunch - Donburi"
+   },
+   {
+    "name": "Jidori Chicken",
+    "price": "$36.00",
+    "section": "Weekend Lunch - Donburi"
+   },
+   {
+    "name": "Salmon",
+    "price": "$38.00",
+    "section": "Weekend Lunch - Donburi"
+   },
+   {
+    "name": "Miso Soup",
+    "price": "$9.00",
+    "section": "Weekend Lunch - Hot Dishes"
+   },
+   {
+    "name": "Edamame",
+    "price": "$10.00",
+    "section": "Weekend Lunch - Hot Dishes"
+   },
+   {
+    "name": "Black Cod with Miso",
+    "price": "$48.00",
+    "section": "Weekend Lunch - Hot Dishes"
+   },
+   {
+    "name": "Rock Shrimp Tempura with 2 Sauces",
+    "price": "$36.00",
+    "section": "Weekend Lunch - Hot Dishes"
+   },
+   {
+    "name": "Squid 'Pasta' with Light Garlic Sauce",
+    "price": "$32.00",
+    "section": "Weekend Lunch - Hot Dishes"
+   },
+   {
+    "name": "Glacier 51 Chilean Sea Bass with Dry Miso",
+    "price": "$52.00",
+    "section": "Weekend Lunch - Hot Dishes"
+   },
+   {
+    "name": "A5 Wagyu Dumplings",
+    "price": "$48.00",
+    "section": "Weekend Lunch - Hot Dishes"
+   },
+   {
+    "name": "Shojin Tempura (7 pc)",
+    "price": "$28.00",
+    "section": "Weekend Lunch - Vegetables"
+   },
+   {
+    "name": "Roasted Cauliflower",
+    "price": "$21.00",
+    "section": "Weekend Lunch - Vegetables"
+   },
+   {
+    "name": "Eggplant with Spicy Miso",
+    "price": "$21.00",
+    "section": "Weekend Lunch - Vegetables"
+   },
+   {
+    "name": "Warm Mushroom Salad",
+    "price": "$24.00",
+    "section": "Weekend Lunch - Vegetables"
+   },
+   {
+    "name": "Vegetables Light Garlic or Spicy Garlic Sauce",
+    "price": "$28.00",
+    "section": "Weekend Lunch - Vegetables"
+   },
+   {
+    "name": "Bluefin Tuna",
+    "price": "$13.00",
+    "section": "Weekend Lunch - Nigiri & Sashimi"
+   },
+   {
+    "name": "Bluefin Toro",
+    "price": "$18.00",
+    "section": "Weekend Lunch - Nigiri & Sashimi"
+   },
+   {
+    "name": "Tuna",
+    "price": "$10.00",
+    "section": "Weekend Lunch - Nigiri & Sashimi"
+   },
+   {
+    "name": "Fluke",
+    "price": "$10.00",
+    "section": "Weekend Lunch - Nigiri & Sashimi"
+   },
+   {
+    "name": "Salmon",
+    "price": "$10.00",
+    "section": "Weekend Lunch - Nigiri & Sashimi"
+   },
+   {
+    "name": "Yellowtail",
+    "price": "$10.00",
+    "section": "Weekend Lunch - Nigiri & Sashimi"
+   },
+   {
+    "name": "Kanpachi",
+    "price": "$11.00",
+    "section": "Weekend Lunch - Nigiri & Sashimi"
+   },
+   {
+    "name": "Japanese Red Snapper",
+    "price": "$10.00",
+    "section": "Weekend Lunch - Nigiri & Sashimi"
+   },
+   {
+    "name": "Kinmedai",
+    "price": "$14.00",
+    "section": "Weekend Lunch - Nigiri & Sashimi"
+   },
+   {
+    "name": "Shima Aji",
+    "price": "$10.00",
+    "section": "Weekend Lunch - Nigiri & Sashimi"
+   },
+   {
+    "name": "Albacore",
+    "price": "$8.00",
+    "section": "Weekend Lunch - Nigiri & Sashimi"
+   },
+   {
+    "name": "Mackerel",
+    "price": "$8.00",
+    "section": "Weekend Lunch - Nigiri & Sashimi"
+   },
+   {
+    "name": "Japanese Eel",
+    "price": "$12.00",
+    "section": "Weekend Lunch - Nigiri & Sashimi"
+   },
+   {
+    "name": "Japanese Sea Urchin",
+    "price": "$20.00",
+    "section": "Weekend Lunch - Nigiri & Sashimi"
+   },
+   {
+    "name": "Shrimp",
+    "price": "$7.00",
+    "section": "Weekend Lunch - Nigiri & Sashimi"
+   },
+   {
+    "name": "Sweet Shrimp",
+    "price": "$12.00",
+    "section": "Weekend Lunch - Nigiri & Sashimi"
+   },
+   {
+    "name": "Scallop",
+    "price": "$10.00",
+    "section": "Weekend Lunch - Nigiri & Sashimi"
+   },
+   {
+    "name": "Snow Crab",
+    "price": "$13.00",
+    "section": "Weekend Lunch - Nigiri & Sashimi"
+   },
+   {
+    "name": "Octopus",
+    "price": "$8.00",
+    "section": "Weekend Lunch - Nigiri & Sashimi"
+   },
+   {
+    "name": "Salmon Egg",
+    "price": "$9.00",
+    "section": "Weekend Lunch - Nigiri & Sashimi"
+   },
+   {
+    "name": "Tamago",
+    "price": "$8.00",
+    "section": "Weekend Lunch - Nigiri & Sashimi"
+   },
+   {
+    "name": "Japanese A5 Wagyu",
+    "price": "$22.00",
+    "section": "Weekend Lunch - Nigiri & Sashimi"
+   },
+   {
+    "name": "Lychee & Elderflower Martini",
+    "price": "$15.00",
+    "section": "Tanoshi Hour - Nobu Specialty Cocktails"
+   },
+   {
+    "name": "Cucumber Martini",
+    "price": "$15.00",
+    "section": "Tanoshi Hour - Nobu Specialty Cocktails"
+   },
+   {
+    "name": "Paloma Blanca",
+    "price": "$15.00",
+    "section": "Tanoshi Hour - Nobu Specialty Cocktails"
+   },
+   {
+    "name": "The Southside",
+    "price": "$15.00",
+    "section": "Tanoshi Hour - Nobu Specialty Cocktails"
+   },
+   {
+    "name": "Featured Cocktail Of The Month",
+    "price": "$20.00",
+    "section": "Tanoshi Hour - Nobu Specialty Cocktails"
+   },
+   {
+    "name": "Daily Featured",
+    "price": "$12.00",
+    "section": "Tanoshi Hour - Wines By The Glass"
+   },
+   {
+    "name": "Bottled - Draft",
+    "price": "$10.00",
+    "section": "Tanoshi Hour - Japanese Beer"
+   },
+   {
+    "name": "Crispy Rice Spicy Tuna (2 pcs)",
+    "price": "$20.00",
+    "section": "Tanoshi Hour - Cold Dishes"
+   },
+   {
+    "name": "Lobster Tacos (2 pcs)",
+    "price": "$24.00",
+    "section": "Tanoshi Hour - Cold Dishes"
+   },
+   {
+    "name": "Ribeye Tacos (2 pcs)",
+    "price": "$20.00",
+    "section": "Tanoshi Hour - Cold Dishes"
+   },
+   {
+    "name": "Yellowtail Jalapeño",
+    "price": "$16.00",
+    "section": "Tanoshi Hour - Half Orders"
+   },
+   {
+    "name": "Fluke Sashimi with Dry Miso",
+    "price": "$16.00",
+    "section": "Tanoshi Hour - Half Orders"
+   },
+   {
+    "name": "Octopus Wasabi Salsa",
+    "price": "$16.00",
+    "section": "Tanoshi Hour - Half Orders"
+   },
+   {
+    "name": "Salmon Karashi Sumiso",
+    "price": "$18.00",
+    "section": "Tanoshi Hour - Half Orders"
+   },
+   {
+    "name": "Yellowtail Tartare with Caviar",
+    "price": "$16.00",
+    "section": "Tanoshi Hour - Half Orders"
+   },
+   {
+    "name": "Sea Bass Jalapeño on Butter Lettuce (2 pcs)",
+    "price": "$16.00",
+    "section": "Tanoshi Hour - Hot Dishes"
+   },
+   {
+    "name": "Chicken or Beef Kushiyaki with Nobu Sauce (2 pcs)",
+    "price": "$18.00",
+    "section": "Tanoshi Hour - Hot Dishes"
+   },
+   {
+    "name": "Rock Shrimp Tempura Roasted Creamy Jalapeño",
+    "price": "$16.00",
+    "section": "Tanoshi Hour - Hot Dishes"
+   },
+   {
+    "name": "Chicken Karaage (3 pcs)",
+    "price": "$24.00",
+    "section": "Tanoshi Hour - Hot Dishes"
+   },
+   {
+    "name": "Takumi Sliders (2 pcs)",
+    "price": "$36.00",
+    "section": "Tanoshi Hour - Hot Dishes"
+   },
+   {
+    "name": "Nigiri Selection* (Tuna, Salmon, Yellowtail, or Whitefish)",
+    "price": "$8.00",
+    "section": "Tanoshi Hour - Nigiri & Maki"
+   },
+   {
+    "name": "Spicy Albacore Cut Roll",
+    "price": "$12.00",
+    "section": "Tanoshi Hour - Nigiri & Maki"
+   },
+   {
+    "name": "Spicy Tuna Cut Roll",
+    "price": "$14.00",
+    "section": "Tanoshi Hour - Nigiri & Maki"
+   },
+   {
+    "name": "Salmon Avocado Cut Roll",
+    "price": "$13.00",
+    "section": "Tanoshi Hour - Nigiri & Maki"
+   },
+   {
+    "name": "Shrimp Tempura Cut Roll",
+    "price": "$16.00",
+    "section": "Tanoshi Hour - Nigiri & Maki"
+   },
+   {
+    "name": "3pc Mochi",
+    "price": "$12.00",
+    "section": "Tanoshi Hour - Dessert"
+   },
+   {
+    "name": "Japanese A5 Wagyu - Miyazaki (per ounce, 2 oz min)",
+    "price": "$44.00",
+    "section": "Dinner - Hot Dishes"
+   },
+   {
+    "name": "Tuna Roll",
+    "price": "$15.00",
+    "section": "Dinner - Sushi Maki"
+   },
+   {
+    "name": "Spicy Tuna Roll",
+    "price": "$16.00",
+    "section": "Dinner - Sushi Maki"
+   },
+   {
+    "name": "Tuna Asparagus Roll",
+    "price": "$16.00",
+    "section": "Dinner - Sushi Maki"
+   },
+   {
+    "name": "Bluefin Toro Scallion Roll",
+    "price": "$20.00",
+    "section": "Dinner - Sushi Maki"
+   },
+   {
+    "name": "Yellowtail Scallion Roll",
+    "price": "$13.00",
+    "section": "Dinner - Sushi Maki"
+   },
+   {
+    "name": "Yellowtail Jalapeño Roll",
+    "price": "$15.00",
+    "section": "Dinner - Sushi Maki"
+   },
+   {
+    "name": "Salmon Avocado Roll",
+    "price": "$14.00",
+    "section": "Dinner - Sushi Maki"
+   },
+   {
+    "name": "Salmon Skin Roll",
+    "price": "$13.00",
+    "section": "Dinner - Sushi Maki"
+   },
+   {
+    "name": "Spicy Albacore Roll",
+    "price": "$13.00",
+    "section": "Dinner - Sushi Maki"
+   },
+   {
+    "name": "Japanese Eel & Cucumber",
+    "price": "$20.00",
+    "section": "Dinner - Sushi Maki"
+   },
+   {
+    "name": "Vegetable Roll",
+    "price": "$13.00",
+    "section": "Dinner - Sushi Maki"
+   },
+   {
+    "name": "Kappa Roll (Cucumber)",
+    "price": "$8.00",
+    "section": "Dinner - Sushi Maki"
+   },
+   {
+    "name": "Avocado Roll",
+    "price": "$8.00",
+    "section": "Dinner - Sushi Maki"
+   },
+   {
+    "name": "California Roll",
+    "price": "$22.00",
+    "section": "Dinner - Sushi Maki"
+   },
+   {
+    "name": "Shrimp Tempura Roll",
+    "price": "$18.00",
+    "section": "Dinner - Sushi Maki"
+   },
+   {
+    "name": "Baked Crab Roll",
+    "price": "$26.00",
+    "section": "Dinner - Sushi Maki"
+   },
+   {
+    "name": "Spicy Scallop",
+    "price": "$15.00",
+    "section": "Dinner - Sushi Maki"
+   },
+   {
+    "name": "Soft Shell Crab",
+    "price": "$24.00",
+    "section": "Dinner - Sushi Maki"
+   },
+   {
+    "name": "House Special",
+    "price": "$24.00",
+    "section": "Dinner - Sushi Maki"
+   },
+   {
+    "name": "Crunchy Roll",
+    "price": "$24.00",
+    "section": "Dinner - Sushi Maki"
+   },
+   {
+    "name": "Lobster Roll",
+    "price": "$48.00",
+    "section": "Dinner - Sushi Maki"
+   }
+  ]
+ },
+ {
+  "restaurantId": "scottsdale-n1560663801",
+  "name": "Echo Coffee",
+  "priceStatus": "none",
+  "population": "ok",
+  "winningMethod": null,
+  "sourceUrl": null,
+  "priceSource": "none",
+  "sourceYear": null,
+  "identity": {
+   "matched": true,
+   "evidence": "listed site echocoffee.com (LocalBusiness); row address 2902 N 68th Street"
+  },
+  "totalSeconds": 18,
+  "refusals": [],
+  "failureReason": "own site is a single home page with no menu (/menu is 404); no allmenus entry; batch search allowance used up",
+  "closedConfidence": null,
+  "deferred": "search-limit",
+  "dishes": []
+ }
+]

@@ -1,0 +1,2072 @@
+[
+ {
+  "restaurantId": "scottsdale-n4860843161",
+  "name": "Scapegoat",
+  "priceStatus": "none",
+  "population": "ok",
+  "winningMethod": null,
+  "sourceUrl": null,
+  "priceSource": "none",
+  "sourceYear": null,
+  "identity": {
+   "matched": true,
+   "evidence": "scapegoatbar.com: 7150 E 5th Ave Scottsdale, (480) 292-7605"
+  },
+  "totalSeconds": 61,
+  "refusals": [
+   {
+    "host": "toastability-production.s3.amazonaws.com",
+    "kind": "403"
+   }
+  ],
+  "failureReason": "own site food and wine menus are images on a host that returned 403; guessed scapegoatscottsdale.com unreachable",
+  "closedConfidence": null,
+  "note": "food menu page: https://scapegoatbar.com/menu",
+  "dishes": []
+ },
+ {
+  "restaurantId": "scottsdale-w136674507",
+  "name": "Hartley's General Store",
+  "priceStatus": "none",
+  "population": "ok",
+  "winningMethod": null,
+  "sourceUrl": null,
+  "priceSource": "none",
+  "sourceYear": null,
+  "identity": {
+   "matched": true,
+   "evidence": "search listing: Hartley's General Store at McCormick-Stillman Railroad Park, 7301 E Indian Bend Rd; therailroadpark.com confirms the park address (coords match)"
+  },
+  "totalSeconds": 27,
+  "refusals": [],
+  "failureReason": "park snack and gift shop; no menu published on therailroadpark.com or in search results",
+  "closedConfidence": null,
+  "dishes": []
+ },
+ {
+  "restaurantId": "scottsdale-w926763625",
+  "name": "Phở Cao",
+  "priceStatus": "full_with_prices",
+  "population": "ok",
+  "winningMethod": "FoodBoss Menu page",
+  "sourceUrl": "https://www.foodboss.com/phoenix-az/pho-cao-7436-e-mcdowell-rd-scottsdale-delivery",
+  "priceSource": "marketplace",
+  "sourceYear": 2020,
+  "identity": {
+   "matched": true,
+   "evidence": "FoodBoss: 7436 E McDowell Rd Scottsdale, +14809472608; page says last updated November 6, 2020"
+  },
+  "totalSeconds": 34,
+  "refusals": [
+   {
+    "host": "facebook.com",
+    "kind": "gate"
+   }
+  ],
+  "failureReason": null,
+  "closedConfidence": null,
+  "note": "own domain phocaoaz.com redirects to a Facebook login; prices are delivery-platform prices",
+  "dishes": [
+   {
+    "name": "A1. Crispy Rolls - Cha Gio",
+    "price": "$7.50",
+    "section": "Khai Vi - Appetizers"
+   },
+   {
+    "name": "A2. Soft Spring Rolls - Goi Cuon",
+    "price": "$6.60",
+    "section": "Khai Vi - Appetizers"
+   },
+   {
+    "name": "A3. Soft Summer Rolls - Nem Nuong Cuon",
+    "price": "$7.50",
+    "section": "Khai Vi - Appetizers"
+   },
+   {
+    "name": "A4. Fries - Khoai Tay Chien",
+    "price": "$6.00",
+    "section": "Khai Vi - Appetizers"
+   },
+   {
+    "name": "A4. Onion Rings - Cu-Hanh Chien",
+    "price": "$6.30",
+    "section": "Khai Vi - Appetizers"
+   },
+   {
+    "name": "A5. Potstickers - Ha Cao Chien",
+    "price": "$7.70",
+    "section": "Khai Vi - Appetizers"
+   },
+   {
+    "name": "A6. Chicken Wings - Canh Ga Chien Nuoc Mam",
+    "price": "$8.94",
+    "section": "Khai Vi - Appetizers"
+   },
+   {
+    "name": "A7. Spicy Chicken Wings - Canh Ga Chien Bo Cay",
+    "price": "$8.94",
+    "section": "Khai Vi - Appetizers"
+   },
+   {
+    "name": "A8. Spicy Lollipop Wings - Canh Ga Chien Mat Ong Cay",
+    "price": "$8.94",
+    "section": "Khai Vi - Appetizers"
+   },
+   {
+    "name": "A9. Fish Balls - Cha Ca Vien, Tom Vien, Hoac Muc Vien Chien",
+    "price": "$4.50",
+    "section": "Khai Vi - Appetizers"
+   },
+   {
+    "name": "A10. Fried Calamari - Muc Chien",
+    "price": "$11.00",
+    "section": "Khai Vi - Appetizers"
+   },
+   {
+    "name": "A11. Shrimp Cocktail - Tom Hap Cocktail",
+    "price": "$11.00",
+    "section": "Khai Vi - Appetizers"
+   },
+   {
+    "name": "A12. Fire-Cracker Shrimp - Tom Chien Gion",
+    "price": "$12.20",
+    "section": "Khai Vi - Appetizers"
+   },
+   {
+    "name": "A13. Fried Tofu - Dau Hu Chien",
+    "price": "$7.75",
+    "section": "Khai Vi - Appetizers"
+   },
+   {
+    "name": "A14. Vegetarian Egg Rolls - Cha Gio Chay",
+    "price": "$7.50",
+    "section": "Khai Vi - Appetizers"
+   },
+   {
+    "name": "A16. Salmon Spring Rolls - Goi Cuon Ca",
+    "price": "$9.50",
+    "section": "Khai Vi - Appetizers"
+   },
+   {
+    "name": "A17. Spider Spring Rolls - Goi Cuon Cua Lot",
+    "price": "$10.50",
+    "section": "Khai Vi - Appetizers"
+   },
+   {
+    "name": "A18. Spicy Spring Rolls - Goi Cuon Cay",
+    "price": "$7.85",
+    "section": "Khai Vi - Appetizers"
+   },
+   {
+    "name": "A19. Sweet Potato Fries - Khoai Lang Chien",
+    "price": "$6.60",
+    "section": "Khai Vi - Appetizers"
+   },
+   {
+    "name": "A20. Chicken Tenders - Ga Lan Bot Chien",
+    "price": "$6.60",
+    "section": "Khai Vi - Appetizers"
+   },
+   {
+    "name": "A21. Edamame",
+    "price": "$6.60",
+    "section": "Khai Vi - Appetizers"
+   },
+   {
+    "name": "A15. Buddha Spring Rolls - Goi Cuon Chay",
+    "price": "$6.85",
+    "section": "Khai Vi - Appetizers"
+   },
+   {
+    "name": "P1. Special Combo Pho Cao - Pho Cao Dac Biet",
+    "price": "$14.00",
+    "section": "Pho"
+   },
+   {
+    "name": "P2. Steak Pho - Pho Tai",
+    "price": "$10.60",
+    "section": "Pho"
+   },
+   {
+    "name": "P3. Meatball Pho - Pho Bo Vien",
+    "price": "$10.75",
+    "section": "Pho"
+   },
+   {
+    "name": "P4. Steak & Meatball Pho - Pho Tai Bo Vien",
+    "price": "$11.50",
+    "section": "Pho"
+   },
+   {
+    "name": "P5. Brisket Pho - Pho Chin",
+    "price": "$10.50",
+    "section": "Pho"
+   },
+   {
+    "name": "P6. Steak & Brisket Pho - Pho Tai Chin",
+    "price": "$11.50",
+    "section": "Pho"
+   },
+   {
+    "name": "P7. Steak & Flank Pho - Pho Tai, Nam",
+    "price": "$11.50",
+    "section": "Pho"
+   },
+   {
+    "name": "P8. Steak, Tendon, & Tripe Pho - Pho Tai, Gan, Sach",
+    "price": "$11.55",
+    "section": "Pho"
+   },
+   {
+    "name": "P9. Chicken Pho - Pho Ga",
+    "price": "$10.50",
+    "section": "Pho"
+   },
+   {
+    "name": "P10. Seafood Pho - Pho Tom Cua Gia Muc",
+    "price": "$11.00",
+    "section": "Pho"
+   },
+   {
+    "name": "P11. Surf & Turf Pho",
+    "price": "$12.00",
+    "section": "Pho"
+   },
+   {
+    "name": "P12. Ramen Noodle Pho",
+    "price": "$11.50",
+    "section": "Pho"
+   },
+   {
+    "name": "P13. Vegetable Pho - Pho Rau Cay",
+    "price": "$10.50",
+    "section": "Pho"
+   },
+   {
+    "name": "E1. Cao’s Special Fried Rice - Com Chien Dac Biet",
+    "price": "$14.75",
+    "section": "Entrees"
+   },
+   {
+    "name": "E2. Shrimp Fried Rice - Com Chien Tom",
+    "price": "$15.60",
+    "section": "Entrees"
+   },
+   {
+    "name": "E5. Pineapple Fried Rice - Com Chien Trai Thom",
+    "price": "$15.75",
+    "section": "Entrees"
+   },
+   {
+    "name": "E3. Grand Slam Fried Rice - Com Chien",
+    "price": "$15.60",
+    "section": "Entrees"
+   },
+   {
+    "name": "E4. Chicken, Pork & Beef Fried Rice - Com Chien Ga, Heo & Bo",
+    "price": "$13.95",
+    "section": "Entrees"
+   },
+   {
+    "name": "E6. Shaken Beef - Com Bo Luc Lac",
+    "price": "$17.95",
+    "section": "Entrees"
+   },
+   {
+    "name": "E7. Pork Chop Combo - Com Suon Thap Cam",
+    "price": "$15.50",
+    "section": "Entrees"
+   },
+   {
+    "name": "E8. Grilled Shrimp & Steak Plate - Com Tom Bo Nuong",
+    "price": "$17.25",
+    "section": "Entrees"
+   },
+   {
+    "name": "E9... Grilled Shrimp and Sliced BBQ Pork - Com Tom Thit Nuong",
+    "price": "$16.25",
+    "section": "Entrees"
+   },
+   {
+    "name": "E10. Teriyaki Chicken - Com Ga Nuong",
+    "price": "$12.85",
+    "section": "Entrees"
+   },
+   {
+    "name": "E11. Orange Chicken - Com Ga Sot Cam",
+    "price": "$12.85",
+    "section": "Entrees"
+   },
+   {
+    "name": "E12. Crispy Noodles - Mi Xao Gion",
+    "price": "$15.95",
+    "section": "Entrees"
+   },
+   {
+    "name": "E13. Cao’s Clay Pot Special - Com Tay Cam",
+    "price": "$15.65",
+    "section": "Entrees"
+   },
+   {
+    "name": "E 14. Kung Pao Chicken",
+    "price": "$12.85",
+    "section": "Entrees"
+   },
+   {
+    "name": "E15. Seafood Stir-Fried Noodles - Hu Tieu Hoac Mi Xao Hai San",
+    "price": "$15.95",
+    "section": "Entrees"
+   },
+   {
+    "name": "E16. Stir-Fried Noodles with Choice of Meat - Hu Tieu Hoac Mi Xao Bo, Heo & Ga",
+    "price": "$14.50",
+    "section": "Entrees"
+   },
+   {
+    "name": "E17. Charbroiled Pork & Eggroll with Vermicelli - Bun Cha Gio Thit Tom Nuong",
+    "price": "$14.50",
+    "section": "Entrees"
+   },
+   {
+    "name": "E18. Spicy Beef Noodle Soup - Bun Bo Hue",
+    "price": "$13.00",
+    "section": "Entrees"
+   },
+   {
+    "name": "E19. Chicken Curry - Cari Ga",
+    "price": "$13.00",
+    "section": "Entrees"
+   },
+   {
+    "name": "E20. Seafood Curry - Cari Do Bien",
+    "price": "$14.85",
+    "section": "Entrees"
+   },
+   {
+    "name": "E21. Vietnamese Sandwich - Banh Mi Thit Nuong, Banh Mi Ga",
+    "price": "$9.65",
+    "section": "Entrees"
+   },
+   {
+    "name": "E22. Lemongrass Chicken - Ga Xao Xa Ot",
+    "price": "$13.95",
+    "section": "Entrees"
+   },
+   {
+    "name": "E23. Lemongrass Beef with Vermicelli - Bun Bo Xa Ot",
+    "price": "$16.00",
+    "section": "Entrees"
+   },
+   {
+    "name": "E24. Caramelized Salmon Filet - Ca Kho To",
+    "price": "$16.95",
+    "section": "Entrees"
+   },
+   {
+    "name": "E25. Mongolian Beef - Bo Xao Mong Co",
+    "price": "$16.95",
+    "section": "Entrees"
+   },
+   {
+    "name": "V1. Veggie Plate - Com Chay",
+    "price": "$12.95",
+    "section": "Vegetarian Entrees"
+   },
+   {
+    "name": "V2. Veggie Fried Rice - Com Chien Chay",
+    "price": "$13.75",
+    "section": "Vegetarian Entrees"
+   },
+   {
+    "name": "V3. Vegetarian Stir Fried Noodles - Hu Tieu Hoac Mi Xao Chay",
+    "price": "$13.95",
+    "section": "Vegetarian Entrees"
+   },
+   {
+    "name": "V4. Vegetarian Curry - Cari Chay",
+    "price": "$12.75",
+    "section": "Vegetarian Entrees"
+   },
+   {
+    "name": "V5. Vegetarian Cao’s Clay Pot - Com Tay Cam Chay",
+    "price": "$13.95",
+    "section": "Vegetarian Entrees"
+   },
+   {
+    "name": "B1. Nuoc Ngot",
+    "price": "$2.85",
+    "section": "Beverages"
+   },
+   {
+    "name": "B2. Tra Da & Nong",
+    "price": "$2.00",
+    "section": "Beverages"
+   },
+   {
+    "name": "B9. Soda Chanh",
+    "price": "$4.40",
+    "section": "Beverages"
+   },
+   {
+    "name": "B3. Sua Dau Nanh",
+    "price": "$3.30",
+    "section": "Beverages"
+   },
+   {
+    "name": "B4. Nuoc Dua Tuoi",
+    "price": "$6.25",
+    "section": "Beverages"
+   },
+   {
+    "name": "B5. Nuoc Suoi",
+    "price": "$2.75",
+    "section": "Beverages"
+   },
+   {
+    "name": "B7. Tra Thai Lan",
+    "price": "$5.75",
+    "section": "Beverages"
+   },
+   {
+    "name": "Sake Bombers",
+    "price": "$10.00",
+    "section": "Beverages"
+   }
+  ]
+ },
+ {
+  "restaurantId": "scottsdale-n2746620385",
+  "name": "Flemming's",
+  "priceStatus": "full_with_prices",
+  "population": "ok",
+  "winningMethod": "allmenus page",
+  "sourceUrl": "https://www.allmenus.com/az/scottsdale/11840-flemings/menu/",
+  "priceSource": "directory",
+  "sourceYear": null,
+  "identity": {
+   "matched": true,
+   "evidence": "allmenus: Flemings, 6333 N Scottsdale Rd, (480) 596-8265; coords match; official Fleming's location page listed in search results"
+  },
+  "totalSeconds": 20,
+  "refusals": [
+   {
+    "host": "flemingssteakhouse.com",
+    "kind": "403-botcheck"
+   },
+   {
+    "host": "flemingssteakhouse.com",
+    "kind": "bot-check"
+   }
+  ],
+  "failureReason": null,
+  "closedConfidence": null,
+  "note": "no date on allmenus data, may be years old; no desserts listed; steak toppings omitted",
+  "dishes": [
+   {
+    "name": "Asparagus and Egg",
+    "price": "$17.00",
+    "section": "Appetizers"
+   },
+   {
+    "name": "Dungeness Crab Bruschetta",
+    "price": "$24.00",
+    "section": "Appetizers"
+   },
+   {
+    "name": "Bacon Wrapped Filet and Jumbo Scallops",
+    "price": "$64.00",
+    "section": "Entrees"
+   },
+   {
+    "name": "14 oz. Snake River Farms Wagyu New York Strip",
+    "price": "$72.00",
+    "section": "Entrees"
+   },
+   {
+    "name": "Alaskan Halibut",
+    "price": "$49.00",
+    "section": "Entrees"
+   },
+   {
+    "name": "Roasted Beet and Campari Tomato Salad",
+    "price": "$14.00",
+    "section": "Salads"
+   },
+   {
+    "name": "Roasted Cauliflower",
+    "price": "$13.00",
+    "section": "Sides"
+   },
+   {
+    "name": "Burrata with Prosciutto",
+    "price": "$15.00",
+    "section": "Starters"
+   },
+   {
+    "name": "Beef Carpaccio",
+    "price": "$19.00",
+    "section": "Starters"
+   },
+   {
+    "name": "Seared Pork Belly",
+    "price": "$15.00",
+    "section": "Starters"
+   },
+   {
+    "name": "Crab Cakes",
+    "price": "$22.00",
+    "section": "Starters"
+   },
+   {
+    "name": "Sweet Chili Calamari",
+    "price": "$18.00",
+    "section": "Starters"
+   },
+   {
+    "name": "Ahi Tune Poke",
+    "price": "$19.00",
+    "section": "Starters"
+   },
+   {
+    "name": "Chilled Seafood Tower",
+    "price": "$70.00",
+    "section": "On Ice"
+   },
+   {
+    "name": "Shrimp Cocktail",
+    "price": "$21.00",
+    "section": "On Ice"
+   },
+   {
+    "name": "Fleming's Chopped Salad",
+    "price": "$12.00",
+    "section": "Market Salad and Classic Soups"
+   },
+   {
+    "name": "Wedge Salad",
+    "price": "$13.00",
+    "section": "Market Salad and Classic Soups"
+   },
+   {
+    "name": "French Onion Soup",
+    "price": "$14.00",
+    "section": "Market Salad and Classic Soups"
+   },
+   {
+    "name": "Caesar Salad",
+    "price": "$12.00",
+    "section": "Market Salad and Classic Soups"
+   },
+   {
+    "name": "Lobster Bisque",
+    "price": "$15.00",
+    "section": "Market Salad and Classic Soups"
+   },
+   {
+    "name": "The Sunday Table",
+    "price": "$45.00",
+    "section": "The Sunday Table"
+   },
+   {
+    "name": "11 oz. Main Filet Mignon Steak",
+    "price": "$53.00",
+    "section": "Signature Steaks - Classic Cuts"
+   },
+   {
+    "name": "8 oz. Petite Filet Mignon Steak",
+    "price": "$46.00",
+    "section": "Signature Steaks - Classic Cuts"
+   },
+   {
+    "name": "16 oz. Prime New York Strip Steak",
+    "price": "$58.00",
+    "section": "Signature Steaks - Classic Cuts"
+   },
+   {
+    "name": "14 oz. Certified Angus Beef Ribeye Steak",
+    "price": "$51.00",
+    "section": "Signature Steaks - Classic Cuts"
+   },
+   {
+    "name": "20 oz. Prime Bone-In Ribeye Steak",
+    "price": "$59.00",
+    "section": "Signature Steaks - Specialty Cuts"
+   },
+   {
+    "name": "16 oz. Prime Dry-Aged Ribeye Steak",
+    "price": "$64.00",
+    "section": "Signature Steaks - Specialty Cuts"
+   },
+   {
+    "name": "14 oz. Bone-In Filet Mignon Steak",
+    "price": "$63.00",
+    "section": "Signature Steaks - Specialty Cuts"
+   },
+   {
+    "name": "35 oz. Prime Tomahawk Steak",
+    "price": "$90.00",
+    "section": "Signature Steaks - Specialty Cuts"
+   },
+   {
+    "name": "Pork Tomahawk",
+    "price": "$44.00",
+    "section": "Entrees"
+   },
+   {
+    "name": "Double Breast of Chicken",
+    "price": "$38.00",
+    "section": "Entrees"
+   },
+   {
+    "name": "Barbecue Scottish Salmon Fillet",
+    "price": "$45.00",
+    "section": "Entrees"
+   },
+   {
+    "name": "Miso Glazed Chilean Sea Bass",
+    "price": "$47.00",
+    "section": "Entrees"
+   },
+   {
+    "name": "Colossal Cold Water King Crab Legs",
+    "price": "$86.00",
+    "section": "Entrees"
+   },
+   {
+    "name": "Fleming's Potatoes",
+    "price": "$13.00",
+    "section": "Sides"
+   },
+   {
+    "name": "Baked Potato Plain",
+    "price": "$12.00",
+    "section": "Sides"
+   },
+   {
+    "name": "Baked Potato Loaded",
+    "price": "$12.00",
+    "section": "Sides"
+   },
+   {
+    "name": "Yukon Gold Mashed Potatoes",
+    "price": "$12.00",
+    "section": "Sides"
+   },
+   {
+    "name": "Signature Onion Rings",
+    "price": "$11.00",
+    "section": "Sides"
+   },
+   {
+    "name": "Chipotle Cheddar Macaroni and Cheese",
+    "price": "$12.00",
+    "section": "Sides"
+   },
+   {
+    "name": "North Atlantic Lobster Macaroni and Cheese",
+    "price": "$20.00",
+    "section": "Sides"
+   },
+   {
+    "name": "Sauteed Mushrooms",
+    "price": "$13.00",
+    "section": "Sides"
+   },
+   {
+    "name": "Creamed Spinach",
+    "price": "$12.00",
+    "section": "Sides"
+   },
+   {
+    "name": "Crispy Brussels Sprouts and Bacon",
+    "price": "$13.00",
+    "section": "Sides"
+   },
+   {
+    "name": "Grilled High Country Asparagus",
+    "price": "$14.00",
+    "section": "Sides"
+   },
+   {
+    "name": "Roasted Rainbow Carrots",
+    "price": "$11.00",
+    "section": "Sides"
+   }
+  ]
+ },
+ {
+  "restaurantId": "scottsdale-n5173662891",
+  "name": "Malee’s Thai",
+  "priceStatus": "menu_no_prices",
+  "population": "ok",
+  "winningMethod": "own site menu page",
+  "sourceUrl": "https://maleesthaibistro.com/our-menu/",
+  "priceSource": "none",
+  "sourceYear": null,
+  "identity": {
+   "matched": true,
+   "evidence": "maleesthaibistro.com: 7131 E Main St, (480) 947-6042"
+  },
+  "totalSeconds": 40,
+  "refusals": [
+   {
+    "host": "malees-thai-bistro.square.site",
+    "kind": "403-botcheck"
+   },
+   {
+    "host": "malees-thai-bistro.square.site",
+    "kind": "bot-check"
+   }
+  ],
+  "failureReason": null,
+  "closedConfidence": null,
+  "note": "9 of 72 priced (desserts and some vegan items); allmenus has a priced menu but own full menu preferred",
+  "dishes": [
+   {
+    "name": "A Taste of Thai",
+    "price": "",
+    "section": "Starters"
+   },
+   {
+    "name": "Fried Tofu",
+    "price": "",
+    "section": "Starters"
+   },
+   {
+    "name": "Thai Toast",
+    "price": "",
+    "section": "Starters"
+   },
+   {
+    "name": "Chicken Satay",
+    "price": "",
+    "section": "Starters"
+   },
+   {
+    "name": "Tempura Vegetables",
+    "price": "",
+    "section": "Starters"
+   },
+   {
+    "name": "Tofu & Spinach Potstickers",
+    "price": "",
+    "section": "Starters"
+   },
+   {
+    "name": "Fresh Summer Rolls",
+    "price": "",
+    "section": "Starters"
+   },
+   {
+    "name": "Siamese Kisses",
+    "price": "",
+    "section": "Starters"
+   },
+   {
+    "name": "Coconut Shrimp",
+    "price": "",
+    "section": "Starters"
+   },
+   {
+    "name": "Crispy Calamari",
+    "price": "",
+    "section": "Starters"
+   },
+   {
+    "name": "Crab Rangoon",
+    "price": "",
+    "section": "Starters"
+   },
+   {
+    "name": "Fried Spring Rolls",
+    "price": "",
+    "section": "Starters"
+   },
+   {
+    "name": "Pla Bites",
+    "price": "",
+    "section": "Starters"
+   },
+   {
+    "name": "Thai Jumbo Hot Wings",
+    "price": "",
+    "section": "Starters"
+   },
+   {
+    "name": "Crispy Pla",
+    "price": "",
+    "section": "Select Entrees"
+   },
+   {
+    "name": "Tamarind Chicken",
+    "price": "",
+    "section": "Select Entrees"
+   },
+   {
+    "name": "Crispy Basil Chicken",
+    "price": "",
+    "section": "Select Entrees"
+   },
+   {
+    "name": "Crispy Teriyaki Chicken",
+    "price": "",
+    "section": "Select Entrees"
+   },
+   {
+    "name": "Crispy Mango Fish",
+    "price": "",
+    "section": "Select Entrees"
+   },
+   {
+    "name": "Coco Chili Fish",
+    "price": "",
+    "section": "Select Entrees"
+   },
+   {
+    "name": "Seafood Curry",
+    "price": "",
+    "section": "Select Entrees"
+   },
+   {
+    "name": "Evil Jungle Princess",
+    "price": "",
+    "section": "Select Entrees"
+   },
+   {
+    "name": "Panang Curry",
+    "price": "",
+    "section": "Curry"
+   },
+   {
+    "name": "Yellow Curry",
+    "price": "",
+    "section": "Curry"
+   },
+   {
+    "name": "Peanut Curry",
+    "price": "",
+    "section": "Curry"
+   },
+   {
+    "name": "Arizona Heatwave",
+    "price": "",
+    "section": "Curry"
+   },
+   {
+    "name": "Burma Gai",
+    "price": "",
+    "section": "Curry"
+   },
+   {
+    "name": "Green Basil Curry",
+    "price": "",
+    "section": "Curry"
+   },
+   {
+    "name": "Mussamon Curry",
+    "price": "",
+    "section": "Curry"
+   },
+   {
+    "name": "Malee's Favorite Stir Fry",
+    "price": "",
+    "section": "Stir Fry"
+   },
+   {
+    "name": "Cashew Stir Fry",
+    "price": "",
+    "section": "Stir Fry"
+   },
+   {
+    "name": "Spicy Cashew Nut",
+    "price": "",
+    "section": "Stir Fry"
+   },
+   {
+    "name": "Stir-Fried Garlic Broccoli",
+    "price": "",
+    "section": "Stir Fry"
+   },
+   {
+    "name": "Stir-Fried Basil Eggplant",
+    "price": "",
+    "section": "Stir Fry"
+   },
+   {
+    "name": "Jalapeno Fried Rice",
+    "price": "",
+    "section": "Fried Rice"
+   },
+   {
+    "name": "Exotic Fried Rice",
+    "price": "",
+    "section": "Fried Rice"
+   },
+   {
+    "name": "Traditional Fried Rice",
+    "price": "",
+    "section": "Fried Rice"
+   },
+   {
+    "name": "Thai Basil Pasta",
+    "price": "",
+    "section": "Noodles"
+   },
+   {
+    "name": "Drunken Dragon Noodles",
+    "price": "",
+    "section": "Noodles"
+   },
+   {
+    "name": "Glass Noodles with Vegetables",
+    "price": "",
+    "section": "Noodles"
+   },
+   {
+    "name": "Hippy Noodles",
+    "price": "",
+    "section": "Noodles"
+   },
+   {
+    "name": "Pad Thai Noodles",
+    "price": "",
+    "section": "Noodles"
+   },
+   {
+    "name": "Thai Chow Mein",
+    "price": "",
+    "section": "Noodles"
+   },
+   {
+    "name": "Mint Chicken Lettuce Wrap",
+    "price": "",
+    "section": "Lettuce Wraps"
+   },
+   {
+    "name": "Thai Fire Lettuce Wrap",
+    "price": "",
+    "section": "Lettuce Wraps"
+   },
+   {
+    "name": "Crispy Calamari Salad",
+    "price": "",
+    "section": "Salads"
+   },
+   {
+    "name": "Chicken Satay Salad",
+    "price": "",
+    "section": "Salads"
+   },
+   {
+    "name": "Crispy Pla Mango Salad",
+    "price": "",
+    "section": "Salads"
+   },
+   {
+    "name": "Seafood Salad",
+    "price": "",
+    "section": "Salads"
+   },
+   {
+    "name": "Papaya Salad",
+    "price": "",
+    "section": "Salads"
+   },
+   {
+    "name": "Tom Yum",
+    "price": "",
+    "section": "Soups"
+   },
+   {
+    "name": "Tom Ka Gai",
+    "price": "",
+    "section": "Soups"
+   },
+   {
+    "name": "Noodle Soup",
+    "price": "",
+    "section": "Soups"
+   },
+   {
+    "name": "Vegetable Summer Rolls",
+    "price": "$10.99",
+    "section": "Vegan/Vegetarian - Starters"
+   },
+   {
+    "name": "Dinner Salad",
+    "price": "",
+    "section": "Vegan/Vegetarian - Salads"
+   },
+   {
+    "name": "Mint Wrap Vegetarian Larb",
+    "price": "$13.99",
+    "section": "Vegan/Vegetarian - Lettuce Wraps"
+   },
+   {
+    "name": "Vegetarian Nam Sod Wrap",
+    "price": "$13.99",
+    "section": "Vegan/Vegetarian - Lettuce Wraps"
+   },
+   {
+    "name": "Basil Eggplant",
+    "price": "",
+    "section": "Vegan/Vegetarian - Stir-Fry"
+   },
+   {
+    "name": "Garlic Broccoli",
+    "price": "",
+    "section": "Vegan/Vegetarian - Stir-Fry"
+   },
+   {
+    "name": "Glass Noodles (Vegan)",
+    "price": "",
+    "section": "Vegan/Vegetarian - Noodles"
+   },
+   {
+    "name": "Fresh Veggie Rolls",
+    "price": "",
+    "section": "Gluten Free - Starters"
+   },
+   {
+    "name": "Summer Rolls",
+    "price": "",
+    "section": "Gluten Free - Starters"
+   },
+   {
+    "name": "Minced Pork Lettuce Wrap",
+    "price": "$13.25",
+    "section": "Gluten Free - Starters"
+   },
+   {
+    "name": "Tom Yum Soup",
+    "price": "",
+    "section": "Gluten Free - Starters"
+   },
+   {
+    "name": "Glass Noodle Salad",
+    "price": "",
+    "section": "Gluten Free - Starters"
+   },
+   {
+    "name": "Stir-Fried Garlic Beef & Broccoli",
+    "price": "",
+    "section": "Gluten Free - Made To Order"
+   },
+   {
+    "name": "Glass Noodles with Shrimp",
+    "price": "",
+    "section": "Gluten Free - Made To Order"
+   },
+   {
+    "name": "Creme Brûlée",
+    "price": "$6.00",
+    "section": "Desserts"
+   },
+   {
+    "name": "Pandan Custard",
+    "price": "$6.00",
+    "section": "Desserts"
+   },
+   {
+    "name": "Coconut Ice Cream",
+    "price": "$4.50",
+    "section": "Desserts"
+   },
+   {
+    "name": "Thai Coffee Ice Cream",
+    "price": "$4.50",
+    "section": "Desserts"
+   },
+   {
+    "name": "Mango and Sticky Rice",
+    "price": "$6.00",
+    "section": "Desserts"
+   }
+  ]
+ },
+ {
+  "restaurantId": "scottsdale-w983078534",
+  "name": "Toca Madera",
+  "priceStatus": "menu_no_prices",
+  "population": "ok",
+  "winningMethod": "own site menu pages (headless)",
+  "sourceUrl": "https://tocamadera.com/menus/scottsdale/dinner",
+  "priceSource": "none",
+  "sourceYear": null,
+  "identity": {
+   "matched": true,
+   "evidence": "tocamadera.com Scottsdale menu; coords of 4736 N Goldwater Blvd row; frankiapp lists Toca Madera Scottsdale"
+  },
+  "totalSeconds": 59,
+  "refusals": [],
+  "failureReason": null,
+  "closedConfidence": null,
+  "note": "only happy hour is priced; dinner, brunch, dessert have no prices; separate cocktails page not collected",
+  "dishes": [
+   {
+    "name": "Guacamole (vg)",
+    "price": "",
+    "section": "Dinner - Starters"
+   },
+   {
+    "name": "Queso Fundido",
+    "price": "",
+    "section": "Dinner - Starters"
+   },
+   {
+    "name": "Truffle Quesadilla",
+    "price": "",
+    "section": "Dinner - Starters"
+   },
+   {
+    "name": "Tostaditas",
+    "price": "",
+    "section": "Dinner - Starters"
+   },
+   {
+    "name": "Crispy Calamari",
+    "price": "",
+    "section": "Dinner - Starters"
+   },
+   {
+    "name": "Crispy Wonton Tacos",
+    "price": "",
+    "section": "Dinner - Starters"
+   },
+   {
+    "name": "A5 Wagyu",
+    "price": "",
+    "section": "Dinner - Starters"
+   },
+   {
+    "name": "Tuna & Caviar",
+    "price": "",
+    "section": "Dinner - Starters"
+   },
+   {
+    "name": "Ceviche Blanco",
+    "price": "",
+    "section": "Dinner - Raw Bar"
+   },
+   {
+    "name": "Hamachi",
+    "price": "",
+    "section": "Dinner - Raw Bar"
+   },
+   {
+    "name": "Oysters",
+    "price": "",
+    "section": "Dinner - Raw Bar"
+   },
+   {
+    "name": "Seafood Tower",
+    "price": "",
+    "section": "Dinner - Mariscos"
+   },
+   {
+    "name": "Toca Caesar",
+    "price": "",
+    "section": "Dinner - Salads"
+   },
+   {
+    "name": "Wedge",
+    "price": "",
+    "section": "Dinner - Salads"
+   },
+   {
+    "name": "Mexican Chop",
+    "price": "",
+    "section": "Dinner - Salads"
+   },
+   {
+    "name": "Bone-In Short Rib Barbacoa For 2",
+    "price": "",
+    "section": "Dinner - 33 Signatures"
+   },
+   {
+    "name": "Chicken Parm Mexicana",
+    "price": "",
+    "section": "Dinner - 33 Signatures"
+   },
+   {
+    "name": "Mayan Prawns",
+    "price": "",
+    "section": "Dinner - 33 Signatures"
+   },
+   {
+    "name": "Smothered Japanese A5 Wagyu Burrito",
+    "price": "",
+    "section": "Dinner - 33 Signatures"
+   },
+   {
+    "name": "Steak Tacos",
+    "price": "",
+    "section": "Dinner - Land"
+   },
+   {
+    "name": "Enchiladas",
+    "price": "",
+    "section": "Dinner - Land"
+   },
+   {
+    "name": "The Triple Triple",
+    "price": "",
+    "section": "Dinner - Land"
+   },
+   {
+    "name": "Á La Roca",
+    "price": "",
+    "section": "Dinner - Land"
+   },
+   {
+    "name": "Branzino",
+    "price": "",
+    "section": "Dinner - Sea"
+   },
+   {
+    "name": "Sea Bass Tacos",
+    "price": "",
+    "section": "Dinner - Sea"
+   },
+   {
+    "name": "Seared Scallops",
+    "price": "",
+    "section": "Dinner - Sea"
+   },
+   {
+    "name": "Roasted Salmon",
+    "price": "",
+    "section": "Dinner - Sea"
+   },
+   {
+    "name": "Street Corn",
+    "price": "",
+    "section": "Dinner - Sides"
+   },
+   {
+    "name": "Cilantro-Lime Rice",
+    "price": "",
+    "section": "Dinner - Sides"
+   },
+   {
+    "name": "Black Beans",
+    "price": "",
+    "section": "Dinner - Sides"
+   },
+   {
+    "name": "Truffle Manchego Fries",
+    "price": "",
+    "section": "Dinner - Sides"
+   },
+   {
+    "name": "Seasonal Vegetables",
+    "price": "",
+    "section": "Dinner - Sides"
+   },
+   {
+    "name": "Truffle Mac & Cheese",
+    "price": "",
+    "section": "Dinner - Sides"
+   },
+   {
+    "name": "Whipped Potatoes",
+    "price": "",
+    "section": "Dinner - Sides"
+   },
+   {
+    "name": "Hamachi",
+    "price": "",
+    "section": "Brunch - Raw Bar"
+   },
+   {
+    "name": "Ceviche Blanco",
+    "price": "",
+    "section": "Brunch - Raw Bar"
+   },
+   {
+    "name": "Oysters",
+    "price": "",
+    "section": "Brunch - Raw Bar"
+   },
+   {
+    "name": "Guacamole (vg)",
+    "price": "",
+    "section": "Brunch - Starters"
+   },
+   {
+    "name": "Truffle Quesadilla",
+    "price": "",
+    "section": "Brunch - Starters"
+   },
+   {
+    "name": "Queso Fundido",
+    "price": "",
+    "section": "Brunch - Starters"
+   },
+   {
+    "name": "Crispy Calamari",
+    "price": "",
+    "section": "Brunch - Starters"
+   },
+   {
+    "name": "Warm Tortillas",
+    "price": "",
+    "section": "Brunch - Starters"
+   },
+   {
+    "name": "Crispy Wonton Tacos",
+    "price": "",
+    "section": "Brunch - Starters"
+   },
+   {
+    "name": "Tuna & Caviar",
+    "price": "",
+    "section": "Brunch - Starters"
+   },
+   {
+    "name": "Tres Leches French Toast",
+    "price": "",
+    "section": "Brunch - Sweet"
+   },
+   {
+    "name": "Chicken & Waffles",
+    "price": "",
+    "section": "Brunch - Sweet"
+   },
+   {
+    "name": "Vanilla Cast Iron Pancake",
+    "price": "",
+    "section": "Brunch - Sweet"
+   },
+   {
+    "name": "Almond Butter Toast",
+    "price": "",
+    "section": "Brunch - Sweet"
+   },
+   {
+    "name": "Coconut-Yoghurt Parfait",
+    "price": "",
+    "section": "Brunch - Sweet"
+   },
+   {
+    "name": "Toca Piña",
+    "price": "",
+    "section": "Brunch - Sweet"
+   },
+   {
+    "name": "Brunch Tower",
+    "price": "",
+    "section": "Brunch - Sweet"
+   },
+   {
+    "name": "Breakfast Enchiladas",
+    "price": "",
+    "section": "Brunch - Savory"
+   },
+   {
+    "name": "Avocado Toast",
+    "price": "",
+    "section": "Brunch - Savory"
+   },
+   {
+    "name": "Omelette Mexicana",
+    "price": "",
+    "section": "Brunch - Savory"
+   },
+   {
+    "name": "Breakfast Sandwich",
+    "price": "",
+    "section": "Brunch - Savory"
+   },
+   {
+    "name": "Steak & Eggs",
+    "price": "",
+    "section": "Brunch - Savory"
+   },
+   {
+    "name": "A5 Huevos Rancheros",
+    "price": "",
+    "section": "Brunch - Savory"
+   },
+   {
+    "name": "Toca Caesar",
+    "price": "",
+    "section": "Brunch - Salads"
+   },
+   {
+    "name": "Mexican Chop",
+    "price": "",
+    "section": "Brunch - Salads"
+   },
+   {
+    "name": "Wedge",
+    "price": "",
+    "section": "Brunch - Salads"
+   },
+   {
+    "name": "Á La Roca",
+    "price": "",
+    "section": "Brunch - Salads"
+   },
+   {
+    "name": "The Triple Triple",
+    "price": "",
+    "section": "Brunch - Especiales"
+   },
+   {
+    "name": "Flat Iron",
+    "price": "",
+    "section": "Brunch - Especiales"
+   },
+   {
+    "name": "Japanese Wagyu",
+    "price": "",
+    "section": "Brunch - Especiales"
+   },
+   {
+    "name": "Steak Tacos",
+    "price": "",
+    "section": "Brunch - Especiales"
+   },
+   {
+    "name": "Sea Bass Tacos",
+    "price": "",
+    "section": "Brunch - Especiales"
+   },
+   {
+    "name": "Bone-In Short Rib Barbacoa For 2",
+    "price": "",
+    "section": "Brunch - 33 Signatures"
+   },
+   {
+    "name": "Chicken Parm Mexicana",
+    "price": "",
+    "section": "Brunch - 33 Signatures"
+   },
+   {
+    "name": "Mayan Prawns",
+    "price": "",
+    "section": "Brunch - 33 Signatures"
+   },
+   {
+    "name": "Smothered Japanese A5 Wagyu Burrito",
+    "price": "",
+    "section": "Brunch - 33 Signatures"
+   },
+   {
+    "name": "Papas Bravas",
+    "price": "",
+    "section": "Brunch - Sides"
+   },
+   {
+    "name": "Street Corn",
+    "price": "",
+    "section": "Brunch - Sides"
+   },
+   {
+    "name": "Organic Berry Bowl (vg)",
+    "price": "",
+    "section": "Brunch - Sides"
+   },
+   {
+    "name": "Seasonal Vegetables",
+    "price": "",
+    "section": "Brunch - Sides"
+   },
+   {
+    "name": "Black Beans",
+    "price": "",
+    "section": "Brunch - Sides"
+   },
+   {
+    "name": "Cilantro Lime Rice",
+    "price": "",
+    "section": "Brunch - Sides"
+   },
+   {
+    "name": "Turkey Bacon",
+    "price": "",
+    "section": "Brunch - Sides"
+   },
+   {
+    "name": "Turkey Sausage",
+    "price": "",
+    "section": "Brunch - Sides"
+   },
+   {
+    "name": "Truffle Hash Browns",
+    "price": "",
+    "section": "Brunch - Sides"
+   },
+   {
+    "name": "Toca Margarita",
+    "price": "",
+    "section": "Brunch - Cocktails"
+   },
+   {
+    "name": "The Noble Margarita",
+    "price": "",
+    "section": "Brunch - Cocktails"
+   },
+   {
+    "name": "Passion Fruit Margarita",
+    "price": "",
+    "section": "Brunch - Cocktails"
+   },
+   {
+    "name": "Watermelon Margarita",
+    "price": "",
+    "section": "Brunch - Cocktails"
+   },
+   {
+    "name": "Carajillo",
+    "price": "",
+    "section": "Brunch - Cocktails"
+   },
+   {
+    "name": "Ghost Rider",
+    "price": "",
+    "section": "Brunch - Cocktails"
+   },
+   {
+    "name": "Matcha Martini",
+    "price": "",
+    "section": "Brunch - Cocktails"
+   },
+   {
+    "name": "Mimosa Kit",
+    "price": "",
+    "section": "Brunch - Cocktails"
+   },
+   {
+    "name": "The Toca Bloody Mary Experience",
+    "price": "",
+    "section": "Brunch - Cocktails"
+   },
+   {
+    "name": "Agua Chile Rojo",
+    "price": "",
+    "section": "Brunch - Cocktails"
+   },
+   {
+    "name": "Agua Chile Verde",
+    "price": "",
+    "section": "Brunch - Cocktails"
+   },
+   {
+    "name": "The Toca Champagne Experience",
+    "price": "",
+    "section": "Brunch - Cocktails"
+   },
+   {
+    "name": "Fifth Element",
+    "price": "",
+    "section": "Brunch - Cocktails"
+   },
+   {
+    "name": "The Alchemist",
+    "price": "",
+    "section": "Brunch - Cocktails"
+   },
+   {
+    "name": "Copper Flame",
+    "price": "",
+    "section": "Brunch - Cocktails"
+   },
+   {
+    "name": "Slow Burn",
+    "price": "",
+    "section": "Brunch - Cocktails"
+   },
+   {
+    "name": "The Graveyard Shift",
+    "price": "",
+    "section": "Brunch - Cocktails"
+   },
+   {
+    "name": "Modelo Especial",
+    "price": "",
+    "section": "Brunch - Cocktails"
+   },
+   {
+    "name": "Modelo Negra",
+    "price": "",
+    "section": "Brunch - Cocktails"
+   },
+   {
+    "name": "Dragoon Ipa",
+    "price": "",
+    "section": "Brunch - Cocktails"
+   },
+   {
+    "name": "Pacifico",
+    "price": "",
+    "section": "Brunch - Cocktails"
+   },
+   {
+    "name": "Corona",
+    "price": "",
+    "section": "Brunch - Cocktails"
+   },
+   {
+    "name": "Espresso",
+    "price": "",
+    "section": "Brunch - Coffee"
+   },
+   {
+    "name": "Latte",
+    "price": "",
+    "section": "Brunch - Coffee"
+   },
+   {
+    "name": "Cappuccino",
+    "price": "",
+    "section": "Brunch - Coffee"
+   },
+   {
+    "name": "Macchiato",
+    "price": "",
+    "section": "Brunch - Coffee"
+   },
+   {
+    "name": "Americano",
+    "price": "",
+    "section": "Brunch - Coffee"
+   },
+   {
+    "name": "Espresso & House Tonic",
+    "price": "",
+    "section": "Brunch - Coffee"
+   },
+   {
+    "name": "Chamomile",
+    "price": "",
+    "section": "Brunch - Coffee"
+   },
+   {
+    "name": "Earl Grey",
+    "price": "",
+    "section": "Brunch - Coffee"
+   },
+   {
+    "name": "Green",
+    "price": "",
+    "section": "Brunch - Coffee"
+   },
+   {
+    "name": "Matcha",
+    "price": "",
+    "section": "Brunch - Coffee"
+   },
+   {
+    "name": "Hibiscus Cooler",
+    "price": "",
+    "section": "Brunch - Coffee"
+   },
+   {
+    "name": "Churros",
+    "price": "",
+    "section": "Dessert - Dulces"
+   },
+   {
+    "name": "Strawberry Tres Leches",
+    "price": "",
+    "section": "Dessert - Dulces"
+   },
+   {
+    "name": "Chocolate Tacos",
+    "price": "",
+    "section": "Dessert - Dulces"
+   },
+   {
+    "name": "Brown Butter Cake",
+    "price": "",
+    "section": "Dessert - Dulces"
+   },
+   {
+    "name": "Sorbets",
+    "price": "",
+    "section": "Dessert - Dulces"
+   },
+   {
+    "name": "Averna",
+    "price": "",
+    "section": "Dessert - Digestif"
+   },
+   {
+    "name": "Sambuca",
+    "price": "",
+    "section": "Dessert - Digestif"
+   },
+   {
+    "name": "Montenegro",
+    "price": "",
+    "section": "Dessert - Digestif"
+   },
+   {
+    "name": "Cynar",
+    "price": "",
+    "section": "Dessert - Digestif"
+   },
+   {
+    "name": "Zucca",
+    "price": "",
+    "section": "Dessert - Digestif"
+   },
+   {
+    "name": "Carajillo",
+    "price": "",
+    "section": "Dessert - Cócteles"
+   },
+   {
+    "name": "Espresso Martini",
+    "price": "",
+    "section": "Dessert - Cócteles"
+   },
+   {
+    "name": "Espresso",
+    "price": "",
+    "section": "Dessert - Coffee"
+   },
+   {
+    "name": "Americano",
+    "price": "",
+    "section": "Dessert - Coffee"
+   },
+   {
+    "name": "Espresso & House Tonic",
+    "price": "",
+    "section": "Dessert - Coffee"
+   },
+   {
+    "name": "Latte | Cappuccino | Macchiato",
+    "price": "",
+    "section": "Dessert - Coffee"
+   },
+   {
+    "name": "Earl Grey",
+    "price": "",
+    "section": "Dessert - Art Of Tea"
+   },
+   {
+    "name": "Green",
+    "price": "",
+    "section": "Dessert - Art Of Tea"
+   },
+   {
+    "name": "Matcha",
+    "price": "",
+    "section": "Dessert - Art Of Tea"
+   },
+   {
+    "name": "Hibiscus Cooler",
+    "price": "",
+    "section": "Dessert - Art Of Tea"
+   },
+   {
+    "name": "Chamomile (Decaf)",
+    "price": "",
+    "section": "Dessert - Art Of Tea"
+   },
+   {
+    "name": "Guacamole",
+    "price": "$9.00",
+    "section": "Happy Hour - Shareables"
+   },
+   {
+    "name": "Tostaditas",
+    "price": "$12.00",
+    "section": "Happy Hour - Shareables"
+   },
+   {
+    "name": "Truffle Quesadilla",
+    "price": "$17.00",
+    "section": "Happy Hour - Shareables"
+   },
+   {
+    "name": "Crispy Calamari",
+    "price": "$13.00",
+    "section": "Happy Hour - Shareables"
+   },
+   {
+    "name": "Queso Fundido",
+    "price": "$12.00",
+    "section": "Happy Hour - Shareables"
+   },
+   {
+    "name": "Truffle Manchego Fries",
+    "price": "$9.00",
+    "section": "Happy Hour - Shareables"
+   },
+   {
+    "name": "Ny Strip",
+    "price": "$5.00",
+    "section": "Happy Hour - Taqueria"
+   },
+   {
+    "name": "Sea Bass",
+    "price": "$5.00",
+    "section": "Happy Hour - Taqueria"
+   },
+   {
+    "name": "The Noble",
+    "price": "$8.00",
+    "section": "Happy Hour - Margaritas"
+   },
+   {
+    "name": "Toca",
+    "price": "$8.00",
+    "section": "Happy Hour - Margaritas"
+   },
+   {
+    "name": "Ghost Rider",
+    "price": "$8.00",
+    "section": "Happy Hour - Margaritas"
+   },
+   {
+    "name": "Watermelon",
+    "price": "$8.00",
+    "section": "Happy Hour - Margaritas"
+   },
+   {
+    "name": "Passion Fruit",
+    "price": "$8.00",
+    "section": "Happy Hour - Margaritas"
+   },
+   {
+    "name": "Dobel Fire Shots",
+    "price": "$6.00",
+    "section": "Happy Hour - Margaritas"
+   },
+   {
+    "name": "Wine",
+    "price": "$9.00",
+    "section": "Happy Hour - Margaritas"
+   },
+   {
+    "name": "Petite Filet 6oz (Prime)",
+    "price": "",
+    "section": "Dinner - Toca Steak"
+   },
+   {
+    "name": "Flat Iron 8oz",
+    "price": "",
+    "section": "Dinner - Toca Steak"
+   },
+   {
+    "name": "NY Strip 16oz",
+    "price": "",
+    "section": "Dinner - Toca Steak"
+   },
+   {
+    "name": "Porterhouse 40oz",
+    "price": "",
+    "section": "Dinner - Toca Steak"
+   },
+   {
+    "name": "Ribeye 18oz",
+    "price": "",
+    "section": "Dinner - Toca Steak"
+   },
+   {
+    "name": "Wagyu Petite Filet Mignon 6oz",
+    "price": "",
+    "section": "Dinner - Toca Steak"
+   },
+   {
+    "name": "Flaming Tomahawk 40oz",
+    "price": "",
+    "section": "Dinner - Toca Steak"
+   },
+   {
+    "name": "Wagyu Boneless Ribeye 18oz",
+    "price": "",
+    "section": "Dinner - Toca Steak"
+   },
+   {
+    "name": "Japanese Wagyu Striploin A5",
+    "price": "",
+    "section": "Dinner - Toca Steak"
+   }
+  ]
+ },
+ {
+  "restaurantId": "scottsdale-n4359539592",
+  "name": "Rift Wine + Tap",
+  "priceStatus": "partial",
+  "population": "ok",
+  "winningMethod": "Untappd verified venue draft list",
+  "sourceUrl": "https://untappd.com/v/rift-wine-tap/10198872",
+  "priceSource": "directory",
+  "sourceYear": 2026,
+  "identity": {
+   "matched": true,
+   "evidence": "Untappd: 431 N Scottsdale Rd, (480) 758-5111, riftbaraz.com; checkins dated Dec 22 2026"
+  },
+  "totalSeconds": 38,
+  "refusals": [
+   {
+    "host": "www.riftbaraz.com",
+    "kind": "403-botcheck"
+   },
+   {
+    "host": "www.riftbaraz.com",
+    "kind": "bot-check"
+   }
+  ],
+  "failureReason": "draft beer list only; wine list and any food not available (own site returned bot check)",
+  "closedConfidence": null,
+  "dishes": [
+   {
+    "name": "Celebrator",
+    "price": "$7.75",
+    "section": "Draft List"
+   },
+   {
+    "name": "Sana Negra",
+    "price": "$6.00",
+    "section": "Draft List"
+   },
+   {
+    "name": "P3 New Zealand Pils",
+    "price": "$7.50",
+    "section": "Draft List"
+   },
+   {
+    "name": "Amiga",
+    "price": "$7.75",
+    "section": "Draft List"
+   },
+   {
+    "name": "Sana Fresca",
+    "price": "$6.50",
+    "section": "Draft List"
+   },
+   {
+    "name": "BLOOB WHIP",
+    "price": "$6.50",
+    "section": "Draft List"
+   },
+   {
+    "name": "PB&J Mixtape",
+    "price": "$7.00",
+    "section": "Draft List"
+   },
+   {
+    "name": "Mixed Berry Parfait Sour",
+    "price": "$6.50",
+    "section": "Draft List"
+   },
+   {
+    "name": "Nut Brown Ale",
+    "price": "$6.00",
+    "section": "Draft List"
+   },
+   {
+    "name": "Schöner Tag",
+    "price": "$6.00",
+    "section": "Draft List"
+   },
+   {
+    "name": "Neighborhood Music",
+    "price": "$6.50",
+    "section": "Draft List"
+   },
+   {
+    "name": "Relax [it's just a hazy IPA]",
+    "price": "$6.25",
+    "section": "Draft List"
+   },
+   {
+    "name": "yelling at clouds",
+    "price": "$7.00",
+    "section": "Draft List"
+   },
+   {
+    "name": "Tips Up",
+    "price": "$6.50",
+    "section": "Draft List"
+   },
+   {
+    "name": "Nectaron Hazy IPA",
+    "price": "$6.50",
+    "section": "Draft List"
+   },
+   {
+    "name": "Space Boogie",
+    "price": "$6.50",
+    "section": "Draft List"
+   },
+   {
+    "name": "everything always",
+    "price": "$7.00",
+    "section": "Draft List"
+   },
+   {
+    "name": "Celebration for Jason",
+    "price": "$6.00",
+    "section": "Draft List"
+   },
+   {
+    "name": "Toy Boat",
+    "price": "$6.50",
+    "section": "Draft List"
+   },
+   {
+    "name": "Shell's Kitchen",
+    "price": "$7.00",
+    "section": "Draft List"
+   },
+   {
+    "name": "Chimay 150 (Green)",
+    "price": "$10.00",
+    "section": "Draft List"
+   },
+   {
+    "name": "Oats M'gotes",
+    "price": "$6.00",
+    "section": "Draft List"
+   },
+   {
+    "name": "Bourbon County Tiramisu Stout (2026)",
+    "price": "$10.00",
+    "section": "Draft List"
+   },
+   {
+    "name": "Bourbon County Apple Crisp Stout (2026)",
+    "price": "$10.00",
+    "section": "Draft List"
+   },
+   {
+    "name": "Milagro (Nitro)",
+    "price": "$6.00",
+    "section": "Draft List"
+   },
+   {
+    "name": "Guava Hard Cider",
+    "price": "$6.00",
+    "section": "Draft List"
+   },
+   {
+    "name": "Yuzu Ginger",
+    "price": "$6.00",
+    "section": "Draft List"
+   },
+   {
+    "name": "Spiked Smoothie Strawberry Lemonade",
+    "price": "$6.00",
+    "section": "Draft List"
+   },
+   {
+    "name": "Unicorn Blood",
+    "price": "$9.00",
+    "section": "Draft List"
+   },
+   {
+    "name": "Peanut Butter Jelly Crime",
+    "price": "$13.00",
+    "section": "Draft List"
+   }
+  ]
+ }
+]

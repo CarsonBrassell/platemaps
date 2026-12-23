@@ -1,0 +1,3722 @@
+[
+ {
+  "restaurantId": "scottsdale-n5173661304",
+  "name": "Sel",
+  "priceStatus": "none",
+  "population": "ok",
+  "winningMethod": null,
+  "sourceUrl": null,
+  "priceSource": "none",
+  "sourceYear": null,
+  "identity": {
+   "matched": true,
+   "evidence": "Search results list Sel (French fine dining) at 7044 E Main St, Old Town Scottsdale, matching name and Old Town coords"
+  },
+  "totalSeconds": 13,
+  "refusals": [
+   {
+    "host": "selrestaurant.com",
+    "kind": "403-botcheck"
+   }
+  ],
+  "failureReason": "Own site selrestaurant.com answered with a 403 bot check; no allmenus or other allowed menu source found",
+  "closedConfidence": null,
+  "note": "OpenTable/Tripadvisor listings suggest still operating; not tried for dishes",
+  "dishes": []
+ },
+ {
+  "restaurantId": "scottsdale-n5173662910",
+  "name": "Karsen’s Grill",
+  "priceStatus": "menu_no_prices",
+  "population": "ok",
+  "winningMethod": "own site menu page, fetched JSON (headless)",
+  "sourceUrl": "https://karsensgrill.net/menu",
+  "priceSource": "none",
+  "sourceYear": null,
+  "identity": {
+   "matched": true,
+   "evidence": "Site location data 7246 E 1st St Scottsdale, +1 480-990-7660; matches Old Town listing"
+  },
+  "totalSeconds": 58,
+  "refusals": [
+   {
+    "host": "www.experiencescottsdale.com",
+    "kind": "403-botcheck"
+   }
+  ],
+  "failureReason": null,
+  "closedConfidence": null,
+  "note": "Own menu publishes no prices (all 0.00); 0 priced",
+  "dishes": [
+   {
+    "name": "Wings",
+    "price": "",
+    "section": "In the beginning..."
+   },
+   {
+    "name": "Famous Fingers and 48hr Fries",
+    "price": "",
+    "section": "In the beginning..."
+   },
+   {
+    "name": "Fried Jalapeno Pickles",
+    "price": "",
+    "section": "In the beginning..."
+   },
+   {
+    "name": "Bruschetta Mia",
+    "price": "",
+    "section": "In the beginning..."
+   },
+   {
+    "name": "Jalapeno Curds of Cheese",
+    "price": "",
+    "section": "In the beginning..."
+   },
+   {
+    "name": "Crispy Mozzzz",
+    "price": "",
+    "section": "In the beginning..."
+   },
+   {
+    "name": "Carne Nachos",
+    "price": "",
+    "section": "In the beginning..."
+   },
+   {
+    "name": "Sunburst Chicken Bites",
+    "price": "",
+    "section": "In the beginning..."
+   },
+   {
+    "name": "Pretzel Bites",
+    "price": "",
+    "section": "In the beginning..."
+   },
+   {
+    "name": "Santa Fe Plate",
+    "price": "",
+    "section": "In the beginning..."
+   },
+   {
+    "name": "Mi Queso es Su Queso",
+    "price": "",
+    "section": "In the beginning..."
+   },
+   {
+    "name": "Green Chile Chicken Philly",
+    "price": "",
+    "section": "The Hen House"
+   },
+   {
+    "name": "Blackened Chicken",
+    "price": "",
+    "section": "The Hen House"
+   },
+   {
+    "name": "Red Bird",
+    "price": "",
+    "section": "The Hen House"
+   },
+   {
+    "name": "Chicken Salad Sandwich",
+    "price": "",
+    "section": "The Hen House"
+   },
+   {
+    "name": "Calexico Chicken",
+    "price": "",
+    "section": "The Hen House"
+   },
+   {
+    "name": "Wagyu Beef Bolognese",
+    "price": "",
+    "section": "Send Me Noods"
+   },
+   {
+    "name": "Adovo Chicken Pasta",
+    "price": "",
+    "section": "Send Me Noods"
+   },
+   {
+    "name": "Green Chile Pork",
+    "price": "",
+    "section": "Send Me Noods"
+   },
+   {
+    "name": "Citrus Cilantro Salmon",
+    "price": "",
+    "section": "Send Me Noods"
+   },
+   {
+    "name": "The Standard",
+    "price": "",
+    "section": "The House of Cow"
+   },
+   {
+    "name": "Bacon Blue",
+    "price": "",
+    "section": "The House of Cow"
+   },
+   {
+    "name": "Green Chile",
+    "price": "",
+    "section": "The House of Cow"
+   },
+   {
+    "name": "Uncle Slappy Burger",
+    "price": "",
+    "section": "The House of Cow"
+   },
+   {
+    "name": "The Noir Burger",
+    "price": "",
+    "section": "The House of Cow"
+   },
+   {
+    "name": "The Vermont Burger",
+    "price": "",
+    "section": "The House of Cow"
+   },
+   {
+    "name": "The Patty on First",
+    "price": "",
+    "section": "The House of Cow"
+   },
+   {
+    "name": "The Protein Bowl",
+    "price": "",
+    "section": "The Field of Green"
+   },
+   {
+    "name": "Blackened Chicken Caesar",
+    "price": "",
+    "section": "The Field of Green"
+   },
+   {
+    "name": "The Wainwright",
+    "price": "",
+    "section": "The Field of Green"
+   },
+   {
+    "name": "Blackened Salmon Caesar",
+    "price": "",
+    "section": "The Field of Green"
+   },
+   {
+    "name": "First Street Chop",
+    "price": "",
+    "section": "The Field of Green"
+   },
+   {
+    "name": "Blackened Shrimp",
+    "price": "",
+    "section": "Taco Town"
+   },
+   {
+    "name": "Bistro Steak",
+    "price": "",
+    "section": "Taco Town"
+   },
+   {
+    "name": "Salmon Tacos",
+    "price": "",
+    "section": "Taco Town"
+   },
+   {
+    "name": "Ancho Chili Chicken",
+    "price": "",
+    "section": "Taco Town"
+   },
+   {
+    "name": "The Club",
+    "price": "",
+    "section": "Handheld Face Stuffers"
+   },
+   {
+    "name": "Sophia Loren",
+    "price": "",
+    "section": "Handheld Face Stuffers"
+   },
+   {
+    "name": "The Only Dip",
+    "price": "",
+    "section": "Handheld Face Stuffers"
+   },
+   {
+    "name": "The Turkey California",
+    "price": "",
+    "section": "Handheld Face Stuffers"
+   },
+   {
+    "name": "Fried Bologna",
+    "price": "",
+    "section": "Handheld Face Stuffers"
+   },
+   {
+    "name": "Thai Salmon Sammy",
+    "price": "",
+    "section": "Handheld Face Stuffers"
+   },
+   {
+    "name": "The Carolina",
+    "price": "",
+    "section": "Handheld Face Stuffers"
+   },
+   {
+    "name": "Pastrami Senor",
+    "price": "",
+    "section": "Handheld Face Stuffers"
+   },
+   {
+    "name": "The Oak Creeek",
+    "price": "",
+    "section": "Handheld Face Stuffers"
+   },
+   {
+    "name": "Stf Bacon Bits",
+    "price": "",
+    "section": "Secret Menu"
+   },
+   {
+    "name": "Chelly-Cosmo",
+    "price": "",
+    "section": "Cocktails"
+   },
+   {
+    "name": "Mule Kick",
+    "price": "",
+    "section": "Cocktails"
+   },
+   {
+    "name": "Orange Colada",
+    "price": "",
+    "section": "Cocktails"
+   },
+   {
+    "name": "The Spritz",
+    "price": "",
+    "section": "Cocktails"
+   },
+   {
+    "name": "Espresso Martini",
+    "price": "",
+    "section": "Cocktails"
+   },
+   {
+    "name": "Sangria",
+    "price": "",
+    "section": "Cocktails"
+   },
+   {
+    "name": "Southern Kick",
+    "price": "",
+    "section": "The Margarita Selection Section"
+   },
+   {
+    "name": "Prickly Pear",
+    "price": "",
+    "section": "The Margarita Selection Section"
+   },
+   {
+    "name": "The Tradition",
+    "price": "",
+    "section": "The Margarita Selection Section"
+   },
+   {
+    "name": "The Dirty Filthy Martini",
+    "price": "",
+    "section": "The Classics"
+   },
+   {
+    "name": "Old Fashion",
+    "price": "",
+    "section": "The Classics"
+   },
+   {
+    "name": "Manhattan",
+    "price": "",
+    "section": "The Classics"
+   }
+  ]
+ },
+ {
+  "restaurantId": "scottsdale-n10990319094",
+  "name": "Problem Lounge",
+  "priceStatus": "full_with_prices",
+  "population": "ok",
+  "winningMethod": "own site PDF menus (read as images)",
+  "sourceUrl": "https://problemlounge.com/wp-content/uploads/2026/03/Problem_DiningMenu_03092026.pdf",
+  "priceSource": "own",
+  "sourceYear": null,
+  "identity": {
+   "matched": true,
+   "evidence": "problemlounge.com: Problem Restaurant & Lounge, 7345 E 6th Ave Scottsdale (listing 7341, same building; liquor document and OpenTable listing use 7341)"
+  },
+  "totalSeconds": 47,
+  "refusals": [
+   {
+    "host": "www.opentable.com",
+    "kind": "403-botcheck"
+   }
+  ],
+  "failureReason": null,
+  "closedConfidence": null,
+  "note": "Dining menu plus Lounge menu (Problem_LoungeMenu_03092026.pdf); drinks and hookah menus skipped",
+  "dishes": [
+   {
+    "name": "Lobster Deviled Eggs",
+    "price": "$28.00",
+    "section": "Starters"
+   },
+   {
+    "name": "Hamachi Creole Tartare",
+    "price": "$32.00",
+    "section": "Starters"
+   },
+   {
+    "name": "Grilled Stuffed Oysters",
+    "price": "$36.00",
+    "section": "Starters"
+   },
+   {
+    "name": "Surf & Turf Frites",
+    "price": "$34.00",
+    "section": "Starters"
+   },
+   {
+    "name": "Crack Wings",
+    "price": "$26.00",
+    "section": "Starters"
+   },
+   {
+    "name": "The Problem Child Dip",
+    "price": "$30.00",
+    "section": "Starters"
+   },
+   {
+    "name": "Classic Caesar Salad",
+    "price": "$16.00",
+    "section": "Salads"
+   },
+   {
+    "name": "Wedge Salad",
+    "price": "$16.00",
+    "section": "Salads"
+   },
+   {
+    "name": "Crab & Shrimp Pappardelle",
+    "price": "$54.00",
+    "section": "Pasta"
+   },
+   {
+    "name": "Crawfish Alfredo Fettuccine",
+    "price": "$52.00",
+    "section": "Pasta"
+   },
+   {
+    "name": "Blackened Chicken Penne",
+    "price": "$48.00",
+    "section": "Pasta"
+   },
+   {
+    "name": "Black Pepper Steak Rotini",
+    "price": "$56.00",
+    "section": "Pasta"
+   },
+   {
+    "name": "Oxtail Truffle Lasagna",
+    "price": "$62.00",
+    "section": "Pasta"
+   },
+   {
+    "name": "Charred Broccolini",
+    "price": "$16.00",
+    "section": "Vegetables"
+   },
+   {
+    "name": "Roasted Asparagus Spears",
+    "price": "$16.00",
+    "section": "Vegetables"
+   },
+   {
+    "name": "Cauliflower Steak",
+    "price": "$16.00",
+    "section": "Vegetables"
+   },
+   {
+    "name": "Sweet Cream Corn",
+    "price": "$16.00",
+    "section": "Vegetables"
+   },
+   {
+    "name": "Lobster Thermidor (8 oz)",
+    "price": "$92.00",
+    "section": "Ocean"
+   },
+   {
+    "name": "Two-Pound Deep-Fried Snapper",
+    "price": "$78.00",
+    "section": "Ocean"
+   },
+   {
+    "name": "Garlic Dungeness Crab",
+    "price": "$95.00",
+    "section": "Ocean"
+   },
+   {
+    "name": "King Crab Stuffed Salmon",
+    "price": "$86.00",
+    "section": "Ocean"
+   },
+   {
+    "name": "Filet Mignon (8 oz)",
+    "price": "$72.00",
+    "section": "Land"
+   },
+   {
+    "name": "Delmonico Ribeye (16 oz)",
+    "price": "$96.00",
+    "section": "Land"
+   },
+   {
+    "name": "The Titan Cut Signature Tomahawk (48 oz)",
+    "price": "$175.00",
+    "section": "Land"
+   },
+   {
+    "name": "Dry-Aged New York Strip (14 oz)",
+    "price": "$88.00",
+    "section": "Land"
+   },
+   {
+    "name": "Rack of Lamb (12 oz)",
+    "price": "$98.00",
+    "section": "Land"
+   },
+   {
+    "name": "Double-Breasted Airline Chicken",
+    "price": "$48.00",
+    "section": "Land"
+   },
+   {
+    "name": "Truffle Mashed Potatoes",
+    "price": "$18.00",
+    "section": "Sides"
+   },
+   {
+    "name": "Four-Cheese Macaroni Gratin",
+    "price": "$18.00",
+    "section": "Sides"
+   },
+   {
+    "name": "Candied Sweet Potato Crunch",
+    "price": "$18.00",
+    "section": "Sides"
+   },
+   {
+    "name": "Jasmine Crab Fried Rice",
+    "price": "$18.00",
+    "section": "Sides"
+   },
+   {
+    "name": "Peach Cobbler",
+    "price": "$12.00",
+    "section": "Desserts"
+   },
+   {
+    "name": "Basque Cheesecake",
+    "price": "$12.00",
+    "section": "Desserts"
+   },
+   {
+    "name": "Butter Cake",
+    "price": "$12.00",
+    "section": "Desserts"
+   },
+   {
+    "name": "Classic Cheddar & Bacon",
+    "price": "$16.00",
+    "section": "Lounge - Signature Baked Potatoes"
+   },
+   {
+    "name": "Prime Steak & Caramelized Onion",
+    "price": "$24.00",
+    "section": "Lounge - Signature Baked Potatoes"
+   },
+   {
+    "name": "Smoked Brisket & Chipotle BBQ",
+    "price": "$22.00",
+    "section": "Lounge - Signature Baked Potatoes"
+   },
+   {
+    "name": "Blackened Shrimp & Creole Cream",
+    "price": "$26.00",
+    "section": "Lounge - Signature Baked Potatoes"
+   },
+   {
+    "name": "Lobster & Tarragon Butter",
+    "price": "$34.00",
+    "section": "Lounge - Signature Baked Potatoes"
+   },
+   {
+    "name": "Chicken Alfredo",
+    "price": "$20.00",
+    "section": "Lounge - Signature Baked Potatoes"
+   },
+   {
+    "name": "Vegetarian Mushroom & Spinach",
+    "price": "$18.00",
+    "section": "Lounge - Signature Baked Potatoes"
+   },
+   {
+    "name": "Southwest Chorizo & Queso",
+    "price": "$19.00",
+    "section": "Lounge - Signature Baked Potatoes"
+   },
+   {
+    "name": "Buffalo Chicken & Bleu Cheese",
+    "price": "$19.00",
+    "section": "Lounge - Signature Baked Potatoes"
+   },
+   {
+    "name": "Crab Imperial Potato",
+    "price": "$28.00",
+    "section": "Lounge - Signature Baked Potatoes"
+   },
+   {
+    "name": "Truffle Fries",
+    "price": "$14.00",
+    "section": "Lounge - Accompaniments"
+   },
+   {
+    "name": "Classic Caesar Salad",
+    "price": "$12.00",
+    "section": "Lounge - Accompaniments"
+   }
+  ]
+ },
+ {
+  "restaurantId": "scottsdale-n4359545189",
+  "name": "Roadhouse",
+  "priceStatus": "none",
+  "population": "ok",
+  "winningMethod": null,
+  "sourceUrl": null,
+  "priceSource": "none",
+  "sourceYear": null,
+  "identity": {
+   "matched": false,
+   "evidence": "No address on the listing; only a Mall Gang 'Roadhouse, Old Town Scottsdale' stub seen. allmenus 'TT Roadhouse' is at 2915 N 68th St, far from coords, not a match"
+  },
+  "totalSeconds": 20,
+  "refusals": [],
+  "failureReason": "No website or menu found for a bar called Roadhouse at these coordinates; identity not established",
+  "closedConfidence": null,
+  "dishes": []
+ },
+ {
+  "restaurantId": "scottsdale-n11715520454",
+  "name": "New China Gate",
+  "priceStatus": "full_with_prices",
+  "population": "ok",
+  "winningMethod": "own ordering site, server-rendered HTML",
+  "sourceUrl": "https://www.newchinagate.com/?type=Menu",
+  "priceSource": "own",
+  "sourceYear": null,
+  "identity": {
+   "matched": true,
+   "evidence": "Site shows 7730 E McDowell Rd, Scottsdale, 480-941-1338"
+  },
+  "totalSeconds": 8,
+  "refusals": [],
+  "failureReason": null,
+  "closedConfidence": null,
+  "dishes": [
+   {
+    "name": "Beef With Green Pepper",
+    "price": "$9.75",
+    "section": "Luncheon Classic - Beef"
+   },
+   {
+    "name": "Hunan Beef",
+    "price": "$9.75",
+    "section": "Luncheon Classic - Beef"
+   },
+   {
+    "name": "Kung Pao Beef",
+    "price": "$9.75",
+    "section": "Luncheon Classic - Beef"
+   },
+   {
+    "name": "Mongolian Beef",
+    "price": "$9.75",
+    "section": "Luncheon Classic - Beef"
+   },
+   {
+    "name": "Beef Broccoli",
+    "price": "$9.75",
+    "section": "Luncheon Classic - Beef"
+   },
+   {
+    "name": "Volcano Beef",
+    "price": "$9.75",
+    "section": "Luncheon Classic - Beef"
+   },
+   {
+    "name": "Szechuan Spicy Beef",
+    "price": "$9.75",
+    "section": "Luncheon Classic - Beef"
+   },
+   {
+    "name": "Beef With Vegetables",
+    "price": "$9.75",
+    "section": "Luncheon Classic - Beef"
+   },
+   {
+    "name": "Beef With Snow Peas",
+    "price": "$9.75",
+    "section": "Luncheon Classic - Beef"
+   },
+   {
+    "name": "Happy Family",
+    "price": "$10.50",
+    "section": "Luncheon Classic - Seafood Medleys"
+   },
+   {
+    "name": "Double Pleasure",
+    "price": "$10.50",
+    "section": "Luncheon Classic - Seafood Medleys"
+   },
+   {
+    "name": "Mongolian Scallops & Chicken",
+    "price": "$10.50",
+    "section": "Luncheon Classic - Seafood Medleys"
+   },
+   {
+    "name": "Dragon & Phoenix",
+    "price": "$10.50",
+    "section": "Luncheon Classic - Seafood Medleys"
+   },
+   {
+    "name": "Triple Delicacy",
+    "price": "$10.50",
+    "section": "Luncheon Classic - Seafood Medleys"
+   },
+   {
+    "name": "Gang Pang Chicken",
+    "price": "$9.50",
+    "section": "Luncheon Classic - Chicken"
+   },
+   {
+    "name": "Sesame Chicken",
+    "price": "$9.50",
+    "section": "Luncheon Classic - Chicken"
+   },
+   {
+    "name": "Cashew Chicken",
+    "price": "$9.50",
+    "section": "Luncheon Classic - Chicken"
+   },
+   {
+    "name": "Chicken Vegetable",
+    "price": "$9.50",
+    "section": "Luncheon Classic - Chicken"
+   },
+   {
+    "name": "Crispy Chicken",
+    "price": "$9.50",
+    "section": "Luncheon Classic - Chicken"
+   },
+   {
+    "name": "Moo Goo Gai Pan",
+    "price": "$9.50",
+    "section": "Luncheon Classic - Chicken"
+   },
+   {
+    "name": "Szechuan Spiced Chicken",
+    "price": "$9.50",
+    "section": "Luncheon Classic - Chicken"
+   },
+   {
+    "name": "Chicken With Vegetables",
+    "price": "$9.50",
+    "section": "Luncheon Classic - Chicken"
+   },
+   {
+    "name": "Twice Cooked Chicken",
+    "price": "$9.50",
+    "section": "Luncheon Classic - Chicken"
+   },
+   {
+    "name": "Almond Chicken",
+    "price": "$9.50",
+    "section": "Luncheon Classic - Chicken"
+   },
+   {
+    "name": "General Tso's Chicken",
+    "price": "$9.50",
+    "section": "Luncheon Classic - Chicken"
+   },
+   {
+    "name": "Orange Chicken",
+    "price": "$9.50",
+    "section": "Luncheon Classic - Chicken"
+   },
+   {
+    "name": "Hunan Chicken",
+    "price": "$9.50",
+    "section": "Luncheon Classic - Chicken"
+   },
+   {
+    "name": "Kung Pao Chicken",
+    "price": "$9.50",
+    "section": "Luncheon Classic - Chicken"
+   },
+   {
+    "name": "Garlic Chicken",
+    "price": "$9.50",
+    "section": "Luncheon Classic - Chicken"
+   },
+   {
+    "name": "Chicken With Broccoli",
+    "price": "$9.50",
+    "section": "Luncheon Classic - Chicken"
+   },
+   {
+    "name": "Sweet & Sour Chicken",
+    "price": "$9.50",
+    "section": "Luncheon Classic - Chicken"
+   },
+   {
+    "name": "Lemon Chicken",
+    "price": "$9.50",
+    "section": "Luncheon Classic - Chicken"
+   },
+   {
+    "name": "Pork ShiJing",
+    "price": "$9.50",
+    "section": "Luncheon Classic - Pork"
+   },
+   {
+    "name": "Twice Cooked Pork",
+    "price": "$9.50",
+    "section": "Luncheon Classic - Pork"
+   },
+   {
+    "name": "Sweet & Sour Pork",
+    "price": "$9.50",
+    "section": "Luncheon Classic - Pork"
+   },
+   {
+    "name": "Cashew Shrimp",
+    "price": "$10.50",
+    "section": "Luncheon Classic - Shrimp"
+   },
+   {
+    "name": "Shrimp ShiJing",
+    "price": "$10.50",
+    "section": "Luncheon Classic - Shrimp"
+   },
+   {
+    "name": "Crispy Shrimp",
+    "price": "$10.50",
+    "section": "Luncheon Classic - Shrimp"
+   },
+   {
+    "name": "Hunan Shrimp",
+    "price": "$10.50",
+    "section": "Luncheon Classic - Shrimp"
+   },
+   {
+    "name": "Kung Pao Shrimp",
+    "price": "$10.50",
+    "section": "Luncheon Classic - Shrimp"
+   },
+   {
+    "name": "Sweet & Sour Shrimp",
+    "price": "$10.50",
+    "section": "Luncheon Classic - Shrimp"
+   },
+   {
+    "name": "Szechuan Shrimp",
+    "price": "$10.50",
+    "section": "Luncheon Classic - Shrimp"
+   },
+   {
+    "name": "Garlic Shrimp",
+    "price": "$10.50",
+    "section": "Luncheon Classic - Shrimp"
+   },
+   {
+    "name": "Shrimp With Vegetables",
+    "price": "$10.50",
+    "section": "Luncheon Classic - Shrimp"
+   },
+   {
+    "name": "Twice Cooked Shrimp",
+    "price": "$10.50",
+    "section": "Luncheon Classic - Shrimp"
+   },
+   {
+    "name": "House Special Lo Mein",
+    "price": "$9.95",
+    "section": "Luncheon Classic - Lo Mein"
+   },
+   {
+    "name": "Beef Lo Mein",
+    "price": "$8.95",
+    "section": "Luncheon Classic - Lo Mein"
+   },
+   {
+    "name": "Chicken Lo Mein",
+    "price": "$8.75",
+    "section": "Luncheon Classic - Lo Mein"
+   },
+   {
+    "name": "Pork Lo Mein",
+    "price": "$8.75",
+    "section": "Luncheon Classic - Lo Mein"
+   },
+   {
+    "name": "Vegetable Lo Mein",
+    "price": "$8.75",
+    "section": "Luncheon Classic - Lo Mein"
+   },
+   {
+    "name": "Fried rice House Special",
+    "price": "$9.50",
+    "section": "Luncheon Classic - Fried Rice"
+   },
+   {
+    "name": "Beef Fried Rice",
+    "price": "$8.95",
+    "section": "Luncheon Classic - Fried Rice"
+   },
+   {
+    "name": "Chicken Fried Rice",
+    "price": "$8.50",
+    "section": "Luncheon Classic - Fried Rice"
+   },
+   {
+    "name": "Pork Fried Rice",
+    "price": "$8.50",
+    "section": "Luncheon Classic - Fried Rice"
+   },
+   {
+    "name": "Vegetable Fried Rice",
+    "price": "$8.50",
+    "section": "Luncheon Classic - Fried Rice"
+   },
+   {
+    "name": "Home Style Tofu(Bean Curd)",
+    "price": "$8.75",
+    "section": "Luncheon Classic - Vegetarian Combination"
+   },
+   {
+    "name": "Vegetable Deluxe",
+    "price": "$8.75",
+    "section": "Luncheon Classic - Vegetarian Combination"
+   },
+   {
+    "name": "Kung Pao Vegetable",
+    "price": "$8.75",
+    "section": "Luncheon Classic - Vegetarian Combination"
+   },
+   {
+    "name": "Sweet & Sour Chicken(Combo)",
+    "price": "$14.50",
+    "section": "Special Dinner Combination for One"
+   },
+   {
+    "name": "Sweet & Sour Pork(Combo)",
+    "price": "$14.50",
+    "section": "Special Dinner Combination for One"
+   },
+   {
+    "name": "Beef Broccoli(Combo)",
+    "price": "$14.50",
+    "section": "Special Dinner Combination for One"
+   },
+   {
+    "name": "Chicken Broccoli(Combo)",
+    "price": "$14.50",
+    "section": "Special Dinner Combination for One"
+   },
+   {
+    "name": "Kung Pao Chicken(Combo)",
+    "price": "$14.50",
+    "section": "Special Dinner Combination for One"
+   },
+   {
+    "name": "Kung Pao Beef(Combo)",
+    "price": "$14.50",
+    "section": "Special Dinner Combination for One"
+   },
+   {
+    "name": "Sesame Chicken(Combo)",
+    "price": "$14.50",
+    "section": "Special Dinner Combination for One"
+   },
+   {
+    "name": "Hunan Chicken(Combo)",
+    "price": "$14.50",
+    "section": "Special Dinner Combination for One"
+   },
+   {
+    "name": "Hunan Beef(Combo)",
+    "price": "$14.50",
+    "section": "Special Dinner Combination for One"
+   },
+   {
+    "name": "Orange Chicken(Combo)",
+    "price": "$14.50",
+    "section": "Special Dinner Combination for One"
+   },
+   {
+    "name": "Shrimp Vegetable(Combo)",
+    "price": "$14.50",
+    "section": "Special Dinner Combination for One"
+   },
+   {
+    "name": "House Special Lo Mein(Combo)",
+    "price": "$14.50",
+    "section": "Special Dinner Combination for One"
+   },
+   {
+    "name": "Gang Pang Chicken(Combo)",
+    "price": "$14.50",
+    "section": "Special Dinner Combination for One"
+   },
+   {
+    "name": "Beef with Bell Pepper(Combo)",
+    "price": "$14.50",
+    "section": "Special Dinner Combination for One"
+   },
+   {
+    "name": "Chicken with Bell pepper(Combo)",
+    "price": "$14.50",
+    "section": "Special Dinner Combination for One"
+   },
+   {
+    "name": "Mongolian Beef(Combo)",
+    "price": "$14.50",
+    "section": "Special Dinner Combination for One"
+   },
+   {
+    "name": "Mongolian Chicken(Combo)",
+    "price": "$14.50",
+    "section": "Special Dinner Combination for One"
+   },
+   {
+    "name": "Szechuan Beef(Combo)",
+    "price": "$14.50",
+    "section": "Special Dinner Combination for One"
+   },
+   {
+    "name": "Szechuan Chicken(Combo)",
+    "price": "$14.50",
+    "section": "Special Dinner Combination for One"
+   },
+   {
+    "name": "Pork Egg Roll",
+    "price": "$2.85",
+    "section": "Appetizers"
+   },
+   {
+    "name": "Vegetable Egg Roll(1)",
+    "price": "$2.25",
+    "section": "Appetizers"
+   },
+   {
+    "name": "Fried Wonton (8)",
+    "price": "$3.50",
+    "section": "Appetizers"
+   },
+   {
+    "name": "Crab Puff(6)",
+    "price": "$7.50",
+    "section": "Appetizers"
+   },
+   {
+    "name": "Pork potsticker(6)",
+    "price": "$8.50",
+    "section": "Appetizers"
+   },
+   {
+    "name": "Steamed pork dumplings(6)",
+    "price": "$8.50",
+    "section": "Appetizers"
+   },
+   {
+    "name": "Fried Shrimp(6)",
+    "price": "$8.95",
+    "section": "Appetizers"
+   },
+   {
+    "name": "Edamame",
+    "price": "$5.25",
+    "section": "Appetizers"
+   },
+   {
+    "name": "Bbq Pork Slice",
+    "price": "$8.95",
+    "section": "Appetizers"
+   },
+   {
+    "name": "12pcs Chicken wings",
+    "price": "$14.95",
+    "section": "Appetizers"
+   },
+   {
+    "name": "Hot & Sour Soup",
+    "price": "$4.95",
+    "section": "Soup"
+   },
+   {
+    "name": "Egg Drop Soup",
+    "price": "$4.95",
+    "section": "Soup"
+   },
+   {
+    "name": "Wonton Soup",
+    "price": "$4.95",
+    "section": "Soup"
+   },
+   {
+    "name": "Seafood Wonton Soup",
+    "price": "$5.95",
+    "section": "Soup"
+   },
+   {
+    "name": "Chicken Vegetable",
+    "price": "$5.95",
+    "section": "Soup"
+   },
+   {
+    "name": "Gang Pang Chicken",
+    "price": "$12.95",
+    "section": "Chicken(all day)"
+   },
+   {
+    "name": "Sesame Chicken",
+    "price": "$12.95",
+    "section": "Chicken(all day)"
+   },
+   {
+    "name": "Cashew Chicken",
+    "price": "$12.95",
+    "section": "Chicken(all day)"
+   },
+   {
+    "name": "Chicken ShiJing",
+    "price": "$12.95",
+    "section": "Chicken(all day)"
+   },
+   {
+    "name": "Crispy Chicken",
+    "price": "$12.95",
+    "section": "Chicken(all day)"
+   },
+   {
+    "name": "Szechuan Spiced Chicken",
+    "price": "$12.95",
+    "section": "Chicken(all day)"
+   },
+   {
+    "name": "War Su Gai",
+    "price": "$12.95",
+    "section": "Chicken(all day)"
+   },
+   {
+    "name": "Twice Cooked Chicken",
+    "price": "$12.95",
+    "section": "Chicken(all day)"
+   },
+   {
+    "name": "Chicken W. Vegetable",
+    "price": "$12.95",
+    "section": "Chicken(all day)"
+   },
+   {
+    "name": "Mandarin Almond Chicken",
+    "price": "$12.95",
+    "section": "Chicken(all day)"
+   },
+   {
+    "name": "General Tso's Chicken",
+    "price": "$12.95",
+    "section": "Chicken(all day)"
+   },
+   {
+    "name": "Orange Chicken",
+    "price": "$12.95",
+    "section": "Chicken(all day)"
+   },
+   {
+    "name": "Hunan Chicken",
+    "price": "$12.95",
+    "section": "Chicken(all day)"
+   },
+   {
+    "name": "Kung Pao Chicken",
+    "price": "$12.95",
+    "section": "Chicken(all day)"
+   },
+   {
+    "name": "Sweet & Sour Chicken",
+    "price": "$12.95",
+    "section": "Chicken(all day)"
+   },
+   {
+    "name": "Chicken Lettuce Wrap",
+    "price": "$13.95",
+    "section": "Chicken(all day)"
+   },
+   {
+    "name": "Garlic Chicken",
+    "price": "$12.95",
+    "section": "Chicken(all day)"
+   },
+   {
+    "name": "Chicken Broccoli",
+    "price": "$12.95",
+    "section": "Chicken(all day)"
+   },
+   {
+    "name": "Lemon Chicken",
+    "price": "$12.95",
+    "section": "Chicken(all day)"
+   },
+   {
+    "name": "Moo Shu Chicken",
+    "price": "$13.95",
+    "section": "Chicken(all day)"
+   },
+   {
+    "name": "Beef With Green Pepper",
+    "price": "$13.95",
+    "section": "Beef(all day)"
+   },
+   {
+    "name": "Beef Chop Suey",
+    "price": "$13.95",
+    "section": "Beef(all day)"
+   },
+   {
+    "name": "Hunan Beef",
+    "price": "$13.95",
+    "section": "Beef(all day)"
+   },
+   {
+    "name": "Kung Pao Beef",
+    "price": "$13.95",
+    "section": "Beef(all day)"
+   },
+   {
+    "name": "Mongolian Beef",
+    "price": "$13.95",
+    "section": "Beef(all day)"
+   },
+   {
+    "name": "Beef W. Broccoli",
+    "price": "$13.95",
+    "section": "Beef(all day)"
+   },
+   {
+    "name": "Volcano Beef",
+    "price": "$13.95",
+    "section": "Beef(all day)"
+   },
+   {
+    "name": "Szechuan Spicy Beef",
+    "price": "$13.95",
+    "section": "Beef(all day)"
+   },
+   {
+    "name": "Garlic Beef",
+    "price": "$13.95",
+    "section": "Beef(all day)"
+   },
+   {
+    "name": "Beef With Vegetables",
+    "price": "$13.95",
+    "section": "Beef(all day)"
+   },
+   {
+    "name": "Beef With Snow Peas",
+    "price": "$14.95",
+    "section": "Beef(all day)"
+   },
+   {
+    "name": "Pork ShiJing",
+    "price": "$12.95",
+    "section": "Pork(all day)"
+   },
+   {
+    "name": "Sweet & Sour Pork",
+    "price": "$12.95",
+    "section": "Pork(all day)"
+   },
+   {
+    "name": "Twice Cooked Pork",
+    "price": "$13.95",
+    "section": "Pork(all day)"
+   },
+   {
+    "name": "Moo Shu Pork",
+    "price": "$13.95",
+    "section": "Pork(all day)"
+   },
+   {
+    "name": "Cashew Shrimp",
+    "price": "$14.95",
+    "section": "Shrimp(all day)"
+   },
+   {
+    "name": "Shrimp ShiJing",
+    "price": "$14.95",
+    "section": "Shrimp(all day)"
+   },
+   {
+    "name": "Crispy Shrimp",
+    "price": "$14.95",
+    "section": "Shrimp(all day)"
+   },
+   {
+    "name": "Hunan Shrimp",
+    "price": "$14.95",
+    "section": "Shrimp(all day)"
+   },
+   {
+    "name": "Kung Pao Shrimp",
+    "price": "$14.95",
+    "section": "Shrimp(all day)"
+   },
+   {
+    "name": "Sweet & Sour Shrimp",
+    "price": "$14.95",
+    "section": "Shrimp(all day)"
+   },
+   {
+    "name": "Szechuan Spicy Shrimp",
+    "price": "$14.95",
+    "section": "Shrimp(all day)"
+   },
+   {
+    "name": "Garlic Shrimp",
+    "price": "$14.95",
+    "section": "Shrimp(all day)"
+   },
+   {
+    "name": "Twice Cooked Shrimp",
+    "price": "$14.95",
+    "section": "Shrimp(all day)"
+   },
+   {
+    "name": "Shrimp With Vegetables",
+    "price": "$14.95",
+    "section": "Shrimp(all day)"
+   },
+   {
+    "name": "Honey Walnut Shrimp",
+    "price": "$15.50",
+    "section": "Shrimp(all day)"
+   },
+   {
+    "name": "Home Style Tofu",
+    "price": "$11.75",
+    "section": "Vegetarian(all day)"
+   },
+   {
+    "name": "Vegetable Deluxe",
+    "price": "$10.50",
+    "section": "Vegetarian(all day)"
+   },
+   {
+    "name": "Kung Pao Vegetable",
+    "price": "$10.50",
+    "section": "Vegetarian(all day)"
+   },
+   {
+    "name": "Happy Family",
+    "price": "$16.50",
+    "section": "Seafood Medleys(all day)"
+   },
+   {
+    "name": "Double Pleasure",
+    "price": "$16.50",
+    "section": "Seafood Medleys(all day)"
+   },
+   {
+    "name": "Mongolian Scallops & Chicken",
+    "price": "$16.50",
+    "section": "Seafood Medleys(all day)"
+   },
+   {
+    "name": "Dragon & Phoenix",
+    "price": "$16.50",
+    "section": "Seafood Medleys(all day)"
+   },
+   {
+    "name": "Triple Delicacy",
+    "price": "$16.50",
+    "section": "Seafood Medleys(all day)"
+   },
+   {
+    "name": "Chicken Lo Mein",
+    "price": "$11.25",
+    "section": "Lo Mein(Soft Noodles) all day"
+   },
+   {
+    "name": "Pork Lo Mein",
+    "price": "$11.25",
+    "section": "Lo Mein(Soft Noodles) all day"
+   },
+   {
+    "name": "Vegetable Lo Mein",
+    "price": "$11.25",
+    "section": "Lo Mein(Soft Noodles) all day"
+   },
+   {
+    "name": "Beef Lo Mein",
+    "price": "$11.50",
+    "section": "Lo Mein(Soft Noodles) all day"
+   },
+   {
+    "name": "Shrimp Lo Mein",
+    "price": "$12.50",
+    "section": "Lo Mein(Soft Noodles) all day"
+   },
+   {
+    "name": "House Special Lo Mein",
+    "price": "$12.50",
+    "section": "Lo Mein(Soft Noodles) all day"
+   },
+   {
+    "name": "Chicken Chow Mein",
+    "price": "$11.25",
+    "section": "Chow Mein(Crispy Noodles) all day"
+   },
+   {
+    "name": "Pork Chow Mein",
+    "price": "$11.25",
+    "section": "Chow Mein(Crispy Noodles) all day"
+   },
+   {
+    "name": "Vegetable Chow Mein",
+    "price": "$11.25",
+    "section": "Chow Mein(Crispy Noodles) all day"
+   },
+   {
+    "name": "Beef Chow Mein",
+    "price": "$11.50",
+    "section": "Chow Mein(Crispy Noodles) all day"
+   },
+   {
+    "name": "Shrimp Chow Mein",
+    "price": "$12.50",
+    "section": "Chow Mein(Crispy Noodles) all day"
+   },
+   {
+    "name": "House Special Chow Mein",
+    "price": "$12.50",
+    "section": "Chow Mein(Crispy Noodles) all day"
+   },
+   {
+    "name": "House Pan Fried Noodles",
+    "price": "$14.95",
+    "section": "Rice Noodles & Pan Fried Noodles (all day)"
+   },
+   {
+    "name": "Singapore Rice Noodle",
+    "price": "$14.95",
+    "section": "Rice Noodles & Pan Fried Noodles (all day)"
+   },
+   {
+    "name": "House Mei Fun",
+    "price": "$14.95",
+    "section": "Rice Noodles & Pan Fried Noodles (all day)"
+   },
+   {
+    "name": "Beef Mei Fun",
+    "price": "$14.95",
+    "section": "Rice Noodles & Pan Fried Noodles (all day)"
+   },
+   {
+    "name": "Shrimp Mei Fun",
+    "price": "$14.95",
+    "section": "Rice Noodles & Pan Fried Noodles (all day)"
+   },
+   {
+    "name": "Chicken Mei Fun",
+    "price": "$14.95",
+    "section": "Rice Noodles & Pan Fried Noodles (all day)"
+   },
+   {
+    "name": "Pork Mei Fun",
+    "price": "$14.95",
+    "section": "Rice Noodles & Pan Fried Noodles (all day)"
+   },
+   {
+    "name": "Bbq Pork Mei Fun",
+    "price": "$14.95",
+    "section": "Rice Noodles & Pan Fried Noodles (all day)"
+   },
+   {
+    "name": "Vegetable Mei Fun",
+    "price": "$14.95",
+    "section": "Rice Noodles & Pan Fried Noodles (all day)"
+   },
+   {
+    "name": "Chicken Fried Rice",
+    "price": "$10.50",
+    "section": "Fried Rice(all day)"
+   },
+   {
+    "name": "Pork Fried Rice",
+    "price": "$10.50",
+    "section": "Fried Rice(all day)"
+   },
+   {
+    "name": "Vegetable Fried Rice",
+    "price": "$10.50",
+    "section": "Fried Rice(all day)"
+   },
+   {
+    "name": "Beef Fried Rice",
+    "price": "$10.50",
+    "section": "Fried Rice(all day)"
+   },
+   {
+    "name": "Bbq Pork Fried Rice",
+    "price": "$10.50",
+    "section": "Fried Rice(all day)"
+   },
+   {
+    "name": "Shrimp Fried Rice",
+    "price": "$11.25",
+    "section": "Fried Rice(all day)"
+   },
+   {
+    "name": "House Special Fried Rice",
+    "price": "$11.25",
+    "section": "Fried Rice(all day)"
+   },
+   {
+    "name": "Cheese cake",
+    "price": "$5.25",
+    "section": "Desserts"
+   },
+   {
+    "name": "Tiramisu",
+    "price": "$5.25",
+    "section": "Desserts"
+   },
+   {
+    "name": "Coke",
+    "price": "$3.25",
+    "section": "Coca Cola"
+   },
+   {
+    "name": "Diet Coke",
+    "price": "$3.25",
+    "section": "Coca Cola"
+   },
+   {
+    "name": "Sprite",
+    "price": "$3.25",
+    "section": "Coca Cola"
+   },
+   {
+    "name": "Lemonade",
+    "price": "$3.25",
+    "section": "Coca Cola"
+   },
+   {
+    "name": "Dr. Pepper",
+    "price": "$3.25",
+    "section": "Coca Cola"
+   },
+   {
+    "name": "Iced Tea",
+    "price": "$3.25",
+    "section": "Tea or Juice"
+   },
+   {
+    "name": "Hot Tea",
+    "price": "$3.25",
+    "section": "Tea or Juice"
+   }
+  ]
+ },
+ {
+  "restaurantId": "scottsdale-n10558543635",
+  "name": "Trevor's Bar & Lounge",
+  "priceStatus": "full_with_prices",
+  "population": "ok",
+  "winningMethod": "own site PDF menus (food truck + bar, read as images)",
+  "sourceUrl": "https://irp.cdn-website.com/faefc007/files/uploaded/OCTOBER+2026+Food+Truck+Menu+%285.25+x+7.25+in%29.pdf",
+  "priceSource": "own",
+  "sourceYear": null,
+  "identity": {
+   "matched": true,
+   "evidence": "trevors.com lists S. Scottsdale 7340 E McDowell Rd; food menu PDF prints the same address"
+  },
+  "totalSeconds": 21,
+  "refusals": [],
+  "failureReason": null,
+  "closedConfidence": null,
+  "note": "McDowell branch food menu plus its bar menu (OCTOBER FINAL T1 BAR MENU); draft beer list is behind a QR code and not included",
+  "dishes": [
+   {
+    "name": "Double Pep",
+    "price": "$20.00",
+    "section": "Pizza"
+   },
+   {
+    "name": "Margherita",
+    "price": "$15.00",
+    "section": "Pizza"
+   },
+   {
+    "name": "Suprema",
+    "price": "$22.00",
+    "section": "Pizza"
+   },
+   {
+    "name": "White Sausage",
+    "price": "$19.00",
+    "section": "Pizza"
+   },
+   {
+    "name": "Spicy Diavola",
+    "price": "$19.00",
+    "section": "Pizza"
+   },
+   {
+    "name": "Trevor's Combo",
+    "price": "$21.00",
+    "section": "Pizza"
+   },
+   {
+    "name": "Mushroom",
+    "price": "$19.00",
+    "section": "Pizza"
+   },
+   {
+    "name": "Prosciutto",
+    "price": "$21.00",
+    "section": "Pizza"
+   },
+   {
+    "name": "Build Your Own",
+    "price": "$14.00",
+    "section": "Pizza"
+   },
+   {
+    "name": "House Salad",
+    "price": "$8.00",
+    "section": "Salad & Sandwich"
+   },
+   {
+    "name": "Caesar Salad",
+    "price": "$10.00",
+    "section": "Salad & Sandwich"
+   },
+   {
+    "name": "Meatball Submarine",
+    "price": "$17.00",
+    "section": "Salad & Sandwich"
+   },
+   {
+    "name": "Cookie",
+    "price": "$3.00",
+    "section": "Dessert"
+   },
+   {
+    "name": "Asahi",
+    "price": "$9.00",
+    "section": "Bottles & Cans"
+   },
+   {
+    "name": "Bud Light",
+    "price": "$6.00",
+    "section": "Bottles & Cans"
+   },
+   {
+    "name": "Church Music",
+    "price": "$8.50",
+    "section": "Bottles & Cans"
+   },
+   {
+    "name": "College St Big Blue Van",
+    "price": "$7.00",
+    "section": "Bottles & Cans"
+   },
+   {
+    "name": "Coors Banquet",
+    "price": "$6.00",
+    "section": "Bottles & Cans"
+   },
+   {
+    "name": "Coors Light",
+    "price": "$6.00",
+    "section": "Bottles & Cans"
+   },
+   {
+    "name": "Delirium Tremens",
+    "price": "$8.00",
+    "section": "Bottles & Cans"
+   },
+   {
+    "name": "Dos Equis",
+    "price": "$7.00",
+    "section": "Bottles & Cans"
+   },
+   {
+    "name": "Guinness",
+    "price": "$8.00",
+    "section": "Bottles & Cans"
+   },
+   {
+    "name": "Hofbrau Dunkel",
+    "price": "$7.00",
+    "section": "Bottles & Cans"
+   },
+   {
+    "name": "Michelob Ultra",
+    "price": "$6.00",
+    "section": "Bottles & Cans"
+   },
+   {
+    "name": "Miller High Life",
+    "price": "$6.00",
+    "section": "Bottles & Cans"
+   },
+   {
+    "name": "Miller Light",
+    "price": "$6.00",
+    "section": "Bottles & Cans"
+   },
+   {
+    "name": "Stella Artois",
+    "price": "$7.00",
+    "section": "Bottles & Cans"
+   },
+   {
+    "name": "Scottsdale Blonde",
+    "price": "$6.00",
+    "section": "Bottles & Cans"
+   },
+   {
+    "name": "Wren House Valley Beer",
+    "price": "$6.00",
+    "section": "Bottles & Cans"
+   },
+   {
+    "name": "Surfside",
+    "price": "$7.00",
+    "section": "Bottles & Cans"
+   },
+   {
+    "name": "High Noon",
+    "price": "$8.00",
+    "section": "Bottles & Cans"
+   },
+   {
+    "name": "Long Drink",
+    "price": "$8.00",
+    "section": "Bottles & Cans"
+   },
+   {
+    "name": "Athletic Free Wave",
+    "price": "$5.00",
+    "section": "N/A Beer"
+   },
+   {
+    "name": "Athletic Run Wild",
+    "price": "$5.00",
+    "section": "N/A Beer"
+   },
+   {
+    "name": "Athletic Upside Dawn",
+    "price": "$5.00",
+    "section": "N/A Beer"
+   },
+   {
+    "name": "Peroni Nastro Azzurro 0.0",
+    "price": "$7.00",
+    "section": "N/A Beer"
+   },
+   {
+    "name": "Seasonal Slushy",
+    "price": "$10.00",
+    "section": "Boozy Slushy"
+   },
+   {
+    "name": "Blood Moon Spritz",
+    "price": "$10.00",
+    "section": "Mocktails"
+   },
+   {
+    "name": "Glow Up",
+    "price": "$10.00",
+    "section": "Mocktails"
+   },
+   {
+    "name": "El Cero Prickly Pear Paloma",
+    "price": "$10.00",
+    "section": "Mocktails"
+   },
+   {
+    "name": "Henry Lagarde Malbec",
+    "price": "$11.00",
+    "section": "Red Wine"
+   },
+   {
+    "name": "Electric Bee Zinfandel",
+    "price": "$11.00",
+    "section": "Red Wine"
+   },
+   {
+    "name": "Daou Pessimist Red Blend",
+    "price": "$13.00",
+    "section": "Red Wine"
+   },
+   {
+    "name": "Katherine Cabernet",
+    "price": "$14.00",
+    "section": "Red Wine"
+   },
+   {
+    "name": "Trevor's Cabernet",
+    "price": "$12.00",
+    "section": "Red Wine"
+   },
+   {
+    "name": "Violet Hill Pinot Noir",
+    "price": "$13.00",
+    "section": "Red Wine"
+   },
+   {
+    "name": "A to Z Pinot Noir",
+    "price": "$11.00",
+    "section": "Red Wine"
+   },
+   {
+    "name": "Sterling Merlot",
+    "price": "$6.00",
+    "section": "Red Wine"
+   },
+   {
+    "name": "Porch Pounder Red Blend",
+    "price": "$8.00",
+    "section": "Red Wine"
+   },
+   {
+    "name": "Montefresco Pinot Grigio",
+    "price": "$10.00",
+    "section": "White Wine"
+   },
+   {
+    "name": "La Val Albariño",
+    "price": "$14.00",
+    "section": "White Wine"
+   },
+   {
+    "name": "Crowded House Sauv Blanc",
+    "price": "$11.00",
+    "section": "White Wine"
+   },
+   {
+    "name": "Trevor's Sauv Blanc",
+    "price": "$12.00",
+    "section": "White Wine"
+   },
+   {
+    "name": "Louis Jadot Chardonnay",
+    "price": "$12.00",
+    "section": "White Wine"
+   },
+   {
+    "name": "Primo Bianco Vermentino",
+    "price": "$13.00",
+    "section": "White Wine"
+   },
+   {
+    "name": "7 Cellars Chardonnay",
+    "price": "$7.00",
+    "section": "White Wine"
+   },
+   {
+    "name": "Dr. Loosen Riesling",
+    "price": "$7.00",
+    "section": "White Wine"
+   },
+   {
+    "name": "Daou Rosé",
+    "price": "$12.00",
+    "section": "Rosé & Bubbles"
+   },
+   {
+    "name": "Seaglass Rosé",
+    "price": "$7.00",
+    "section": "Rosé & Bubbles"
+   },
+   {
+    "name": "La Marca Prosecco",
+    "price": "$11.00",
+    "section": "Rosé & Bubbles"
+   },
+   {
+    "name": "Veuve Cliquot Champagne",
+    "price": "$80.00",
+    "section": "Rosé & Bubbles"
+   },
+   {
+    "name": "Flybird Baja Lime Margarita",
+    "price": "$9.00",
+    "section": "Winetails"
+   },
+   {
+    "name": "Asahi",
+    "price": "$9.00",
+    "section": "Sake Bombs"
+   },
+   {
+    "name": "Hot Sake",
+    "price": "$3.00",
+    "section": "Sake Bombs"
+   },
+   {
+    "name": "Sake Bomb",
+    "price": "$10.00",
+    "section": "Sake Bombs"
+   },
+   {
+    "name": "Blackberry",
+    "price": "$12.00",
+    "section": "Spritzes"
+   },
+   {
+    "name": "Spiced Cherry",
+    "price": "$12.00",
+    "section": "Spritzes"
+   },
+   {
+    "name": "Transfusion",
+    "price": "$12.00",
+    "section": "Spritzes"
+   }
+  ]
+ },
+ {
+  "restaurantId": "scottsdale-n5173662876",
+  "name": "Rusty Spur Saloon",
+  "priceStatus": "full_with_prices",
+  "population": "ok",
+  "winningMethod": "own site PDF menus",
+  "sourceUrl": "https://cdn.shopify.com/s/files/1/0579/0328/4379/files/Rusty_Spur_Menu_2.0_8.5x14_Food-Menu2.pdf?v=1784574274",
+  "priceSource": "own",
+  "sourceYear": 2026,
+  "identity": {
+   "matched": true,
+   "evidence": "rustyspursaloon.com shows 7245 E Main St, Old Town Scottsdale; matches coords"
+  },
+  "totalSeconds": 31,
+  "refusals": [],
+  "failureReason": null,
+  "closedConfidence": null,
+  "note": "Food menu (chow til 3pm) and July 2026 drink menu from the newer PDFs on the home page",
+  "dishes": [
+   {
+    "name": "Cowboy Chili",
+    "price": "$9.00",
+    "section": "The Howdys"
+   },
+   {
+    "name": "Cattle Dog",
+    "price": "$9.00",
+    "section": "The Howdys"
+   },
+   {
+    "name": "Round-Up Chicken Tenders",
+    "price": "$15.00",
+    "section": "The Howdys"
+   },
+   {
+    "name": "Feller's French Fries",
+    "price": "$8.00",
+    "section": "The Howdys"
+   },
+   {
+    "name": "Wagon Wheel Onion Rings",
+    "price": "$9.00",
+    "section": "The Howdys"
+   },
+   {
+    "name": "The Sampler",
+    "price": "$16.00",
+    "section": "The Howdys"
+   },
+   {
+    "name": "Pork Green Chili",
+    "price": "$9.00",
+    "section": "The Howdys"
+   },
+   {
+    "name": "Rattlesnake Eggs",
+    "price": "$9.00",
+    "section": "The Howdys"
+   },
+   {
+    "name": "Mozz Sticks",
+    "price": "$9.00",
+    "section": "The Howdys"
+   },
+   {
+    "name": "Chips 'n Salsa",
+    "price": "$8.00",
+    "section": "The Howdys"
+   },
+   {
+    "name": "Landslide Nachos",
+    "price": "$16.00",
+    "section": "South of the Border"
+   },
+   {
+    "name": "Best Tamale in Scottsdale",
+    "price": "$8.50",
+    "section": "South of the Border"
+   },
+   {
+    "name": "South of the Border Burger",
+    "price": "$16.00",
+    "section": "Chuck Wagon"
+   },
+   {
+    "name": "Chili Cheese Burger",
+    "price": "$16.00",
+    "section": "Chuck Wagon"
+   },
+   {
+    "name": "The Cowboy Burger",
+    "price": "$16.00",
+    "section": "Chuck Wagon"
+   },
+   {
+    "name": "The Spur Burger",
+    "price": "$15.00",
+    "section": "Chuck Wagon"
+   },
+   {
+    "name": "Campfire Grilled Cheese",
+    "price": "$11.00",
+    "section": "Chuck Wagon"
+   },
+   {
+    "name": "Six Shooter BLT",
+    "price": "$14.00",
+    "section": "Chuck Wagon"
+   },
+   {
+    "name": "Busch Light",
+    "price": "$5.00",
+    "section": "Cold Beer"
+   },
+   {
+    "name": "Pabst Blue Ribbon",
+    "price": "$5.00",
+    "section": "Cold Beer"
+   },
+   {
+    "name": "Budweiser",
+    "price": "$6.00",
+    "section": "Cold Beer"
+   },
+   {
+    "name": "Bud Light",
+    "price": "$6.00",
+    "section": "Cold Beer"
+   },
+   {
+    "name": "Coors Banquet",
+    "price": "$6.00",
+    "section": "Cold Beer"
+   },
+   {
+    "name": "Coors Light",
+    "price": "$6.00",
+    "section": "Cold Beer"
+   },
+   {
+    "name": "Miller High Life",
+    "price": "$6.00",
+    "section": "Cold Beer"
+   },
+   {
+    "name": "Miller Lite",
+    "price": "$6.00",
+    "section": "Cold Beer"
+   },
+   {
+    "name": "Michelob Ultra",
+    "price": "$7.00",
+    "section": "Cold Beer"
+   },
+   {
+    "name": "Corona",
+    "price": "$7.00",
+    "section": "Cold Beer"
+   },
+   {
+    "name": "Corona Premier",
+    "price": "$7.00",
+    "section": "Cold Beer"
+   },
+   {
+    "name": "Dos Equis",
+    "price": "$7.00",
+    "section": "Cold Beer"
+   },
+   {
+    "name": "Modelo Especial",
+    "price": "$7.00",
+    "section": "Cold Beer"
+   },
+   {
+    "name": "Modelo Negra",
+    "price": "$7.00",
+    "section": "Cold Beer"
+   },
+   {
+    "name": "Blue Moon",
+    "price": "$7.00",
+    "section": "Cold Beer"
+   },
+   {
+    "name": "Church Music",
+    "price": "$7.00",
+    "section": "Cold Beer"
+   },
+   {
+    "name": "Ciderboys",
+    "price": "$7.00",
+    "section": "Cold Beer"
+   },
+   {
+    "name": "Firestone 805",
+    "price": "$7.00",
+    "section": "Cold Beer"
+   },
+   {
+    "name": "Four Peaks Hazy IPA",
+    "price": "$7.00",
+    "section": "Cold Beer"
+   },
+   {
+    "name": "Four Peaks Kilt Lifter",
+    "price": "$7.00",
+    "section": "Cold Beer"
+   },
+   {
+    "name": "Four Peaks WOW Wheat",
+    "price": "$7.00",
+    "section": "Cold Beer"
+   },
+   {
+    "name": "Lagunitas IPA",
+    "price": "$7.00",
+    "section": "Cold Beer"
+   },
+   {
+    "name": "Pacifico",
+    "price": "$7.00",
+    "section": "Cold Beer"
+   },
+   {
+    "name": "Scottsdale Blonde",
+    "price": "$7.00",
+    "section": "Cold Beer"
+   },
+   {
+    "name": "Stella Artois",
+    "price": "$7.00",
+    "section": "Cold Beer"
+   },
+   {
+    "name": "Guinness",
+    "price": "$8.00",
+    "section": "Cold Beer"
+   },
+   {
+    "name": "High Noon",
+    "price": "$8.00",
+    "section": "Cold Beer"
+   },
+   {
+    "name": "NUTRL",
+    "price": "$8.00",
+    "section": "Cold Beer"
+   },
+   {
+    "name": "Sun Cruiser Vodka Iced Tea",
+    "price": "$8.00",
+    "section": "Cold Beer"
+   },
+   {
+    "name": "White Claw",
+    "price": "$8.00",
+    "section": "Cold Beer"
+   },
+   {
+    "name": "Prickly Pear Marg",
+    "price": "$12.00",
+    "section": "Cocktails"
+   },
+   {
+    "name": "Cadillac Marg",
+    "price": "$15.00",
+    "section": "Cocktails"
+   },
+   {
+    "name": "Spicy Marg",
+    "price": "$13.00",
+    "section": "Cocktails"
+   },
+   {
+    "name": "House Marg",
+    "price": "$11.00",
+    "section": "Cocktails"
+   },
+   {
+    "name": "Carefree Mule",
+    "price": "$14.00",
+    "section": "Cocktails"
+   },
+   {
+    "name": "Kentucky Lemonade",
+    "price": "$12.00",
+    "section": "Cocktails"
+   },
+   {
+    "name": "Champagne or Mimosa",
+    "price": "$10.00",
+    "section": "Bubbles 'n Bloodys"
+   },
+   {
+    "name": "Bloody Mary/Maria",
+    "price": "$10.00",
+    "section": "Bubbles 'n Bloodys"
+   },
+   {
+    "name": "Texacraft Spicy Pickle Vodka Bloody Mary",
+    "price": "$12.00",
+    "section": "Bubbles 'n Bloodys"
+   },
+   {
+    "name": "Cabernet",
+    "price": "$10.00",
+    "section": "Damn Fine Wine"
+   },
+   {
+    "name": "Chardonnay",
+    "price": "$10.00",
+    "section": "Damn Fine Wine"
+   },
+   {
+    "name": "Pinot Grigio",
+    "price": "$10.00",
+    "section": "Damn Fine Wine"
+   },
+   {
+    "name": "White Zin",
+    "price": "$10.00",
+    "section": "Damn Fine Wine"
+   },
+   {
+    "name": "Heineken 0.0",
+    "price": "$7.00",
+    "section": "Non-Alcoholic"
+   },
+   {
+    "name": "Rhinestone Extra Light Lager",
+    "price": "$7.00",
+    "section": "Non-Alcoholic"
+   },
+   {
+    "name": "Sarsaparilla",
+    "price": "$5.00",
+    "section": "Non-Alcoholic"
+   },
+   {
+    "name": "Red Bull",
+    "price": "$5.00",
+    "section": "Non-Alcoholic"
+   },
+   {
+    "name": "Bottled Water",
+    "price": "$3.00",
+    "section": "Non-Alcoholic"
+   },
+   {
+    "name": "Coke, Diet Coke, Sprite",
+    "price": "$3.00",
+    "section": "Non-Alcoholic"
+   },
+   {
+    "name": "Ginger Ale",
+    "price": "$3.00",
+    "section": "Non-Alcoholic"
+   },
+   {
+    "name": "Owen's Classic Lemonade",
+    "price": "$5.00",
+    "section": "Non-Alcoholic"
+   },
+   {
+    "name": "Unsweetened Tea",
+    "price": "$3.00",
+    "section": "Non-Alcoholic"
+   }
+  ]
+ },
+ {
+  "restaurantId": "scottsdale-n14176160640",
+  "name": "mia pasta",
+  "priceStatus": "full_with_prices",
+  "population": "ok",
+  "winningMethod": "allmenus page",
+  "sourceUrl": "https://www.allmenus.com/az/scottsdale/810325-mia-pasta/menu/",
+  "priceSource": "directory",
+  "sourceYear": null,
+  "identity": {
+   "matched": true,
+   "evidence": "allmenus: Mia Pasta, 7014 E Camelback Rd Ste 572 Scottsdale (Fashion Square area, matches coords), 602-888-4102. miapasta.com is a Quebec chain page, not used"
+  },
+  "totalSeconds": 10,
+  "refusals": [],
+  "failureReason": null,
+  "closedConfidence": null,
+  "note": "Directory data, year not shown; current operation not checked",
+  "dishes": [
+   {
+    "name": "Californian Penne Salad",
+    "price": "$10.99",
+    "section": "Salads"
+   },
+   {
+    "name": "Grilled Chicken Caesar Salad",
+    "price": "$13.99",
+    "section": "Salads"
+   },
+   {
+    "name": "Pesto Chicken",
+    "price": "$11.99",
+    "section": "Pasta"
+   },
+   {
+    "name": "Bayou Chicken",
+    "price": "$11.99",
+    "section": "Pasta"
+   },
+   {
+    "name": "Bavarian",
+    "price": "$11.99",
+    "section": "Pasta"
+   },
+   {
+    "name": "Shrimp Arrabiata",
+    "price": "$11.99",
+    "section": "Pasta"
+   },
+   {
+    "name": "Alfredo Scallops",
+    "price": "$11.99",
+    "section": "Pasta"
+   },
+   {
+    "name": "Garden Pesto",
+    "price": "$13.99",
+    "section": "Pasta"
+   },
+   {
+    "name": "Crazy Veggie",
+    "price": "$8.99",
+    "section": "Pasta"
+   },
+   {
+    "name": "Total Seafood",
+    "price": "$12.99",
+    "section": "Pasta"
+   },
+   {
+    "name": "Spaghetti Meatballs",
+    "price": "$11.99",
+    "section": "Timeless Classics"
+   },
+   {
+    "name": "Carbonara",
+    "price": "$11.99",
+    "section": "Timeless Classics"
+   },
+   {
+    "name": "Mac & Cheese",
+    "price": "$11.99",
+    "section": "Timeless Classics"
+   },
+   {
+    "name": "Pasta and Classic Sauce",
+    "price": "$7.99",
+    "section": "Timeless Classics"
+   },
+   {
+    "name": "Lobster Mac & Cheese",
+    "price": "$14.49",
+    "section": "Speciality Mac & Cheese"
+   },
+   {
+    "name": "Chicken BBQ",
+    "price": "$9.99",
+    "section": "Speciality Mac & Cheese"
+   },
+   {
+    "name": "Italian Sausage",
+    "price": "$9.99",
+    "section": "Speciality Mac & Cheese"
+   },
+   {
+    "name": "BBQ Chicken Mac & Cheese",
+    "price": "$11.99",
+    "section": "Speciality Mac & Cheese"
+   },
+   {
+    "name": "Italian Sausage Mac & Cheese",
+    "price": "$11.99",
+    "section": "Speciality Mac & Cheese"
+   },
+   {
+    "name": "Bavarian Pizza",
+    "price": "",
+    "section": "Pizza"
+   },
+   {
+    "name": "Bayou Chicken Pizza",
+    "price": "$11.99",
+    "section": "Pizza"
+   },
+   {
+    "name": "Pesto Chicken Pizza",
+    "price": "",
+    "section": "Pizza"
+   },
+   {
+    "name": "Shrimp Arrabiata Pizza",
+    "price": "$11.99",
+    "section": "Pizza"
+   },
+   {
+    "name": "Garden Pesto Pizza",
+    "price": "",
+    "section": "Pizza"
+   },
+   {
+    "name": "Total Seafood Pizza",
+    "price": "",
+    "section": "Pizza"
+   },
+   {
+    "name": "Combo",
+    "price": "$5.99",
+    "section": "Combo"
+   },
+   {
+    "name": "Cheese Garlic Bread",
+    "price": "$5.49",
+    "section": "Sides"
+   },
+   {
+    "name": "Cheese Cake",
+    "price": "$4.99",
+    "section": "Sides"
+   },
+   {
+    "name": "Tiramisu",
+    "price": "$5.49",
+    "section": "Sides"
+   },
+   {
+    "name": "Caesar salad",
+    "price": "$4.49",
+    "section": "Sides"
+   },
+   {
+    "name": "Garden salad",
+    "price": "$4.49",
+    "section": "Sides"
+   },
+   {
+    "name": "Apple Juice Bottle",
+    "price": "$2.75",
+    "section": "Beverages"
+   },
+   {
+    "name": "Aqua Water",
+    "price": "$2.25",
+    "section": "Beverages"
+   },
+   {
+    "name": "Coke Bottle",
+    "price": "$3.00",
+    "section": "Beverages"
+   },
+   {
+    "name": "Coke Zero Bottle",
+    "price": "$3.00",
+    "section": "Beverages"
+   },
+   {
+    "name": "Diet Coke Bottle",
+    "price": "$3.00",
+    "section": "Beverages"
+   },
+   {
+    "name": "Ginger Ale Bottle",
+    "price": "$3.00",
+    "section": "Beverages"
+   },
+   {
+    "name": "Orange Juice",
+    "price": "$2.75",
+    "section": "Beverages"
+   },
+   {
+    "name": "Orange Juice Bottle",
+    "price": "$2.75",
+    "section": "Beverages"
+   },
+   {
+    "name": "Sanpellegrino",
+    "price": "$3.25",
+    "section": "Beverages"
+   },
+   {
+    "name": "Sanpellegrino Blood Orange",
+    "price": "$2.75",
+    "section": "Beverages"
+   },
+   {
+    "name": "Sanpellegrino Orange",
+    "price": "$2.75",
+    "section": "Beverages"
+   },
+   {
+    "name": "Sprite Bottle",
+    "price": "$3.00",
+    "section": "Beverages"
+   },
+   {
+    "name": "Vitamin Water Lemonade",
+    "price": "$2.75",
+    "section": "Beverages"
+   },
+   {
+    "name": "Vitamin Water Mega C",
+    "price": "$2.75",
+    "section": "Beverages"
+   },
+   {
+    "name": "Vitamin Water Restore",
+    "price": "$3.25",
+    "section": "Beverages"
+   },
+   {
+    "name": "Vitamin Water Strawberry Kiwi",
+    "price": "$3.25",
+    "section": "Beverages"
+   },
+   {
+    "name": "Vitamin Water XXX",
+    "price": "$3.25",
+    "section": "Beverages"
+   },
+   {
+    "name": "Dr. Pepper",
+    "price": "$3.00",
+    "section": "Beverages"
+   },
+   {
+    "name": "Arizona Tea",
+    "price": "$3.00",
+    "section": "Beverages"
+   },
+   {
+    "name": "Perrier",
+    "price": "$3.50",
+    "section": "Beverages"
+   },
+   {
+    "name": "Snapple Peach",
+    "price": "$3.25",
+    "section": "Beverages"
+   },
+   {
+    "name": "Snapple Kiwi Strawberry",
+    "price": "$3.25",
+    "section": "Beverages"
+   },
+   {
+    "name": "Root beer",
+    "price": "$3.00",
+    "section": "Beverages"
+   }
+  ]
+ },
+ {
+  "restaurantId": "scottsdale-n13312660496",
+  "name": "DeFalco's Italian Eatery and Grocery",
+  "priceStatus": "full_with_prices",
+  "population": "ok",
+  "winningMethod": "own site menu page HTML",
+  "sourceUrl": "https://defalcosdeli.com/menu",
+  "priceSource": "own",
+  "sourceYear": null,
+  "identity": {
+   "matched": true,
+   "evidence": "Site shows 2334 N Scottsdale Road, 480-990-8660"
+  },
+  "totalSeconds": 18,
+  "refusals": [],
+  "failureReason": null,
+  "closedConfidence": null,
+  "dishes": [
+   {
+    "name": "Soup of the Day",
+    "price": "$7.49",
+    "section": "Soups and Sides"
+   },
+   {
+    "name": "Side of Pasta",
+    "price": "",
+    "section": "Soups and Sides"
+   },
+   {
+    "name": "DeFalco’s Arancini (Rice Balls)",
+    "price": "$8.99",
+    "section": "Soups and Sides"
+   },
+   {
+    "name": "Side Grilled Chicken Breast or Breaded Chicken Cutlet",
+    "price": "$6.99",
+    "section": "Soups and Sides"
+   },
+   {
+    "name": "Side of Macaroni & Cheese",
+    "price": "$8.99",
+    "section": "Soups and Sides"
+   },
+   {
+    "name": "Side Meatball",
+    "price": "$4.00",
+    "section": "Soups and Sides"
+   },
+   {
+    "name": "Side Sausage",
+    "price": "$4.99",
+    "section": "Soups and Sides"
+   },
+   {
+    "name": "Side Garlic Roll",
+    "price": "$2.49",
+    "section": "Soups and Sides"
+   },
+   {
+    "name": "Side of Marinara Sauce",
+    "price": "$2.99",
+    "section": "Soups and Sides"
+   },
+   {
+    "name": "Side of Au Jus",
+    "price": "$2.99",
+    "section": "Soups and Sides"
+   },
+   {
+    "name": "Antipasto Salad",
+    "price": "$15.99",
+    "section": "Entree Salads"
+   },
+   {
+    "name": "Caprese Salad",
+    "price": "$13.99",
+    "section": "Entree Salads"
+   },
+   {
+    "name": "Caesar Salad",
+    "price": "$12.99",
+    "section": "Entree Salads"
+   },
+   {
+    "name": "Chef’s Salad",
+    "price": "$14.99",
+    "section": "Entree Salads"
+   },
+   {
+    "name": "Tuna Salad",
+    "price": "$13.99",
+    "section": "Entree Salads"
+   },
+   {
+    "name": "Chicken Salad",
+    "price": "$13.99",
+    "section": "Entree Salads"
+   },
+   {
+    "name": "Chicken Pesto Salad",
+    "price": "$15.99",
+    "section": "Entree Salads"
+   },
+   {
+    "name": "Chicken Spinach Salad with Goat Cheese",
+    "price": "$15.99",
+    "section": "Entree Salads"
+   },
+   {
+    "name": "Italian Dinner Salad",
+    "price": "$13.99",
+    "section": "Entree Salads"
+   },
+   {
+    "name": "Side Garden or Caesar Salad",
+    "price": "$5.99",
+    "section": "Entree Salads"
+   },
+   {
+    "name": "Tortellini Salad",
+    "price": "$5.99",
+    "section": "Pasta Salads"
+   },
+   {
+    "name": "Sundried Tomato Shell Salad",
+    "price": "$5.99",
+    "section": "Pasta Salads"
+   },
+   {
+    "name": "Chicken Pesto Pasta Salad",
+    "price": "$5.99",
+    "section": "Pasta Salads"
+   },
+   {
+    "name": "Chicken Caesar Pasta Salad",
+    "price": "$5.99",
+    "section": "Pasta Salads"
+   },
+   {
+    "name": "Pasta Salad with Vegetables",
+    "price": "$5.99",
+    "section": "Pasta Salads"
+   },
+   {
+    "name": "Penne Salad",
+    "price": "$5.99",
+    "section": "Pasta Salads"
+   },
+   {
+    "name": "Tuna Pasta Salad",
+    "price": "$5.99",
+    "section": "Pasta Salads"
+   },
+   {
+    "name": "Fresh Mozzarella Tomato & Basil Salad",
+    "price": "$5.99",
+    "section": "Pasta Salads"
+   },
+   {
+    "name": "Antipasto Salad",
+    "price": "$5.99",
+    "section": "Pasta Salads"
+   },
+   {
+    "name": "Greek Salad",
+    "price": "$5.99",
+    "section": "Pasta Salads"
+   },
+   {
+    "name": "Marinated Artichoke Salad",
+    "price": "$5.99",
+    "section": "Pasta Salads"
+   },
+   {
+    "name": "Olive Salad",
+    "price": "$5.99",
+    "section": "Pasta Salads"
+   },
+   {
+    "name": "Red Potato Salad",
+    "price": "$5.99",
+    "section": "Pasta Salads"
+   },
+   {
+    "name": "Macaroni Salad",
+    "price": "$5.99",
+    "section": "Pasta Salads"
+   },
+   {
+    "name": "Coleslaw",
+    "price": "$5.99",
+    "section": "Pasta Salads"
+   },
+   {
+    "name": "Italian Combo",
+    "price": "$9.99",
+    "section": "Cold Sandwiches"
+   },
+   {
+    "name": "IL Purista",
+    "price": "$11.99",
+    "section": "Cold Sandwiches"
+   },
+   {
+    "name": "The Maximus",
+    "price": "$10.99",
+    "section": "Cold Sandwiches"
+   },
+   {
+    "name": "Classic Muffuletta Sandwich",
+    "price": "$10.99",
+    "section": "Cold Sandwiches"
+   },
+   {
+    "name": "Ham & Provolone",
+    "price": "$9.99",
+    "section": "Cold Sandwiches"
+   },
+   {
+    "name": "Molinari & Provolone",
+    "price": "$10.99",
+    "section": "Cold Sandwiches"
+   },
+   {
+    "name": "The CHP",
+    "price": "$10.99",
+    "section": "Cold Sandwiches"
+   },
+   {
+    "name": "Capocollo & Provolone",
+    "price": "$10.99",
+    "section": "Cold Sandwiches"
+   },
+   {
+    "name": "Roast Beef",
+    "price": "$9.99",
+    "section": "Cold Sandwiches"
+   },
+   {
+    "name": "Pastrami",
+    "price": "$9.99",
+    "section": "Cold Sandwiches"
+   },
+   {
+    "name": "Corned Beef",
+    "price": "$10.99",
+    "section": "Cold Sandwiches"
+   },
+   {
+    "name": "Turkey & Provolone",
+    "price": "$9.99",
+    "section": "Cold Sandwiches"
+   },
+   {
+    "name": "Ham, Turkey and Provolone",
+    "price": "$9.99",
+    "section": "Cold Sandwiches"
+   },
+   {
+    "name": "Mortadella & Provolone",
+    "price": "$10.99",
+    "section": "Cold Sandwiches"
+   },
+   {
+    "name": "Sopressata",
+    "price": "$10.99",
+    "section": "Cold Sandwiches"
+   },
+   {
+    "name": "Prosciutto",
+    "price": "$10.99",
+    "section": "Cold Sandwiches"
+   },
+   {
+    "name": "The CCSP",
+    "price": "$10.99",
+    "section": "Cold Sandwiches"
+   },
+   {
+    "name": "Albacore Tuna Salad",
+    "price": "$8.99",
+    "section": "Cold Sandwiches"
+   },
+   {
+    "name": "Chicken Salad",
+    "price": "$8.99",
+    "section": "Cold Sandwiches"
+   },
+   {
+    "name": "Egg Salad",
+    "price": "$8.99",
+    "section": "Cold Sandwiches"
+   },
+   {
+    "name": "Caprese Sandwich",
+    "price": "$9.99",
+    "section": "Cold Sandwiches"
+   },
+   {
+    "name": "Greek Veggie Sandwich",
+    "price": "$7.29",
+    "section": "Cold Sandwiches"
+   },
+   {
+    "name": "Veggie Americano",
+    "price": "$7.29",
+    "section": "Cold Sandwiches"
+   },
+   {
+    "name": "Cheese Steaks (Beef or Chicken)",
+    "price": "$11.99",
+    "section": "Hot Sandwiches"
+   },
+   {
+    "name": "The New Yorker",
+    "price": "$13.99",
+    "section": "Hot Sandwiches"
+   },
+   {
+    "name": "Chicken Pesto Sandwich",
+    "price": "$10.99",
+    "section": "Hot Sandwiches"
+   },
+   {
+    "name": "Grilled Portabella Mushroom Sandwich",
+    "price": "$9.99",
+    "section": "Hot Sandwiches"
+   },
+   {
+    "name": "Ciabatta Grilled Cheese Panini",
+    "price": "$9.99",
+    "section": "Hot Sandwiches"
+   },
+   {
+    "name": "Meatball Parmigiana",
+    "price": "$9.99",
+    "section": "Hot Sandwiches"
+   },
+   {
+    "name": "Italian Sausage",
+    "price": "$9.99",
+    "section": "Hot Sandwiches"
+   },
+   {
+    "name": "Sausage, Peppers & Onions",
+    "price": "$9.99",
+    "section": "Hot Sandwiches"
+   },
+   {
+    "name": "Pizza Sub",
+    "price": "$9.99",
+    "section": "Hot Sandwiches"
+   },
+   {
+    "name": "Chicago Beef",
+    "price": "$9.99",
+    "section": "Hot Sandwiches"
+   },
+   {
+    "name": "Italian Beef",
+    "price": "$9.99",
+    "section": "Hot Sandwiches"
+   },
+   {
+    "name": "Reuben Sandwich",
+    "price": "$14.99",
+    "section": "Hot Sandwiches"
+   },
+   {
+    "name": "Eggplant Parmigiana",
+    "price": "$9.99",
+    "section": "Hot Sandwiches"
+   },
+   {
+    "name": "Chicken Parmigiana",
+    "price": "$10.99",
+    "section": "Hot Sandwiches"
+   },
+   {
+    "name": "Chicken Cutlet Sandwich",
+    "price": "$10.99",
+    "section": "Hot Sandwiches"
+   },
+   {
+    "name": "Sausage & Beef Combo",
+    "price": "$10.99",
+    "section": "Hot Sandwiches"
+   },
+   {
+    "name": "Cheese Pizza",
+    "price": "$18.00",
+    "section": "Pizza and Calzones"
+   },
+   {
+    "name": "Pizza Margherita",
+    "price": "$21.99",
+    "section": "Pizza and Calzones"
+   },
+   {
+    "name": "Chicken Pesto Pizza",
+    "price": "$22.99",
+    "section": "Pizza and Calzones"
+   },
+   {
+    "name": "The “Centurion”",
+    "price": "$26.99",
+    "section": "Pizza and Calzones"
+   },
+   {
+    "name": "The “Romulus”",
+    "price": "$26.99",
+    "section": "Pizza and Calzones"
+   },
+   {
+    "name": "The “Romulus, Diavolo Style”",
+    "price": "$28.99",
+    "section": "Pizza and Calzones"
+   },
+   {
+    "name": "Pizza Bianca (White Pizza)",
+    "price": "$21.99",
+    "section": "Pizza and Calzones"
+   },
+   {
+    "name": "Home-made Tomato Sauce with Pasta of Choice",
+    "price": "$10.99",
+    "section": "Pasta"
+   },
+   {
+    "name": "Linguine with White Clam Sauce",
+    "price": "$18.99",
+    "section": "Pasta"
+   },
+   {
+    "name": "Fettuccine Alfredo",
+    "price": "$14.99",
+    "section": "Pasta"
+   },
+   {
+    "name": "Fettuccine Alfredo with Chicken Breast",
+    "price": "$18.99",
+    "section": "Pasta"
+   },
+   {
+    "name": "Gnocchi with Sauce of Your Choice",
+    "price": "$14.99",
+    "section": "Pasta"
+   },
+   {
+    "name": "Penne Alla Vodka",
+    "price": "$14.99",
+    "section": "Pasta"
+   },
+   {
+    "name": "Four Cheese Lasagna",
+    "price": "$11.99",
+    "section": "Pasta"
+   },
+   {
+    "name": "Meat Lasagna with Four Cheese",
+    "price": "$11.99",
+    "section": "Pasta"
+   },
+   {
+    "name": "Roasted Artichoke and Vegetable Lasagna",
+    "price": "$13.99",
+    "section": "Pasta"
+   },
+   {
+    "name": "Jumbo Stuffed Pasta Shells",
+    "price": "$11.99",
+    "section": "Pasta"
+   },
+   {
+    "name": "Eggplant Parmigiana",
+    "price": "$12.99",
+    "section": "Pasta"
+   },
+   {
+    "name": "Chicken Parmigiana",
+    "price": "$13.99",
+    "section": "Pasta"
+   },
+   {
+    "name": "Chicken Marsala",
+    "price": "$21.99",
+    "section": "Pasta"
+   },
+   {
+    "name": "Ravioli with Cheese or Meat",
+    "price": "$11.99",
+    "section": "Pasta"
+   },
+   {
+    "name": "Baked Ziti with Sausage & Cheese",
+    "price": "$12.99",
+    "section": "Pasta"
+   },
+   {
+    "name": "DeFalco’s Mac & Cheese",
+    "price": "$12.99",
+    "section": "Pasta"
+   },
+   {
+    "name": "Cannoli (Traditional)",
+    "price": "$5.00",
+    "section": "Desserts"
+   },
+   {
+    "name": "Cannoli (Chocolate Shell)",
+    "price": "$5.50",
+    "section": "Desserts"
+   },
+   {
+    "name": "New York Cheesecake",
+    "price": "$5.99",
+    "section": "Desserts"
+   },
+   {
+    "name": "Caramel Fudge Cheesecake",
+    "price": "$6.99",
+    "section": "Desserts"
+   },
+   {
+    "name": "Baklava",
+    "price": "$2.99",
+    "section": "Desserts"
+   },
+   {
+    "name": "Tiramisu",
+    "price": "$5.99",
+    "section": "Desserts"
+   },
+   {
+    "name": "Carrot Cake",
+    "price": "$7.99",
+    "section": "Desserts"
+   },
+   {
+    "name": "Napoleon",
+    "price": "$6.99",
+    "section": "Desserts"
+   },
+   {
+    "name": "Chocolate Éclair",
+    "price": "$5.99",
+    "section": "Desserts"
+   },
+   {
+    "name": "Mascarpone / Lemoncello Cake",
+    "price": "$5.99",
+    "section": "Desserts"
+   },
+   {
+    "name": "Chocolate Tartufo Cake",
+    "price": "$6.99",
+    "section": "Desserts"
+   },
+   {
+    "name": "Fudge Brownie",
+    "price": "$5.96",
+    "section": "Desserts"
+   },
+   {
+    "name": "Cookies",
+    "price": "",
+    "section": "Desserts"
+   },
+   {
+    "name": "Soft Drinks",
+    "price": "$1.99",
+    "section": "Beverages"
+   },
+   {
+    "name": "Italian Soda",
+    "price": "$4.50",
+    "section": "Beverages"
+   },
+   {
+    "name": "Fresh Brewed Iced Tea",
+    "price": "$1.99",
+    "section": "Beverages"
+   },
+   {
+    "name": "Milk",
+    "price": "$1.99",
+    "section": "Beverages"
+   },
+   {
+    "name": "Espresso",
+    "price": "$2.50",
+    "section": "Beverages"
+   },
+   {
+    "name": "Cappuccino",
+    "price": "$4.50",
+    "section": "Beverages"
+   },
+   {
+    "name": "Caffé Latte",
+    "price": "$5.50",
+    "section": "Beverages"
+   },
+   {
+    "name": "Caffé Mocha",
+    "price": "$6.25",
+    "section": "Beverages"
+   },
+   {
+    "name": "Flavored Caffé Latte",
+    "price": "$6.25",
+    "section": "Beverages"
+   },
+   {
+    "name": "Caffé au Lait",
+    "price": "$4.50",
+    "section": "Beverages"
+   },
+   {
+    "name": "House Blend Coffee",
+    "price": "$3.50",
+    "section": "Beverages"
+   },
+   {
+    "name": "Cremosa",
+    "price": "$5.99",
+    "section": "Beverages"
+   }
+  ]
+ },
+ {
+  "restaurantId": "scottsdale-w701028389",
+  "name": "BoSa Donuts",
+  "priceStatus": "menu_no_prices",
+  "population": "ok",
+  "winningMethod": "own site menu images (read)",
+  "sourceUrl": "https://bosadonutsaz.com/menu/",
+  "priceSource": "none",
+  "sourceYear": null,
+  "identity": {
+   "matched": true,
+   "evidence": "bosadonutsaz.com/our-locations lists McDowell Rd & 74th St, 7444 E McDowell Rd Scottsdale 85257, (480) 990-1398"
+  },
+  "totalSeconds": 35,
+  "refusals": [],
+  "failureReason": null,
+  "closedConfidence": null,
+  "note": "Chain-wide menu boards; all price fields are blank on the images (0 priced)",
+  "dishes": [
+   {
+    "name": "Glaze",
+    "price": "",
+    "section": "Raised Donuts"
+   },
+   {
+    "name": "Chocolate",
+    "price": "",
+    "section": "Raised Donuts"
+   },
+   {
+    "name": "Chocolate Sprinkle",
+    "price": "",
+    "section": "Raised Donuts"
+   },
+   {
+    "name": "Vanilla Sprinkle",
+    "price": "",
+    "section": "Raised Donuts"
+   },
+   {
+    "name": "Pink Sprinkle",
+    "price": "",
+    "section": "Raised Donuts"
+   },
+   {
+    "name": "Chocolate Bar",
+    "price": "",
+    "section": "Raised Donuts"
+   },
+   {
+    "name": "Sugar",
+    "price": "",
+    "section": "Raised Donuts"
+   },
+   {
+    "name": "Cinnamon Crumb",
+    "price": "",
+    "section": "Raised Donuts"
+   },
+   {
+    "name": "Pink Frosting",
+    "price": "",
+    "section": "Raised Donuts"
+   },
+   {
+    "name": "Maple Bar",
+    "price": "",
+    "section": "Raised Donuts"
+   },
+   {
+    "name": "Boston Cream",
+    "price": "",
+    "section": "Raised Donuts"
+   },
+   {
+    "name": "Raspberry Filling",
+    "price": "",
+    "section": "Raised Donuts"
+   },
+   {
+    "name": "Lemon Filling",
+    "price": "",
+    "section": "Raised Donuts"
+   },
+   {
+    "name": "Glaze Twist",
+    "price": "",
+    "section": "Raised Donuts"
+   },
+   {
+    "name": "Strawberry Cream Filling",
+    "price": "",
+    "section": "Raised Donuts"
+   },
+   {
+    "name": "Vanilla Cream Filling",
+    "price": "",
+    "section": "Raised Donuts"
+   },
+   {
+    "name": "Chocolate Cream Filling",
+    "price": "",
+    "section": "Raised Donuts"
+   },
+   {
+    "name": "Cinnamon Twist",
+    "price": "",
+    "section": "Raised Donuts"
+   },
+   {
+    "name": "Apple Filling",
+    "price": "",
+    "section": "Raised Donuts"
+   },
+   {
+    "name": "Apple Fritter",
+    "price": "",
+    "section": "Raised Donuts"
+   },
+   {
+    "name": "Cinnamon Roll",
+    "price": "",
+    "section": "Raised Donuts"
+   },
+   {
+    "name": "Glaze",
+    "price": "",
+    "section": "Cake Donuts"
+   },
+   {
+    "name": "Rainbow Sprinkle",
+    "price": "",
+    "section": "Cake Donuts"
+   },
+   {
+    "name": "Coconut",
+    "price": "",
+    "section": "Cake Donuts"
+   },
+   {
+    "name": "Blueberry",
+    "price": "",
+    "section": "Cake Donuts"
+   },
+   {
+    "name": "Chocolate Frosted",
+    "price": "",
+    "section": "Cake Donuts"
+   },
+   {
+    "name": "Chocolate Sprinkle",
+    "price": "",
+    "section": "Cake Donuts"
+   },
+   {
+    "name": "Chocolate Peanut",
+    "price": "",
+    "section": "Cake Donuts"
+   },
+   {
+    "name": "Crumb",
+    "price": "",
+    "section": "Cake Donuts"
+   },
+   {
+    "name": "Vanilla Rainbow Sprinkle",
+    "price": "",
+    "section": "Cake Donuts"
+   },
+   {
+    "name": "Vanilla Choco Sprinkle",
+    "price": "",
+    "section": "Cake Donuts"
+   },
+   {
+    "name": "Vanilla Peanut",
+    "price": "",
+    "section": "Cake Donuts"
+   },
+   {
+    "name": "Toasted Coconut",
+    "price": "",
+    "section": "Cake Donuts"
+   },
+   {
+    "name": "Vanilla Frosted",
+    "price": "",
+    "section": "Cake Donuts"
+   },
+   {
+    "name": "Vanilla Coconut",
+    "price": "",
+    "section": "Cake Donuts"
+   },
+   {
+    "name": "Plain Cake",
+    "price": "",
+    "section": "Cake Donuts"
+   },
+   {
+    "name": "Chocolate Old Fashioned",
+    "price": "",
+    "section": "Cake Donuts"
+   },
+   {
+    "name": "Glaze Buttermilk",
+    "price": "",
+    "section": "Cake Donuts"
+   },
+   {
+    "name": "Plain Buttermilk",
+    "price": "",
+    "section": "Cake Donuts"
+   },
+   {
+    "name": "Plain Old Fashioned",
+    "price": "",
+    "section": "Cake Donuts"
+   },
+   {
+    "name": "Glaze Old Fashioned",
+    "price": "",
+    "section": "Cake Donuts"
+   },
+   {
+    "name": "Glaze Devil",
+    "price": "",
+    "section": "Devil Food Cake Donuts"
+   },
+   {
+    "name": "Chocolate Chocolate",
+    "price": "",
+    "section": "Devil Food Cake Donuts"
+   },
+   {
+    "name": "Triple Chocolate",
+    "price": "",
+    "section": "Devil Food Cake Donuts"
+   },
+   {
+    "name": "Devil Rainbow",
+    "price": "",
+    "section": "Devil Food Cake Donuts"
+   },
+   {
+    "name": "Devil Coconut",
+    "price": "",
+    "section": "Devil Food Cake Donuts"
+   },
+   {
+    "name": "Devil Peanut",
+    "price": "",
+    "section": "Devil Food Cake Donuts"
+   },
+   {
+    "name": "Bear Claw",
+    "price": "",
+    "section": "Fancies"
+   },
+   {
+    "name": "Apple Fritter",
+    "price": "",
+    "section": "Fancies"
+   },
+   {
+    "name": "Butterfly",
+    "price": "",
+    "section": "Fancies"
+   },
+   {
+    "name": "Cinnamon Roll",
+    "price": "",
+    "section": "Fancies"
+   },
+   {
+    "name": "Donut Holes",
+    "price": "",
+    "section": "Donut Holes"
+   },
+   {
+    "name": "Breakfast Sandwich (Bacon, Egg or Sausage)",
+    "price": "",
+    "section": "Breakfast Sandwiches"
+   },
+   {
+    "name": "Ham & Cheese",
+    "price": "",
+    "section": "Lunch Sandwiches"
+   },
+   {
+    "name": "Turkey",
+    "price": "",
+    "section": "Lunch Sandwiches"
+   },
+   {
+    "name": "Roast Beef",
+    "price": "",
+    "section": "Lunch Sandwiches"
+   },
+   {
+    "name": "Tuna",
+    "price": "",
+    "section": "Lunch Sandwiches"
+   },
+   {
+    "name": "#1 2 Donuts & Medium Coffee",
+    "price": "",
+    "section": "Combos"
+   },
+   {
+    "name": "#2 Muffin & Medium Coffee",
+    "price": "",
+    "section": "Combos"
+   },
+   {
+    "name": "#3 Bagel Sandwich & Medium Coffee",
+    "price": "",
+    "section": "Combos"
+   },
+   {
+    "name": "#4 Croissant Sandwich & Medium Coffee",
+    "price": "",
+    "section": "Combos"
+   },
+   {
+    "name": "#5 Fancy Donut & Medium Coffee",
+    "price": "",
+    "section": "Combos"
+   },
+   {
+    "name": "#6 Ham/Cheese Croissant & Medium Coffee",
+    "price": "",
+    "section": "Combos"
+   },
+   {
+    "name": "Combo A: Sandwich + 32oz Soda",
+    "price": "",
+    "section": "Combos"
+   },
+   {
+    "name": "Combo B: Sandwich + 24oz Smoothie",
+    "price": "",
+    "section": "Combos"
+   },
+   {
+    "name": "Banana Nut",
+    "price": "",
+    "section": "Muffins"
+   },
+   {
+    "name": "Blueberry",
+    "price": "",
+    "section": "Muffins"
+   },
+   {
+    "name": "Chocolate Chip",
+    "price": "",
+    "section": "Muffins"
+   },
+   {
+    "name": "Cream Cheese",
+    "price": "",
+    "section": "Muffins"
+   },
+   {
+    "name": "Plain Croissant",
+    "price": "",
+    "section": "Croissants & Bagels"
+   },
+   {
+    "name": "Ham & Cheese Croissant",
+    "price": "",
+    "section": "Croissants & Bagels"
+   },
+   {
+    "name": "Ham/Cheese/Jalapeno Croissant",
+    "price": "",
+    "section": "Croissants & Bagels"
+   },
+   {
+    "name": "Plain Bagel",
+    "price": "",
+    "section": "Croissants & Bagels"
+   },
+   {
+    "name": "Toasted Bagel with Cream Cheese",
+    "price": "",
+    "section": "Croissants & Bagels"
+   },
+   {
+    "name": "Hot Coffee",
+    "price": "",
+    "section": "Drinks"
+   },
+   {
+    "name": "Hot Tea",
+    "price": "",
+    "section": "Drinks"
+   },
+   {
+    "name": "Cappuccino",
+    "price": "",
+    "section": "Drinks"
+   },
+   {
+    "name": "Hot Cocoa",
+    "price": "",
+    "section": "Drinks"
+   },
+   {
+    "name": "Iced Coffee",
+    "price": "",
+    "section": "Drinks"
+   },
+   {
+    "name": "Iced Tea",
+    "price": "",
+    "section": "Drinks"
+   },
+   {
+    "name": "Thai Iced Tea",
+    "price": "",
+    "section": "Drinks"
+   },
+   {
+    "name": "Fountain Drink",
+    "price": "",
+    "section": "Drinks"
+   },
+   {
+    "name": "Mocha",
+    "price": "",
+    "section": "Blended Drinks"
+   },
+   {
+    "name": "Vanilla",
+    "price": "",
+    "section": "Blended Drinks"
+   },
+   {
+    "name": "Cappuccino",
+    "price": "",
+    "section": "Blended Drinks"
+   },
+   {
+    "name": "Caramel",
+    "price": "",
+    "section": "Blended Drinks"
+   },
+   {
+    "name": "Double Mocha Java",
+    "price": "",
+    "section": "Blended Drinks"
+   },
+   {
+    "name": "Cookies 'n Cream",
+    "price": "",
+    "section": "Blended Drinks"
+   },
+   {
+    "name": "Green Tea",
+    "price": "",
+    "section": "Blended Drinks"
+   },
+   {
+    "name": "Thai Tea",
+    "price": "",
+    "section": "Blended Drinks"
+   },
+   {
+    "name": "Honeydew",
+    "price": "",
+    "section": "Smoothies"
+   },
+   {
+    "name": "Peach",
+    "price": "",
+    "section": "Smoothies"
+   },
+   {
+    "name": "Mango with Boba",
+    "price": "",
+    "section": "Smoothies"
+   },
+   {
+    "name": "Taro",
+    "price": "",
+    "section": "Smoothies"
+   },
+   {
+    "name": "Strawberry",
+    "price": "",
+    "section": "Smoothies"
+   },
+   {
+    "name": "Coconut",
+    "price": "",
+    "section": "Smoothies"
+   },
+   {
+    "name": "Watermelon",
+    "price": "",
+    "section": "Smoothies"
+   },
+   {
+    "name": "Strawberry Banana",
+    "price": "",
+    "section": "Smoothies"
+   },
+   {
+    "name": "Pina Colada",
+    "price": "",
+    "section": "Smoothies"
+   }
+  ]
+ }
+]

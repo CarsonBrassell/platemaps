@@ -1,0 +1,1957 @@
+[
+ {
+  "restaurantId": "scottsdale-n4840570377",
+  "name": "The Montauk",
+  "priceStatus": "none",
+  "population": "ok",
+  "winningMethod": null,
+  "sourceUrl": null,
+  "priceSource": "none",
+  "sourceYear": null,
+  "identity": {
+   "matched": true,
+   "evidence": "letsbatch.com listing shows The Montauk at 4360 N Scottsdale Rd, Scottsdale 85251; search results agree"
+  },
+  "totalSeconds": 35,
+  "refusals": [
+   {
+    "host": "scottsdalenights.com",
+    "kind": "403-botcheck"
+   },
+   {
+    "host": "tableagent.com",
+    "kind": "403-botcheck"
+   },
+   {
+    "host": "www.themontaukaz.com",
+    "kind": "403-botcheck"
+   }
+  ],
+  "failureReason": "Own site refused (bot check); no full menu found on other sources, only press mentions of a few dishes",
+  "closedConfidence": null,
+  "dishes": []
+ },
+ {
+  "restaurantId": "scottsdale-n1592989333",
+  "name": "Los Favoritos",
+  "priceStatus": "none",
+  "population": "ok",
+  "winningMethod": null,
+  "sourceUrl": null,
+  "priceSource": "none",
+  "sourceYear": null,
+  "identity": {
+   "matched": true,
+   "evidence": "Wanderlog and MapQuest list Los Favoritos Taco Shop at 8489 E McDonald Dr Scottsdale, phone 480-609-0063, fitting the row coords"
+  },
+  "totalSeconds": 70,
+  "refusals": [
+   {
+    "host": "www.losfavs.com",
+    "kind": "200-botcheck"
+   }
+  ],
+  "failureReason": "Chain site www.losfavs.com served a bot check on the menu image; only other branches' menus (Mesa, Chandler, Apache Junction, with differing prices) on directories",
+  "closedConfidence": null,
+  "note": "Real chain site is https://www.losfavs.com/ (menu image /wp-content/uploads/2026/05/FLY-LOS-Menu.jpg); a browser from a normal network should get it",
+  "dishes": []
+ },
+ {
+  "restaurantId": "scottsdale-w933681495",
+  "name": "Social Tap Eatery",
+  "priceStatus": "none",
+  "population": "ok",
+  "winningMethod": null,
+  "sourceUrl": null,
+  "priceSource": "none",
+  "sourceYear": null,
+  "identity": {
+   "matched": true,
+   "evidence": "MapQuest and Wanderlog list Social Tap at 4312 N Brown Ave, Scottsdale 85251 (row says 4310)"
+  },
+  "totalSeconds": 43,
+  "refusals": [
+   {
+    "host": "www.opentable.com",
+    "kind": "403-botcheck"
+   }
+  ],
+  "failureReason": "Own site fails (TLS certificate error / 502); not on allmenus; search shows only press mentions of a few dishes, no full menu",
+  "closedConfidence": null,
+  "note": "Own site may be defunct; open status not confirmed",
+  "dishes": []
+ },
+ {
+  "restaurantId": "scottsdale-n12671277037",
+  "name": "Asadero Cocina and Cantina",
+  "priceStatus": "partial",
+  "population": "ok",
+  "winningMethod": "allmenus directory page",
+  "sourceUrl": "https://www.allmenus.com/az/scottsdale/829151-asadero-cocina-cantina/menu/",
+  "priceSource": "directory",
+  "sourceYear": null,
+  "identity": {
+   "matched": true,
+   "evidence": "allmenus shows 5401 North Scottsdale Road, (480) 947-5400, Scottsdale"
+  },
+  "totalSeconds": 58,
+  "refusals": [
+   {
+    "host": "www.experiencescottsdale.com",
+    "kind": "403-botcheck"
+   },
+   {
+    "host": "www.hilton.com",
+    "kind": "403"
+   }
+  ],
+  "failureReason": "Only breakfast and lunch sections; dinner menu missing (hotel site refused)",
+  "closedConfidence": null,
+  "dishes": [
+   {
+    "name": "All American Breakfast",
+    "price": "$17.00",
+    "section": "Egg Dishes"
+   },
+   {
+    "name": "Build An Omelet",
+    "price": "$16.00",
+    "section": "Egg Dishes"
+   },
+   {
+    "name": "Chilaquiles",
+    "price": "$14.00",
+    "section": "Egg Dishes"
+   },
+   {
+    "name": "Classic Benedict",
+    "price": "$17.00",
+    "section": "Egg Dishes"
+   },
+   {
+    "name": "Arizona Benedict",
+    "price": "$17.00",
+    "section": "Egg Dishes"
+   },
+   {
+    "name": "Asadero Breakfast Burrito",
+    "price": "$18.00",
+    "section": "Egg Dishes"
+   },
+   {
+    "name": "Golden Melted Waffle",
+    "price": "$12.00",
+    "section": "Griddle Items"
+   },
+   {
+    "name": "Buttermilk Pancakes",
+    "price": "$12.00",
+    "section": "Griddle Items"
+   },
+   {
+    "name": "Tres Leche French Toast",
+    "price": "$15.00",
+    "section": "Griddle Items"
+   },
+   {
+    "name": "Yogurt Parfait",
+    "price": "$11.00",
+    "section": "Healthy Starts"
+   },
+   {
+    "name": "Oatmeal",
+    "price": "$9.00",
+    "section": "Healthy Starts"
+   },
+   {
+    "name": "Southwest Avocado Toast",
+    "price": "$14.00",
+    "section": "Healthy Starts"
+   },
+   {
+    "name": "Smoked Salmon Toast",
+    "price": "$19.00",
+    "section": "Healthy Starts"
+   },
+   {
+    "name": "Corn and Poblano Chowder",
+    "price": "$6.00",
+    "section": "Soups"
+   },
+   {
+    "name": "Pork Belly Soup",
+    "price": "$6.00",
+    "section": "Soups"
+   },
+   {
+    "name": "Arizona Caesar Salad",
+    "price": "$12.00",
+    "section": "Salads"
+   },
+   {
+    "name": "Roasted Vegetable Quinoa Salad",
+    "price": "$13.00",
+    "section": "Salads"
+   },
+   {
+    "name": "Farro Bean Salad",
+    "price": "$14.00",
+    "section": "Salads"
+   },
+   {
+    "name": "Prairie Chop Salad",
+    "price": "$14.00",
+    "section": "Salads"
+   },
+   {
+    "name": "BLt Ag Salad",
+    "price": "$12.00",
+    "section": "Salads"
+   },
+   {
+    "name": "PV Turkey Sandwich",
+    "price": "$14.00",
+    "section": "Cold Sandwiches"
+   },
+   {
+    "name": "Cumin Roasted Eggplant Wrap",
+    "price": "$12.00",
+    "section": "Cold Sandwiches"
+   },
+   {
+    "name": "Chicken Salad Sandwich",
+    "price": "$13.00",
+    "section": "Cold Sandwiches"
+   },
+   {
+    "name": "Ham and Bacon Torta",
+    "price": "$14.00",
+    "section": "Cold Sandwiches"
+   },
+   {
+    "name": "Asadero Burger",
+    "price": "$14.00",
+    "section": "Off The Grill"
+   },
+   {
+    "name": "Grilled Ham and Green Chile Cream Cheese Sandwich",
+    "price": "$12.00",
+    "section": "Off The Grill"
+   },
+   {
+    "name": "Old Town Cheese Steak",
+    "price": "$15.00",
+    "section": "Off The Grill"
+   },
+   {
+    "name": "House Tuna Melt",
+    "price": "$13.00",
+    "section": "Off The Grill"
+   },
+   {
+    "name": "Tacos de la Casa",
+    "price": "$15.00",
+    "section": "Off The Grill"
+   },
+   {
+    "name": "Chorizo and Onion Pizza",
+    "price": "$16.00",
+    "section": "Pizza"
+   },
+   {
+    "name": "AZ Pizza",
+    "price": "$16.00",
+    "section": "Pizza"
+   },
+   {
+    "name": "Build Your Own Pizza",
+    "price": "$17.00",
+    "section": "Pizza"
+   },
+   {
+    "name": "Margherita Pizza",
+    "price": "$15.00",
+    "section": "Pizza"
+   }
+  ]
+ },
+ {
+  "restaurantId": "scottsdale-n11938352116",
+  "name": "Berdena's",
+  "priceStatus": "full_with_prices",
+  "population": "ok",
+  "winningMethod": "allmenus directory page",
+  "sourceUrl": "https://www.allmenus.com/az/scottsdale/807906-berdenas/menu/",
+  "priceSource": "directory",
+  "sourceYear": null,
+  "identity": {
+   "matched": true,
+   "evidence": "allmenus shows 7051 E 5th Ave, (480) 256-1403"
+  },
+  "totalSeconds": 19,
+  "refusals": [
+   {
+    "host": "www.berdenas.com",
+    "kind": "403-botcheck"
+   }
+  ],
+  "failureReason": null,
+  "closedConfidence": null,
+  "note": "Own site refused on headless load; directory prices may be old",
+  "dishes": [
+   {
+    "name": "Filter Coffee",
+    "price": "$3.25",
+    "section": "Basic Coffee"
+   },
+   {
+    "name": "Latte",
+    "price": "$4.50",
+    "section": "Basic Coffee"
+   },
+   {
+    "name": "Cappuccino",
+    "price": "$4.00",
+    "section": "Basic Coffee"
+   },
+   {
+    "name": "Chai",
+    "price": "$5.00",
+    "section": "Basic Coffee"
+   },
+   {
+    "name": "Americano",
+    "price": "$3.75",
+    "section": "Basic Coffee"
+   },
+   {
+    "name": "Cold Brew",
+    "price": "$4.50",
+    "section": "Basic Coffee"
+   },
+   {
+    "name": "Mocha",
+    "price": "$5.50",
+    "section": "Basic Coffee"
+   },
+   {
+    "name": "Espresso",
+    "price": "$3.50",
+    "section": "Basic Coffee"
+   },
+   {
+    "name": "Honey Lavender Latte",
+    "price": "$4.50",
+    "section": "Specialty Coffee"
+   },
+   {
+    "name": "Matcha Latte",
+    "price": "$5.00",
+    "section": "Specialty Coffee"
+   },
+   {
+    "name": "Cardamom Rose Late",
+    "price": "$4.50",
+    "section": "Specialty Coffee"
+   },
+   {
+    "name": "Caramel Latte",
+    "price": "$4.50",
+    "section": "Specialty Coffee"
+   },
+   {
+    "name": "Vanilla Latte",
+    "price": "$4.50",
+    "section": "Specialty Coffee"
+   },
+   {
+    "name": "Avocado Toast",
+    "price": "$7.99",
+    "section": "Breakfast"
+   },
+   {
+    "name": "Breakfast Sandwich",
+    "price": "$9.99",
+    "section": "Breakfast"
+   },
+   {
+    "name": "Burrito",
+    "price": "$12.99",
+    "section": "Breakfast"
+   },
+   {
+    "name": "Yogurt Parfait",
+    "price": "$7.99",
+    "section": "Breakfast"
+   },
+   {
+    "name": "The Oliver",
+    "price": "$8.00",
+    "section": "Breakfast"
+   },
+   {
+    "name": "Orange Juice",
+    "price": "$4.50",
+    "section": "Juice"
+   },
+   {
+    "name": "Afghani Chai",
+    "price": "$4.50",
+    "section": "Tea"
+   },
+   {
+    "name": "Bellocq Breakfast",
+    "price": "$4.50",
+    "section": "Tea"
+   },
+   {
+    "name": "The Earl Grey",
+    "price": "$4.50",
+    "section": "Tea"
+   },
+   {
+    "name": "Charleston",
+    "price": "$4.50",
+    "section": "Tea"
+   },
+   {
+    "name": "White Wedding",
+    "price": "$5.50",
+    "section": "Tea"
+   },
+   {
+    "name": "Little Dickens",
+    "price": "$4.50",
+    "section": "Tea"
+   },
+   {
+    "name": "Pic du Midi",
+    "price": "$4.50",
+    "section": "Tea"
+   },
+   {
+    "name": "Le Hammeau",
+    "price": "$4.50",
+    "section": "Tea"
+   },
+   {
+    "name": "Siam Basil Lemongrass",
+    "price": "$4.50",
+    "section": "Tea"
+   },
+   {
+    "name": "Chamomile",
+    "price": "$4.50",
+    "section": "Tea"
+   },
+   {
+    "name": "Sencha",
+    "price": "$4.50",
+    "section": "Tea"
+   },
+   {
+    "name": "The Phoenix",
+    "price": "$4.50",
+    "section": "Tea"
+   }
+  ]
+ },
+ {
+  "restaurantId": "scottsdale-n12333533621",
+  "name": "STK",
+  "priceStatus": "menu_no_prices",
+  "population": "ok",
+  "winningMethod": "own site location menu page",
+  "sourceUrl": "https://stksteakhouse.com/en-us/location/scottsdale/menu/",
+  "priceSource": "none",
+  "sourceYear": null,
+  "identity": {
+   "matched": true,
+   "evidence": "Official STK Scottsdale page (Old Town, phone 480-581-5171) gives 3815 N Scottsdale Rd, about 33.4921,-111.9262, at the Stetson Dr corner; row says 7134 E Stetson Dr; the only STK in Old Town"
+  },
+  "totalSeconds": 40,
+  "refusals": [],
+  "failureReason": null,
+  "closedConfidence": null,
+  "note": "16 of 138 priced (happy hour tiers only); wine and beverage lists omitted",
+  "dishes": [
+   {
+    "name": "Baby Gem Caesar",
+    "price": "",
+    "section": "Dinner Menu - Market Salads & Starters"
+   },
+   {
+    "name": "Blue Iceberg",
+    "price": "",
+    "section": "Dinner Menu - Market Salads & Starters"
+   },
+   {
+    "name": "Tuna Tartare",
+    "price": "",
+    "section": "Dinner Menu - Market Salads & Starters"
+   },
+   {
+    "name": "A5 Japanese Wagyu Potstickers",
+    "price": "",
+    "section": "Dinner Menu - Market Salads & Starters"
+   },
+   {
+    "name": "Crispy Calamari",
+    "price": "",
+    "section": "Dinner Menu - Market Salads & Starters"
+   },
+   {
+    "name": "Cheesesteak Egg Roll",
+    "price": "",
+    "section": "Dinner Menu - Market Salads & Starters"
+   },
+   {
+    "name": "Lil' Brgs",
+    "price": "",
+    "section": "Dinner Menu - Market Salads & Starters"
+   },
+   {
+    "name": "Jumbo Lump Crab Cake",
+    "price": "",
+    "section": "Dinner Menu - Market Salads & Starters"
+   },
+   {
+    "name": "Imperia Kaluga Reserve",
+    "price": "",
+    "section": "Dinner Menu - Market Salads & Starters"
+   },
+   {
+    "name": "Oysters on a Half Shell",
+    "price": "",
+    "section": "Dinner Menu - Raw Bar"
+   },
+   {
+    "name": "STK Pearls",
+    "price": "",
+    "section": "Dinner Menu - Raw Bar"
+   },
+   {
+    "name": "Jalapeño Pickled Shrimp Cocktail",
+    "price": "",
+    "section": "Dinner Menu - Raw Bar"
+   },
+   {
+    "name": "Shellfish Platters",
+    "price": "",
+    "section": "Dinner Menu - Shellfish Platters"
+   },
+   {
+    "name": "Steak Frites",
+    "price": "",
+    "section": "Dinner Menu - Entrées"
+   },
+   {
+    "name": "Maple Rubbed Salmon",
+    "price": "",
+    "section": "Dinner Menu - Entrées"
+   },
+   {
+    "name": "Free Range Chicken",
+    "price": "",
+    "section": "Dinner Menu - Entrées"
+   },
+   {
+    "name": "Braised Beef Short Rib",
+    "price": "",
+    "section": "Dinner Menu - Entrées"
+   },
+   {
+    "name": "Fish & Chips",
+    "price": "",
+    "section": "Dinner Menu - Entrées"
+   },
+   {
+    "name": "Maine Lobster Linguine",
+    "price": "",
+    "section": "Dinner Menu - Entrées"
+   },
+   {
+    "name": "Mushroom & Truffle Tagliatelle",
+    "price": "",
+    "section": "Dinner Menu - Entrées"
+   },
+   {
+    "name": "Miso Glazed Chilean Sea Bass",
+    "price": "",
+    "section": "Dinner Menu - Entrées"
+   },
+   {
+    "name": "Roasted Lamb Rack",
+    "price": "",
+    "section": "Dinner Menu - Entrées"
+   },
+   {
+    "name": "Shrimp Scampi",
+    "price": "",
+    "section": "Dinner Menu - Entrées"
+   },
+   {
+    "name": "Filet (Small)",
+    "price": "",
+    "section": "Dinner Menu - Small"
+   },
+   {
+    "name": "Steakhouse Skirt (Small)",
+    "price": "",
+    "section": "Dinner Menu - Small"
+   },
+   {
+    "name": "Ribeye Spinalis (Small)",
+    "price": "",
+    "section": "Dinner Menu - Small"
+   },
+   {
+    "name": "Filet (Medium)",
+    "price": "",
+    "section": "Dinner Menu - Medium"
+   },
+   {
+    "name": "Ribeye (Medium)",
+    "price": "",
+    "section": "Dinner Menu - Medium"
+   },
+   {
+    "name": "NY Strip (Medium)",
+    "price": "",
+    "section": "Dinner Menu - Medium"
+   },
+   {
+    "name": "Bone-In Filet (Medium)",
+    "price": "",
+    "section": "Dinner Menu - Medium"
+   },
+   {
+    "name": "Eye of Ribeye (Medium)",
+    "price": "",
+    "section": "Dinner Menu - Medium"
+   },
+   {
+    "name": "Ribeye (Large)",
+    "price": "",
+    "section": "Dinner Menu - Large"
+   },
+   {
+    "name": "Cowgirl Bone-in Ribeye (Large)",
+    "price": "",
+    "section": "Dinner Menu - Large"
+   },
+   {
+    "name": "Delmonico",
+    "price": "",
+    "section": "Dinner Menu - Dry-Aged Specialty"
+   },
+   {
+    "name": "Porterhouse",
+    "price": "",
+    "section": "Dinner Menu - Dry-Aged Specialty"
+   },
+   {
+    "name": "Tomahawk",
+    "price": "",
+    "section": "Dinner Menu - Dry-Aged Specialty"
+   },
+   {
+    "name": "Australian Flat Iron",
+    "price": "",
+    "section": "Dinner Menu - Wagyu Selection"
+   },
+   {
+    "name": "Japanese A5 Strip",
+    "price": "",
+    "section": "Dinner Menu - Wagyu Selection"
+   },
+   {
+    "name": "Japanese A5 Filet",
+    "price": "",
+    "section": "Dinner Menu - Wagyu Selection"
+   },
+   {
+    "name": "Filet 6oz & 3 Grilled Prawns",
+    "price": "",
+    "section": "Dinner Menu - Surf & Turf"
+   },
+   {
+    "name": "Filet 6oz & Lobster Tail",
+    "price": "",
+    "section": "Dinner Menu - Surf & Turf"
+   },
+   {
+    "name": "Yukon Gold Mashed Potatoes",
+    "price": "",
+    "section": "Dinner Menu - Sides"
+   },
+   {
+    "name": "Potato Gratin",
+    "price": "",
+    "section": "Dinner Menu - Sides"
+   },
+   {
+    "name": "Crispy Brussels Sprouts",
+    "price": "",
+    "section": "Dinner Menu - Sides"
+   },
+   {
+    "name": "Asparagus",
+    "price": "",
+    "section": "Dinner Menu - Sides"
+   },
+   {
+    "name": "Tater Tots",
+    "price": "",
+    "section": "Dinner Menu - Sides"
+   },
+   {
+    "name": "Truffle Fries",
+    "price": "",
+    "section": "Dinner Menu - Sides"
+   },
+   {
+    "name": "A5 Wagyu Fried Rice",
+    "price": "",
+    "section": "Dinner Menu - Sides"
+   },
+   {
+    "name": "Corn Pudding",
+    "price": "",
+    "section": "Dinner Menu - Sides"
+   },
+   {
+    "name": "Traditional Mac & Cheese",
+    "price": "",
+    "section": "Dinner Menu - Mac & Cheese"
+   },
+   {
+    "name": "Bacon Mac & Cheese",
+    "price": "",
+    "section": "Dinner Menu - Mac & Cheese"
+   },
+   {
+    "name": "Lobster Mac & Cheese",
+    "price": "",
+    "section": "Dinner Menu - Mac & Cheese"
+   },
+   {
+    "name": "Bag O' Donuts",
+    "price": "",
+    "section": "Dinner Menu - Desserts"
+   },
+   {
+    "name": "Chocolate Lava Cake",
+    "price": "",
+    "section": "Dinner Menu - Desserts"
+   },
+   {
+    "name": "Cheesecake",
+    "price": "",
+    "section": "Dinner Menu - Desserts"
+   },
+   {
+    "name": "Apple Pie",
+    "price": "",
+    "section": "Dinner Menu - Desserts"
+   },
+   {
+    "name": "Warm Chocolate Chip Cookie",
+    "price": "",
+    "section": "Dinner Menu - Desserts"
+   },
+   {
+    "name": "The Cloud",
+    "price": "",
+    "section": "Dinner Menu - Desserts"
+   },
+   {
+    "name": "Raspberry Sorbet",
+    "price": "",
+    "section": "Dinner Menu - Desserts"
+   },
+   {
+    "name": "Ice Cream Sunday",
+    "price": "",
+    "section": "Dinner Menu - Desserts"
+   },
+   {
+    "name": "Oyster on The Half Shell",
+    "price": "$3.00",
+    "section": "Happy Hour Menu - $3 | Main"
+   },
+   {
+    "name": "Tater Tots",
+    "price": "$3.00",
+    "section": "Happy Hour Menu - $3 | Main"
+   },
+   {
+    "name": "Crab & Corn Fritters",
+    "price": "$3.00",
+    "section": "Happy Hour Menu - $3 | Main"
+   },
+   {
+    "name": "Lil' Brg & Truffle Fries",
+    "price": "$6.00",
+    "section": "Happy Hour Menu - $6 | Main"
+   },
+   {
+    "name": "Wagyu Meatballs",
+    "price": "$6.00",
+    "section": "Happy Hour Menu - $6 | Main"
+   },
+   {
+    "name": "Short Rib Quesadilla",
+    "price": "$6.00",
+    "section": "Happy Hour Menu - $6 | Main"
+   },
+   {
+    "name": "Pastrami Salmon Cones",
+    "price": "$6.00",
+    "section": "Happy Hour Menu - $6 | Main"
+   },
+   {
+    "name": "Mushroom Arancini",
+    "price": "$6.00",
+    "section": "Happy Hour Menu - $6 | Main"
+   },
+   {
+    "name": "Steak Tacos",
+    "price": "$9.00",
+    "section": "Happy Hour Menu - $9 | Main"
+   },
+   {
+    "name": "Jalapeño Pickled Shrimp Cocktail",
+    "price": "$9.00",
+    "section": "Happy Hour Menu - $9 | Main"
+   },
+   {
+    "name": "Beef Tartare",
+    "price": "$9.00",
+    "section": "Happy Hour Menu - $9 | Main"
+   },
+   {
+    "name": "Tuna Tartare Taco",
+    "price": "$9.00",
+    "section": "Happy Hour Menu - $9 | Main"
+   },
+   {
+    "name": "Popcorn Chicken",
+    "price": "$9.00",
+    "section": "Happy Hour Menu - $9 | Main"
+   },
+   {
+    "name": "Crispy Calamari",
+    "price": "$9.00",
+    "section": "Happy Hour Menu - $9 | Main"
+   },
+   {
+    "name": "STK Cheeseburger",
+    "price": "$9.00",
+    "section": "Happy Hour Menu - $9 | Main"
+   },
+   {
+    "name": "Bacon Loaded Fries",
+    "price": "$9.00",
+    "section": "Happy Hour Menu - $9 | Main"
+   },
+   {
+    "name": "Lil' Brgs",
+    "price": "",
+    "section": "Steak Night - Starters"
+   },
+   {
+    "name": "Jalapeño Pickled Shrimp Cocktail",
+    "price": "",
+    "section": "Steak Night - Starters"
+   },
+   {
+    "name": "Baby Gem Caesar",
+    "price": "",
+    "section": "Steak Night - Starters"
+   },
+   {
+    "name": "Filet 6oz* or NY Strip 12oz",
+    "price": "",
+    "section": "Steak Night - Entrées"
+   },
+   {
+    "name": "Broiled Branzino",
+    "price": "",
+    "section": "Steak Night - Entrées"
+   },
+   {
+    "name": "Maple Rubbed Salmon",
+    "price": "",
+    "section": "Steak Night - Entrées"
+   },
+   {
+    "name": "Mushroom & Truffle Tagliatelle",
+    "price": "",
+    "section": "Steak Night - Entrées"
+   },
+   {
+    "name": "Fish & Chips",
+    "price": "",
+    "section": "Steak Night - Entrées"
+   },
+   {
+    "name": "Free Range Chicken",
+    "price": "",
+    "section": "Steak Night - Limited-Time Feature"
+   },
+   {
+    "name": "Bag O' Donuts",
+    "price": "",
+    "section": "Steak Night - Desserts"
+   },
+   {
+    "name": "Apple Pie",
+    "price": "",
+    "section": "Steak Night - Desserts"
+   },
+   {
+    "name": "Salmon Taco",
+    "price": "",
+    "section": "Lunch Menu - Starters"
+   },
+   {
+    "name": "Deviled Eggs",
+    "price": "",
+    "section": "Lunch Menu - Starters"
+   },
+   {
+    "name": "Crispy Calamari",
+    "price": "",
+    "section": "Lunch Menu - Starters"
+   },
+   {
+    "name": "Charred Tomato Bruschetta",
+    "price": "",
+    "section": "Lunch Menu - Starters"
+   },
+   {
+    "name": "Smoked Aubergine",
+    "price": "",
+    "section": "Lunch Menu - Starters"
+   },
+   {
+    "name": "Steak Frites",
+    "price": "",
+    "section": "Lunch Menu - Mains"
+   },
+   {
+    "name": "USDA Cheeseburger",
+    "price": "",
+    "section": "Lunch Menu - Mains"
+   },
+   {
+    "name": "Cauliflower Steak",
+    "price": "",
+    "section": "Lunch Menu - Mains"
+   },
+   {
+    "name": "Fish Pie",
+    "price": "",
+    "section": "Lunch Menu - Mains"
+   },
+   {
+    "name": "Chicken Supreme",
+    "price": "",
+    "section": "Lunch Menu - Mains"
+   },
+   {
+    "name": "Grilled Chicken Caesar Salad",
+    "price": "",
+    "section": "Lunch Menu - Mains"
+   },
+   {
+    "name": "Filet (Small)",
+    "price": "",
+    "section": "Lunch Menu - Small"
+   },
+   {
+    "name": "Flat Iron (Small)",
+    "price": "",
+    "section": "Lunch Menu - Small"
+   },
+   {
+    "name": "New York Strip (Small)",
+    "price": "",
+    "section": "Lunch Menu - Small"
+   },
+   {
+    "name": "Picanha (Small)",
+    "price": "",
+    "section": "Lunch Menu - Small"
+   },
+   {
+    "name": "Filet (Medium)",
+    "price": "",
+    "section": "Lunch Menu - Medium"
+   },
+   {
+    "name": "Sirloin (Medium)",
+    "price": "",
+    "section": "Lunch Menu - Medium"
+   },
+   {
+    "name": "Ribeye (Medium)",
+    "price": "",
+    "section": "Lunch Menu - Medium"
+   },
+   {
+    "name": "Tomahawk (Large)",
+    "price": "",
+    "section": "Lunch Menu - Large"
+   },
+   {
+    "name": "Porterhouse (Large)",
+    "price": "",
+    "section": "Lunch Menu - Large"
+   },
+   {
+    "name": "Cowboy Ribeye (Large)",
+    "price": "",
+    "section": "Lunch Menu - Large"
+   },
+   {
+    "name": "Chateaubriand (Large)",
+    "price": "",
+    "section": "Lunch Menu - Large"
+   },
+   {
+    "name": "Japanese Filet A5 (Wagyu)",
+    "price": "",
+    "section": "Lunch Menu - Wagyu"
+   },
+   {
+    "name": "Japanese Ribeye A5 (Wagyu)",
+    "price": "",
+    "section": "Lunch Menu - Wagyu"
+   },
+   {
+    "name": "New Zealand Ribeye (Wagyu)",
+    "price": "",
+    "section": "Lunch Menu - Wagyu"
+   },
+   {
+    "name": "Australian Flank (Wagyu)",
+    "price": "",
+    "section": "Lunch Menu - Wagyu"
+   },
+   {
+    "name": "Filet 200g & Grilled King Prawns",
+    "price": "",
+    "section": "Lunch Menu - Surf & Turf"
+   },
+   {
+    "name": "French Fries",
+    "price": "",
+    "section": "Lunch Menu - Sides"
+   },
+   {
+    "name": "Caesar Salad",
+    "price": "",
+    "section": "Lunch Menu - Sides"
+   },
+   {
+    "name": "Sweet Potato Purée",
+    "price": "",
+    "section": "Lunch Menu - Sides"
+   },
+   {
+    "name": "Charred Broccoli",
+    "price": "",
+    "section": "Lunch Menu - Sides"
+   },
+   {
+    "name": "Mac & Cheese",
+    "price": "",
+    "section": "Lunch Menu - Sides"
+   },
+   {
+    "name": "Passion Fruit Crème Brûlée",
+    "price": "",
+    "section": "Lunch Menu - Desserts"
+   },
+   {
+    "name": "Apple Crumble",
+    "price": "",
+    "section": "Lunch Menu - Desserts"
+   },
+   {
+    "name": "Chicken & Waffles",
+    "price": "",
+    "section": "Weekend Brunch - All You Can Eat STK Brunch - $29 Per Person"
+   },
+   {
+    "name": "Scrambled Eggs, Bacon & Sausage",
+    "price": "",
+    "section": "Weekend Brunch - All You Can Eat STK Brunch - $29 Per Person"
+   },
+   {
+    "name": "Biscuits & Gravy",
+    "price": "",
+    "section": "Weekend Brunch - All You Can Eat STK Brunch - $29 Per Person"
+   },
+   {
+    "name": "Cheesy Tots",
+    "price": "",
+    "section": "Weekend Brunch - All You Can Eat STK Brunch - $29 Per Person"
+   },
+   {
+    "name": "Bread Basket",
+    "price": "",
+    "section": "Weekend Brunch - Starters"
+   },
+   {
+    "name": "Cheese & Charcuterie",
+    "price": "",
+    "section": "Weekend Brunch - Starters"
+   },
+   {
+    "name": "Oysters on a Half Shell",
+    "price": "",
+    "section": "Weekend Brunch - A La Carte"
+   },
+   {
+    "name": "Baby Gem Caesar",
+    "price": "",
+    "section": "Weekend Brunch - A La Carte"
+   },
+   {
+    "name": "Traditional Eggs Benedict",
+    "price": "",
+    "section": "Weekend Brunch - A La Carte"
+   },
+   {
+    "name": "Prime Rib",
+    "price": "",
+    "section": "Weekend Brunch - A La Carte"
+   },
+   {
+    "name": "The Pancake",
+    "price": "",
+    "section": "Weekend Brunch - A La Carte"
+   },
+   {
+    "name": "Eggs & Avocado on Toast",
+    "price": "",
+    "section": "Weekend Brunch - A La Carte"
+   },
+   {
+    "name": "Toasted Bagel Lox",
+    "price": "",
+    "section": "Weekend Brunch - A La Carte"
+   },
+   {
+    "name": "Cinnamon French Toast",
+    "price": "",
+    "section": "Weekend Brunch - A La Carte"
+   },
+   {
+    "name": "STK Breakfast Cheeseburger",
+    "price": "",
+    "section": "Weekend Brunch - STK® Steakhouse"
+   },
+   {
+    "name": "Breakfast Burrito",
+    "price": "",
+    "section": "Weekend Brunch - STK® Steakhouse"
+   },
+   {
+    "name": "Steak & Eggs",
+    "price": "",
+    "section": "Weekend Brunch - STK® Steakhouse"
+   }
+  ]
+ },
+ {
+  "restaurantId": "scottsdale-n13298556822",
+  "name": "Oliver's",
+  "priceStatus": "full_with_prices",
+  "population": "ok",
+  "winningMethod": "own site menu image read",
+  "sourceUrl": "https://www.oliversaz.com/dinner-menu",
+  "priceSource": "own",
+  "sourceYear": null,
+  "identity": {
+   "matched": true,
+   "evidence": "Own site shows 3205 N. Hayden Rd, (480) 582-0006, fitting the row coords"
+  },
+  "totalSeconds": 55,
+  "refusals": [],
+  "failureReason": null,
+  "closedConfidence": null,
+  "note": "Dinner menu image plus happy hour snacks image; drinks omitted",
+  "dishes": [
+   {
+    "name": "Calamari",
+    "price": "$15.00",
+    "section": "Starters"
+   },
+   {
+    "name": "Shrimp Sauté",
+    "price": "$17.00",
+    "section": "Starters"
+   },
+   {
+    "name": "Pork Belly",
+    "price": "$17.00",
+    "section": "Starters"
+   },
+   {
+    "name": "Ceviche",
+    "price": "$15.00",
+    "section": "Starters"
+   },
+   {
+    "name": "Burrata",
+    "price": "$15.00",
+    "section": "Starters"
+   },
+   {
+    "name": "Chicken Skewers",
+    "price": "$16.00",
+    "section": "Starters"
+   },
+   {
+    "name": "Smoked Salmon Dip",
+    "price": "$18.00",
+    "section": "Starters"
+   },
+   {
+    "name": "Strawberry Field",
+    "price": "$15.00",
+    "section": "Salads"
+   },
+   {
+    "name": "Asian Noodle",
+    "price": "$19.00",
+    "section": "Salads"
+   },
+   {
+    "name": "Beet",
+    "price": "$15.00",
+    "section": "Salads"
+   },
+   {
+    "name": "Chopped",
+    "price": "$16.00",
+    "section": "Salads"
+   },
+   {
+    "name": "Caesar",
+    "price": "$14.00",
+    "section": "Salads"
+   },
+   {
+    "name": "Brussels Sprouts",
+    "price": "$12.00",
+    "section": "Shared Sides"
+   },
+   {
+    "name": "Grilled Heirloom Carrots",
+    "price": "$12.00",
+    "section": "Shared Sides"
+   },
+   {
+    "name": "House-Cut French Fries",
+    "price": "$6.00",
+    "section": "Shared Sides"
+   },
+   {
+    "name": "Green Beans Maison",
+    "price": "$10.00",
+    "section": "Shared Sides"
+   },
+   {
+    "name": "Potatoes au Gratin",
+    "price": "$10.00",
+    "section": "Shared Sides"
+   },
+   {
+    "name": "Cheeseburger",
+    "price": "$19.00",
+    "section": "Handhelds"
+   },
+   {
+    "name": "Bleu Cheese Burger",
+    "price": "$19.00",
+    "section": "Handhelds"
+   },
+   {
+    "name": "Crispy Chicken Sandwich",
+    "price": "$18.00",
+    "section": "Handhelds"
+   },
+   {
+    "name": "Grilled Shrimp Sandwich",
+    "price": "$19.00",
+    "section": "Handhelds"
+   },
+   {
+    "name": "Short Rib Dip Sandwich",
+    "price": "$25.00",
+    "section": "Handhelds"
+   },
+   {
+    "name": "French Tomahawk Pork Chop",
+    "price": "$32.00",
+    "section": "Main Dishes"
+   },
+   {
+    "name": "Rigatoni",
+    "price": "$27.00",
+    "section": "Main Dishes"
+   },
+   {
+    "name": "Asiago Gnocchi",
+    "price": "$25.00",
+    "section": "Main Dishes"
+   },
+   {
+    "name": "Chicken Milanese",
+    "price": "$26.00",
+    "section": "Main Dishes"
+   },
+   {
+    "name": "Prime Bistro Steak",
+    "price": "$36.00",
+    "section": "Main Dishes"
+   },
+   {
+    "name": "Short Rib",
+    "price": "$32.00",
+    "section": "Main Dishes"
+   },
+   {
+    "name": "Buttermilk Chicken Tender Platter",
+    "price": "$24.00",
+    "section": "Main Dishes"
+   },
+   {
+    "name": "Pan-Seared Salmon",
+    "price": "$32.00",
+    "section": "Main Dishes"
+   },
+   {
+    "name": "Bison Meatloaf",
+    "price": "$31.00",
+    "section": "Main Dishes"
+   },
+   {
+    "name": "Baby Back Ribs",
+    "price": "$39.00",
+    "section": "Main Dishes"
+   },
+   {
+    "name": "Center-Cut Filet",
+    "price": "$54.00",
+    "section": "Main Dishes"
+   },
+   {
+    "name": "Five-Layer Chocolate Cake",
+    "price": "$13.00",
+    "section": "Sweet Endings"
+   },
+   {
+    "name": "White Chocolate Blondie",
+    "price": "$13.00",
+    "section": "Sweet Endings"
+   },
+   {
+    "name": "NY Cheesecake",
+    "price": "$13.00",
+    "section": "Sweet Endings"
+   },
+   {
+    "name": "Ice Cream Sundae",
+    "price": "$11.00",
+    "section": "Sweet Endings"
+   },
+   {
+    "name": "Whipped Feta",
+    "price": "$10.00",
+    "section": "Happy Hour - Snacks"
+   },
+   {
+    "name": "Short Rib Tacos",
+    "price": "$12.00",
+    "section": "Happy Hour - Snacks"
+   },
+   {
+    "name": "Ceviche",
+    "price": "$10.00",
+    "section": "Happy Hour - Snacks"
+   },
+   {
+    "name": "Brussels Sprouts",
+    "price": "$10.00",
+    "section": "Happy Hour - Snacks"
+   },
+   {
+    "name": "Burrata",
+    "price": "$10.00",
+    "section": "Happy Hour - Snacks"
+   },
+   {
+    "name": "Calamari",
+    "price": "$10.00",
+    "section": "Happy Hour - Snacks"
+   },
+   {
+    "name": "Sticky Soy Pork Belly",
+    "price": "$12.00",
+    "section": "Happy Hour - Snacks"
+   }
+  ]
+ },
+ {
+  "restaurantId": "scottsdale-n10566110482",
+  "name": "FourTillFour Cafe",
+  "priceStatus": "none",
+  "population": "ok",
+  "winningMethod": null,
+  "sourceUrl": null,
+  "priceSource": "none",
+  "sourceYear": null,
+  "identity": {
+   "matched": true,
+   "evidence": "Own site footer shows 7105 E. 1st Ave, Scottsdale 85251"
+  },
+  "totalSeconds": 10,
+  "refusals": [
+   {
+    "host": "fourtillfour.com",
+    "kind": "429"
+   }
+  ],
+  "failureReason": "Own site home has only merchandise; cafe page answered 429; not on allmenus; no search allowance left for this batch",
+  "closedConfidence": null,
+  "deferred": "search-limit",
+  "dishes": []
+ },
+ {
+  "restaurantId": "scottsdale-n14396556501",
+  "name": "Cala Scottsdale",
+  "priceStatus": "menu_no_prices",
+  "population": "ok",
+  "winningMethod": "own site menu page",
+  "sourceUrl": "https://calascottsdale.com/menu/",
+  "priceSource": "none",
+  "sourceYear": null,
+  "identity": {
+   "matched": true,
+   "evidence": "Own site shows 7501 East Camelback Road, (480) 590-5676"
+  },
+  "totalSeconds": 48,
+  "refusals": [],
+  "failureReason": null,
+  "closedConfidence": null,
+  "note": "2 of 100 priced (happy hour $3 items); drinks omitted",
+  "dishes": [
+   {
+    "name": "Oysters On The Halfshell",
+    "price": "",
+    "section": "Dinner - Chilled Plates"
+   },
+   {
+    "name": "CALA Shrimp Cocktail",
+    "price": "",
+    "section": "Dinner - Chilled Plates"
+   },
+   {
+    "name": "Scallop Crudo",
+    "price": "",
+    "section": "Dinner - Chilled Plates"
+   },
+   {
+    "name": "Frutti Di Mare",
+    "price": "",
+    "section": "Dinner - Chilled Plates"
+   },
+   {
+    "name": "Filet Carpaccio",
+    "price": "",
+    "section": "Dinner - Chilled Plates"
+   },
+   {
+    "name": "Ahi Tuna Tartare",
+    "price": "",
+    "section": "Dinner - Chilled Plates"
+   },
+   {
+    "name": "Hummus",
+    "price": "",
+    "section": "Dinner - Signature Dips"
+   },
+   {
+    "name": "Feta Tzatziki",
+    "price": "",
+    "section": "Dinner - Signature Dips"
+   },
+   {
+    "name": "Whipped Ricotta",
+    "price": "",
+    "section": "Dinner - Signature Dips"
+   },
+   {
+    "name": "Beef Keftedes",
+    "price": "",
+    "section": "Dinner - Warm Starters"
+   },
+   {
+    "name": "Flaming Saganaki",
+    "price": "",
+    "section": "Dinner - Warm Starters"
+   },
+   {
+    "name": "Sicilian Meatballs",
+    "price": "",
+    "section": "Dinner - Warm Starters"
+   },
+   {
+    "name": "Zucchini Fritters",
+    "price": "",
+    "section": "Dinner - Warm Starters"
+   },
+   {
+    "name": "Greek Salad",
+    "price": "",
+    "section": "Dinner - Salads"
+   },
+   {
+    "name": "CALA Chopped",
+    "price": "",
+    "section": "Dinner - Salads"
+   },
+   {
+    "name": "Lumache Alla Vodka",
+    "price": "",
+    "section": "Dinner - Handmade Pasta & Pizza"
+   },
+   {
+    "name": "Rigatoni Wagyu Bolognese",
+    "price": "",
+    "section": "Dinner - Handmade Pasta & Pizza"
+   },
+   {
+    "name": "Margherita Pizza",
+    "price": "",
+    "section": "Dinner - Handmade Pasta & Pizza"
+   },
+   {
+    "name": "The Parma Pizza",
+    "price": "",
+    "section": "Dinner - Handmade Pasta & Pizza"
+   },
+   {
+    "name": "Calabrese Pizza",
+    "price": "",
+    "section": "Dinner - Handmade Pasta & Pizza"
+   },
+   {
+    "name": "Scallop Saffron Risotto",
+    "price": "",
+    "section": "Dinner - Sea"
+   },
+   {
+    "name": "Pan Seared Salmon",
+    "price": "",
+    "section": "Dinner - Sea"
+   },
+   {
+    "name": "Caviar Teaser",
+    "price": "",
+    "section": "Dinner - Caviar"
+   },
+   {
+    "name": "CALA Caviar",
+    "price": "",
+    "section": "Dinner - Caviar"
+   },
+   {
+    "name": "Tamarind Braised Lamb Shank",
+    "price": "",
+    "section": "Dinner - Chef's Favorites"
+   },
+   {
+    "name": "Herb Roasted Chicken",
+    "price": "",
+    "section": "Dinner - Chef's Favorites"
+   },
+   {
+    "name": "32oz Tomahawk Ribeye",
+    "price": "",
+    "section": "Dinner - Chef's Favorites"
+   },
+   {
+    "name": "Chicken Milanese",
+    "price": "",
+    "section": "Dinner - Land"
+   },
+   {
+    "name": "Roasted Cauliflower",
+    "price": "",
+    "section": "Dinner - Land"
+   },
+   {
+    "name": "14oz New York Strip",
+    "price": "",
+    "section": "Dinner - Land"
+   },
+   {
+    "name": "10oz Prime Filet",
+    "price": "",
+    "section": "Dinner - Land"
+   },
+   {
+    "name": "Greek Fries",
+    "price": "",
+    "section": "Dinner - Accompaniments"
+   },
+   {
+    "name": "Charred Broccolini",
+    "price": "",
+    "section": "Dinner - Accompaniments"
+   },
+   {
+    "name": "Red Lentil Curry",
+    "price": "",
+    "section": "Dinner - Accompaniments"
+   },
+   {
+    "name": "Harissa Honey Carrots",
+    "price": "",
+    "section": "Dinner - Accompaniments"
+   },
+   {
+    "name": "Whipped Potatoes",
+    "price": "",
+    "section": "Dinner - Accompaniments"
+   },
+   {
+    "name": "Oyster On The Halfshell",
+    "price": "$3.00",
+    "section": "Happy Hour - Food"
+   },
+   {
+    "name": "Peruvian Scallop Crudo",
+    "price": "",
+    "section": "Happy Hour - Food"
+   },
+   {
+    "name": "CALA Shrimp Cocktail",
+    "price": "$3.00",
+    "section": "Happy Hour - Food"
+   },
+   {
+    "name": "Marinated Olives",
+    "price": "",
+    "section": "Happy Hour - Food"
+   },
+   {
+    "name": "Hummus",
+    "price": "",
+    "section": "Happy Hour - Food"
+   },
+   {
+    "name": "Feta Tzatziki",
+    "price": "",
+    "section": "Happy Hour - Food"
+   },
+   {
+    "name": "Whipped Ricotta",
+    "price": "",
+    "section": "Happy Hour - Food"
+   },
+   {
+    "name": "Sicilian Meatball",
+    "price": "",
+    "section": "Happy Hour - Food"
+   },
+   {
+    "name": "Beef Kefta",
+    "price": "",
+    "section": "Happy Hour - Food"
+   },
+   {
+    "name": "Beef Kofta (2)",
+    "price": "",
+    "section": "Weekend Brunch (Cala Grand, $75 per guest) - Brunch Specialties"
+   },
+   {
+    "name": "Veggie Skewers (2)",
+    "price": "",
+    "section": "Weekend Brunch (Cala Grand, $75 per guest) - Brunch Specialties"
+   },
+   {
+    "name": "Scallop Crudo (2)",
+    "price": "",
+    "section": "Weekend Brunch (Cala Grand, $75 per guest) - Brunch Specialties"
+   },
+   {
+    "name": "Shrimp Cocktail (2)",
+    "price": "",
+    "section": "Weekend Brunch (Cala Grand, $75 per guest) - Brunch Specialties"
+   },
+   {
+    "name": "Turkish Eggs",
+    "price": "",
+    "section": "Weekend Brunch (Cala Grand, $75 per guest) - Entrees"
+   },
+   {
+    "name": "Huevos Rancheros",
+    "price": "",
+    "section": "Weekend Brunch (Cala Grand, $75 per guest) - Entrees"
+   },
+   {
+    "name": "Brioche French Toast",
+    "price": "",
+    "section": "Weekend Brunch (Cala Grand, $75 per guest) - Entrees"
+   },
+   {
+    "name": "CALA Grand Burger",
+    "price": "",
+    "section": "Weekend Brunch (Cala Grand, $75 per guest) - Entrees"
+   },
+   {
+    "name": "Mediterranean Mezze Platter",
+    "price": "",
+    "section": "Weekend Brunch (Cala Grand, $75 per guest) - Entrees"
+   },
+   {
+    "name": "Chicken Shawarma Wrap",
+    "price": "",
+    "section": "Weekend Brunch (Cala Grand, $75 per guest) - Entrees"
+   },
+   {
+    "name": "Flaming Saganaki",
+    "price": "",
+    "section": "Lunch - Shareables"
+   },
+   {
+    "name": "CALA Shrimp Cocktail",
+    "price": "",
+    "section": "Lunch - Shareables"
+   },
+   {
+    "name": "Feta Tzatziki",
+    "price": "",
+    "section": "Lunch - Shareables"
+   },
+   {
+    "name": "Greek Fries",
+    "price": "",
+    "section": "Lunch - Beginnings"
+   },
+   {
+    "name": "Whipped Ricotta",
+    "price": "",
+    "section": "Lunch - Beginnings"
+   },
+   {
+    "name": "Peruvian Scallop Crudo",
+    "price": "",
+    "section": "Lunch - Beginnings"
+   },
+   {
+    "name": "Hummus",
+    "price": "",
+    "section": "Lunch - Beginnings"
+   },
+   {
+    "name": "Sicilian Meatballs",
+    "price": "",
+    "section": "Lunch - Beginnings"
+   },
+   {
+    "name": "Little Gem Chicken Caesar",
+    "price": "",
+    "section": "Lunch - Salad"
+   },
+   {
+    "name": "Salmon Cobb Salad",
+    "price": "",
+    "section": "Lunch - Salad"
+   },
+   {
+    "name": "CALA Chopped",
+    "price": "",
+    "section": "Lunch - Salad"
+   },
+   {
+    "name": "Margherita Pizza",
+    "price": "",
+    "section": "Lunch - Pizzas"
+   },
+   {
+    "name": "The Parma Pizza",
+    "price": "",
+    "section": "Lunch - Pizzas"
+   },
+   {
+    "name": "Honey Calabrese Pizza",
+    "price": "",
+    "section": "Lunch - Pizzas"
+   },
+   {
+    "name": "CALA Cheeseburger",
+    "price": "",
+    "section": "Lunch - CALA Specialties"
+   },
+   {
+    "name": "Flat Iron Steak Frites",
+    "price": "",
+    "section": "Lunch - CALA Specialties"
+   },
+   {
+    "name": "Chicken Milanese",
+    "price": "",
+    "section": "Lunch - CALA Specialties"
+   },
+   {
+    "name": "Lumache Alla Vodka",
+    "price": "",
+    "section": "Lunch - CALA Specialties"
+   },
+   {
+    "name": "Prosciutto Panzerotto Sandwich",
+    "price": "",
+    "section": "Lunch - CALA Specialties"
+   },
+   {
+    "name": "Roasted Cauliflower",
+    "price": "",
+    "section": "Lunch - CALA Specialties"
+   },
+   {
+    "name": "Mediterranean Mezze Platter",
+    "price": "",
+    "section": "Lunch - CALA Specialties"
+   },
+   {
+    "name": "Steel Cut Irish Oats",
+    "price": "",
+    "section": "Breakfast - Traditional"
+   },
+   {
+    "name": "Greek Yogurt & Seasonal Fruit",
+    "price": "",
+    "section": "Breakfast - Traditional"
+   },
+   {
+    "name": "Farmstead Breakfast",
+    "price": "",
+    "section": "Breakfast - Traditional"
+   },
+   {
+    "name": "Breakfast Croissant Blt",
+    "price": "",
+    "section": "Breakfast - Traditional"
+   },
+   {
+    "name": "Smoked Salmon & Bagel Platter",
+    "price": "",
+    "section": "Breakfast - Specialties"
+   },
+   {
+    "name": "Huevos Rancheros",
+    "price": "",
+    "section": "Breakfast - Specialties"
+   },
+   {
+    "name": "Brioche French Toast",
+    "price": "",
+    "section": "Breakfast - Specialties"
+   },
+   {
+    "name": "Barbacoa Burrito",
+    "price": "",
+    "section": "Breakfast - Specialties"
+   },
+   {
+    "name": "Shakshuka",
+    "price": "",
+    "section": "Breakfast - Specialties"
+   },
+   {
+    "name": "Avocado Toast",
+    "price": "",
+    "section": "Breakfast - Specialties"
+   },
+   {
+    "name": "Breakfast Potatoes",
+    "price": "",
+    "section": "Breakfast - Sides"
+   },
+   {
+    "name": "Applewood Smoked Bacon",
+    "price": "",
+    "section": "Breakfast - Sides"
+   },
+   {
+    "name": "Pork Sausage",
+    "price": "",
+    "section": "Breakfast - Sides"
+   },
+   {
+    "name": "Toast",
+    "price": "",
+    "section": "Breakfast - Sides"
+   },
+   {
+    "name": "Seasonal Fruit",
+    "price": "",
+    "section": "Breakfast - Sides"
+   },
+   {
+    "name": "Butterscotch Pot De Creme",
+    "price": "",
+    "section": "Dessert - House Dessert"
+   },
+   {
+    "name": "P.B. Bomb 2.0",
+    "price": "",
+    "section": "Dessert - House Dessert"
+   },
+   {
+    "name": "Passionfruit Cheesecake",
+    "price": "",
+    "section": "Dessert - House Dessert"
+   },
+   {
+    "name": "CALA Affogato",
+    "price": "",
+    "section": "Dessert - House Dessert"
+   },
+   {
+    "name": "Vanilla Gelato",
+    "price": "",
+    "section": "Dessert - Gelato"
+   },
+   {
+    "name": "Chocolate Gelato",
+    "price": "",
+    "section": "Dessert - Gelato"
+   },
+   {
+    "name": "Salted Caramel Gelato",
+    "price": "",
+    "section": "Dessert - Gelato"
+   },
+   {
+    "name": "Lemon Sorbet",
+    "price": "",
+    "section": "Dessert - Sorbet"
+   },
+   {
+    "name": "Seasonal Sorbet",
+    "price": "",
+    "section": "Dessert - Sorbet"
+   }
+  ]
+ }
+]
