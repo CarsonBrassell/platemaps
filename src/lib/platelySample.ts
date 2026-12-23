@@ -142,7 +142,7 @@ export const DISHES: { word: string; re: RegExp; label: string }[] = [
 export const dishMatches = (name: string, section: string, word: string) => { const d = DISHES.find((x) => x.word === word); return !!d && (d.re.test(name) || d.re.test(section)); };
 export type Parsed = { terms: string[]; cuisine: string | null; cuisineLabel: string | null; dish: string | null; dishLabel: string | null; spicy: boolean; band: string | null;
   /** Set by platelyUnderstand: any dish will do, a neighborhood (stored names) to stay in, menu words to leave out, a diet. */
-  any?: boolean; skip?: string; hood?: string[]; not?: string[]; diet?: "veg" | null };
+  any?: boolean; best?: boolean; skip?: string; hood?: string[]; not?: string[]; diet?: "veg" | null };
 const STOP = new Set(["i","want","some","the","a","an","near","me","in","at","for","find","get","good","best","food","place","places","to","eat","of","and","with","open","late","cheap","spicy","nearby","around","my","craving","something","restaurant","restaurants"]);
 let VOCAB: string[] | null = null;
 const vocab = () => VOCAB ??= [...new Set([
@@ -339,9 +339,9 @@ export function flavorPick(p: SamplePlace, alts: Parsed[], taste: Taste | null, 
 export const flavorBias = (p: SamplePlace, alts: Parsed[], taste: Taste | null) => flavorPick(p, alts, taste).bias;
 
 /** Plate score and closeness first, with the person's taste worth 20 points a step: among places that already match exactly, a dish that suits them beats a somewhat better-rated one that does not. */
-export const rankPlaces = (rows: SamplePlace[], bias?: (p: SamplePlace) => number) => {
+export const rankPlaces = (rows: SamplePlace[], bias?: (p: SamplePlace) => number, distW = 1.2) => {
   // A PlateMaps score counts for 1.5 a point, and a place that has one beats a place with none at the same number (a null score means fewer than the floor of ratings, so it is never trusted as 55). Distance matters less than it did, because the mile limit already cut out the far ones.
-  const k = (p: SamplePlace) => (p.plate != null ? 1.5 * p.plate + 6 : 1.5 * 50) - p.mi * 1.2 + (bias ? 20 * bias(p) : 0);
+  const k = (p: SamplePlace) => (p.plate != null ? 1.5 * p.plate + 6 : 1.5 * 50) - p.mi * distW + (bias ? 20 * bias(p) : 0);
   return [...rows].sort((a, b) => k(b) - k(a));
 };
 
@@ -393,10 +393,20 @@ export function fitAny(p: SamplePlace, alts: Parsed[]): { ok: boolean; alt: numb
   return { ok: false, alt: -1, best: null, via: null };
 }
 /** Best N across several cravings, taking turns so each craving the person named is represented. */
+/** How much a place IS the dish: named for it, its home cuisine, and how much of its menu is it. Used by every dish search, so a steakhouse with one burger ranks under a burger place. */
+export function specialty(p: SamplePlace, alts: Parsed[]): number {
+  const f = fitAny(p, alts); if (!f.ok) return 0;
+  const a = alts[f.alt]; if (!a.dish && !a.terms.length) return 0;
+  const real = p.menu.filter((m) => !isAddOn(m)).length || 1;
+  const share = Math.min(1, matchedItems(restrictMenu(p, a), a).length / real / 0.5); // half the menu counts as all of it
+  return (f.via === "name" ? 0.6 : f.via === "cuisine" ? 0.25 : 0) + 0.9 * share;
+}
 export function balancedPick(rows: SamplePlace[], alts: Parsed[], n: number, taste: Taste | null = null): SamplePlace[] {
-  const bias = taste ? (p: SamplePlace) => flavorBias(p, alts, taste) : undefined;
-  if (alts.length < 2) return rankPlaces(rows, bias).slice(0, n);
-  const lists = alts.map((_, i) => rankPlaces(rows.filter((p) => fitAny(p, alts).alt === i), bias));
+  const best = alts.some((a) => a.best), w = best ? 2 : 1;
+  const spec = (p: SamplePlace) => w * specialty(p, alts) + (taste ? flavorBias(p, alts, taste) : 0);
+  const distW = best ? 0.5 : 1.2; // "best burgers" is worth a few more minutes' drive
+  if (alts.length < 2) return rankPlaces(rows, spec, distW).slice(0, n);
+  const lists = alts.map((_, i) => rankPlaces(rows.filter((p) => fitAny(p, alts).alt === i), spec, distW));
   const out: SamplePlace[] = [];
   for (let k = 0; out.length < n && k < n; k++) for (const l of lists) if (l[k] && out.length < n) out.push(l[k]);
   return out;

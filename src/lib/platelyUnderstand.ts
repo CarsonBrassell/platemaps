@@ -218,7 +218,8 @@ export function understand(q: string, places: SamplePlace[] = []): Understood {
 
   if (vibe) noteBits.unshift("I don't have vibe data for restaurants yet, so these are the best-rated places that fit");
   const spicy = /\b(spicy|hot ones|extra hot)\b/.test(s0) && !/\bnot (?:too )?spicy\b|\bno spic/.test(s0);
-  alts = alts.map((a) => ({ ...a, ...(hood ? { hood } : {}), ...(not.length ? { not } : {}), ...(diet ? { diet } : {}), ...(cheap ? { band: "$" } : {}), ...(spicy ? { spicy: true } : {}) }));
+  const best = /\b(best|top|greatest|famous|favou?rite|legendary|must try|number one|#1|worth the)\b/.test(s0);
+  alts = alts.map((a) => ({ ...a, ...(best ? { best: true } : {}), ...(hood ? { hood } : {}), ...(not.length ? { not } : {}), ...(diet ? { diet } : {}), ...(cheap ? { band: "$" } : {}), ...(spicy ? { spicy: true } : {}) }));
   // A vibe or a bare "anything" with nothing else typed is a guess, but a free one: it ranks by the PlateMaps score.
   return { kind: "search", alts, weak: false, hoodLabel, hood, note: noteBits.length ? noteBits.join(". ") + "." : null };
 }
