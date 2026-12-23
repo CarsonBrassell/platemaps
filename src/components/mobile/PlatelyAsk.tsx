@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * "Ask Plately" SAMPLE: the popup that opens from a circle on Discover. The map above is the app's own
+ * "Ask Platey" SAMPLE: the popup that opens from a circle on Discover. The map above is the app's own
  * RestaurantMap (same night style, same embers). Everything animated is a canvas laid ABOVE it that only reads the
  * map's camera: places cooling out, the range circle, the scan, the final lines and pins. Nothing is added to the
  * map's style, because the map only re-feeds its own pins while its style reports "loaded". The places are
@@ -84,7 +84,7 @@ type Fx = {
   shock: { t0: number; lng: number; lat: number } | null;   // finale 4: rings roll out from the picks
   focus: { lng: number; lat: number } | null;
   pts: { lng: number; lat: number }[]; // every place still in, for the ambient glow
-  sweep: boolean;                       // radar sweep while Plately works
+  sweep: boolean;                       // radar sweep while Platey works
 };
 const newFx = (): Fx => ({ ghosts: [], ring: null, flares: [], flareT0: 0, range: null, scanLat: null, pins: [], pinsT0: 0, dim: null, shock: null, focus: null, pts: [], sweep: false });
 
@@ -117,7 +117,7 @@ function FxCanvas({ fx, getMap }: { fx: RefObject<Fx>; getMap: () => MapLibreMap
       g.save(); g.globalAlpha = 0.5 * (1 - br); g.strokeStyle = "#fff"; g.lineWidth = 1.5; g.beginPath(); g.arc(c0.x, c0.y, 7 + br * 16, 0, 6.2832); g.stroke(); g.restore();
       g.fillStyle = "#fff"; g.shadowColor = "#fff"; g.shadowBlur = 10; g.beginPath(); g.arc(c0.x, c0.y, 4.5, 0, 6.2832); g.fill(); g.shadowBlur = 0;
 
-      // Slow radar sweep around the reader while Plately is working.
+      // Slow radar sweep around the reader while Platey is working.
       if (f.sweep && typeof g.createConicGradient === "function") {
         const a = (now / 1500) % 6.2832; const R = Math.hypot(W, H);
         const cg = g.createConicGradient(a, c0.x, c0.y); cg.addColorStop(0, "rgba(255,170,110,.11)"); cg.addColorStop(0.09, "rgba(255,170,110,0)"); cg.addColorStop(1, "rgba(255,170,110,0)");
@@ -289,7 +289,7 @@ export function PlatelyAsk({ finale = 6, demo = false, onClose, onAgain, autoQ, 
   const [dir] = useState(() => makeDirector(() => ctl.current?.map() ?? null));
   const fx = useRef<Fx>(newFx());
   useEffect(() => () => dir.stop(), [dir]);
-  const [line, setLine] = useState("Hi! I'm Plately. What are you craving?");
+  const [line, setLine] = useState("Hi! I'm Platey. What are you craving?");
   const [mood, setMood] = useState<Mood>("hello");
   const [food, setFood] = useState<FoodKind | null>(null);
   const foodRef = useRef<FoodKind | null>(null); // the dish he pulled out, so he can cheer with it at the end
@@ -343,7 +343,7 @@ export function PlatelyAsk({ finale = 6, demo = false, onClose, onAgain, autoQ, 
     (async () => {
       setLine("One sec, I'm pulling up the real menus…"); setStatus("Loading restaurants");
       try {
-        // Where the person is: opening Plately is the explained ask (the module asks once per device). Outside San Diego, or
+        // Where the person is: opening Platey is the explained ask (the module asks once per device). Outside San Diego, or
         // with location off, he works from North Park so the map is never empty.
         const perm = await Promise.race([ensureLocationPermission(), new Promise<"timeout">((r) => setTimeout(() => r("timeout"), 6000))]);
         if (perm === "granted" || perm === "denied") locState.current = perm;
@@ -380,7 +380,7 @@ export function PlatelyAsk({ finale = 6, demo = false, onClose, onAgain, autoQ, 
         })();
         if (rows.length < 20) throw new Error("too few");
         aliveRef.current = rows; setAlive(rows); setAll(rows); setReady(true); ctl.current?.map()?.jumpTo({ center: [CENTER.lng, CENTER.lat], zoom: zoomForMiles(6.6) });
-        setLine("Hi! I'm Plately. What are you craving?"); setStatus("Ready");
+        setLine("Hi! I'm Platey. What are you craving?"); setStatus("Ready");
       } catch {
         if (!off) { setLine("I couldn't load the restaurants just now. Close me and try again in a moment."); setStatus("Couldn't load"); }
       }
@@ -389,7 +389,7 @@ export function PlatelyAsk({ finale = 6, demo = false, onClose, onAgain, autoQ, 
   }, [real]);
   const say = (m: Mood, l: string, s?: string, f?: FoodKind | null) => { setMood(m); setFood(f !== undefined ? f : foodRef.current); setLine(l); if (s) setStatus(s); };
 
-  /** Plately sticks a hand out and moves the map: his arm reaches over it for as long as the camera is moving. */
+  /** Platey sticks a hand out and moves the map: his arm reaches over it for as long as the camera is moving. */
   const reachFor = (ms: number) => { setReaching(true); setTimeout(() => setReaching(false), ms + 200); };
 
   /** Eases the camera to frame what is left (plus the reader), so the map keeps moving in as the field narrows. */
@@ -536,7 +536,7 @@ export function PlatelyAsk({ finale = 6, demo = false, onClose, onAgain, autoQ, 
           fx.current.range = null; setWinners([]); setPhase("done"); return;
         } else {
           setAliveBoth(pool);
-          fx.current.range = { from: mi, to: mi, t0: nowMs(), ms: 800 }; // the circle draws itself round while Plately's hands circle
+          fx.current.range = { from: mi, to: mi, t0: nowMs(), ms: 800 }; // the circle draws itself round while Platey's hands circle
           await sleep(950);
           await eliminate((p) => p.mi <= mi, () => 0, 200); // whatever is outside goes at once
           await sleep(250);
@@ -616,7 +616,7 @@ export function PlatelyAsk({ finale = 6, demo = false, onClose, onAgain, autoQ, 
       f.pins = final.map((p, i) => dot(p, i, t + i * 750 - 200));
       await sleep(final.length * 750 + 1800);
     } else if (finale === 2) {
-      // Fly-in. The camera starts far out and tilted, then dives onto the picks while Plately drops in from above.
+      // Fly-in. The camera starts far out and tilted, then dives onto the picks while Platey drops in from above.
       if (m && b) {
         const cam = m.cameraForBounds(b, { padding: { top: 110, bottom: cardPad(true), left: 55, right: 55 }, maxZoom: 14, bearing: 0 });
         if (cam?.center) { m.jumpTo({ center: cam.center as [number, number], zoom: Math.max(4, (cam.zoom ?? 12) - 3.2), bearing: -55 }); reachFor(3800); m.flyTo({ center: cam.center as [number, number], zoom: cam.zoom, bearing: 0, duration: 3800, curve: 1.9, essential: true, easing: easeIO }); }
@@ -656,7 +656,7 @@ export function PlatelyAsk({ finale = 6, demo = false, onClose, onAgain, autoQ, 
       if (home) { dir.go({ ...home, z: home.z - 0.35, b: -5 }, 1.6); await sleep(800); if (!live()) return; dir.go(home, 1.8); }
       await sleep(1500); dir.stop();
     } else if (finale === 3) {
-      // Countdown. Plately takes you to #5, then #4, down to #1, and pulls back to show all five.
+      // Countdown. Platey takes you to #5, then #4, down to #1, and pulls back to show all five.
       f.pins = [];
       for (let k = final.length - 1; k >= 0; k--) {
         setLine(`Number ${k + 1}: ${rows[k].p.name}`); hop(final[k], 1000, 14.6); await sleep(1150); if (!live()) return;
@@ -680,7 +680,7 @@ export function PlatelyAsk({ finale = 6, demo = false, onClose, onAgain, autoQ, 
       const t = nowMs(); f.pins = [f.pins[0], ...final.slice(1).map((p, i) => dot(p, i + 1, t + i * 260 - 250))];
       await sleep(2200);
     } else {
-      // 0: the original. Plately spins on the spot, the camera swoops, the pins drop one by one.
+      // 0: the original. Platey spins on the spot, the camera swoops, the pins drop one by one.
       setAnim("plSpin2 1.5s cubic-bezier(.3,.7,.3,1) both"); setTimeout(() => setAnim(null), 1700);
       camAll(2200);
       await sleep(1500); if (!live()) return;
@@ -721,7 +721,7 @@ export function PlatelyAsk({ finale = 6, demo = false, onClose, onAgain, autoQ, 
     if (!ready) { pending.current = v; setText(""); setAsked(v); say("think", "One sec, pulling up the menus. I'll start right away!", "Loading restaurants"); return; }
     void (async () => {
     if (locState.current === "granted") { setText(""); void run(v); return; }
-    // Plately needs to know where you are: ask again if location is off (the system prompt if iOS never got an answer), and say where to turn it on if iOS already blocked it.
+    // Platey needs to know where you are: ask again if location is off (the system prompt if iOS never got an answer), and say where to turn it on if iOS already blocked it.
     if ((await geoPermission()) !== "granted" && (await ensureLocationPermission()) === "denied") { say("hello", "I need your location to find places near you. Turn it on in Settings → PlateMaps → Location, then ask me again!", "Location is off"); return; }
     setText(""); void run(v);
   })(); };
@@ -769,7 +769,7 @@ export function PlatelyAsk({ finale = 6, demo = false, onClose, onAgain, autoQ, 
           <FxCanvas fx={fx} getMap={getMap} />
           {phase !== "done" && <div className="absolute inset-0" style={{ touchAction: "pan-y" }} />}
           {onClose && (
-            <button type="button" onClick={onClose} aria-label="Close Ask Plately" className="absolute right-3 top-[max(0.75rem,env(safe-area-inset-top))] z-20 flex h-11 w-11 items-center justify-center rounded-full bg-black/70 text-white focus-visible:outline-2 focus-visible:outline-pm-orange">✕</button>
+            <button type="button" onClick={onClose} aria-label="Close Ask Platey" className="absolute right-3 top-[max(0.75rem,env(safe-area-inset-top))] z-20 flex h-11 w-11 items-center justify-center rounded-full bg-black/70 text-white focus-visible:outline-2 focus-visible:outline-pm-orange">✕</button>
           )}
           {sel && phase === "done" && !menuOf && (
             <button ref={popRef} type="button" onClick={() => setMenuOf(sel)} className="absolute left-0 top-0 z-10 flex h-11 items-end pb-1" style={{ animation: "plIn .3s both" }}>
@@ -794,7 +794,7 @@ export function PlatelyAsk({ finale = 6, demo = false, onClose, onAgain, autoQ, 
           <button type="button" onClick={reset} aria-label="Start over" className="absolute right-3 top-3 flex h-11 w-11 items-center justify-center rounded-full bg-white/15 text-lg text-white">×</button>
         </div>
 
-        {/* Floating card, Plately perched on its edge */}
+        {/* Floating card, Platey perched on its edge */}
         <div className="absolute inset-x-2.5 bottom-3 flex flex-col rounded-[28px] bg-white shadow-[0_10px_40px_rgba(0,0,0,.35)]" data-plcard={phase === "done" ? "done" : phase === "asking" ? "ask" : phase === "working" ? "work" : "idle"} style={{ height: phase === "done" ? "52%" : phase === "asking" ? 196 : phase === "working" ? 176 : 244, transition: phase === "done" ? "height 1s cubic-bezier(.34,1.35,.5,1)" : "height .8s cubic-bezier(.3,.8,.3,1)" }}>
           <PlatelyChar halo food={food} style={anim ? { animation: anim } : undefined} mood={reaching && phase === "working" && (mood === "drive" || mood === "circle") ? "reach" : mood} className={`pointer-events-none absolute right-5 ${phase === "done" ? "-top-[112px] h-[126px] w-[112px]" : "-top-[128px] h-[144px] w-[128px]"}`} />
           {phase !== "done" ? (
@@ -829,7 +829,7 @@ export function PlatelyAsk({ finale = 6, demo = false, onClose, onAgain, autoQ, 
                 )}
                 <div className="flex h-[52px] items-center rounded-full bg-[#F7F4EC] pl-5 pr-1.5">
                   <input autoFocus={!autoQ} value={text} onChange={(e) => setText(e.target.value)} maxLength={120} enterKeyHint="send" onKeyDown={(e) => e.key === "Enter" && !e.nativeEvent.isComposing && send()} disabled={phase !== "idle"}
-                    placeholder={phase === "idle" ? "Type what you're craving…" : asked ? `${asked} · on it…` : "Plately is on it…"} className="min-w-0 flex-1 bg-transparent text-base text-zinc-900 outline-none placeholder:text-zinc-500" autoComplete="off" />
+                    placeholder={phase === "idle" ? "Type what you're craving…" : asked ? `${asked} · on it…` : "Platey is on it…"} className="min-w-0 flex-1 bg-transparent text-base text-zinc-900 outline-none placeholder:text-zinc-500" autoComplete="off" />
                   <button type="button" onClick={send} className="min-h-11 rounded-full px-5 text-sm font-semibold text-white" style={{ background: "#E8591A", opacity: phase === "idle" && text.trim() ? 1 : 0.45 }}>Send</button>
                 </div>
                 {left !== null && phase === "idle" && <div className="mono-label mt-1.5 text-center text-[10px] text-zinc-500">{left === 0 ? "No prompts left today" : `${left} of 10 prompts left today`}</div>}

@@ -9,7 +9,7 @@ import { parseWithHaiku } from "@/lib/platelyAi";
 import { tasteOf } from "@/lib/platelyTaste";
 
 /**
- * Ask Plately: reads a craving with Claude Haiku. **Every call costs money, so this route is built to be impossible
+ * Ask Platey: reads a craving with Claude Haiku. **Every call costs money, so this route is built to be impossible
  * to run up.** Nothing here can be turned off by a client, and every limit is server-side, in the database:
  *
  *  - Kill switch: `PLATELY_AI_DISABLED=1` makes it answer `unavailable` with no model call. No key does the same.
@@ -132,8 +132,8 @@ async function checkBreaker(starter: boolean): Promise<boolean> {
     await recordHits(TRIP_SCOPE, "all", 1);
     if (!already) {
       await sendOwnerAlert(
-        "PlateMaps: Ask Plately switched itself OFF",
-        `Ask Plately stopped taking questions automatically: ${why}. No model calls are being made. Nothing else on PlateMaps is affected (the chat falls back to the built-in search). To turn it back on, tell Claude "re-arm Ask Plately", or delete the plately:tripped rows from rate_limit_hits. If you think this is an attack, also revoke the key in the Anthropic Console.`,
+        "PlateMaps: Ask Platey switched itself OFF",
+        `Ask Platey stopped taking questions automatically: ${why}. No model calls are being made. Nothing else on PlateMaps is affected (the chat falls back to the built-in search). To turn it back on, tell Claude "re-arm Ask Platey", or delete the plately:tripped rows from rate_limit_hits. If you think this is an attack, also revoke the key in the Anthropic Console.`,
       );
     }
     return true;
@@ -151,8 +151,8 @@ async function alertIfNearCap() {
       const first = await limitOrReject({ scope: "plately:alert", key: String(pct), max: 1, windowMinutes: 1440 });
       if (!first) {
         await sendOwnerAlert(
-          `PlateMaps: Ask Plately is at ${pct}% of today's limit`,
-          `Ask Plately has used ${used} of its ${DAILY_LIMIT} daily questions (about $${(used * 0.0005).toFixed(2)} of Haiku). It stops by itself at ${DAILY_LIMIT}. If this is not real use, set PLATELY_AI_DISABLED=1 in Vercel and redeploy, or revoke the key in the Anthropic Console.`,
+          `PlateMaps: Ask Platey is at ${pct}% of today's limit`,
+          `Ask Platey has used ${used} of its ${DAILY_LIMIT} daily questions (about $${(used * 0.0005).toFixed(2)} of Haiku). It stops by itself at ${DAILY_LIMIT}. If this is not real use, set PLATELY_AI_DISABLED=1 in Vercel and redeploy, or revoke the key in the Anthropic Console.`,
         );
       }
       break;
