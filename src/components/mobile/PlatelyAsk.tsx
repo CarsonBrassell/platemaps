@@ -542,6 +542,8 @@ export function PlatelyAsk({ finale = 6, demo = false, onClose, onAgain, autoQ, 
       if (aliveRef.current.length) {
         // The count must never go up later: wait (briefly) for the farther menus, and say "at least" if they are still coming.
         if (!loadedAll.current && restRef.current) await Promise.race([restRef.current, sleep(3000)]); if (id !== runId.current) return;
+        // Everything that fits goes on the map now, so the counter never climbs after Go: from here it only goes down.
+        { const have0 = new Set(aliveRef.current.map((p) => p.id)); const all = [...aliveRef.current, ...moreRef.current.filter((p) => !have0.has(p.id) && fitsRef.current(p))]; if (all.length > aliveRef.current.length) setAliveBoth(all); }
         const total = countWithin(1e9), n = loadedAll.current ? String(total) : `at least ${total}`;
         say("idea", sayLine("found", { n, x: what }), `${loadedAll.current ? "" : "At least "}${total} places with ${what}`, fk); await sleep(900);
       }
@@ -603,7 +605,7 @@ export function PlatelyAsk({ finale = 6, demo = false, onClose, onAgain, autoQ, 
           else say("shrug", `I can't find ${what} anywhere within ${MILES_MAX} miles.`, `0 matches within ${MILES_MAX} mi`);
           fx.current.range = null; setWinners([]); setPhase("done"); return;
         } else {
-          setAliveBoth(pool);
+          setAliveBoth(pool.filter((p) => have.has(p.id) || p.mi <= mi)); // never put farther places back: the count only goes down after Go
           fx.current.range = { from: mi, to: mi, t0: nowMs(), ms: 800 }; // the circle draws itself round while Plately's hands circle
           await sleep(950);
           await eliminate((p) => p.mi <= mi, () => 0, 200); // whatever is outside goes at once
@@ -688,7 +690,7 @@ export function PlatelyAsk({ finale = 6, demo = false, onClose, onAgain, autoQ, 
     let d = flavorPick(pf, alts, tasteRef.current, inBand).item ?? cheap ?? fitting ?? (a.dish || a.terms.length ? f.best : anyDish(pf, a)) ?? null;
     // One last check at the end of every path: the dish shown must be the dish they named (a fish taco, not a shrimp taco).
     const test = a.named ? null : itemTest(a);
-    if (test && d && (!test(d) || (a.terms.some((t) => / /.test(t)) && mine.length && !mine.includes(d)))) d = mine.find(test) ?? null;
+    if (test && d && (!test(d) || (mine.length && !mine.includes(d)))) d = mine.find(test) ?? null; // the dish line, not a neighbour in the same section
     if (!d && !a.named) return []; // never fall back to the first menu row: no dish that fits, no place
     return [{ p, dish: d?.name ?? p.menu[0]?.name ?? p.name, price: d?.price ?? null, via: f.via, word: a.dish, terms: a.terms, tag: multi ? altLabel(a) : undefined }];
   });
