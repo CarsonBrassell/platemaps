@@ -1390,27 +1390,273 @@
  {
   "restaurantId": "scottsdale-n4840570433",
   "name": "Juice Core",
-  "priceStatus": "none",
+  "priceStatus": "full_with_prices",
   "population": "ok",
-  "winningMethod": null,
-  "sourceUrl": null,
-  "priceSource": "none",
+  "winningMethod": "FoodBoss marketplace menu (JSON-LD)",
+  "sourceUrl": "https://www.foodboss.com/phoenix-az/juice-core-7137-e-stetson-drive-scottsdale-delivery",
+  "priceSource": "marketplace",
   "sourceYear": null,
   "identity": {
    "matched": true,
-   "evidence": "Listed site juicecore.com (title matches Juice Core); menu not loaded"
+   "evidence": "FoodBoss: Juice Core, 7137 E Stetson Dr Ste 10, 602-524-4030 (row says 7131, adjacent; same name, block and coords)"
   },
-  "totalSeconds": 13,
+  "totalSeconds": 34,
   "refusals": [
    {
     "host": "www.juicecore.com",
     "kind": "403-botcheck"
    }
   ],
-  "failureReason": "Own site is Square Online and returned a 403 bot check in headless browser; search allowance used up, no allmenus entry",
+  "failureReason": null,
   "closedConfidence": null,
-  "deferred": "search-limit",
-  "dishes": []
+  "note": "Marketplace prices, undated; may differ from in-store",
+  "dishes": [
+   {
+    "name": "Mother Earth",
+    "price": "$7.00",
+    "section": "Cold Pressed Juices"
+   },
+   {
+    "name": "Not for Sissies",
+    "price": "$7.00",
+    "section": "Cold Pressed Juices"
+   },
+   {
+    "name": "The Hulk",
+    "price": "$7.00",
+    "section": "Cold Pressed Juices"
+   },
+   {
+    "name": "Turmeric Sunrise",
+    "price": "$6.00",
+    "section": "Cold Pressed Juices"
+   },
+   {
+    "name": "Vitamin Sea",
+    "price": "$6.00",
+    "section": "Cold Pressed Juices"
+   },
+   {
+    "name": "24 Karat",
+    "price": "$6.00",
+    "section": "Cold Pressed Juices"
+   },
+   {
+    "name": "Almond Mylk",
+    "price": "$6.00",
+    "section": "Cold Pressed Juices"
+   },
+   {
+    "name": "Detox Greens",
+    "price": "$7.00",
+    "section": "Cold Pressed Juices"
+   },
+   {
+    "name": "Beetle Juice",
+    "price": "$6.00",
+    "section": "Cold Pressed Juices"
+   },
+   {
+    "name": "Black Magic",
+    "price": "$6.00",
+    "section": "Cold Pressed Juices"
+   },
+   {
+    "name": "Celery Juice",
+    "price": "$6.00",
+    "section": "Cold Pressed Juices"
+   },
+   {
+    "name": "Love Spell",
+    "price": "$8.00",
+    "section": "Tonics"
+   },
+   {
+    "name": "Clarity",
+    "price": "$8.00",
+    "section": "Tonics"
+   },
+   {
+    "name": "Ginger Shot",
+    "price": "$4.00",
+    "section": "Immunity Shots"
+   },
+   {
+    "name": "Turmeric Shot",
+    "price": "$4.00",
+    "section": "Immunity Shots"
+   },
+   {
+    "name": "Wheatgrass Shot",
+    "price": "$5.00",
+    "section": "Immunity Shots"
+   },
+   {
+    "name": "Trifecta Shot",
+    "price": "$5.00",
+    "section": "Immunity Shots"
+   },
+   {
+    "name": "Bottled Flu Shot",
+    "price": "$6.00",
+    "section": "Immunity Shots"
+   },
+   {
+    "name": "Organic Cold Brew Coffee",
+    "price": "$6.00",
+    "section": "Coffee"
+   },
+   {
+    "name": "Organic Coffee",
+    "price": "$3.00",
+    "section": "Coffee"
+   },
+   {
+    "name": "Bottled Almond Mylk Latte",
+    "price": "$6.00",
+    "section": "Coffee"
+   },
+   {
+    "name": "Espresso Shot",
+    "price": "$3.00",
+    "section": "Coffee"
+   },
+   {
+    "name": "Espresso Latte",
+    "price": "$6.00",
+    "section": "Coffee"
+   },
+   {
+    "name": "Peppermint mocha",
+    "price": "$6.00",
+    "section": "Coffee"
+   },
+   {
+    "name": "The Basic",
+    "price": "$6.00",
+    "section": "Coffee"
+   },
+   {
+    "name": "Pitaya Overnight Oats",
+    "price": "$8.00",
+    "section": "Oats & Chia Pudding"
+   },
+   {
+    "name": "Warrior Food",
+    "price": "$10.00",
+    "section": "Smoothies"
+   },
+   {
+    "name": "Mint Chip",
+    "price": "$10.00",
+    "section": "Smoothies"
+   },
+   {
+    "name": "Berry Easy",
+    "price": "$10.00",
+    "section": "Smoothies"
+   },
+   {
+    "name": "Buzzz",
+    "price": "$10.00",
+    "section": "Smoothies"
+   },
+   {
+    "name": "Tropi-Kale",
+    "price": "$10.00",
+    "section": "Smoothies"
+   },
+   {
+    "name": "Maca Machine",
+    "price": "$10.00",
+    "section": "Smoothies"
+   },
+   {
+    "name": "Golden Girl",
+    "price": "$10.00",
+    "section": "Smoothies"
+   },
+   {
+    "name": "Mango Dreamsicle",
+    "price": "$10.00",
+    "section": "Smoothies"
+   },
+   {
+    "name": "Green Thumb (low sugar)",
+    "price": "$10.00",
+    "section": "Smoothies"
+   },
+   {
+    "name": "Glow",
+    "price": "$10.00",
+    "section": "Smoothies"
+   },
+   {
+    "name": "Coconutties Protein Bites",
+    "price": "$8.00",
+    "section": "Protein Bites"
+   },
+   {
+    "name": "Super Balls Protein Bites",
+    "price": "$6.00",
+    "section": "Protein Bites"
+   },
+   {
+    "name": "Brazil Nut Brownie Protein Bites",
+    "price": "$8.00",
+    "section": "Protein Bites"
+   },
+   {
+    "name": "Maca Macaroons",
+    "price": "$8.00",
+    "section": "Protein Bites"
+   },
+   {
+    "name": "Simple Greens Toast",
+    "price": "$7.00",
+    "section": "Toasts"
+   },
+   {
+    "name": "Tex Mex Toast",
+    "price": "$7.00",
+    "section": "Toasts"
+   },
+   {
+    "name": "The Italian Toast",
+    "price": "$7.00",
+    "section": "Toasts"
+   },
+   {
+    "name": "Sweet Tooth Toast",
+    "price": "$7.00",
+    "section": "Toasts"
+   },
+   {
+    "name": "Quinoa Salad",
+    "price": "$8.00",
+    "section": "Salads"
+   },
+   {
+    "name": "Tex Mex Salad",
+    "price": "$10.00",
+    "section": "Salads"
+   },
+   {
+    "name": "Raw Vegan Cheesecake",
+    "price": "$8.00",
+    "section": "Raw Vegan Cheesecakes"
+   },
+   {
+    "name": "4 pack of juices",
+    "price": "$44.00",
+    "section": "Juice Packs"
+   },
+   {
+    "name": "6 Juice Pack",
+    "price": "$60.00",
+    "section": "Juice Packs"
+   }
+  ]
  },
  {
   "restaurantId": "scottsdale-n3319443362",
@@ -1644,18 +1890,25 @@
   "sourceYear": null,
   "identity": {
    "matched": true,
-   "evidence": "No matching site found: clancysaz.com is a Squarespace parking page"
+   "evidence": "Search listings: Clancy's Pub, 4432 N Miller Rd, (480) 990-8797 (matches row coords)"
   },
-  "totalSeconds": 0,
+  "totalSeconds": 21,
   "refusals": [
    {
     "host": "clancyspubscottsdale.com",
     "kind": "403-botcheck"
+   },
+   {
+    "host": "forsale.godaddy.com",
+    "kind": "200-botcheck"
+   },
+   {
+    "host": "www.experiencescottsdale.com",
+    "kind": "403-botcheck"
    }
   ],
-  "failureReason": "No menu source found: guessed domains were a parking page, an empty page and a 403 bot check; no allmenus entry; no search left to check menu or closure",
+  "failureReason": "Open per listings, but no menu reachable: clancyspub.com parked, clancyspubscottsdale.com and experiencescottsdale 403; SinglePlatform hits are other Clancy's",
   "closedConfidence": null,
-  "deferred": "search-limit",
   "dishes": []
  }
 ]

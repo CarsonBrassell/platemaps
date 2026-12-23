@@ -1888,18 +1888,21 @@
   "sourceYear": null,
   "identity": {
    "matched": true,
-   "evidence": "Own site describes the Old Town Scottsdale coffee shop and wine bar"
+   "evidence": "joe.coffee lists Yellow Spruce Roasters & Wine Bar at 3902 N Brown Ave, (480) 590-1935"
   },
-  "totalSeconds": 16,
+  "totalSeconds": 37,
   "refusals": [
+   {
+    "host": "order.online",
+    "kind": "403-botcheck"
+   },
    {
     "host": "www.yellowspruceroasters.net",
     "kind": "429"
    }
   ],
-  "failureReason": "Own menu pages refused with 429 (host dropped); no search allowance left to find another source",
+  "failureReason": "Open, but no menu reachable: own site 429, order.online 403, joe.coffee page has no items or prices",
   "closedConfidence": null,
-  "deferred": "search-limit",
   "dishes": []
  },
  {

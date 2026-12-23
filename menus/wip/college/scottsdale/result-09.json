@@ -1419,18 +1419,17 @@
   "sourceYear": null,
   "identity": {
    "matched": true,
-   "evidence": "Own site footer shows 7105 E. 1st Ave, Scottsdale 85251"
+   "evidence": "joe.coffee lists Fourtillfour Cafe at 7105 E 1st Ave"
   },
-  "totalSeconds": 10,
+  "totalSeconds": 31,
   "refusals": [
    {
     "host": "fourtillfour.com",
     "kind": "429"
    }
   ],
-  "failureReason": "Own site home has only merchandise; cafe page answered 429; not on allmenus; no search allowance left for this batch",
+  "failureReason": "Open, but no menu reachable: own cafe page 429, SinglePlatform 404, joe.coffee has no items",
   "closedConfidence": null,
-  "deferred": "search-limit",
   "dishes": []
  },
  {

@@ -2292,12 +2292,13 @@
   "sourceYear": null,
   "identity": {
    "matched": true,
-   "evidence": "MapQuest and Phoenix New Times place Taphouse Kitchen at 6137 N Scottsdale Rd (Hilton Village)"
+   "evidence": "Operator Eppig Brewing locations page lists Taphouse Kitchen by Eppig at 6137 N Scottsdale Rd 108B"
   },
-  "totalSeconds": 31,
+  "totalSeconds": 52,
   "refusals": [],
-  "failureReason": "Own domain times out (HTTP 522); no menu source found. Possibly closed: a search summary said one MapQuest listing is marked permanently closed, but the fetched MapQuest pages show hours; unconfirmed",
+  "failureReason": "No menu source: own domain HTTP 522, Eppig site has no Scottsdale menu",
   "closedConfidence": null,
+  "note": "Verdict: still open per operator locations page. A search summary of one MapQuest listing says permanently closed, but the MapQuest pages fetched earlier showed isClosed false. Phone ask would settle it.",
   "dishes": []
  },
  {
@@ -2558,13 +2559,12 @@
   "sourceYear": null,
   "identity": {
    "matched": false,
-   "evidence": "No site or listing found; guessed domains unreachable"
+   "evidence": "mallgang lists Palette Collective at The Pavilions at Talking Stick, Scottsdale (matches row coords); not verified for a coffee bar"
   },
-  "totalSeconds": 41,
+  "totalSeconds": 62,
   "refusals": [],
-  "failureReason": "Search allowance used up before this row could be searched; guessed domains unreachable and not in allmenus index",
+  "failureReason": "Co-retail space; no Scottsdale coffee bar menu found (coffee bar listings are for Chandler/Tempe locations)",
   "closedConfidence": null,
-  "deferred": "search-limit",
   "dishes": []
  }
 ]

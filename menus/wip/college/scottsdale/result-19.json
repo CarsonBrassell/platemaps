@@ -204,20 +204,20 @@
   "restaurantId": "scottsdale-n4840570406",
   "name": "Crab & Mermaid",
   "priceStatus": "none",
-  "population": "ok",
+  "population": "closed",
   "winningMethod": null,
   "sourceUrl": null,
   "priceSource": "none",
   "sourceYear": null,
   "identity": {
-   "matched": false,
-   "evidence": "Phoenix New Times review places Crab & Mermaid Fish Shop at 4218 North Scottsdale Road, Old Town; only 2016-era coverage found"
+   "matched": true,
+   "evidence": "Phoenix New Times: Crab & Mermaid Fish Shop, Old Town Scottsdale, 4218 N Scottsdale Rd"
   },
-  "totalSeconds": 46,
+  "totalSeconds": 67,
   "refusals": [],
-  "failureReason": "no current menu: own domain guess unreachable (proxy 502), no allmenus listing, only 2016 press coverage",
-  "closedConfidence": null,
-  "note": "Possibly closed (nothing newer than 2016-2017 seen) but no closure source found; per-row search allowance used up",
+  "failureReason": "Closed in 2017; space taken by Famous48",
+  "closedConfidence": "low",
+  "note": "Phoenix New Times 2017-05-19 \"Has Closed\" and 2017-07-31 \"has a new tenant\"; one outlet. Food truck kept operating then.",
   "dishes": []
  },
  {
@@ -255,13 +255,18 @@
   "sourceYear": null,
   "identity": {
    "matched": true,
-   "evidence": "allmenus lists Classic Cakes and Confections Bakery at 7144 East Stetson Drive, (480) 994-9662"
+   "evidence": "allmenus: Classic Cakes and Confections Bakery, 7144 E Stetson Dr, (480) 994-9662"
   },
-  "totalSeconds": 20,
-  "refusals": [],
-  "failureReason": "own site fails TLS handshake; allmenus says menu not currently available; search found only wedding-vendor listings",
+  "totalSeconds": 41,
+  "refusals": [
+   {
+    "host": "www.weddingwire.com",
+    "kind": "403-botcheck"
+   }
+  ],
+  "failureReason": "No menu published (allmenus says unavailable, own site fails TLS, weddingwire 403)",
   "closedConfidence": null,
-  "note": "No closure notice found",
+  "note": "Verdict: no closure report found; vendor directories still list it. Current status unconfirmed.",
   "dishes": []
  },
  {

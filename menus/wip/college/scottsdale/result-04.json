@@ -268,20 +268,20 @@
   "restaurantId": "scottsdale-n4840570386",
   "name": "Counter Intuitive",
   "priceStatus": "none",
-  "population": "ok",
+  "population": "closed",
   "winningMethod": null,
   "sourceUrl": null,
   "priceSource": "none",
   "sourceYear": null,
   "identity": {
    "matched": true,
-   "evidence": "search results place Counter Intuitive at 7133 E Stetson Drive, Old Town Scottsdale (row has no address; name match)"
+   "evidence": "Phoenix New Times: Counter Intuitive, Old Town Scottsdale cocktail bar opened 2015; search results give 7133 E Stetson Dr (row has no address)"
   },
-  "totalSeconds": 21,
+  "totalSeconds": 42,
   "refusals": [],
-  "failureReason": "no working site (guessed domain 502); only old Phoenix New Times coverage of rotating themed menus; current status unconfirmed, possibly closed",
-  "closedConfidence": null,
-  "note": "no closure report found",
+  "failureReason": "Closed: two later Phoenix New Times articles call it now closed",
+  "closedConfidence": "low",
+  "note": "Both closure statements are explicit but from one outlet (phoenix-cocktail-expert-jason-asher-launches-bar-consulting-company and yet-another-themed-cocktail-paradise articles)",
   "dishes": []
  },
  {
@@ -2062,13 +2062,17 @@
   "sourceYear": null,
   "identity": {
    "matched": true,
-   "evidence": "listed site echocoffee.com (LocalBusiness); row address 2902 N 68th Street"
+   "evidence": "frankiapp: Echo Coffee, 2902 N 68th St, (480) 422-4081"
   },
-  "totalSeconds": 18,
-  "refusals": [],
-  "failureReason": "own site is a single home page with no menu (/menu is 404); no allmenus entry; batch search allowance used up",
+  "totalSeconds": 39,
+  "refusals": [
+   {
+    "host": "www.restaurantji.com",
+    "kind": "403-botcheck"
+   }
+  ],
+  "failureReason": "Open per listings, but no menu published: own site has none, restaurantji 403, no other source",
   "closedConfidence": null,
-  "deferred": "search-limit",
   "dishes": []
  }
 ]
