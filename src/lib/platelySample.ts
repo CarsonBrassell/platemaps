@@ -262,6 +262,31 @@ export const PRICE_BANDS = [
   { value: "3", label: "$20-30", test: (x: number) => x >= 20 && x < 30 },
   { value: "4", label: "$30+", test: (x: number) => x >= 30 },
 ];
+/** The test and label behind a price answer: one of the fixed bands, or a custom "r:lo:hi" range made when the fixed bands cannot tell the places apart. */
+export function priceBandFor(value: string): { label: string; test: (x: number) => boolean } | null {
+  const fixed = PRICE_BANDS.find((b) => b.value === value);
+  if (fixed) return fixed;
+  const m = /^r:(\d+(?:\.\d+)?):(\d+(?:\.\d+)?)$/.exec(value);
+  if (!m) return null;
+  const lo = Number(m[1]), hi = Number(m[2]);
+  const label = lo <= 0 ? `Up to $${hi}` : hi >= 999 ? `Over $${lo}` : `$${lo}-${hi}`;
+  return { label, test: (x) => x >= lo && x < hi };
+}
+/** Thirds of what the craving costs here, in whole dollars. Empty when there are too few places to split. */
+function spreadBands(prices: number[]): { label: string; value: string; test: (x: number) => boolean }[] {
+  if (prices.length < 6) return [];
+  const s = [...prices].sort((x, y) => x - y);
+  const q1 = Math.round(s[Math.floor(s.length / 3)]), q2 = Math.round(s[Math.floor((2 * s.length) / 3)]);
+  const cuts = q1 < q2 ? [q1, q2] : [Math.round(s[Math.floor(s.length / 2)])];
+  const edges = [0, ...cuts, 999];
+  const out: { label: string; value: string; test: (x: number) => boolean }[] = [];
+  for (let i = 0; i < edges.length - 1; i++) {
+    const value = `r:${edges[i]}:${edges[i + 1]}`;
+    const b = priceBandFor(value)!;
+    out.push({ label: b.label, value, test: b.test });
+  }
+  return out;
+}
 export const DISTANCE_STOPS = [
   { value: "1", label: "Near me", miles: 1 },
   { value: "3", label: "2-3 mi", miles: 3 },
@@ -278,7 +303,10 @@ export const pickQuestion = (left: SamplePlace[], asked: string[], parsed: Parse
     return { id: "cuisine", ask: parsed.terms.length === 0 ? "I didn't catch a dish. What kind of food are you feeling?" : "What kind of food are you feeling?", options: [...by.entries()].sort((a, b) => b[1] - a[1]).slice(0, 4).map(([g, c]) => ({ label: names[g] ?? g, value: g, count: c })) };
   }
   if (!asked.includes("price")) {
-    const opts = PRICE_BANDS.map((b) => ({ label: b.label, value: b.value, count: left.filter((p) => b.test(priceOf ? priceOf(p) : cravingPrice(p, parsed.dish, parsed.terms))).length })).filter((o) => o.count > 0);
+    const priceFor = (p: SamplePlace) => (priceOf ? priceOf(p) : cravingPrice(p, parsed.dish, parsed.terms));
+    let opts = PRICE_BANDS.map((b) => ({ label: b.label, value: b.value, count: left.filter((p) => b.test(priceFor(p))).length })).filter((o) => o.count > 0);
+    // "Tacos" all cost under $10, so the fixed bands cannot tell the places apart: split what they really cost into thirds.
+    if (opts.length < 2) opts = spreadBands(left.map(priceFor)).map((b) => ({ label: b.label, value: b.value, count: left.filter((p) => b.test(priceFor(p))).length })).filter((o) => o.count > 0);
     if (opts.length >= 2) return { id: "price", ask: parsed.dishLabel ? `What do you want to spend on ${parsed.dishLabel}?` : "What do you want to spend?", options: opts };
   }
   // The extra narrowers. Each is offered only if it would really remove somebody, and unknown always passes.

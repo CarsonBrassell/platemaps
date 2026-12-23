@@ -34,6 +34,21 @@ export function nearbyReal(rows: readonly RealRow[], center: { lat: number; lng:
   return out.sort((a, b) => a.mi - b.mi).slice(0, limit);
 }
 
+/**
+ * Quick bite or sit-down, only when the evidence is clear: a counter-service word in the name, or a $$$ price band
+ * (or a fine-dining word) for sit-down. Anything else stays null, which both answers keep, so nobody loses a good
+ * match to a guess.
+ */
+const QUICK_WORDS = /\b(taco shop|taqueria|food truck|express|drive[- ]?thru|to go|bakery|donuts?|bagels?|coffee|caf[eé]|juice|smoothies?|boba|ice cream|creamery|gelato|deli|hot dogs?|by the slice|snack shack)\b/i;
+const SIT_WORDS = /\b(steak ?house|bistro|trattoria|ristorante|osteria|brasserie|supper club|wine bar|fine dining|chophouse|tasting menu|omakase)\b/i;
+function styleOf(r: RealRow): "quick" | "sit" | null {
+  const text = `${r.name} ${r.cuisine ?? ""}`;
+  const quick = QUICK_WORDS.test(text);
+  if (quick) return SIT_WORDS.test(text) ? null : "quick";
+  if (SIT_WORDS.test(text) || r.priceBand === "$$$" || r.priceBand === "$$$$") return "sit";
+  return null;
+}
+
 /** Places with a menu and a cuisine group become matchable. Everything else is left out, never guessed. */
 export function realPlaces(rows: readonly (RealRow & { mi: number })[], menus: Record<string, RealDish[]>): SamplePlace[] {
   const out: SamplePlace[] = [];
@@ -47,7 +62,7 @@ export function realPlaces(rows: readonly (RealRow & { mi: number })[], menus: R
     if (menu.length === 0) continue;
     out.push({
       id: r.id, name: r.name, lat: r.lat, lng: r.lng, cuisine: r.cuisine ?? "Restaurant", group, band,
-      plate: r.plateScore?.percent ?? null, hood: r.neighborhood ?? "", menu, mi: r.mi, hours: null, style: null,
+      plate: r.plateScore?.percent ?? null, hood: r.neighborhood ?? "", menu, mi: r.mi, hours: null, style: styleOf(r),
       veg: menu.filter((m) => isVegDish(m.name)).length,
     });
   }

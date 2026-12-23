@@ -15,7 +15,7 @@ import type { Map as MapLibreMap } from "maplibre-gl";
 import type { MapRestaurant } from "@/components/RestaurantMap";
 import { PlatelyChar, foodFor, foodFromText, type FoodKind, type Mood } from "@/components/mobile/PlatelyChar";
 import { line as sayLine } from "@/lib/platelyLines";
-import { offTopicKind, CENTER, DISTANCE_STOPS, MAX_QUESTIONS, PRICE_BANDS, TARGET, altLabel, balancedPick, cravingPrice, dishMatches, isAddOn, matchedItems, fitAny, parseCravings, pickQuestion, samplePlaces, type Parsed, type Question, type SamplePlace, type Taste } from "@/lib/platelySample";
+import { priceBandFor, offTopicKind, CENTER, DISTANCE_STOPS, MAX_QUESTIONS, PRICE_BANDS, TARGET, altLabel, balancedPick, cravingPrice, dishMatches, isAddOn, matchedItems, fitAny, parseCravings, pickQuestion, samplePlaces, type Parsed, type Question, type SamplePlace, type Taste } from "@/lib/platelySample";
 import { nearbyReal, realPlaces, type RealDish, type RealRow } from "@/lib/platelyReal";
 import { flavorPick } from "@/lib/platelySample";
 
@@ -483,7 +483,7 @@ export function PlatelyAsk({ finale = 6, demo = false, onClose, autoQ, real = fa
         say("paper", sayLine("move"));
         frameLeft(1100); await sleep(1100);
       } else if (qq.id === "price") {
-        const band = PRICE_BANDS.find((b) => b.value === v)!; bandRef.current = band.test;
+        const band = priceBandFor(v)!; bandRef.current = band.test;
         say("coin", sayLine("price", { x: band.label }), `${band.label} for ${merged.dishLabel ?? "a meal"}`);
         fx.current.range = null; dir.nudge({ b: -10, z: 0.25 }, 1.6); // price: a sideways swing
         await eliminate(guard((p) => band.test(priceOf ? priceOf(p) : cravingPrice(p, parsed.dish, parsed.terms))), (p) => ((p.lat * 977 + p.lng * 463) % 1 + 1) % 1 * 1100, 1300);
