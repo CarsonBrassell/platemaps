@@ -29,6 +29,7 @@ import { useQueryParams } from "@/lib/queryString";
 import { milesBetween } from "@/lib/geo";
 import { brandKey } from "@/lib/brandName";
 import { useMyLocation } from "@/lib/myLocation";
+import { geoPermission } from "@/lib/geoClient";
 import type { RestaurantView } from "@/data/restaurantTypes";
 import type { PlateScore } from "@/lib/plateScore";
 import { CENTRAL_MIN, GROUPS, MEALS, PRICE_STOPS, centrality, groupOf as cuisineGroup, hasHours, inRange, isFullPriceRange, mealMatch, priceFits, rankFunnel, rankScored, sdDay, venueAllowed, type MenuItem } from "@/lib/discoverFunnel";
@@ -240,6 +241,15 @@ export function PhoneDiscoverFunnel({ slots = {} }: { slots?: DiscoverSlots }) {
   const [priceMin, setPriceMin] = useState(1);
   const [priceMax, setPriceMax] = useState(5);
   const loc = useMyLocation();
+  /* Where the person already said yes to location, follow them live so the map frame, distances and the
+     expanded map open on where they are now, not a saved spot or the default centre. Never raises a prompt:
+     with no answer yet or a refusal this does nothing, and the map asks for itself when it opens. */
+  const requestLoc = loc.request;
+  useEffect(() => {
+    let live = true;
+    void geoPermission().then((p) => { if (live && p === "granted") requestLoc(); });
+    return () => { live = false; };
+  }, [requestLoc]);
   const fixLat = loc.fix?.lat;
   const fixLng = loc.fix?.lng;
   const center = useMemo(
