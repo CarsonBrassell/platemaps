@@ -459,15 +459,6 @@ export function PhoneFeedScreen() {
    * sets it to 100dvh and clips), so this measures the frame, not the monitor.
    */
   if (place.needsChoice) return <RegionPicker onPick={place.choose} />;
-  if (place.region === "co") {
-    return (
-      <>
-        <RegionChip region={place.region} located={place.located} chosen={place.chosen} onChoose={place.choose} />
-        <ColoradoStarting />
-      </>
-    );
-  }
-
   if (showMap) {
     return (
       <>
@@ -803,7 +794,9 @@ export function PhoneFeedScreen() {
           </p>
         )}
 
-        {showNearbyGate ? (
+        {place.region === "co" && tab === "discover" ? (
+          <ColoradoStarting />
+        ) : showNearbyGate ? (
           <NearbyFeedGate nearby={nearby} />
         ) : posts === null && !flipHeld ? (
           <FeedSkeleton count={2} />

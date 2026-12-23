@@ -21,7 +21,7 @@ const MAP_DOTS: Record<RegionId, [number, number, number][]> = {
 };
 
 /** A small night map in the app's map style: dark ground, glowing orange embers. */
-function MiniMap({ region, empty = false }: { region: RegionId; empty?: boolean }) {
+function MiniMap({ region, empty = false, glow = false }: { region: RegionId; empty?: boolean; glow?: boolean }) {
   return (
     <svg viewBox="0 0 100 100" preserveAspectRatio="xMidYMid slice" className={empty ? "h-24 w-full" : "h-28 w-full"} aria-hidden>
       <rect width="100" height="100" fill="#14171c" />
@@ -31,6 +31,11 @@ function MiniMap({ region, empty = false }: { region: RegionId; empty?: boolean 
         <g stroke="#232a33" strokeWidth="0.6">
           {[20, 40, 60, 80].map((x) => <line key={`v${x}`} x1={x} y1="0" x2={x} y2="100" />)}
           {[25, 50, 75].map((y) => <line key={`h${y}`} x1="0" y1={y} x2="100" y2={y} />)}
+          {/* a few avenues cutting across the grid, and a river bend, so it reads as a city */}
+          <line x1="0" y1="85" x2="70" y2="0" />
+          <line x1="30" y1="100" x2="100" y2="22" />
+          <line x1="0" y1="35" x2="55" y2="100" />
+          <path d="M0 62 Q30 55 48 70 T100 66" fill="none" stroke="#1d2733" strokeWidth="2.2" />
         </g>
       )}
       <defs>
@@ -39,6 +44,7 @@ function MiniMap({ region, empty = false }: { region: RegionId; empty?: boolean 
           <stop offset="1" stopColor="#ff8a4a" stopOpacity="0" />
         </radialGradient>
       </defs>
+      {glow && <circle cx="50" cy="50" r="16" fill={`url(#g-${region})`} opacity="0.55" />}
       {!empty && MAP_DOTS[region].map(([x, y, r], i) => (
         <g key={i}>
           <circle cx={x} cy={y} r={r * 2.1} fill={`url(#g-${region})`} />
@@ -71,7 +77,7 @@ export function RegionPicker({ onPick }: { onPick: (r: RegionId) => void }) {
             className="min-h-11 overflow-hidden rounded-2xl bg-white text-left focus-visible:outline-2 focus-visible:outline-pm-orange"
           >
             <div className="relative">
-              <MiniMap region={r} />
+              <MiniMap region={r} empty={r === "co"} glow={r === "co"} />
               {r === "co" && (
                 <span className="absolute right-3 top-3 rounded-full bg-[#F7F4EC] px-2.5 py-1 font-mono text-[11px] font-semibold uppercase tracking-wider text-pm-orange-text">
                   New
@@ -176,7 +182,7 @@ export function RegionChip({
 /** Colorado has no plates yet, and this says so instead of faking any. */
 export function ColoradoStarting() {
   return (
-    <div className="px-4 pb-10 pt-3">
+    <div className="pb-10 pt-1">
       <div className="rounded-2xl bg-white p-5">
         <div className="overflow-hidden rounded-xl"><MiniMap region="co" empty /></div>
         <h2 className="font-display mt-4 text-[22px] font-bold text-pm-charcoal">Colorado is just getting started</h2>
