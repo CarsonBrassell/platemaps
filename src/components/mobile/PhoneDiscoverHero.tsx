@@ -217,6 +217,8 @@ export function PhoneDiscoverHero({
         <div aria-hidden="true" className="pm-ask-man">
           <PlatelyChar mood={mood} food={mood === "cheer" ? food : null} />
         </div>
+        {/* Plately himself is a way in: a tap on him starts Plately (empty, ready to type). It used to fall through to the map underneath. */}
+        <button type="button" aria-label="Ask Plately" onClick={() => onAsk("")} className="absolute bottom-1 left-[22px] z-[3] h-[124px] w-[104px] rounded-2xl focus-visible:outline-2 focus-visible:outline-pm-orange" style={{ touchAction: "manipulation" }} />
         <div className="pm-ask-say" data-on={say || undefined} inert={!say} {...hold}>
           {hit ? (
             <Link href={`/m/restaurant/${hit.id}`} className="flex min-h-11 min-w-0 items-center gap-1.5 px-3 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-pm-orange">

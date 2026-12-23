@@ -1,7 +1,6 @@
 "use client";
 
 import { BACK_CLASS, BackMark } from "@/components/BackMark";
-import { ChevronIcon } from "@/components/icons";
 import { useEffect, useRef, useState } from "react";
 
 /**
@@ -141,26 +140,37 @@ export function DiscountsPage({ onBack, overlay = false }: { onBack: () => void;
   );
 }
 
-/** The skinny pulsing entry button. Opens the page of live discounts. */
-export function DealsButton({ onClick, plain = false }: { onClick: () => void; /** One quiet line, for under the Discover map. */ plain?: boolean }) {
-  if (plain)
-    return (
-      <button type="button" onClick={onClick} className="flex min-h-11 w-full items-center gap-2.5 rounded-full text-left text-[15px] font-semibold text-zinc-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pm-orange">
-        <span aria-hidden="true" className="h-2.5 w-2.5 rounded-full bg-[#4c8a1f] ring-4 ring-[#4c8a1f]/15" />
-        <span className="flex-1">Discounts active now</span>
-        <ChevronIcon className="h-4 w-4 shrink-0 text-pm-orange-text" />
-      </button>
-    );
+/** The live-deals card under the Discover map: an orange-bordered card with the real deals on now. Tapping a deal opens its redeem popup; "All" opens the full page. Reads DEALS only, nothing invented. */
+function DealsCard({ onSeeAll }: { onSeeAll: () => void }) {
+  const [open, setOpen] = useState<Deal | null>(null);
+  const [, bump] = useState(0);
+  if (DEALS.length === 0) return null;
   return (
-    <>
-      <style>{`@keyframes dealpulse{0%,100%{transform:scale(1);box-shadow:0 0 0 0 rgba(212,98,31,.4)}50%{transform:scale(1.02);box-shadow:0 0 0 6px rgba(212,98,31,0)}}@keyframes dealdot{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.45;transform:scale(1.5)}}.dealpulse{animation:dealpulse 2s ease-in-out infinite}.dealdot{animation:dealdot 2s ease-in-out infinite}@media (prefers-reduced-motion:reduce){.dealpulse,.dealdot{animation:none}}`}</style>
-      <button type="button" onClick={onClick} className="dealpulse flex h-11 w-full items-center justify-between rounded-full bg-pm-orange px-4 text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pm-orange">
-        <span className="flex items-center gap-2 whitespace-nowrap">
-          <span aria-hidden className="dealdot h-2 w-2 rounded-full bg-[#39ff14]" />
-          <span className="text-sm font-semibold">PlateMaps discounts active now</span>
-        </span>
-        <span aria-hidden className="text-base leading-none">→</span>
-      </button>
-    </>
+    <div className="mt-3 rounded-2xl border-2 border-pm-orange bg-white p-1.5">
+      <div className="flex min-h-9 items-center gap-2 px-2.5">
+        <span aria-hidden="true" className="h-2.5 w-2.5 rounded-full bg-[#4c8a1f] ring-4 ring-[#4c8a1f]/15" />
+        <span className="mono-label flex-1 text-[11px] text-pm-orange-text">Discounts active now</span>
+        <button type="button" onClick={onSeeAll} className="mono-label min-h-9 px-1 text-[11px] text-pm-orange-text focus-visible:outline-2 focus-visible:outline-pm-orange">All →</button>
+      </div>
+      <ul className="flex flex-col">
+        {DEALS.map((d) => (
+          <li key={d.id ?? d.name}>
+            <button type="button" onClick={() => setOpen(d)} className="flex min-h-11 w-full items-center gap-3 rounded-xl px-2.5 py-1.5 text-left focus-visible:outline-2 focus-visible:outline-pm-orange">
+              <span className="min-w-0 flex-1">
+                <span className="block truncate font-display text-base font-semibold text-zinc-900">{d.name}</span>
+                <span className="mono-label block text-[11px] text-pm-grey-text">{d.offer}</span>
+              </span>
+              {readRedeemed(d) ? <span className="mono-label text-[11px] text-[#2f7a3a]">Redeemed</span> : <span aria-hidden className="text-pm-orange-text">→</span>}
+            </button>
+          </li>
+        ))}
+      </ul>
+      {open && <DealPopup deal={open} onClose={() => setOpen(null)} onRedeemed={() => bump((n) => n + 1)} />}
+    </div>
   );
+}
+
+/** The entry on the phone Discover screen: the orange-bordered live-deals card. */
+export function DealsButton({ onClick }: { onClick: () => void; /** Kept so callers need not change; both layouts show the same card. */ plain?: boolean }) {
+  return <DealsCard onSeeAll={onClick} />;
 }
