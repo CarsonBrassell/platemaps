@@ -662,15 +662,16 @@ export function PlatelyAsk({ finale = 6, demo = false, onClose, onAgain, autoQ, 
 
   /** An "anything" ask: a real, priced dish that respects what was ruled out ("no seafood", "spicy"), the cheapest when they asked for cheap. */
   const anyDish = (pf: SamplePlace, a: Parsed) => (a.band === "$" ? [...pf.menu].sort((x, y) => x.price - y.price) : pf.menu)[0] ?? null;
-  const makeRows = (final: SamplePlace[], alts: ReturnType<typeof parseCravings>, multi: boolean): Winner[] => final.map((p) => {
+  const makeRows = (final: SamplePlace[], alts: ReturnType<typeof parseCravings>, multi: boolean): Winner[] => final.flatMap((p) => {
     const f0 = fitAny(p, alts); const a = alts[f0.alt >= 0 ? f0.alt : 0];
     const pf = restrictMenu(p, a); // only dishes this craving may show: no drinks or add-ons, nothing ruled out, a diet only by dishes that show it
     const f = fitAny(pf, alts);
     const inBand = bandRef.current; const mine = (a.dish || a.terms.length) ? matchedItems(pf, a) : [];
     const fitting = inBand ? mine.filter((m) => inBand(m.price)).sort((x, y) => y.price - x.price)[0] : undefined; // the dish they asked about, at the price they chose
     const cheap = a.band === "$" ? [...mine].sort((x, y) => x.price - y.price)[0] : undefined;
-    const d = flavorPick(pf, alts, tasteRef.current, inBand).item ?? cheap ?? fitting ?? (a.dish || a.terms.length ? f.best : anyDish(pf, a)) ?? pf.menu[0] ?? p.menu[0];
-    return { p, dish: d?.name ?? p.menu[0].name, price: d?.price ?? null, via: f.via, word: a.dish, terms: a.terms, tag: multi ? altLabel(a) : undefined };
+    const d = flavorPick(pf, alts, tasteRef.current, inBand).item ?? cheap ?? fitting ?? (a.dish || a.terms.length ? f.best : anyDish(pf, a)) ?? null;
+    if (!d && !a.named) return []; // never fall back to the first menu row: no dish that fits, no place
+    return [{ p, dish: d?.name ?? p.menu[0]?.name ?? p.name, price: d?.price ?? null, via: f.via, word: a.dish, terms: a.terms, tag: multi ? altLabel(a) : undefined }];
   });
 
   /** The big finish. Which one plays is `finale`: 0 is the original spin, 1 to 5 are the new grand reveals. */

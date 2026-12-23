@@ -53,7 +53,7 @@ const CONCEPTS: { re: RegExp; words: string[]; and?: boolean; specific?: boolean
 /** "Any dish will do": nothing in the craving rules a dish in or out, so the top-rated places near them win. */
 const ANY_RE = /\b(surprise me|surprise|anything|whatever|idk|starving|hungry|food pls|any food|just tell me|you pick|your pick|recs?|something good|something yummy|somthing|yummy|hungry af|eat|food)\b/;
 /** Feelings about the PLACE, not the plate. Menus don't hold these, so they never become a food search. */
-const VIBE_RE = /\b(vibes?|vibey|cool|trendy|hip|hipster|chill|lively|fun|loud|quiet|cozy spot|romantic|hidden gem|hole in the wall|dive|speakeasy|rooftop|patio|view|views|outdoor|outside|live music|jazz|fire ?pit|string lights|backyard|instagrammable|aesthetic|moody|candlelit|beer garden|underrated|locals?)\b/;
+const VIBE_RE = /\b(vibes?|vibey|first date|date night|date spot|good for a date|cool|trendy|hip|hipster|chill|lively|fun|loud|quiet|cozy spot|romantic|hidden gem|hole in the wall|dive|speakeasy|rooftop|patio|view|views|outdoor|outside|live music|jazz|fire ?pit|string lights|backyard|instagrammable|aesthetic|moody|candlelit|beer garden|underrated|locals?)\b/;
 
 /** What "no X" rules out, expanded to the words menus really use. */
 const NOT_WORDS: Record<string, string> = {
@@ -149,8 +149,8 @@ export function understand(q: string, places: SamplePlace[] = []): Understood {
   if (/\b(muslim friendly|halal)\b/.test(s0)) not.push(NOT_WORDS.pork);
 
   // Price: "cheap", "under $15", "budget", "student", "10 bucks".
-  const cheap = /\b(cheap|budget|inexpensive|student|dirt cheap|under \$?(?:[1-9]|1[0-5])\b|\$\s?1?\d? ?bucks?|[1-9]\d? bucks)\b/.test(s) || /\bunder \$?1\d\b|\bunder \$?\d\b|\bunder 15\b/.test(s0);
-  const diet: "veg" | null = /\b(vegan|vegetarian|veggie|plant based|plant-based|meatless)\b/.test(s) ? "veg" : null;
+  const cheap = /\b(cheap|cheapest|cheaper|affordable|budget|inexpensive|student|dirt cheap|under \$?(?:[1-9]|1[0-5])\b|\$\s?1?\d? ?bucks?|[1-9]\d? bucks)\b/.test(s) || /\bunder \$?1\d\b|\bunder \$?\d\b|\bunder 15\b/.test(s0);
+  const diet: "veg" | "vegan" | null = /\b(vegan|plant based|plant-based)\b/.test(s) ? "vegan" : /\b(vegetarian|veggie|meatless)\b/.test(s) ? "veg" : null;
 
   // Concepts: each hit adds its words. A word typed outright (a dish) is kept as itself.
   s = s.replace(/\bmac (?:and|n|&) cheese\b/g, "mac cheese").replace(/\bfish (?:and|n|&) chips\b/g, "fish chips");
@@ -162,7 +162,8 @@ export function understand(q: string, places: SamplePlace[] = []): Understood {
   const noteBits: string[] = [];
   if (/\b(gluten free|celiac|gf|dairy free|lactose|peanut allergy|nut allergy|tree nut|allergy|allergic|kosher|low sodium|low fodmap|diabetic|type 2)\b/.test(s0)) noteBits.push("I can't check allergies or special diets from menus, so please confirm with the restaurant");
   { const un = [...new Set([...s0.matchAll(UNKNOWN_RE)].map((m) => m[0]))]; if (un.length) noteBits.push(`I can't check ${un.slice(0, 3).join(", ")} from menus, so these picks go by food only`); }
-  if (diet) noteBits.push("I only show dishes whose menu line has no meat or fish in it. That does not prove it is vegan or safe for an allergy, so please confirm with the restaurant");
+  if (diet === "vegan") noteBits.push("I only show dishes the menu itself calls vegan or plant-based. That does not prove one is safe for an allergy, so please confirm with the restaurant");
+  else if (diet) noteBits.push("I only show dishes with no meat or fish in the name. The menu may still use animal products, so please confirm with the restaurant");
   if (/\bhalal\b/.test(s0)) noteBits.push("I don't know which kitchens are halal certified");
 
   // What's left after the filler: dishes and cuisines the matcher already understands (spelling fixed, "or"/"," split).
@@ -183,7 +184,7 @@ export function understand(q: string, places: SamplePlace[] = []): Understood {
   const typed = (cleaned ? parseCravings(/\bmac cheese|fish chips/.test(cleaned) ? cleaned : cleaned.replace(/ (?:and|n|&|plus) /g, " or ")) : []).map((a) => (known && a.terms.length ? { ...a, terms: a.terms.filter((t) => known.has(t)) } : a));
   const typedOk = typed.filter((a) => a.dish || a.cuisine || a.terms.length);
   const place = hits.length || moodHits.length || andWords.length || diet || hood || cheap || not.length || phraseAlts.length || cleaned.split(" ").length > 3 ? null : nameMatch(cleaned, places);
-  if (place) alts.push({ terms: [place], cuisine: null, cuisineLabel: null, dish: null, dishLabel: null, spicy: false, band: null });
+  if (place) alts.push({ terms: [place], cuisine: null, cuisineLabel: null, dish: null, dishLabel: null, spicy: false, band: null, named: true });
   else {
     const strong = typedOk.filter((a) => a.dish || a.cuisine), multiPart = /,| or | and |&|\+/.test(s);
     alts.push(...phraseAlts);
@@ -262,7 +263,7 @@ function nameMatch(cleaned: string, places: SamplePlace[]): string | null {
   const words = nameWords(places);
   for (const t of cleaned.split(/[^a-z0-9]+/).filter((w) => w.length >= 4 && !GENERIC.has(w))) {
     if (words.has(t)) return t;
-    if (t.length >= 5) for (const w of words.keys()) if (w[0] === t[0] && Math.abs(w.length - t.length) <= 1 && dist(t, w) <= 1) return w;
+    if (t.length >= 5 && !(itemWords(places).get(t) ?? 0) && !(itemWords(places).get(t.replace(/s$/, "")) ?? 0)) for (const w of words.keys()) if (w[0] === t[0] && Math.abs(w.length - t.length) <= 1 && dist(t, w) <= 1) return w;
   }
   return null;
 }

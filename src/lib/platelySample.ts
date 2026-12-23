@@ -18,7 +18,7 @@ export const CENTER = { lat: 32.7415, lng: -117.1297 };
 export type SampleItem = { name: string; section: string; price: number };
 export type SamplePlace = {
   id: string; name: string; lat: number; lng: number; cuisine: string; group: string; band: "$" | "$$" | "$$$";
-  plate: number | null; hood: string; menu: SampleItem[]; mi: number;
+  plate: number | null; /** Outside stars (Yelp/Google blend) and how many reviews stand behind them; used only where there is no PlateMaps score. */ stars?: number | null; reviews?: number | null; hood: string; menu: SampleItem[]; mi: number;
   /** Weekly close/open in minutes of the day, null when the hours were never fetched (~55% of real places). */
   hours: { open: number; close: number } | null;
   /** "quick" counter/takeout-first or "sit" sit-down, null when we can't tell. Unknown passes every filter. */
@@ -142,7 +142,7 @@ export const DISHES: { word: string; re: RegExp; label: string }[] = [
 export const dishMatches = (name: string, section: string, word: string) => { const d = DISHES.find((x) => x.word === word); return !!d && (d.re.test(name) || d.re.test(section)); };
 export type Parsed = { terms: string[]; cuisine: string | null; cuisineLabel: string | null; dish: string | null; dishLabel: string | null; spicy: boolean; band: string | null;
   /** Set by platelyUnderstand: any dish will do, a neighborhood (stored names) to stay in, menu words to leave out, a diet. */
-  any?: boolean; best?: boolean; skip?: string; hood?: string[]; not?: string[]; diet?: "veg" | null };
+  any?: boolean; named?: boolean; best?: boolean; skip?: string; hood?: string[]; not?: string[]; diet?: "veg" | "vegan" | null };
 const STOP = new Set(["i","want","some","the","a","an","near","me","in","at","for","find","get","good","best","food","place","places","to","eat","of","and","with","open","late","cheap","spicy","nearby","around","my","craving","something","restaurant","restaurants"]);
 let VOCAB: string[] | null = null;
 const vocab = () => VOCAB ??= [...new Set([
@@ -233,21 +233,28 @@ export function matchedItems(p: SamplePlace, a: Parsed): SampleItem[] {
 }
 function matchedItemsAny(p: SamplePlace, a: Parsed): SampleItem[] {
   const d = a.dish ? DISHES.find((x) => x.word === a.dish) : null;
-  const termRes = a.terms.map((t) => new RegExp(`\\b${t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}`, "i"));
+  const core = a.terms.length > 1 && a.terms.some((t) => !DESCRIPTORS.has(t)) ? a.terms.filter((t) => !DESCRIPTORS.has(t)) : a.terms;
+  const termRes = core.map((t) => new RegExp(`\\b${t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}`, "i"));
   if (!d && !termRes.length) return [];
-  return p.menu.filter((m) => !isAddOn(m) && (d ? d.re.test(m.name) || d.re.test(m.section) : termRes.some((r) => r.test(m.name) || r.test(m.section))));
+  const all = p.menu.filter((m) => !isAddOn(m) && (d ? d.re.test(m.name) || d.re.test(m.section) : termRes.every((r) => r.test(m.name) || r.test(m.section))));
+  const named = d ? all.filter((m) => d.re.test(m.name)) : all;
+  return named.length ? named : all; // a line called a burger beats a steak sandwich that only sits in the Burgers section
 }
 
 export function fitPlace(p: SamplePlace, parsed: Parsed): { ok: boolean; best: SampleItem | null; via: "name" | "cuisine" | "menu" | null } {
   const d = parsed.dish ? DISHES.find((x) => x.word === parsed.dish)! : null;
-  const termRes = parsed.terms.map((t) => new RegExp(`\\b${t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}`, "i"));
+  const core = parsed.terms.length > 1 && parsed.terms.some((t) => !DESCRIPTORS.has(t)) ? parsed.terms.filter((t) => !DESCRIPTORS.has(t)) : parsed.terms; // "crispy fish sandwich": the fish sandwich is the dish, crispy is how
+  const termRes = core.map((t) => new RegExp(`\\b${t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}`, "i"));
   const matches = (m: SampleItem) => (d ? d.re.test(m.name) || d.re.test(m.section) : termRes.every((r) => r.test(m.name) || r.test(m.section))); // several free words are ONE craving ("mac cheese"): all of them
-  const hit = p.menu.filter((m) => !isAddOn(m) && matches(m) && (!parsed.spicy || SPICY_RE.test(m.name) || SPICY_RE.test(m.section)));
+  const hit0 = p.menu.filter((m) => !isAddOn(m) && matches(m) && (!parsed.spicy || SPICY_RE.test(m.name) || SPICY_RE.test(m.section)));
+  const hit = d && hit0.some((m) => d.re.test(m.name)) ? hit0.filter((m) => d.re.test(m.name)) : hit0;
   const best = [...hit].sort((a, b) => b.price - a.price)[0] ?? null;
   const share = hit.length / Math.max(1, p.menu.length);
   const nameHit = d ? d.re.test(p.name) : termRes.some((r) => r.test(p.name));
   const cuisineHit = d ? (DISH_CUISINES[d.word] ?? []).includes(p.cuisine) : termRes.some((r) => r.test(p.cuisine));
   const sectionNamed = d ? p.menu.some((m) => d.re.test(m.section) && p.menu.filter((x) => x.section === m.section).length >= 3) : false;
+  // A named food needs the food itself on the menu: a place that only SOUNDS right (its name, its cuisine) is dropped, never shown with some other dish.
+  if (!parsed.named && hit.length === 0) return { ok: false, best: null, via: null };
   if (nameHit) return { ok: true, best, via: "name" };
   if (cuisineHit && (hit.length >= 1 || !d)) return { ok: true, best, via: "cuisine" };
   if (!d && hit.length >= 1) return { ok: true, best, via: "menu" }; // a named dish we have no rule for ("birria"): one real menu item is a real hit
@@ -325,7 +332,7 @@ export function flavorPick(p: SamplePlace, alts: Parsed[], taste: Taste | null, 
   const f = fitAny(p, alts); const a = alts[f.alt >= 0 ? f.alt : 0];
   const d = a?.dish ? DISHES.find((x) => x.word === a.dish) : null;
   const termRes = (a?.terms ?? []).map((t) => new RegExp(`\\b${t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}`, "i"));
-  let items = (d || termRes.length) ? p.menu.filter((m) => !isAddOn(m) && (d ? d.re.test(m.name) || d.re.test(m.section) : termRes.some((r) => r.test(m.name) || r.test(m.section)))) : p.menu.filter((m) => !isAddOn(m));
+  let items = (d || termRes.length) ? matchedItems(p, a) : p.menu.filter((m) => !isAddOn(m));
   if (inBand && items.some((m) => inBand(m.price))) items = items.filter((m) => inBand(m.price));
   const like = new Set([...taste.likes, ...taste.want]), dis = new Set(taste.dislikes);
   let best = -2; let item: SampleItem | null = null;
@@ -339,12 +346,15 @@ export function flavorPick(p: SamplePlace, alts: Parsed[], taste: Taste | null, 
 export const flavorBias = (p: SamplePlace, alts: Parsed[], taste: Taste | null) => flavorPick(p, alts, taste).bias;
 
 /** Plate score and closeness first, with the person's taste worth 20 points a step: among places that already match exactly, a dish that suits them beats a somewhat better-rated one that does not. */
+/** With no PlateMaps score yet, the outside stars stand in: pulled toward 3.8 by how few reviews there are (4.9 off 3 reviews is not 4.9), shown on the same 0-100 scale. No stars at all is a neutral 50. */
+export const outsidePercent = (p: SamplePlace) => (p.stars != null && p.stars > 0 ? ((p.stars * (p.reviews ?? 0) + 3.8 * 20) / ((p.reviews ?? 0) + 20) / 5) * 100 : 50);
 export const rankPlaces = (rows: SamplePlace[], bias?: (p: SamplePlace) => number, distW = 1.2) => {
   // A PlateMaps score counts for 1.5 a point, and a place that has one beats a place with none at the same number (a null score means fewer than the floor of ratings, so it is never trusted as 55). Distance matters less than it did, because the mile limit already cut out the far ones.
-  const k = (p: SamplePlace) => (p.plate != null ? 1.5 * p.plate + 6 : 1.5 * 50) - p.mi * distW + (bias ? 20 * bias(p) : 0);
+  const k = (p: SamplePlace) => (p.plate != null ? 1.5 * p.plate + 6 : 1.5 * outsidePercent(p)) - p.mi * distW + (bias ? 20 * bias(p) : 0);
   return [...rows].sort((a, b) => k(b) - k(a));
 };
 
+const DESCRIPTORS = new Set(["crispy", "grilled", "fried", "classic", "big", "loaded", "fresh", "house", "special", "best", "good", "great", "juicy", "spicy", "hot", "cheesy", "creamy", "homemade", "authentic", "traditional", "delicious"]);
 const SPECIFIC_OK = new Set(["asian", "italian", "mexican", "american", "seafood", "pizza", "mediterranean"]); // group names that are also the cuisine
 /** Does the place satisfy this one craving (its cuisine, if named, AND its dish or words, if named)? */
 const DRINK_RE = /\b(pepsi|coke|coca[- ]cola|sprite|fanta|dr\.? pepper|soda|lemonade|iced tea|bottled|water|juice|beer|wine|margaritas?|cocktails?|coffee|latte|espresso|cappuccino|tea|kombucha|smoothie|shake)\b/i;
@@ -358,6 +368,7 @@ export function restrictMenu(p: SamplePlace, a: Parsed): SamplePlace {
   const no = a.not?.length ? new RegExp(`\\b(?:${a.not.join("|")})`, "i") : null, skip = a.skip ? new RegExp(a.skip, "i") : null;
   let menu = p.menu.filter((m) => !isAddOn(m) && !NOT_A_DISH.test(m.name) && !(no && (no.test(m.name) || no.test(m.section))) && !(skip && skip.test(m.section)) && !((plain || a.diet || a.any) && (DRINK_RE.test(m.name) || /\b(beverages?|drinks?|soda|bar|wine|beer)\b/i.test(m.section))));
   if (a.diet === "veg") menu = menu.filter(meatFree);
+  if (a.diet === "vegan") menu = menu.filter((m) => /\b(vegan|plant[- ]based)\b/i.test(m.name) || /\b(vegan|plant[- ]based)\b/i.test(m.section)); // only what the menu itself calls vegan
   if (a.band === "$") menu = menu.filter((m) => m.price > 0 && m.price <= CHEAP_MAX);
   return menu.length === p.menu.length ? p : { ...p, menu };
 }
@@ -383,7 +394,9 @@ export function fitAlt(p: SamplePlace, a: Parsed): { ok: boolean; best: SampleIt
     return { ok: q.menu.length > 0 || (!p.menu.length && !a.not?.length && !a.diet && a.band !== "$"), best: null, via: null };
   }
   if (!a.dish && !a.terms.length) return { ok: !!a.cuisine, best: null, via: null };
-  const f = fitPlace(q, a);
+  let f = fitPlace(q, a);
+  // A diet or a price already narrowed the menu to the few dishes that qualify, so one matching dish is enough ("vegan ramen" at a place with one).
+  if (!f.ok && (a.diet || a.band === "$" || a.not?.length) && matchedItems(q, a).length >= 1) f = { ok: true, best: matchedItems(q, a).sort((x, y) => x.price - y.price)[0], via: "menu" };
   if (a.band === "$" && f.ok && f.via === "menu" && !f.best) return no;
   return f;
 }

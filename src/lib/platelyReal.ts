@@ -12,7 +12,7 @@ import { isVegDish, type SamplePlace } from "@/lib/platelySample";
  */
 export type RealRow = {
   id: string; name: string; lat: number; lng: number; cuisine: string | null; neighborhood?: string | null;
-  priceBand?: "$" | "$$" | "$$$" | "$$$$" | null; reviewCount?: number | null; plateScore?: { percent: number | null } | null;
+  priceBand?: "$" | "$$" | "$$$" | "$$$$" | null; reviewCount?: number | null; rating?: number | null; plateScore?: { percent: number | null } | null;
 };
 export type RealDish = { name: string; section?: string | null; price?: string | null };
 
@@ -47,7 +47,7 @@ export function realPlaces(rows: readonly (RealRow & { mi: number })[], menus: R
     if (menu.length === 0) continue;
     out.push({
       id: r.id, name: r.name, lat: r.lat, lng: r.lng, cuisine: r.cuisine ?? "Restaurant", group, band,
-      plate: r.plateScore?.percent ?? null, hood: r.neighborhood ?? "", menu, mi: r.mi, hours: null, style: null,
+      plate: r.plateScore?.percent ?? null, stars: r.rating ?? null, reviews: r.reviewCount ?? null, hood: r.neighborhood ?? "", menu, mi: r.mi, hours: null, style: null,
       veg: menu.filter((m) => isVegDish(m.name)).length,
     });
   }
