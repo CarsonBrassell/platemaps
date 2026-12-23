@@ -4,6 +4,7 @@
  */
 const POOLS = {
   offTopic: ["Ha, I only do food! Math and trivia aren't my thing. What are you craving?", "That's above my plate grade. I only know food. What sounds good?", "I'm all about eating, not answers! Tell me what you're craving.", "Nope, I'm just a plate who knows restaurants. What are you hungry for?", "Food is the only thing I'm smart about. What are you craving?"],
+  help: ["I find you 5 great places to eat. Tell me what you're craving, a mood, or an area, like \"burgers in downtown\" or \"cozy dinner\".", "Tell me what sounds good, a dish, a vibe or a neighborhood, and I'll pick 5 places inside your miles."],
   greet: ["Hi hi! What are you craving?", "Hey! Tell me what sounds good.", "Hello! Hungry? Tell me what you're craving.", "Hey there! What should we eat?"],
   think: ["Hmm, let me think about that…", "Ooh, give me a second to think…", "Hmmm… reading your craving…", "Let me chew on that for a sec…", "Okay, okay, thinking…"],
   limit: ["That's your 10 prompts for today. Come back tomorrow and I'll find you more!", "10 prompts used up for today. I'll be back at it tomorrow!", "I'm out of prompts for today. Come find me tomorrow!", "That's the daily 10! Tomorrow I'm all yours again."],

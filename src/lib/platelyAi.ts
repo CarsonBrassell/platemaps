@@ -1,4 +1,5 @@
 import Anthropic from "@anthropic-ai/sdk";
+import { lenientJson } from "@/lib/lenientJson";
 import { spendOk } from "@/lib/spendGuard";
 import { PARSE_UNITS } from "@/lib/platelyCaps";
 import { CUISINE_WORDS, DISHES, type Parsed } from "@/lib/platelySample";
@@ -42,13 +43,13 @@ export async function parseWithHaiku(text: string, taste: TasteSummary | null = 
   try {
     const client = new Anthropic({ timeout: 8_000, maxRetries: 0 });
     const res = await client.messages.create({
-      model: MODEL, max_tokens: 200, system: promptFor(!!taste),
+      model: MODEL, max_tokens: 400, system: promptFor(!!taste),
       messages: [{ role: "user", content: `${taste ? `<taste>likes: ${taste.likes.join(", ") || "none yet"}; avoids: ${taste.dislikes.join(", ") || "none yet"}</taste>\n` : ""}<craving>${text.slice(0, 120).replace(/[<>]/g, " ")}</craving>` }],
     });
     const out = res.content.find((c) => c.type === "text");
-    const m = out && out.type === "text" ? out.text.match(/\{[\s\S]*\}/) : null;
-    if (!m) { console.error("[plately-ai] reply had no JSON"); return null; }
-    const raw = JSON.parse(m[0]) as Raw;
+    const parsed = out && out.type === "text" ? lenientJson(out.text) : null;
+    if (!parsed) { console.error("[plately-ai] reply had no JSON", res.stop_reason); return null; }
+    const raw = parsed as Raw;
     const alts: Parsed[] = [];
     for (const a of (Array.isArray(raw.alts) ? raw.alts : []).slice(0, 4)) {
       const dish = typeof a.dish === "string" && DISH_WORDS.includes(a.dish) ? a.dish : null;

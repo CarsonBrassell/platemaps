@@ -15,6 +15,7 @@ import type { Map as MapLibreMap } from "maplibre-gl";
 import type { MapRestaurant } from "@/components/RestaurantMap";
 import { PlatelyChar, foodFor, foodFromText, type FoodKind, type Mood } from "@/components/mobile/PlatelyChar";
 import { line as sayLine } from "@/lib/platelyLines";
+import { understand } from "@/lib/platelyUnderstand";
 import { ASK_ONLY_MILES, offTopicKind, CENTER, MAX_QUESTIONS, MILES_MAX, MILES_MIN, MILES_START, PRICE_BANDS, TARGET, altLabel, balancedPick, cravingPrice, dishMatches, isAddOn, matchedItems, fitAny, parseCravings, pickQuestion, samplePlaces, type Parsed, type Question, type SamplePlace, type Taste } from "@/lib/platelySample";
 import { nearbyReal, realPlaces, type RealDish, type RealRow } from "@/lib/platelyReal";
 import { flavorPick } from "@/lib/platelySample";
@@ -454,6 +455,8 @@ export function PlatelyAsk({ finale = 6, demo = false, onClose, onAgain, autoQ, 
   const run = async (query: string) => {
     const id = ++runId.current; foodRef.current = null;
     // Clearly not food ("what's 6 + 9"): answer at once, no scan and no model call (nothing is spent, so nothing goes uncounted).
+    const u = understand(query, all);
+    if (u.kind === "off") { setText(""); say(u.reply === "greet" ? "hello" : "shrug", sayLine(u.reply), u.reply === "help" ? "What I can do" : "Food only"); setPhase("idle"); return; }
     { const k = offTopicKind(query, parseCravings(query)[0]); if (k) { setText(""); say(k === "greet" ? "hello" : "shrug", sayLine(k === "greet" ? "greet" : "offTopic"), "Food only"); setPhase("idle"); return; } }
     if (ranBefore.current) { // a second run on the same map (Widen): back to every place, nothing of the last answer left on screen
       Object.assign(fx.current, newFx()); setAliveBoth(all); setWinners([]); setMenuOf(null); setSel(null); selRef.current = null; finalBounds.current = null; bandRef.current = null;
@@ -463,19 +466,19 @@ export function PlatelyAsk({ finale = 6, demo = false, onClose, onAgain, autoQ, 
     // Haiku reads the sentence when it is available (signed in, key set, under the daily cap); otherwise the built-in parser does.
     // A craving the built-in parser already understands (a dish or a cuisine in every part) costs nothing: no model call at all.
     // Only the person's own taste is read, which is free. Vague or complex ones ("something cozy", "pho or ribs") go to Haiku.
-    const clear = parseCravings(query).every((a) => a.dish || a.cuisine);
+    const clear = !u.weak; // the rules understood it (a dish, a cuisine, a mood, an area, "anything"): no model call
     const res = parseCache.current?.q === query ? parseCache.current.res : clear ? await freeTaste() : await aiParse(query); if (id !== runId.current) return;
     if (res && !("limited" in res)) parseCache.current = { q: query, res };
     if (res && "limited" in res) { setLeft(0); say("hello", sayLine("limit"), "Daily limit reached"); setPhase("idle"); return; }
     const ai = res; if (ai && ai.remaining !== null) setLeft(ai.remaining);
     // Haiku looked and found no food in it (the call was already counted against the limits): same friendly answer, no scan.
-    if (ai && ai.alts.length === 0 && !parseCravings(query)[0].dish && !parseCravings(query)[0].cuisine) { setText(""); say("shrug", sayLine("offTopic"), "Food only"); setPhase("idle"); return; }
+    if (u.weak && ai && ai.alts.length === 0 && !parseCravings(query)[0].dish && !parseCravings(query)[0].cuisine) { setText(""); say("shrug", sayLine("offTopic"), "Food only"); setPhase("idle"); return; }
     if (ai) tasteRef.current = { likes: ai.taste?.likes ?? tasteRef.current?.likes ?? [], dislikes: ai.taste?.dislikes ?? tasteRef.current?.dislikes ?? [], want: ai.want };
-    const heat = /\b(spicy|extra hot)\b/i.test(query); const alts = ai && ai.alts.length ? ai.alts.map((x) => (heat ? { ...x, spicy: true } : x)) : parseCravings(query); const multi = alts.length > 1; const parsed: Parsed = alts[0];
+    const heat = /\b(spicy|extra hot)\b/i.test(query); const alts = !u.weak && u.alts.length ? u.alts : ai && ai.alts.length ? ai.alts.map((x) => (heat ? { ...x, spicy: true } : x)) : parseCravings(query); const multi = alts.length > 1; const parsed: Parsed = alts[0];
     let missing: string[] = [];
     const merged: Parsed = multi ? { ...parsed, cuisine: null, cuisineLabel: null, dish: null, dishLabel: null, terms: alts.map(altLabel), band: null } : parsed;
     const priceOf = multi ? (p: SamplePlace) => { const a = fitAny(p, alts).alt; return cravingPrice(p, a >= 0 ? alts[a].dish : null, a >= 0 ? alts[a].terms : []); } : undefined;
-    setAsked(query); setPhase("working"); setQ(null); setSel(null); selRef.current = null; fx.current.sweep = true;
+    if (!u.weak && u.note) say("think", u.note, "Heads up"); setAsked(query); setPhase("working"); setQ(null); setSel(null); selRef.current = null; fx.current.sweep = true;
     setChips(multi ? alts.map(altLabel) : [parsed.cuisineLabel, parsed.dishLabel, ...parsed.terms, parsed.band ? "cheap" : null].filter(Boolean) as string[]);
     const what = parsed.dishLabel ?? parsed.terms.join(" ");
     const fk = !multi ? (foodFor(parsed.dish) ?? foodFromText(query)) : null; foodRef.current = fk; setFood(fk); // a dish he can draw: he pulls it out of his hand
@@ -494,7 +497,7 @@ export function PlatelyAsk({ finale = 6, demo = false, onClose, onAgain, autoQ, 
       if (aliveRef.current.length) { say("idea", sayLine("cuisineFound", { x: parsed.cuisineLabel ?? "" }), `${aliveRef.current.length} ${parsed.cuisineLabel} places`); await sleep(900); }
       frameLeft(1000); await sleep(450);
     }
-    if (!multi && (parsed.dish || parsed.terms.length)) {
+    if (!multi && (parsed.dish || parsed.terms.length || parsed.any || parsed.hood || parsed.not || parsed.diet)) {
       say("menu", sayLine("search", { x: what }), `Searching ${what}: name, cuisine, menu`);
       const MS = 2250, MAXMI = Math.max(...aliveRef.current.map((p) => p.mi)) + 0.3;
       fx.current.ring = { t0: nowMs(), ms: MS, maxMi: MAXMI }; dir.nudge({ z: 0.6, b: 9 }, 1.5);
@@ -530,7 +533,7 @@ export function PlatelyAsk({ finale = 6, demo = false, onClose, onAgain, autoQ, 
       return (x: SamplePlace) => keep(x) || extra.has(x.id);
     };
     const asks: string[] = []; 
-    fitsRef.current = (p) => (multi ? fitAny(p, alts).ok : (!parsed.cuisine || p.group === parsed.cuisine) && (!(parsed.dish || parsed.terms.length) || fitAny(p, alts).ok)) && (!parsed.band || p.band === "$" || p.band === "$$");
+    fitsRef.current = (p) => fitAny(p, alts).ok && (!parsed.band || p.band === "$" || p.band === "$$");
     // Miles is the one question and it is asked every time there is more than one place left, even when few remain.
     while ((ASK_ONLY_MILES ? true : aliveRef.current.length > TARGET) && asks.length < (ASK_ONLY_MILES ? 1 : MAX_QUESTIONS)) {
       const qq = pickQuestion(aliveRef.current, asks, merged, priceOf);

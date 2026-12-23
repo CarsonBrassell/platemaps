@@ -1,4 +1,5 @@
 import Anthropic from "@anthropic-ai/sdk";
+import { lenientJson } from "@/lib/lenientJson";
 import { spendOk } from "@/lib/spendGuard";
 import { PICK_UNITS } from "@/lib/platelyCaps";
 
@@ -35,13 +36,13 @@ export async function pickWithHaiku(text: string, list: ShortPlace[]): Promise<P
     const client = new Anthropic({ timeout: 8_000, maxRetries: 0 });
     const lines = list.map((p) => `${p.id} | ${clean(p.name, 40)} | ${clean(p.cuisine, 20)} | score ${p.plate ?? "none"} | ${p.mi.toFixed(1)} mi | ${p.dishes.map((d) => `${clean(d.name, 40)}${d.price != null ? ` $${d.price}` : ""}`).join("; ")}`);
     const res = await client.messages.create({
-      model: MODEL, max_tokens: 300, system: SYSTEM,
+      model: MODEL, max_tokens: 500, system: SYSTEM,
       messages: [{ role: "user", content: `<typed>${clean(text, 120)}</typed>\n<places>\n${lines.join("\n")}\n</places>` }],
     });
     const out = res.content.find((c) => c.type === "text");
-    const m = out && out.type === "text" ? out.text.match(/\{[\s\S]*\}/) : null;
-    if (!m) { console.error("[plately-pick] reply had no JSON"); return null; }
-    const raw = JSON.parse(m[0]) as { picks?: { id?: unknown; dish?: unknown; why?: unknown }[] };
+    const parsed = out && out.type === "text" ? lenientJson(out.text) : null;
+    if (!parsed) { console.error("[plately-pick] reply had no JSON", res.stop_reason); return null; }
+    const raw = parsed as { picks?: { id?: unknown; dish?: unknown; why?: unknown }[] };
     const byId = new Map(list.map((p) => [p.id, p]));
     const seen = new Set<string>();
     const picks: Pick[] = [];
