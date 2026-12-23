@@ -1722,10 +1722,11 @@ html.pm-lock-scroll .pm-phone-content {
  * ---------------------------------------------------------------- */
 .pm-ask-hero {
   position: relative;
-  /* Shorter on a small phone, so Plately stays above the keyboard. */
-  height: clamp(312px, 55.7dvh, 470px);
+  /* Shorter on a small phone, so Plately stays above the keyboard. Less the clock and
+     the bar, which sit on the page above it. */
+  height: calc(clamp(312px, 55.7dvh, 470px) - max(8px, env(safe-area-inset-top, 0px)) - 60px);
   overflow: hidden;
-  border-radius: 0 0 30px 30px;
+  border-radius: 30px;
   background: #191c22;
 }
 .pm-ask-bar {
@@ -1735,21 +1736,28 @@ html.pm-lock-scroll .pm-phone-content {
   display: flex;
   gap: 6px;
   height: 48px;
-  /* Takes no room: the map starts at the top of the screen, behind it. */
-  margin: 0 12px -48px;
+  margin: max(8px, env(safe-area-inset-top, 0px)) 12px 12px;
 }
-/* Cream behind the clock once the map has gone, so the page doesn't run through it. */
+/* The page's cream behind the clock and the bar. The map slides under this and never
+   under the glass, so the bar is the same glass as the nav and stays the same cream
+   (Calvin, 2026-12-22). Once the map has gone it draws back to the clock, and the cards
+   run under the bar as they do on the feed. */
 .pm-ask-fade {
   position: absolute;
   inset: calc(-1 * max(8px, env(safe-area-inset-top, 0px))) -12px auto;
   height: calc(max(8px, env(safe-area-inset-top, 0px)) + 30px);
   pointer-events: none;
   background: linear-gradient(#f7f4ec 60%, rgb(247 244 236 / 0));
-  opacity: 0;
+}
+.pm-ask-fade::after {
+  content: "";
+  position: absolute;
+  inset: 0 0 -30px;
+  background: #f7f4ec;
   transition: opacity 0.2s ease-out;
 }
-.pm-ask-bar[data-at="page"] .pm-ask-fade {
-  opacity: 1;
+.pm-ask-bar[data-at="page"] .pm-ask-fade::after {
+  opacity: 0;
 }
 .pm-ask-man {
   position: absolute;
@@ -1765,14 +1773,6 @@ html.pm-lock-scroll .pm-phone-content {
   display: block;
   width: 100%;
   height: auto;
-}
-/* The nav's cream, solid (Calvin, 2026-12-22: "creme all the way through"). Clear
-   glass picks up the night map: grey over the water, yellow over the city. Only the
-   shining edges are kept. */
-.pm-ask-bar .pm-glass {
-  background: rgb(245 241 232);
-  -webkit-backdrop-filter: none;
-  backdrop-filter: none;
 }
 .pm-ask-field {
   position: relative;
@@ -1919,7 +1919,8 @@ html.pm-lock-scroll .pm-phone-content {
 @media (prefers-reduced-motion: reduce) {
   .pm-ask-face,
   .pm-ask-say,
-  .pm-ask-fade {
+  .pm-ask-man,
+  .pm-ask-fade::after {
     transition: none;
   }
 }
