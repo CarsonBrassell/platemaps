@@ -165,7 +165,6 @@ export function PhoneDiscoverHero({
   return (
     <>
       <div ref={barRef} className="pm-ask-bar" data-at={at}>
-        <span aria-hidden="true" className="pm-ask-fade" />
         <form
           id="pm-ask-form"
           role="search"

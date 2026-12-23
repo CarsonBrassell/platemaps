@@ -189,8 +189,9 @@ tan chip treatment, and do not reuse their colours anywhere else.
   replaces the tan bar and cream header described above. On the
   Map tab the same light glass carries the same three pieces (search there opens
   the map's own field), the Discover / Friends
-  switch, search, zoom and locate (`.pm-map-glass`), tinted
-  until it is the same cream as over the feed. The tiles stay night.
+  switch, search, zoom and locate (`.pm-map-glass`). The tiles stay night.
+  Every bar on every tab carries one tint, `--pm-glass-tint` in `phone.css`; no bar
+  or screen gets its own (Calvin, 2026-12-22). Only sheets and menus carry more.
 - **Glass on every other phone screen.** No screen has glass touching the
   top edge. The look comes in pieces that float: a small capsule with a sliding white lens for a few
   views (`GlassSwitch`), sheets and popups (`.pm-glass-sheet` over `.pm-scrim`,

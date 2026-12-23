@@ -980,11 +980,15 @@ html.pm-lock-scroll .pm-phone-content {
  * soft shadow. The light is measured off iOS: a hairline at the rim, then a long
  * glow fading inward, along the top and bottom only and gone by the sides. That
  * is what the negative spreads do: they pull each inset shadow off the sides.
- * The tint is as thin as it can be with 11px labels
- * still clearing 4.5:1 over a black photo, so do not lower it without measuring.
+ * Every bar on every tab carries this one tint (Calvin, 2026-12-22: "everything needs
+ * to be equal all tabs"). Do not give a bar or a screen its own amount. It is the
+ * feed's: less than this and the bars read grey over the night map and dark photos.
  */
+.pm-phone-shell {
+  --pm-glass-tint: rgb(250 245 234 / 0.8);
+}
 .pm-glass {
-  background: var(--pm-glass-tint, rgb(240 234 221 / 0.66));
+  background: var(--pm-glass-tint, rgb(250 245 234 / 0.8));
   -webkit-backdrop-filter: blur(20px) saturate(1.7) brightness(1.08);
   backdrop-filter: blur(20px) saturate(1.7) brightness(1.08);
   --shine: 255 255 255;
@@ -999,10 +1003,7 @@ html.pm-lock-scroll .pm-phone-content {
     0 8px 24px rgb(35 25 10 / 0.18);
 }
 
-/* 11px orange text sits on this one, so it carries more tint. */
-.pm-glass-thick {
-  background: rgb(242 236 224 / 0.82);
-}
+
 
 /* Where the feed's three pieces start: just under the camera, which ends 11px above
    the inset, and right under the clock on phones with no notch. */
@@ -1062,13 +1063,6 @@ html.pm-lock-scroll .pm-phone-content {
   margin-left: 48px;
   padding-top: 2px;
   border-radius: 30px;
-}
-
-/* Over the night tiles the usual tint goes grey and brown, so while the map is up
-   every bar carries enough of it to land on the cream it has over the feed
-   (Calvin, 2026-12-21). Bottom bar included. */
-.pm-phone-shell:has(.pm-map-glass) {
-  --pm-glass-tint: rgb(250 246 236 / 0.98);
 }
 
 /* MapLibre builds the zoom and locate buttons itself, so they cannot wear the
@@ -1181,8 +1175,6 @@ html.pm-lock-scroll .pm-phone-content {
 /* The pieces leave and return together. A transform,
    never opacity: a half-faded parent switches off its children's blur. */
 .pm-glass-frame {
-  /* More cream than the bottom bar: over a dark photo the usual tint reads grey. */
-  --pm-glass-tint: rgb(250 245 234 / 0.8);
   --pm-spring: cubic-bezier(0.34, 1.3, 0.5, 1);
   --pm-out: cubic-bezier(0.2, 0.85, 0.25, 1);
   transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.3, 1);
@@ -1523,11 +1515,6 @@ html.pm-lock-scroll .pm-phone-content {
   padding: 6px;
 }
 
-/* A text field and its button, floating over what scrolls under them. */
-.pm-glass-dock {
-  background: rgb(243 238 227 / 0.86);
-}
-
 /* Behind a switch that floats under a plain cream header: the list fades out
    before it reaches the header, so no half-cut words show above the switch. */
 .pm-float-fade {
@@ -1597,11 +1584,8 @@ html.pm-lock-scroll .pm-phone-content {
 }
 
 /* Friends' search bar: one glass capsule holding the field and Requests. It
-   sits under the title, then holds just below the camera as the page scrolls.
-   The leaderboard's black strip passes under it, so it carries a little more
-   tint than the feed's: at 0.74 its text still clears 4.5:1 there. */
+   holds just below the camera as the page scrolls. */
 .pm-find-row {
-  --pm-glass-tint: rgb(240 234 221 / 0.74);
   top: max(0px, 8px - env(safe-area-inset-top, 0px));
   padding: 3px 4px;
   border-radius: 25px;
@@ -1635,7 +1619,6 @@ html.pm-lock-scroll .pm-phone-content {
   background: linear-gradient(#f7f4ec 60%, rgb(247 244 236 / 0));
 }
 .pm-top-bar-glass {
-  --pm-glass-tint: rgb(245 240 229 / 0.8);
   position: relative;
   display: grid;
   grid-template-columns: minmax(max-content, 1fr) minmax(0, auto) minmax(max-content, 1fr);
@@ -1664,7 +1647,6 @@ html.pm-lock-scroll .pm-phone-content {
 }
 
 .pm-search-field {
-  --pm-glass-tint: rgb(245 240 229 / 0.8);
   border-radius: 24px;
 }
 .pm-search-field:has(input:focus-visible) {
@@ -1738,19 +1720,6 @@ html.pm-lock-scroll .pm-phone-content {
   /* Takes no room: the map starts at the top of the screen, behind it. */
   margin: 0 12px -48px;
 }
-/* Cream behind the clock once the map has gone, so the page doesn't run through it. */
-.pm-ask-fade {
-  position: absolute;
-  inset: calc(-1 * max(8px, env(safe-area-inset-top, 0px))) -12px auto;
-  height: calc(max(8px, env(safe-area-inset-top, 0px)) + 30px);
-  pointer-events: none;
-  background: linear-gradient(#f7f4ec 60%, rgb(247 244 236 / 0));
-  opacity: 0;
-  transition: opacity 0.2s ease-out;
-}
-.pm-ask-bar[data-at="page"] .pm-ask-fade {
-  opacity: 1;
-}
 .pm-ask-man {
   position: absolute;
   left: 22px;
@@ -1765,15 +1734,6 @@ html.pm-lock-scroll .pm-phone-content {
   display: block;
   width: 100%;
   height: auto;
-}
-/* The bar is the nav's glass. Over the night map that recipe goes grey, so there the
-   map's colour is taken out and it is lifted: its streets still move under the glass,
-   and the glass stays the nav's cream. Nothing sits behind the bar (Calvin, 2026-12-22:
-   the map runs to the top and the pill floats on its own). */
-.pm-ask-bar[data-at="map"] .pm-glass {
-  --pm-glass-tint: rgb(252 246 231 / 0.6);
-  -webkit-backdrop-filter: blur(6px) grayscale(1) contrast(0.34) brightness(2.2);
-  backdrop-filter: blur(6px) grayscale(1) contrast(0.34) brightness(2.2);
 }
 .pm-ask-field {
   position: relative;
@@ -1919,8 +1879,7 @@ html.pm-lock-scroll .pm-phone-content {
 }
 @media (prefers-reduced-motion: reduce) {
   .pm-ask-face,
-  .pm-ask-say,
-  .pm-ask-fade {
+  .pm-ask-say {
     transition: none;
   }
 }
