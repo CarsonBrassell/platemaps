@@ -640,9 +640,14 @@ export function PlatelyAsk({ finale = 6, demo = false, onClose, onAgain, autoQ, 
       // With the model on, Haiku chooses from the best dozen by our own ranking (the server builds the prompt; the radius was already enforced);
       // without it, or when it fails, the ranking alone chooses. Either way the cut to 5 plays out in about a second and a half.
       // A vibe or activity ask ("cool vibes", "watch the game") is the model's to choose, from places that could fit, not only the top rated.
-      const venue = /\b(bar|pub|tavern|brewery|brewing|taproom|taphouse|alehouse|grill|sports|lounge|cantina|wine|rooftop|patio|kitchen|gastropub|drafthouse|social)\b/i, dull = /\b(coffee|cafe|bakery|bake|donuts?|smoothie|juice|a[cç]ai|boba|tea|ice cream|creamery|yogurt)\b/i;
+      const sports = /\b(game|games|match|sports?|football|nfl|nba|fight|ufc|watch)\b/i.test(query);
+      const tight = /\b(sports|pub|public house|tavern|brewery|brewing|taproom|taphouse|tap house|beer hall|irish|bar (?:&|and) grill|alehouse|drafthouse|gastropub)\b/i;
+      const venue = /\b(bar|pub|tavern|brewery|brewing|taproom|taphouse|alehouse|grill|sports|lounge|cantina|rooftop|patio|gastropub|drafthouse)\b/i;
+      const dull = /\b(coffee|cafe|caf[eé]|bakery|bake|bakeshop|donuts?|smoothie|juice|a[cç]ai|boba|tea|ice cream|creamery|yogurt|denmark|danish|dessert|desserts|brunch|breakfast|pastry|sweets)\b/i;
+      const byReviews = (x: SamplePlace, y: SamplePlace) => (y.reviews ?? 0) - (x.reviews ?? 0);
       const pool = u.kind === "search" && u.vibe ? ranked.filter((x) => !dull.test(x.name + " " + x.cuisine)) : ranked;
-      const cand = u.kind === "search" && u.vibe ? [...new Map([...pool.filter((x) => venue.test(x.name + " " + x.cuisine)).slice(0, 7), ...pool.slice(0, 7), ...ranked].map((x) => [x.id, x])).values()].slice(0, 14) : ranked.slice(0, 8);
+      const first = sports ? [...pool.filter((x) => tight.test(x.name + " " + x.cuisine))].sort(byReviews).slice(0, 10) : pool.filter((x) => venue.test(x.name + " " + x.cuisine)).slice(0, 7);
+      const cand = u.kind === "search" && u.vibe ? [...new Map([...first, ...pool.filter((x) => venue.test(x.name + " " + x.cuisine)).slice(0, 4), ...pool.slice(0, 4), ...ranked].map((x) => [x.id, x])).values()].slice(0, 14) : ranked.slice(0, 8);
       const picks = ai && (!clear || PICK_CLEAR || (u.kind === "search" && u.vibe)) ? await aiPick(query, cand) : null; if (id !== runId.current) return;
       const byId = new Map(ranked.map((x) => [x.id, x]));
       const chosen: SamplePlace[] = [];

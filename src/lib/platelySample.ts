@@ -402,6 +402,8 @@ export function fitAlt(p: SamplePlace, a: Parsed): { ok: boolean; best: SampleIt
   const no = { ok: false, best: null, via: null } as const;
   if (a.hood && !a.hood.some((h) => h.toLowerCase() === (p.hood ?? "").toLowerCase())) return no; // a named area is a filter, the slider still limits distance
   if (a.cuisine && p.group !== a.cuisine) return no;
+  // "american" is the place's own label (American, Burgers, BBQ, Steakhouse), not the whole group with sandwiches, chicken and brunch.
+  if (a.cuisine === "american" && a.cuisineLabel?.toLowerCase() === "american" && !/american|burger|bbq|barbecue|steak/i.test(`${p.cuisine ?? ""}`)) return no;
   // "vietnamese" lumps into the asian group, but a Thai kitchen is not what was asked for: a named cuisine must be the place's own.
   if (a.cuisineLabel && a.cuisineLabel.toLowerCase() !== a.cuisine && !SPECIFIC_OK.has(a.cuisineLabel.toLowerCase())) {
     const w = a.cuisineLabel.toLowerCase();
@@ -439,10 +441,11 @@ export function specialty(p: SamplePlace, alts: Parsed[]): number {
 export function balancedPick(rows: SamplePlace[], alts: Parsed[], n: number, taste: Taste | null = null): SamplePlace[] {
   const best = alts.some((a) => a.best), w = 1;
   const known = (p: SamplePlace) => (p.stars != null && p.stars > 0 ? ((p.stars * (p.reviews ?? 0) + 3.8 * 150) / ((p.reviews ?? 0) + 150) / 5) * 100 : 70); // many reviews count for more than a slightly higher average
-  const spec = (p: SamplePlace) => w * specialty(p, alts) + (best ? (known(p) - 70) / 8 : 0) + (taste ? flavorBias(p, alts, taste) : 0);
+  const spec = (p: SamplePlace) => w * specialty(p, alts) + (best ? (known(p) - outsidePercent(p)) / 8 : 0) + (taste ? flavorBias(p, alts, taste) : 0);
   const distW = best ? 0.5 : 1.2; // "best burgers" is worth a few more minutes' drive
   // "Best burgers": a place must be known for the dish, not merely list one (a steakhouse with a burger, a piano bar).
-  if (best && alts.some((a) => a.dish || a.terms.length)) { const core = rows.filter((p) => specialty(p, alts) >= 0.7); if (core.length >= n) rows = core; }
+  if (best && alts.some((a) => a.dish || a.terms.length)) { const core = rows.filter((p) => specialty(p, alts) >= 0.7); if (core.length >= Math.min(n, 5)) rows = core;
+    const hi = rows.filter((p) => (p.plate != null ? p.plate >= 80 : (p.stars ?? 0) >= 4)); if (hi.length >= Math.min(n, 5)) rows = hi; } // "best": known for it, and about 4 stars up while enough remain
   if (alts.length < 2) return rankPlaces(rows, spec, distW).slice(0, n);
   const lists = alts.map((_, i) => rankPlaces(rows.filter((p) => fitAny(p, alts).alt === i), spec, distW));
   const out: SamplePlace[] = [];
