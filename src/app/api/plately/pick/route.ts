@@ -23,7 +23,7 @@ import { DAILY_LIMIT, HOURLY_LIMIT, PICK_UNITS, STARTER_POOL } from "@/lib/plate
 const PER_PERSON_DAILY = 10;
 const PER_NETWORK_DAILY = 30;
 const MAX_BODY = 2048;
-const MAX_PLACES = 8;
+const MAX_PLACES = 14;
 const TRIP_SCOPE = "plately:tripped";
 const TRIP_WINDOW = 29 * 1440;
 

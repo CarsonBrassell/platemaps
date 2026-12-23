@@ -15,7 +15,7 @@ import { CUISINE_WORDS, DISHES, parseCravings, protectWords, type Parsed, type S
 
 export type Understood =
   | { kind: "off"; reply: "greet" | "offTopic" | "help" }
-  | { kind: "search"; alts: Parsed[]; weak: boolean; hoodLabel: string | null; hood?: string[] | null; note: string | null };
+  | { kind: "search"; alts: Parsed[]; weak: boolean; hoodLabel: string | null; hood?: string[] | null; note: string | null; vibe?: boolean };
 
 /** Words that turn a feeling or a moment into food the menus really contain. Each hit adds these as alternatives. */
 const CONCEPTS: { re: RegExp; words: string[]; and?: boolean; specific?: boolean; exact?: boolean }[] = [
@@ -241,7 +241,7 @@ export function understand(q: string, places: SamplePlace[] = []): Understood {
   const best = /\b(best|top|greatest|famous|favou?rite|legendary|must try|number one|#1|worth the)\b/.test(s0);
   alts = alts.map((a) => ({ ...a, ...(best ? { best: true } : {}), ...(hood ? { hood } : {}), ...(not.length ? { not } : {}), ...(diet ? { diet } : {}), ...(cheap ? { band: "$" } : {}), ...(spicy ? { spicy: true } : {}) }));
   // A vibe or a bare "anything" with nothing else typed is a guess, but a free one: it ranks by the PlateMaps score.
-  return { kind: "search", alts, weak: false, hoodLabel, hood, note: noteBits.length ? noteBits.join(". ") + "." : null };
+  return { kind: "search", alts, weak: false, vibe, hoodLabel, hood, note: noteBits.length ? noteBits.join(". ") + "." : null };
 }
 
 let PROTECT_N = 0;

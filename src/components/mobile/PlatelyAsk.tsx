@@ -18,7 +18,7 @@ import { line as sayLine } from "@/lib/platelyLines";
 import { understand } from "@/lib/platelyUnderstand";
 import { restrictMenu, ASK_ONLY_MILES, offTopicKind, CENTER, MAX_QUESTIONS, MILES_MAX, MILES_MIN, MILES_START, PRICE_BANDS, TARGET, altLabel, balancedPick, cravingPrice, dishMatches,  matchedItems, fitAny, parseCravings, pickQuestion, samplePlaces, type Parsed, type Question, type SamplePlace, type Taste } from "@/lib/platelySample";
 import { nearbyReal, realPlaces, type RealDish, type RealRow } from "@/lib/platelyReal";
-import { flavorPick } from "@/lib/platelySample";
+import { flavorPick, itemTest } from "@/lib/platelySample";
 
 const RestaurantMap = dynamic(() => import("@/components/RestaurantMap").then((m) => m.RestaurantMap), {
   ssr: false,
@@ -275,7 +275,7 @@ const PICK_CLEAR = false;
 async function aiPick(text: string, list: SamplePlace[]): Promise<{ id: string; dish: string | null; why: string }[] | null> {
   try {
     const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), 7000);
-    const r = await fetch("/api/plately/pick", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text, places: list.slice(0, 8).map((p) => ({ id: p.id, mi: Math.round(p.mi * 10) / 10, plate: p.plate })) }), signal: ctl.signal });
+    const r = await fetch("/api/plately/pick", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text, places: list.slice(0, 14).map((p) => ({ id: p.id, mi: Math.round(p.mi * 10) / 10, plate: p.plate })) }), signal: ctl.signal });
     clearTimeout(t); if (!r.ok) return null;
     const j = await r.json() as { picks?: { id: string; dish: string | null; why: string }[] };
     return Array.isArray(j.picks) ? j.picks : null;
@@ -639,7 +639,11 @@ export function PlatelyAsk({ finale = 6, demo = false, onClose, onAgain, autoQ, 
       say("phone", sayLine("rank", { n: TARGET }), "Picking the best 5");
       // With the model on, Haiku chooses from the best dozen by our own ranking (the server builds the prompt; the radius was already enforced);
       // without it, or when it fails, the ranking alone chooses. Either way the cut to 5 plays out in about a second and a half.
-      const picks = ai && (!clear || PICK_CLEAR) ? await aiPick(query, ranked.slice(0, 8)) : null; if (id !== runId.current) return;
+      // A vibe or activity ask ("cool vibes", "watch the game") is the model's to choose, from places that could fit, not only the top rated.
+      const venue = /\b(bar|pub|tavern|brewery|brewing|taproom|taphouse|alehouse|grill|sports|lounge|cantina|wine|rooftop|patio|kitchen|gastropub|drafthouse|social)\b/i, dull = /\b(coffee|cafe|bakery|bake|donuts?|smoothie|juice|a[cç]ai|boba|tea|ice cream|creamery|yogurt)\b/i;
+      const pool = u.kind === "search" && u.vibe ? ranked.filter((x) => !dull.test(x.name + " " + x.cuisine)) : ranked;
+      const cand = u.kind === "search" && u.vibe ? [...new Map([...pool.filter((x) => venue.test(x.name + " " + x.cuisine)).slice(0, 7), ...pool.slice(0, 7), ...ranked].map((x) => [x.id, x])).values()].slice(0, 14) : ranked.slice(0, 8);
+      const picks = ai && (!clear || PICK_CLEAR || (u.kind === "search" && u.vibe)) ? await aiPick(query, cand) : null; if (id !== runId.current) return;
       const byId = new Map(ranked.map((x) => [x.id, x]));
       const chosen: SamplePlace[] = [];
       for (const pk of picks ?? []) { const pl = byId.get(pk.id); if (pl && pl.mi <= limitRef.current && !chosen.includes(pl)) { chosen.push(pl); why.set(pl.id, { dish: pk.dish, why: pk.why }); } }
@@ -653,7 +657,9 @@ export function PlatelyAsk({ finale = 6, demo = false, onClose, onAgain, autoQ, 
     final = final.filter((p) => p.mi <= limitRef.current); // the radius is a hard limit, whatever the ranking or the model says
     const rows = makeRows(final, alts, multi).map((r) => {
       const m = why.get(r.p.id); if (!m) return r;
-      const d = m.dish ? r.p.menu.find((x) => x.name === m.dish) : null;
+      const ra = alts[Math.max(0, fitAny(r.p, alts).alt)], test = ra.dish || ra.terms.length ? itemTest(ra) : null;
+      const d0 = m.dish ? r.p.menu.find((x) => x.name === m.dish) : null;
+      const d = d0 && (!test || test(d0)) ? d0 : null; // the model's dish only when it is the dish they named
       return { ...r, why: m.why || undefined, ...(d ? { dish: d.name, price: d.price } : {}) };
     });
     const note = (missing.length ? `Nothing for ${missing.join(" or ")}, so these are all ${alts.map(altLabel).filter((l) => !missing.includes(l)).join(" or ")}. ` : "") + (!u.weak && u.kind === "search" && u.note && alts.every((x) => x.any) ? `Here ${final.length === 1 ? "is the best-rated one" : `are the ${final.length} best-rated`} that fit. ${u.note}` : final.length === TARGET ? sayLine("done5", { n: TARGET }) : (final.length === 1 ? sayLine("done1") : sayLine("doneN", { n: final.length })));
@@ -669,7 +675,10 @@ export function PlatelyAsk({ finale = 6, demo = false, onClose, onAgain, autoQ, 
     const inBand = bandRef.current; const mine = (a.dish || a.terms.length) ? matchedItems(pf, a) : [];
     const fitting = inBand ? mine.filter((m) => inBand(m.price)).sort((x, y) => y.price - x.price)[0] : undefined; // the dish they asked about, at the price they chose
     const cheap = a.band === "$" ? [...mine].sort((x, y) => x.price - y.price)[0] : undefined;
-    const d = flavorPick(pf, alts, tasteRef.current, inBand).item ?? cheap ?? fitting ?? (a.dish || a.terms.length ? f.best : anyDish(pf, a)) ?? null;
+    let d = flavorPick(pf, alts, tasteRef.current, inBand).item ?? cheap ?? fitting ?? (a.dish || a.terms.length ? f.best : anyDish(pf, a)) ?? null;
+    // One last check at the end of every path: the dish shown must be the dish they named (a fish taco, not a shrimp taco).
+    const test = a.named ? null : itemTest(a);
+    if (test && d && !test(d)) d = mine.find(test) ?? null;
     if (!d && !a.named) return []; // never fall back to the first menu row: no dish that fits, no place
     return [{ p, dish: d?.name ?? p.menu[0]?.name ?? p.name, price: d?.price ?? null, via: f.via, word: a.dish, terms: a.terms, tag: multi ? altLabel(a) : undefined }];
   });

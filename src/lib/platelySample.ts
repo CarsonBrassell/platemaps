@@ -131,7 +131,7 @@ export const DISHES: { word: string; re: RegExp; label: string }[] = [
   { word: "pizza", re: /\bpizza\b/i, label: "pizza" },
   { word: "taco", re: /\btacos?\b/i, label: "tacos" },
   { word: "burrito", re: /\bburritos?\b/i, label: "burritos" },
-  { word: "burger", re: /\bburgers?\b/i, label: "burgers" },
+  { word: "burger", re: /\b(?:ham|cheese|bacon|turkey|veggie|chicken|double|triple|slider|smash)?burgers?\b/i, label: "burgers" },
   { word: "ramen", re: /\bramen\b/i, label: "ramen" },
   { word: "sushi", re: /\b(sushi|nigiri|roll)\b/i, label: "sushi" },
   { word: "ribs", re: /\bribs?\b/i, label: "ribs" },
@@ -185,7 +185,7 @@ export function parseCraving(q: string): Parsed {
   const words = s.split(/[^a-z0-9']+/).filter((w) => w.length > 2 && !STOP.has(w) && !known.has(w));
   const terms = dish ? [] : words;
   // The dish word they really typed, when it is one specific food inside a group ("lasagna" in pasta): the group is not enough.
-  const typed = dish ? words.find((w) => dish.re.test(w) && w.replace(/s$/, "") !== dish.word && w !== dish.label && !GENERIC_IN_GROUP.has(w)) : undefined;
+  const typed = dish ? words.find((w) => dish.re.test(w) && w.replace(/s$/, "") !== dish.word && !w.replace(/s$/, "").endsWith(dish.word) && w !== dish.label && !GENERIC_IN_GROUP.has(w)) : undefined;
   // Words that say WHICH one ("garlic" noodles, "kimchi" fried rice): all of them must be in the dish too.
   const mods = dish ? words.filter((w) => !dish.re.test(w) && !MOD_SKIP.has(w) && !DESCRIPTORS.has(w)) : [];
   return { terms, cuisine, cuisineLabel, dish: dish?.word ?? null, dishLabel: dish?.label ?? null, spicy: /\bspicy\b/.test(s), band: /\b(cheap|budget|inexpensive)\b/.test(s) ? "$" : null, ...(typed ? { exact: typed.replace(/s$/, "") } : {}), ...(mods.length ? { mods } : {}) };
@@ -375,7 +375,7 @@ export const rankPlaces = (rows: SamplePlace[], bias?: (p: SamplePlace) => numbe
 };
 
 const GENERIC_IN_GROUP = new Set(["noodles", "noodle", "rolls", "roll", "curries", "pasta", "pastas", "nigiri", "sashimi"]); // group words that are the group itself
-const MOD_SKIP = new Set(["but", "friendly", "student", "near", "with", "and", "the", "for", "some", "nothing", "without", "good", "place", "cheap", "cheapest", "budget", "fast", "quick", "late", "night", "open", "kids", "healthy", "filling", "spot", "nearby", "something", "dinner", "lunch", "breakfast", "brunch", "meal", "plate", "bowl", "special", "order", "please", "spots", "places", "restaurant", "restaurants", "downtown", "tonight", "today"]);
+const MOD_SKIP = new Set(["fries", "fry", "chips", "rings", "side", "sides", "drink", "drinks", "beer", "soda", "shake", "combo", "meal", "but", "friendly", "student", "near", "with", "and", "the", "for", "some", "nothing", "without", "good", "place", "cheap", "cheapest", "budget", "fast", "quick", "late", "night", "open", "kids", "healthy", "filling", "spot", "nearby", "something", "dinner", "lunch", "breakfast", "brunch", "meal", "plate", "bowl", "special", "order", "please", "spots", "places", "restaurant", "restaurants", "downtown", "tonight", "today"]);
 const DESCRIPTORS = new Set(["crispy", "grilled", "fried", "classic", "big", "loaded", "fresh", "house", "special", "best", "good", "great", "juicy", "spicy", "hot", "cheesy", "creamy", "homemade", "authentic", "traditional", "delicious"]);
 const SPECIFIC_OK = new Set(["asian", "italian", "mexican", "american", "seafood", "pizza", "mediterranean"]); // group names that are also the cuisine
 /** Does the place satisfy this one craving (its cuisine, if named, AND its dish or words, if named)? */
@@ -442,7 +442,7 @@ export function balancedPick(rows: SamplePlace[], alts: Parsed[], n: number, tas
   const spec = (p: SamplePlace) => w * specialty(p, alts) + (best ? (known(p) - 70) / 8 : 0) + (taste ? flavorBias(p, alts, taste) : 0);
   const distW = best ? 0.5 : 1.2; // "best burgers" is worth a few more minutes' drive
   // "Best burgers": a place must be known for the dish, not merely list one (a steakhouse with a burger, a piano bar).
-  if (best && alts.some((a) => a.dish || a.terms.length)) { const core = rows.filter((p) => specialty(p, alts) >= 0.5); if (core.length >= n) rows = core; }
+  if (best && alts.some((a) => a.dish || a.terms.length)) { const core = rows.filter((p) => specialty(p, alts) >= 0.7); if (core.length >= n) rows = core; }
   if (alts.length < 2) return rankPlaces(rows, spec, distW).slice(0, n);
   const lists = alts.map((_, i) => rankPlaces(rows.filter((p) => fitAny(p, alts).alt === i), spec, distW));
   const out: SamplePlace[] = [];
