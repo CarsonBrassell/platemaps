@@ -1716,3 +1716,192 @@ html.pm-lock-scroll .pm-phone-content {
     backdrop-filter: none;
   }
 }
+
+/* ---------------------------------------------------------------- *
+ * Discover: Plately on the map (PhoneDiscoverHero).
+ * ---------------------------------------------------------------- */
+.pm-ask-hero {
+  position: relative;
+  /* Shorter on a small phone, so the bar stays above the keyboard. */
+  height: clamp(312px, 55.7dvh, 470px);
+  overflow: hidden;
+  border-radius: 0 0 30px 30px;
+  background: #191c22;
+}
+.pm-ask-bar {
+  position: sticky;
+  top: max(8px, env(safe-area-inset-top, 0px));
+  z-index: 30;
+  height: 54px;
+  /* Its resting place is 16px off the foot of the map. */
+  margin: -70px 12px 16px;
+}
+/* Cream behind the clock once the map has gone, so the page doesn't run through it. */
+.pm-ask-fade {
+  position: absolute;
+  inset: calc(-1 * max(8px, env(safe-area-inset-top, 0px))) -12px auto;
+  height: calc(max(8px, env(safe-area-inset-top, 0px)) + 30px);
+  pointer-events: none;
+  background: linear-gradient(#f7f4ec 60%, rgb(247 244 236 / 0));
+  opacity: 0;
+  transition: opacity 0.2s ease-out;
+}
+.pm-ask-bar[data-at="page"] .pm-ask-fade {
+  opacity: 1;
+}
+.pm-ask-man {
+  position: absolute;
+  left: 10px;
+  top: -112px;
+  width: 104px;
+  transform-origin: 50% 100%;
+  pointer-events: none;
+  /* A cream outline, or his dark lines are lost on the night map. */
+  filter: drop-shadow(1.6px 0 0 #fbf7ee) drop-shadow(-1.6px 0 0 #fbf7ee) drop-shadow(0 1.6px 0 #fbf7ee)
+    drop-shadow(0 -1.6px 0 #fbf7ee);
+}
+.pm-ask-man svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.pm-ask-field {
+  --pm-glass-tint: rgb(245 240 229 / 0.8);
+  position: relative;
+  display: flex;
+  height: 54px;
+  align-items: center;
+  overflow: hidden;
+  border-radius: 27px;
+  padding: 0 6px 0 8px;
+}
+.pm-ask-bar[data-at="map"] .pm-ask-field {
+  --pm-glass-tint: rgb(250 246 236 / 0.98);
+}
+.pm-ask-field[data-focus] {
+  outline: 2px solid var(--pm-orange);
+  outline-offset: 0;
+}
+.pm-ask-field input {
+  height: 54px;
+  min-width: 0;
+  flex: 1;
+  background: none;
+  padding: 0 6px 0 9px;
+  font-size: 17px;
+  font-weight: 500;
+  color: #17140f;
+  caret-color: var(--pm-orange);
+  outline: none;
+}
+.pm-ask-field input::placeholder {
+  color: #3f3728;
+  font-weight: 400;
+  opacity: 1;
+}
+.pm-ask-field button {
+  display: grid;
+  height: 44px;
+  width: 44px;
+  flex: none;
+  place-items: center;
+  border-radius: 9999px;
+}
+.pm-ask-field button:focus-visible {
+  outline: 2px solid var(--pm-orange);
+  outline-offset: -3px;
+}
+/* His face, once the rest of him has ducked behind the bar. */
+.pm-ask-face {
+  display: grid;
+  height: 44px;
+  width: 0;
+  flex: none;
+  place-items: center;
+  opacity: 0;
+  transform: scale(0);
+  transition:
+    width 0.4s cubic-bezier(0.34, 1.3, 0.5, 1),
+    transform 0.4s cubic-bezier(0.34, 1.3, 0.5, 1),
+    opacity 0.2s;
+}
+.pm-ask-bar[data-face="1"] .pm-ask-face {
+  width: 42px;
+  opacity: 1;
+  transform: none;
+}
+.pm-ask-face > span {
+  position: relative;
+  height: 36px;
+  width: 36px;
+  overflow: hidden;
+  border-radius: 9999px;
+  background: #fff;
+  box-shadow: 0 0 0 1.5px #232019;
+}
+.pm-ask-face svg {
+  position: absolute;
+  left: -23px;
+  top: -17px;
+  width: 86px;
+  max-width: none;
+  height: auto;
+}
+.pm-ask-say {
+  position: absolute;
+  left: 120px;
+  top: -82px;
+  display: flex;
+  height: 52px;
+  max-width: calc(100% - 120px);
+  align-items: center;
+  border-radius: 26px;
+  background: rgb(250 246 236 / 0.98);
+  padding: 0 6px;
+  transform: scale(0.2);
+  transform-origin: -10px 60%;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    transform 0.42s cubic-bezier(0.34, 1.3, 0.5, 1),
+    opacity 0.15s,
+    visibility 0s 0.2s;
+}
+.pm-ask-say[data-on] {
+  transform: none;
+  opacity: 1;
+  visibility: visible;
+  transition:
+    transform 0.42s cubic-bezier(0.34, 1.3, 0.5, 1),
+    opacity 0.15s;
+}
+.pm-ask-say::before {
+  content: "";
+  position: absolute;
+  left: -5px;
+  top: 24px;
+  height: 14px;
+  width: 14px;
+  rotate: 45deg;
+  border-radius: 2px;
+  background: rgb(250 246 236);
+}
+/* The narrowest phones: three suggestions still fit beside him. */
+@media (max-width: 359px) {
+  .pm-ask-say {
+    left: 108px;
+    max-width: calc(100% - 108px);
+    padding: 0 4px;
+  }
+  .pm-ask-say button {
+    padding-inline: 8px;
+    font-size: 15px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pm-ask-face,
+  .pm-ask-say,
+  .pm-ask-fade {
+    transition: none;
+  }
+}

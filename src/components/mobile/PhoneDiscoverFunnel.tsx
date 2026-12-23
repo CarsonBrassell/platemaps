@@ -32,6 +32,7 @@ import { useMyLocation } from "@/lib/myLocation";
 import type { RestaurantView } from "@/data/restaurantTypes";
 import type { PlateScore } from "@/lib/plateScore";
 import { CENTRAL_MIN, GROUPS, MEALS, PRICE_STOPS, centrality, groupOf as cuisineGroup, hasHours, inRange, isFullPriceRange, mealMatch, priceFits, rankFunnel, rankScored, sdDay, venueAllowed, type MenuItem } from "@/lib/discoverFunnel";
+import { PhoneDiscoverHero } from "@/components/mobile/PhoneDiscoverHero";
 import { DiscountsPage, DealsButton } from "@/components/mobile/PhoneDeals";
 
 /**
@@ -221,7 +222,8 @@ function DualRange({ min, max, lo, hi, onChange }: { min: number; max: number; l
 
 /** Optional places for an "Ask Plately" entry point (sample pages only; the real page passes none). */
 export type DiscoverSlots = { searchRight?: React.ReactNode; afterSearch?: React.ReactNode; cravingsTop?: React.ReactNode; mapOverlay?: React.ReactNode;
-  /** Ask Plately replaces the map quiz: "off" removes the whole section, "mapOnly" keeps the map and drops the questions. */ quiz?: "off" | "mapOnly"; cravingsTitle?: string; cravingsSub?: string; quizFirst?: boolean; afterMap?: React.ReactNode };
+  /** Ask Plately replaces the map quiz: "off" removes the whole section, "mapOnly" keeps the map and drops the questions. */ quiz?: "off" | "mapOnly"; cravingsTitle?: string; cravingsSub?: string; quizFirst?: boolean; afterMap?: React.ReactNode;
+  /** The map as the top of the page with Plately on the craving bar (PhoneDiscoverHero). Takes the place of the logo row, the search box and the quiz. */ onAsk?: (q: string) => void };
 
 export function PhoneDiscoverFunnel({ slots = {} }: { slots?: DiscoverSlots }) {
   const [all, setAll] = useState<Row[]>([]);
@@ -267,6 +269,24 @@ export function PhoneDiscoverFunnel({ slots = {} }: { slots?: DiscoverSlots }) {
       .sort((a, b) => (a.r.name.toLowerCase().startsWith(needle) ? 0 : 1) - (b.r.name.toLowerCase().startsWith(needle) ? 0 : 1) || a.mi - b.mi)
       .slice(0, 30);
   }, [all, needle, center]);
+
+  /* The craving bar goes to Plately, so a restaurant's name typed there needs its own way through: the nearest
+     place with a word that starts the way the typing does. */
+  const nameMatch = (typed: string) => {
+    const w = typed.toLowerCase();
+    let best: Row | null = null;
+    let bestAt = Infinity;
+    for (const r of all) {
+      const n = r.name.toLowerCase();
+      if (!n.startsWith(w) && !(w.length > 3 && n.includes(` ${w}`))) continue;
+      const d = milesBetween(center, r) + (n.startsWith(w) ? 0 : 50);
+      if (d < bestAt) {
+        best = r;
+        bestAt = d;
+      }
+    }
+    return best;
+  };
 
   const [expanded, setExpanded] = useState(false);
   const [feedPosts, setFeedPosts] = useState<unknown[] | null>(null);
@@ -640,14 +660,8 @@ export function PhoneDiscoverFunnel({ slots = {} }: { slots?: DiscoverSlots }) {
   const rows: (typeof rest)[] = [];
   for (let i = 0; i < Math.min(shown, rest.length); i += 2) rows.push(rest.slice(i, i + 2));
 
-  const quizBlock = slots.quiz === "off" ? null : (<>
-        {/* 3. Map on top, the funnel below it */}
-        <div className="mt-8">
-          {slots.cravingsTop}
-          <Title sub={slots.cravingsSub ?? "Answer 4 quick questions and we will find you a place to eat."}>{slots.cravingsTitle ?? "Find your cravings"}</Title>
-        </div>
-        <div className="rounded-3xl bg-white p-2 sm:p-3">
-          <div className={`relative overflow-hidden rounded-2xl bg-[#191c22] sm:h-96 ${slots.quiz === "mapOnly" ? "h-[22rem]" : "h-72"}`}>
+  const mapPicture = (
+          <>
             {/* The real map as a picture: its own controls hidden, and the cover below takes every touch so a swipe is the page's. */}
             <div className="h-full [&>div]:h-full [&_.map-fun-tiles]:h-full [&_.map-fun-tiles]:rounded-none [&_.maplibregl-ctrl]:hidden" aria-hidden="true">
               <FocusCtx.Provider value={{ focus: focusStable, frame }}>
@@ -655,11 +669,9 @@ export function PhoneDiscoverFunnel({ slots = {} }: { slots?: DiscoverSlots }) {
               </FocusCtx.Provider>
             </div>
             <button type="button" onClick={() => setExpanded(true)} aria-label="Open the map" className="absolute inset-0 focus-visible:outline-2 focus-visible:outline-pm-orange" style={{ touchAction: "pan-y" }} />
-            {slots.quiz !== "mapOnly" && <span className="mono-label pointer-events-none absolute left-2 top-2 rounded-full bg-[#191c22]/85 px-3 py-1 text-[11px] text-white">{mapRows.length} places</span>}
-            {slots.quiz !== "mapOnly" && <span className="mono-label pointer-events-none absolute right-2 top-2 rounded-full bg-[#191c22]/85 px-3 py-1 text-[11px] text-white">Tap to open map</span>}
-            {slots.mapOverlay}
-          </div>
-          {expanded && (
+          </>
+  );
+  const mapFull = expanded && (
             <div className="fixed inset-0 z-[60] bg-[#191c22]" style={{ ["--phone-nav-space" as string]: "1rem" }}>
               <PhoneFeedMapPanel
                 posts={(feedPosts ?? []) as never}
@@ -675,7 +687,22 @@ export function PhoneDiscoverFunnel({ slots = {} }: { slots?: DiscoverSlots }) {
                 Close map
               </button>
             </div>
-          )}
+          );
+
+  const quizBlock = slots.quiz === "off" ? null : (<>
+        {/* 3. Map on top, the funnel below it */}
+        <div className="mt-8">
+          {slots.cravingsTop}
+          <Title sub={slots.cravingsSub ?? "Answer 4 quick questions and we will find you a place to eat."}>{slots.cravingsTitle ?? "Find your cravings"}</Title>
+        </div>
+        <div className="rounded-3xl bg-white p-2 sm:p-3">
+          <div className={`relative overflow-hidden rounded-2xl bg-[#191c22] sm:h-96 ${slots.quiz === "mapOnly" ? "h-[22rem]" : "h-72"}`}>
+            {mapPicture}
+            {slots.quiz !== "mapOnly" && <span className="mono-label pointer-events-none absolute left-2 top-2 rounded-full bg-[#191c22]/85 px-3 py-1 text-[11px] text-white">{mapRows.length} places</span>}
+            {slots.quiz !== "mapOnly" && <span className="mono-label pointer-events-none absolute right-2 top-2 rounded-full bg-[#191c22]/85 px-3 py-1 text-[11px] text-white">Tap to open map</span>}
+            {slots.mapOverlay}
+          </div>
+          {mapFull}
 
           <div className={`mt-2 rounded-2xl bg-[#F7F4EC] p-3 sm:p-4 ${slots.quiz === "mapOnly" ? "hidden" : ""}`}>
             <div className="flex items-baseline justify-between gap-2">
@@ -786,15 +813,22 @@ export function PhoneDiscoverFunnel({ slots = {} }: { slots?: DiscoverSlots }) {
 
   return (
     <div className="min-h-dvh w-full pb-6">
+      {slots.onAsk ? (
+        <>
+          <PhoneDiscoverHero map={mapPicture} onAsk={slots.onAsk} startText={term} onClear={() => setTerm("")} match={nameMatch} />
+          {mapFull}
+        </>
+      ) : (
       <header className="px-4 pb-3 pt-4">
         <span className="flex items-center gap-2.5 text-[22px]">
           <BrandMark className="h-11 w-auto" />
           <WordMark tone="dark" />
         </span>
       </header>
+      )}
       <div className="px-4">
         {/* Search, then the pulsing deals button (opens the live codes page) */}
-        <div className="flex items-center gap-2">
+        {!slots.onAsk && <div className="flex items-center gap-2">
         <label className="flex min-h-11 min-w-0 flex-1 items-center gap-2 rounded-full bg-white px-4">
           <span aria-hidden className="text-pm-grey-text">⌕</span>
           <input
@@ -812,9 +846,9 @@ export function PhoneDiscoverFunnel({ slots = {} }: { slots?: DiscoverSlots }) {
           )}
         </label>
         {slots.searchRight}
-        </div>
+        </div>}
         {slots.afterSearch}
-        <div className="mt-2 mb-4"><DealsButton onClick={() => setDealsOpen(true)} /></div>
+        <div className={slots.onAsk ? "mb-3 pl-1.5" : "mt-2 mb-4"}><DealsButton plain={!!slots.onAsk} onClick={() => setDealsOpen(true)} /></div>
         {dealsOpen && <DiscountsPage overlay onBack={() => setDealsOpen(false)} />}
         {searching ? (
           <div>
@@ -839,23 +873,23 @@ export function PhoneDiscoverFunnel({ slots = {} }: { slots?: DiscoverSlots }) {
               flavor bars (its scores out of 10). Without picks, the old one-per-flavor row stands in. */}
         {tryRows.length > 0 || pickFiltersOn.length > 0 ? (
           <div>
-            <div className="mb-3 flex items-start justify-between gap-3">
-              <div>
-                <h2 className="font-display text-2xl font-semibold text-zinc-900">Based on your flavor profile</h2>
-                <p className="text-sm text-pm-grey-text">Dishes picked from your whole flavor wheel. Places you have posted are skipped.</p>
-              </div>
+            <div className="mb-1.5 flex items-center justify-between gap-3">
+              <h2 className="flex min-h-11 items-center font-display text-2xl font-semibold text-zinc-900">Picked for you</h2>
               {forMe && (
                 <button
                   type="button"
                   onClick={() => setFiltersOpen(true)}
                   aria-haspopup="dialog"
-                  className={`inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full px-4 text-sm font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pm-orange focus-visible:ring-offset-2 ${
-                    pickFiltersOn.length > 0 ? "bg-pm-orange text-white" : "bg-white text-zinc-800"
-                  }`}
+                  className="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full px-1 text-[15px] font-medium text-[#3f3728] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pm-orange"
                 >
+                  <svg viewBox="0 0 24 24" className="h-[18px] w-[18px]" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+                    <path d="M4 8h8M18 8h2M4 16h2M12 16h8" />
+                    <circle cx="15" cy="8" r="2.6" />
+                    <circle cx="9" cy="16" r="2.6" />
+                  </svg>
                   Filters
                   {pickFiltersOn.length > 0 && (
-                    <span className="rounded-full bg-white px-1.5 font-mono text-[11px] text-pm-orange-text">{pickFiltersOn.length}</span>
+                    <span className="font-mono text-[13px] font-semibold text-pm-orange-text">{pickFiltersOn.length}</span>
                   )}
                 </button>
               )}
@@ -885,27 +919,33 @@ export function PhoneDiscoverFunnel({ slots = {} }: { slots?: DiscoverSlots }) {
             ) : (
             <ul aria-busy={filtering} className={`-mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto overscroll-x-contain px-4 pb-2 transition-opacity motion-reduce:transition-none [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:mx-0 sm:px-0 ${filtering ? "opacity-40" : ""}`}>
               {tryRows.map(({ r, mi, dish, photo, pick, bars }) => (
+                /* Card 1 (Calvin, 2026-12-22): the words and the flavor bars carry it, because most dishes have no
+                   photo yet. One that has gets it as a strip across the top, with two bars instead of four. */
                 <li key={`${r.id}:${dish}`} className="relative flex w-72 shrink-0 snap-start scroll-ml-4 flex-col overflow-hidden rounded-2xl bg-white">
-                  <SendToGroupButton restaurantId={r.id} dishName={dish} className="absolute right-1.5 top-1.5 z-10 bg-white/95 text-zinc-800" />
-                  <Link href={`/m/restaurant/${r.id}`} className="block flex-1 overflow-hidden rounded-2xl bg-white [-webkit-tap-highlight-color:transparent] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pm-orange">
-                    <span className="relative block h-36 bg-[#e8e8ea]">
-                      <CoverImage src={photo} compact />
-                    </span>
-                    <span className="block px-3 pb-3 pt-2">
-                      <span className="block truncate font-display text-base font-semibold text-zinc-900">{dish}</span>
-                      <span className="block truncate text-xs text-zinc-500">{r.name}</span>
-                      <span className="mono-label block truncate text-[10px] text-pm-orange-text">
-                        {[`${mi.toFixed(1)} mi`, plateLabel(r)].filter(Boolean).join(" · ")}
+                  <SendToGroupButton restaurantId={r.id} dishName={dish} className={`absolute right-1.5 top-1.5 z-10 text-zinc-800 ${photo ? "bg-white/95" : ""}`} />
+                  <Link href={`/m/restaurant/${r.id}`} className="flex flex-1 flex-col overflow-hidden rounded-2xl [-webkit-tap-highlight-color:transparent] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-pm-orange">
+                    {photo && (
+                      <span className="relative block h-[98px] shrink-0 bg-pm-tone-1">
+                        <CoverImage src={photo} compact />
                       </span>
-                      {pick.ing && <span className="mt-1.5 line-clamp-3 block text-[12.5px] leading-snug text-zinc-600">{pick.ing.replace(/\s*\|\s*/g, ", ")}</span>}
-                      <span className="mt-2 flex flex-col gap-1.5" aria-label={`Flavors: ${bars.map((x) => `${x.label} ${x.v.toFixed(1)} of 10`).join(", ")}`}>
-                        {bars.map((x) => (
-                          <span key={x.label} className="flex items-center gap-2">
-                            <span className="w-16 shrink-0 truncate text-[11px] text-zinc-600">{x.label}</span>
-                            <span className="h-1.5 flex-1 overflow-hidden rounded-full bg-[#EFEAE0]">
+                    )}
+                    <span className={`block flex-1 px-4 ${photo ? "pb-3 pt-[11px]" : "pb-3.5 pt-4"}`}>
+                      <span className={`line-clamp-2 block font-display text-[22px] font-semibold leading-[1.15] tracking-[-0.01em] text-zinc-900 ${photo ? "" : "pr-9"}`}>{dish}</span>
+                      <span className="mt-1 flex items-baseline gap-2 text-sm text-[#6b6456]">
+                        <span className="truncate">{r.name}</span>
+                        <span className="shrink-0 font-mono text-[13px] font-semibold text-pm-orange-text">
+                          {[`${mi.toFixed(1)} mi`, plateLabel(r)].filter(Boolean).join(" · ")}
+                        </span>
+                      </span>
+                      {!photo && pick.ing && <span className="mt-[9px] line-clamp-2 block text-sm leading-[1.4] text-zinc-600">{pick.ing.replace(/\s*\|\s*/g, ", ")}</span>}
+                      <span className={`flex flex-col gap-[9px] ${photo ? "mt-2.5" : "mt-3.5"}`} aria-label={`Flavors: ${bars.map((x) => `${x.label} ${x.v.toFixed(1)} of 10`).join(", ")}`}>
+                        {bars.slice(0, photo ? 2 : 4).map((x) => (
+                          <span key={x.label} className="grid grid-cols-[72px_1fr_28px] items-center">
+                            <span className="truncate pr-1.5 text-[13.5px] leading-tight text-[#3f3a30]">{x.label}</span>
+                            <span className="h-[7px] overflow-hidden rounded-full bg-[#EFEAE0]">
                               <span className="block h-full rounded-full" style={{ width: `${x.v * 10}%`, background: FLAVOR_COLORS[x.key] ?? "#A8481A" }} />
                             </span>
-                            <span className="w-6 shrink-0 text-right font-mono text-[10px] text-zinc-500">{x.v.toFixed(1)}</span>
+                            <span className="text-right font-mono text-[13px] font-semibold leading-none text-[#5b5344]">{x.v.toFixed(1)}</span>
                           </span>
                         ))}
                       </span>

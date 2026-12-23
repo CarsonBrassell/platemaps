@@ -159,8 +159,19 @@ function HeroCard({ open }: { open: (q?: string) => void }) {
 
 export const ENTRY_NAMES = ["", "Card under search", "Floating circle", "Circle on the map", "Pill beside search", "Plately on the card"];
 
-/** What /m renders once the real restaurants are behind the popup: sample 5, without the sample switcher. */
-export function PlatelyDiscover() { return <PlatelyDiscoverSample variant={5} bare real />; }
+/** What /m renders: Plately on the map (PhoneDiscoverHero). A craving typed there opens the same popup, already asked. */
+export function PlatelyDiscover() {
+  const [q, setQ] = useState<string | null>(null);
+  const on = q !== null;
+  useEffect(() => { document.documentElement.style.overflow = on ? "hidden" : ""; return () => { document.documentElement.style.overflow = ""; }; }, [on]);
+  return (
+    <>
+      <style>{KEYFRAMES}</style>
+      <PhoneDiscoverFunnel slots={{ onAsk: setQ, quiz: "off" }} />
+      {q !== null && <div className="pe-anim fixed inset-0 z-[70]" style={{ animation: "peOpen .32s cubic-bezier(.2,.9,.3,1) both" }}><PlatelyAsk real autoQ={q} onClose={() => setQ(null)} /></div>}
+    </>
+  );
+}
 
 export function PlatelyDiscoverSample({ variant, bare = false, real = false }: { variant: number; bare?: boolean; real?: boolean }) {
   const [on, setOn] = useState(false);

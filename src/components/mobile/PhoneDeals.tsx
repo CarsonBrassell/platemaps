@@ -1,6 +1,7 @@
 "use client";
 
 import { BACK_CLASS, BackMark } from "@/components/BackMark";
+import { ChevronIcon } from "@/components/icons";
 import { useEffect, useRef, useState } from "react";
 
 /**
@@ -141,7 +142,15 @@ export function DiscountsPage({ onBack, overlay = false }: { onBack: () => void;
 }
 
 /** The skinny pulsing entry button. Opens the page of live discounts. */
-export function DealsButton({ onClick }: { onClick: () => void }) {
+export function DealsButton({ onClick, plain = false }: { onClick: () => void; /** One quiet line, for under the Discover map. */ plain?: boolean }) {
+  if (plain)
+    return (
+      <button type="button" onClick={onClick} className="flex min-h-11 w-full items-center gap-2.5 rounded-full text-left text-[15px] font-semibold text-zinc-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pm-orange">
+        <span aria-hidden="true" className="h-2.5 w-2.5 rounded-full bg-[#4c8a1f] ring-4 ring-[#4c8a1f]/15" />
+        <span className="flex-1">Discounts active now</span>
+        <ChevronIcon className="h-4 w-4 shrink-0 text-pm-orange-text" />
+      </button>
+    );
   return (
     <>
       <style>{`@keyframes dealpulse{0%,100%{transform:scale(1);box-shadow:0 0 0 0 rgba(212,98,31,.4)}50%{transform:scale(1.02);box-shadow:0 0 0 6px rgba(212,98,31,0)}}@keyframes dealdot{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.45;transform:scale(1.5)}}.dealpulse{animation:dealpulse 2s ease-in-out infinite}.dealdot{animation:dealdot 2s ease-in-out infinite}@media (prefers-reduced-motion:reduce){.dealpulse,.dealdot{animation:none}}`}</style>
