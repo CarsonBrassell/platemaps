@@ -848,7 +848,7 @@ export function PhoneDiscoverFunnel({ slots = {} }: { slots?: DiscoverSlots }) {
         {slots.searchRight}
         </div>}
         {slots.afterSearch}
-        <div className={slots.onAsk ? "mb-3 pl-1.5" : "mt-2 mb-4"}><DealsButton plain={!!slots.onAsk} onClick={() => setDealsOpen(true)} /></div>
+        <div className={slots.onAsk ? "mb-3" : "mt-2 mb-4"}><DealsButton plain={!!slots.onAsk} onClick={() => setDealsOpen(true)} /></div>
         {dealsOpen && <DiscountsPage overlay onBack={() => setDealsOpen(false)} />}
         {searching ? (
           <div>
