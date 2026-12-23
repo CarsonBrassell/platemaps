@@ -614,7 +614,6 @@ export function PhoneFeedScreen() {
       {/* No subtitle. The header is the title and the avatar and nothing else —
           the reference design gives the count no room. `PhoneFeedHeader` still
           takes a `subtitle` for the screens that want one. */}
-      <RegionChip region={place.region} located={place.located} chosen={place.chosen} onChoose={place.choose} />
       <PhoneFeedHeader />
 
       {/* Tabs get the row to themselves; the sort and search share the next
@@ -684,6 +683,7 @@ export function PhoneFeedScreen() {
                   <div className="flex items-center gap-0.5">
                     <FeedSortSwitch active={sort} onChange={handleSortChange} />
                     <NearbyChip on={nearbyOn} onToggle={handleNearbyToggle} />
+                    <RegionChip region={place.region} located={place.located} chosen={place.chosen} onChoose={place.choose} compact />
                   </div>
                 ) : null
               }
@@ -728,6 +728,7 @@ export function PhoneFeedScreen() {
                 >
                   <FeedSortWords active={sort} onChange={handleSortChange} />
                   <NearbyChip on={nearbyOn} onToggle={handleNearbyToggle} glass />
+                  <RegionChip region={place.region} located={place.located} chosen={place.chosen} onChoose={place.choose} compact />
                 </div>
               </div>
             </div>

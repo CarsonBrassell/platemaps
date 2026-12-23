@@ -2,9 +2,52 @@
 
 import Link from "next/link";
 import { useState } from "react";
+import { createPortal } from "react-dom";
 import { REGIONS, type RegionId } from "@/lib/region";
 
 const ORDER: RegionId[] = ["sd", "co"];
+
+/** Tiny deterministic generator so the dots are the same on server and client. */
+function dots(seed: number, n: number, place: (u: number, v: number) => [number, number]) {
+  let a = seed;
+  const rnd = () => ((a = (a * 1664525 + 1013904223) >>> 0) / 4294967296);
+  return Array.from({ length: n }, () => place(rnd(), rnd()).concat(0.8 + rnd() * 1.6) as [number, number, number]);
+}
+/* San Diego: a coast running down the left, restaurants clumped along it and inland.
+   Denver: one dense core with grid-ish streets spreading out. */
+const MAP_DOTS: Record<RegionId, [number, number, number][]> = {
+  sd: dots(7, 70, (u, v) => [30 + v * 55 + (u - 0.5) * 30 - u * 8, 8 + u * 74]),
+  co: dots(21, 70, (u, v) => [50 + (u - 0.5) * 80 * (0.35 + v * 0.65), 45 + (v - 0.5) * 58 * (0.35 + u * 0.65)]),
+};
+
+/** A small night map in the app's map style: dark ground, glowing orange embers. */
+function MiniMap({ region, empty = false }: { region: RegionId; empty?: boolean }) {
+  return (
+    <svg viewBox="0 0 100 100" preserveAspectRatio="xMidYMid slice" className={empty ? "h-24 w-full" : "h-28 w-full"} aria-hidden>
+      <rect width="100" height="100" fill="#14171c" />
+      {region === "sd" ? (
+        <path d="M0 0 L28 0 Q22 30 30 52 Q36 74 26 100 L0 100 Z" fill="#1d2733" />
+      ) : (
+        <g stroke="#232a33" strokeWidth="0.6">
+          {[20, 40, 60, 80].map((x) => <line key={`v${x}`} x1={x} y1="0" x2={x} y2="100" />)}
+          {[25, 50, 75].map((y) => <line key={`h${y}`} x1="0" y1={y} x2="100" y2={y} />)}
+        </g>
+      )}
+      <defs>
+        <radialGradient id={`g-${region}`}>
+          <stop offset="0" stopColor="#ff9a5a" stopOpacity="0.9" />
+          <stop offset="1" stopColor="#ff8a4a" stopOpacity="0" />
+        </radialGradient>
+      </defs>
+      {!empty && MAP_DOTS[region].map(([x, y, r], i) => (
+        <g key={i}>
+          <circle cx={x} cy={y} r={r * 2.1} fill={`url(#g-${region})`} />
+          <circle cx={x} cy={y} r={r * 0.55} fill="#ffc9a3" />
+        </g>
+      ))}
+    </svg>
+  );
+}
 
 /**
  * The one question, asked only when location was refused (or is unavailable)
@@ -27,12 +70,13 @@ export function RegionPicker({ onPick }: { onPick: (r: RegionId) => void }) {
             onClick={() => onPick(r)}
             className="min-h-11 overflow-hidden rounded-2xl bg-white text-left focus-visible:outline-2 focus-visible:outline-pm-orange"
           >
-            <div
-              className="flex h-24 items-end justify-between p-3"
-              style={{ background: r === "sd" ? "var(--pm-tone-1)" : "var(--pm-tone-2)" }}
-            >
-              <span className="mono-label">{r === "sd" ? "Home market" : "Just launched"}</span>
-              {r === "co" && <span className="font-mono text-[11px] text-pm-grey-text">NEW</span>}
+            <div className="relative">
+              <MiniMap region={r} />
+              {r === "co" && (
+                <span className="absolute right-3 top-3 rounded-full bg-[#F7F4EC] px-2.5 py-1 font-mono text-[11px] font-semibold uppercase tracking-wider text-pm-orange-text">
+                  New
+                </span>
+              )}
             </div>
             <div className="flex items-center justify-between px-4 py-3">
               <div>
@@ -54,27 +98,33 @@ export function RegionChip({
   located,
   chosen,
   onChoose,
+  compact = false,
 }: {
   region: RegionId;
   located: RegionId | null;
   chosen: RegionId | null;
   onChoose: (r: RegionId | null) => void;
+  /** Bare text button for the feed's pinned bar; the default is the standalone pill. */
+  compact?: boolean;
 }) {
   const [open, setOpen] = useState(false);
   return (
-    <div className="px-4 pt-2">
+    <div className={compact ? undefined : "px-4 pt-2"}>
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="inline-flex min-h-11 items-center gap-2 rounded-full bg-white px-4 text-sm font-semibold text-pm-charcoal focus-visible:outline-2 focus-visible:outline-pm-orange"
+        className={`inline-flex min-h-11 items-center gap-1.5 text-pm-charcoal focus-visible:outline-2 focus-visible:outline-pm-orange ${
+          compact ? "rounded-full px-2 text-[15px] font-semibold" : "gap-2 rounded-full bg-white px-4 text-sm font-semibold"
+        }`}
         aria-haspopup="dialog"
       >
         <span aria-hidden className="inline-block h-[7px] w-[7px] rounded-full bg-pm-orange" />
         {REGIONS[region].name}
         <span aria-hidden className="text-xs">▾</span>
       </button>
-      {open && (
-        <div className="fixed inset-0 z-50 flex items-end bg-pm-charcoal/45" onClick={() => setOpen(false)}>
+      {open &&
+        createPortal(
+        <div className="fixed inset-0 z-[100] flex items-end bg-pm-charcoal/45" onClick={() => setOpen(false)}>
           <div
             role="dialog"
             aria-label="Choose a state"
@@ -116,8 +166,9 @@ export function RegionChip({
             )}
             <p className="mt-3 text-xs text-pm-grey-text">Only your choice is saved on this phone, never where you are.</p>
           </div>
-        </div>
-      )}
+        </div>,
+        document.body,
+        )}
     </div>
   );
 }
@@ -127,7 +178,7 @@ export function ColoradoStarting() {
   return (
     <div className="px-4 pb-10 pt-3">
       <div className="rounded-2xl bg-white p-5">
-        <div className="h-20 rounded-xl" style={{ background: "var(--pm-tone-2)" }} />
+        <div className="overflow-hidden rounded-xl"><MiniMap region="co" empty /></div>
         <h2 className="font-display mt-4 text-[22px] font-bold text-pm-charcoal">Colorado is just getting started</h2>
         <p className="mt-2 text-[15px] text-zinc-700">
           No plates have been posted here yet. The first ones you post will open the Colorado feed for everyone.
