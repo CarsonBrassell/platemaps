@@ -573,7 +573,9 @@ export function PlatelyAsk({ finale = 6, demo = false, onClose, onAgain, autoQ, 
     if (ranked.length > TARGET) {
       say("phone", sayLine("rank", { n: TARGET }), "Ranking by plate score and distance");
       const keep = new Set(balancedPick(aliveRef.current, alts, TARGET, tasteRef.current).map((p) => p.id));
-      await eliminate((p) => keep.has(p.id), (p) => ranked.findIndex((x) => x.id === p.id) * 120, ranked.length * 120);
+      // However many are left, the cut takes about a second and a half: it used to take 120 ms a place, so 300 left meant 36 seconds.
+      const cutMs = Math.min(1500, ranked.length * 120), rankOf = new Map(ranked.map((x, i) => [x.id, i]));
+      await eliminate((p) => keep.has(p.id), (p) => ((rankOf.get(p.id) ?? 0) / ranked.length) * cutMs, cutMs);
       frameLeft(1100); await sleep(500);
     }
     const final = balancedPick(aliveRef.current, alts, TARGET, tasteRef.current).filter((p) => p.mi <= limitRef.current); // the radius is a hard limit, whatever the ranking says

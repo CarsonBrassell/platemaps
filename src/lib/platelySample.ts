@@ -334,7 +334,8 @@ export const flavorBias = (p: SamplePlace, alts: Parsed[], taste: Taste | null) 
 
 /** Plate score and closeness first, with the person's taste worth 20 points a step: among places that already match exactly, a dish that suits them beats a somewhat better-rated one that does not. */
 export const rankPlaces = (rows: SamplePlace[], bias?: (p: SamplePlace) => number) => {
-  const k = (p: SamplePlace) => (p.plate ?? 55) - p.mi * 2 + (bias ? 20 * bias(p) : 0);
+  // A PlateMaps score counts for 1.5 a point, and a place that has one beats a place with none at the same number (a null score means fewer than the floor of ratings, so it is never trusted as 55). Distance matters less than it did, because the mile limit already cut out the far ones.
+  const k = (p: SamplePlace) => (p.plate != null ? 1.5 * p.plate + 6 : 1.5 * 50) - p.mi * 1.2 + (bias ? 20 * bias(p) : 0);
   return [...rows].sort((a, b) => k(b) - k(a));
 };
 
