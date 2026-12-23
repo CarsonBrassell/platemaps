@@ -647,12 +647,12 @@ export function PlatelyAsk({ finale = 6, demo = false, onClose, onAgain, autoQ, 
       const byReviews = (x: SamplePlace, y: SamplePlace) => (y.reviews ?? 0) - (x.reviews ?? 0);
       const pool = u.kind === "search" && u.vibe ? ranked.filter((x) => !dull.test(x.name + " " + x.cuisine)) : ranked;
       const first = sports ? [...pool.filter((x) => tight.test(x.name + " " + x.cuisine))].sort(byReviews).slice(0, 10) : pool.filter((x) => venue.test(x.name + " " + x.cuisine)).slice(0, 7);
-      const cand = u.kind === "search" && u.vibe ? [...new Map([...first, ...pool.filter((x) => venue.test(x.name + " " + x.cuisine)).slice(0, 4), ...pool.slice(0, 4), ...ranked].map((x) => [x.id, x])).values()].slice(0, 14) : ranked.slice(0, 8);
+      const cand = u.kind === "search" && u.vibe ? [...new Map([...first, ...pool.filter((x) => venue.test(x.name + " " + x.cuisine)).slice(0, 4), ...pool.slice(0, 4), ...pool, ...ranked].map((x) => [x.id, x])).values()].slice(0, 14) : ranked.slice(0, 8);
       const picks = ai && (!clear || PICK_CLEAR || (u.kind === "search" && u.vibe)) ? await aiPick(query, cand) : null; if (id !== runId.current) return;
       const byId = new Map(ranked.map((x) => [x.id, x]));
       const chosen: SamplePlace[] = [];
       for (const pk of picks ?? []) { const pl = byId.get(pk.id); if (pl && pl.mi <= limitRef.current && !chosen.includes(pl)) { chosen.push(pl); why.set(pl.id, { dish: pk.dish, why: pk.why }); } }
-      for (const pl of ranked) { if (chosen.length >= TARGET) break; if (!chosen.includes(pl)) chosen.push(pl); }
+      for (const pl of (u.kind === "search" && u.vibe ? ranked.filter((x) => !/\b(coffee|cafe|caf[eé]|bakery|donuts?|smoothie|juice|a[cç]ai|boba|ice cream|denmark|danish|dessert|brunch|breakfast|pastry)\b/i.test(x.name + " " + x.cuisine)).concat(ranked) : ranked)) { if (chosen.length >= TARGET) break; if (!chosen.includes(pl)) chosen.push(pl); }
       final = chosen.slice(0, TARGET);
       const keep = new Set(final.map((x) => x.id));
       const cutMs = Math.min(1500, ranked.length * 120), rankOf = new Map(ranked.map((x, i) => [x.id, i]));

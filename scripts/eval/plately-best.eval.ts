@@ -14,8 +14,18 @@ const base: any = places.find((p) => /hodad/i.test(p.name)) ?? places[0];
 const item = (name: string) => ({ ...base.menu[0], name, section: "Menu", price: 14 });
 const mk = (name: string, burgers: number, other: number, stars: number, reviews: number) => ({ ...base, id: name, name, stars, reviews, plate: null, mi: 1, hood: "Gaslamp", cuisine: burgers > other ? "Burgers" : "Steakhouse",
   menu: [...Array.from({ length: burgers }, (_, i) => item(`Classic Burger ${i}`)), ...Array.from({ length: other }, (_, i) => item(`Ribeye Steak ${i}`))] });
-const fake = [...Array.from({ length: 6 }, (_, i) => mk(`Burger Joint ${i}`, 8, 2, 3.9 + i * 0.01, 100)), ...Array.from({ length: 6 }, (_, i) => mk(`Steakhouse ${i}`, 8, 14, 4.9, 9000))];
+const fake = [...Array.from({ length: 6 }, (_, i) => mk(`Burger Joint ${i}`, 8, 2, 3.9 + i * 0.01, 100)), ...Array.from({ length: 6 }, (_, i) => mk(`Steakhouse ${i}`, 3, 20, 4.9, 9000))];
 const top = S.balancedPick(fake, u.alts, fake.length).slice(0, 5);
 console.log(top.map((p) => p.name).join(", "));
 if (top.some((p) => /Steakhouse/.test(p.name))) { console.error("FAIL: a place that only lists a burger got into the top 5"); process.exit(1); }
+// Exactly 5 clear the first bar and two of them are under 4 stars: the 4-star places just under the bar must come in.
+const five = [3.7, 3.9, 4.4, 4.5, 4.4].map((st, i) => mk(`Known ${st}-${i}`, 8, 2, st, 2000));
+const mid = [0, 1, 2].map((i) => mk(`Mid ${i}`, 6, 14, 4.6, 2000));
+const top2 = S.balancedPick([...five, ...mid], u.alts, 8).slice(0, 5);
+console.log(top2.map((p) => p.name).join(", "));
+if (top2.some((p) => /Known 3\./.test(p.name))) { console.error("FAIL: a sub-4-star place stayed in the best list while 4-star places were available"); process.exit(1); }
+// A plain burger ask never shows the turkey burger.
+const t = mk("Turkey Place", 1, 0, 4.5, 500); t.menu = [{ ...item("Turkey Burger") }, { ...item("Classic Burger") }];
+const shown = S.matchedItems(S.restrictMenu(t, u.alts[0]), u.alts[0]).map((m: any) => m.name);
+if (shown.includes("Turkey Burger")) { console.error("FAIL: turkey burger shown for a plain burger ask"); process.exit(1); }
 console.log("ok");

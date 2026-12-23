@@ -238,13 +238,14 @@ export function itemTest(a: Parsed): ((m: SampleItem) => boolean) | null {
   const word = (t: string) => new RegExp(`\\b${t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/ /g, "[\\s&']+(?:and\\s+|n\\s+)?")}`, "i");
   const termRes = core.map(word), exact = a.exact ? word(a.exact) : null, mods = (a.mods ?? []).map(word);
   if (!d && !termRes.length) return null;
-  const alt = /\b(veggie|vegan|vegetarian|impossible|beyond|plant[- ]based|gluten[- ]free)\b/i;
+  const alt = new RegExp(`\\b(veggie|vegan|vegetarian|impossible|beyond|plant[- ]based|gluten[- ]free${a.dish === "burger" ? "|turkey|chicken|salmon|tuna|ahi|lamb|bison|turkey" : ""})\\b`, "i"); // a plain burger is beef
   const asksAlt = !!a.diet || (a.terms.concat(a.mods ?? [])).some((t) => alt.test(t));
   return (m) => {
     const txt = (r: RegExp) => r.test(m.name) || r.test(m.section);
     if (d ? !(d.re.test(m.name) || d.re.test(m.section)) : !termRes.every(txt)) return false;
-    if (exact && !txt(exact)) return false;
-    if (mods.length && !mods.every(txt)) return false;
+    const nm = (r: RegExp) => r.test(m.name); // the word that says WHICH one must be in the dish's own name ("Fish Taco", not a shrimp taco in the Fish section)
+    if (exact && !nm(exact)) return false;
+    if (mods.length && !mods.every(nm)) return false;
     return asksAlt || !alt.test(m.name); // a plain ask never shows the veggie or gluten-free version
   };
 }
@@ -444,8 +445,13 @@ export function balancedPick(rows: SamplePlace[], alts: Parsed[], n: number, tas
   const spec = (p: SamplePlace) => w * specialty(p, alts) + (best ? (known(p) - outsidePercent(p)) / 8 : 0) + (taste ? flavorBias(p, alts, taste) : 0);
   const distW = best ? 0.5 : 1.2; // "best burgers" is worth a few more minutes' drive
   // "Best burgers": a place must be known for the dish, not merely list one (a steakhouse with a burger, a piano bar).
-  if (best && alts.some((a) => a.dish || a.terms.length)) { const core = rows.filter((p) => specialty(p, alts) >= 0.7); if (core.length >= Math.min(n, 5)) rows = core;
-    const hi = rows.filter((p) => (p.plate != null ? p.plate >= 80 : (p.stars ?? 0) >= 4)); if (hi.length >= Math.min(n, 5)) rows = hi; } // "best": known for it, and about 4 stars up while enough remain
+  if (best && alts.some((a) => a.dish || a.terms.length)) {
+    // "Best": known for the dish AND about 4 stars up. Loosen the known-for bar in steps before giving up the stars.
+    const want = Math.min(n, 5), star = (p: SamplePlace) => (p.plate != null ? p.plate >= 80 : (p.stars ?? 0) >= 4);
+    let done = false;
+    for (const bar of [0.7, 0.5, 0.35]) { const core = rows.filter((p) => specialty(p, alts) >= bar); const hi = core.filter(star); if (hi.length >= want) { rows = hi; done = true; break; } }
+    if (!done) { const core = rows.filter((p) => specialty(p, alts) >= 0.7); if (core.length >= want) rows = core; }
+  }
   if (alts.length < 2) return rankPlaces(rows, spec, distW).slice(0, n);
   const lists = alts.map((_, i) => rankPlaces(rows.filter((p) => fitAny(p, alts).alt === i), spec, distW));
   const out: SamplePlace[] = [];
