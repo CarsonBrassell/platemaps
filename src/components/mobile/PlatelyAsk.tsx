@@ -308,6 +308,11 @@ export function PlatelyAsk({ finale = 6, demo = false, onClose, onAgain, autoQ, 
   const restRef = useRef<Promise<void> | null>(null);
   const loadedAll = useRef(true);
   const fitsRef = useRef<(p: SamplePlace) => boolean>(() => true);
+  const limitRef = useRef(MILES_MAX);                          // the chosen radius: nothing farther is ever picked, pinned or listed
+  const presetMiles = useRef<number | null>(null);             // "Widen" re-runs the same craving at a new radius without asking again
+  const parseCache = useRef<{ q: string; res: Awaited<ReturnType<typeof aiParse>> } | null>(null); // a widen must not buy a second model call
+  const ranBefore = useRef(false);
+  const [widen, setWiden] = useState<number | null>(null);
   const [menuOf, setMenuOf] = useState<Winner | null>(null);
   const [sel, setSel] = useState<Winner | null>(null);
   const [reaching, setReaching] = useState(false);
@@ -427,9 +432,14 @@ export function PlatelyAsk({ finale = 6, demo = false, onClose, onAgain, autoQ, 
     const id = ++runId.current; foodRef.current = null;
     // Clearly not food ("what's 6 + 9"): answer at once, no scan and no model call (nothing is spent, so nothing goes uncounted).
     { const k = offTopicKind(query, parseCravings(query)[0]); if (k) { setText(""); say(k === "greet" ? "hello" : "shrug", sayLine(k === "greet" ? "greet" : "offTopic"), "Food only"); setPhase("idle"); return; } }
+    if (ranBefore.current) { // a second run on the same map (Widen): back to every place, nothing of the last answer left on screen
+      Object.assign(fx.current, newFx()); setAliveBoth(all); setWinners([]); setMenuOf(null); setSel(null); selRef.current = null; finalBounds.current = null; bandRef.current = null;
+    }
+    ranBefore.current = true; setWiden(null);
     setPhase("working"); say("think", sayLine("think"), "Reading your craving");
     // Haiku reads the sentence when it is available (signed in, key set, under the daily cap); otherwise the built-in parser does.
-    const res = await aiParse(query); if (id !== runId.current) return;
+    const res = parseCache.current?.q === query ? parseCache.current.res : await aiParse(query); if (id !== runId.current) return;
+    if (res && !("limited" in res)) parseCache.current = { q: query, res };
     if (res && "limited" in res) { setLeft(0); say("hello", sayLine("limit"), "Daily limit reached"); setPhase("idle"); return; }
     const ai = res; if (ai && ai.remaining !== null) setLeft(ai.remaining);
     // Haiku looked and found no food in it (the call was already counted against the limits): same friendly answer, no scan.
@@ -493,14 +503,15 @@ export function PlatelyAsk({ finale = 6, demo = false, onClose, onAgain, autoQ, 
       });
       return (x: SamplePlace) => keep(x) || extra.has(x.id);
     };
-    const asks: string[] = []; let farNote = "";
+    const asks: string[] = []; 
     fitsRef.current = (p) => (multi ? fitAny(p, alts).ok : (!parsed.cuisine || p.group === parsed.cuisine) && (!(parsed.dish || parsed.terms.length) || fitAny(p, alts).ok)) && (!parsed.band || p.band === "$" || p.band === "$$");
     // Miles is the one question and it is asked every time there is more than one place left, even when few remain.
     while ((ASK_ONLY_MILES ? true : aliveRef.current.length > TARGET) && asks.length < (ASK_ONLY_MILES ? 1 : MAX_QUESTIONS)) {
       const qq = pickQuestion(aliveRef.current, asks, merged, priceOf);
       if (!qq) break;
       asks.push(qq.id);
-      const v = await ask(qq, merged.dishLabel);
+      const preset = presetMiles.current; presetMiles.current = null;
+      const v = preset !== null && qq.id === "distance" ? String(preset) : await ask(qq, merged.dishLabel);
       if (id !== runId.current) return;
       say("nod", sayLine("ack")); await sleep(1100); if (id !== runId.current) return;
       setPhase("working"); setQ(null); fx.current.sweep = true; fx.current.flares = [];
@@ -513,10 +524,16 @@ export function PlatelyAsk({ finale = 6, demo = false, onClose, onAgain, autoQ, 
         const have = new Set(aliveRef.current.map((p) => p.id));
         const pool = [...aliveRef.current, ...moreRef.current.filter((p) => !have.has(p.id) && fits(p))];
         const inside = pool.filter((p) => p.mi <= mi);
-        if (inside.length === 0 && pool.length) {
-          // Nothing that close (or the slider is at 0): keep the nearest few and say how far they are.
-          const near = [...pool].sort((x, y) => x.mi - y.mi).slice(0, TARGET); farNote = `Nothing within ${mi === 0 ? "that range" : `${mi} mi`}. The closest ${near.length === 1 ? "is" : "are"} ${near[0].mi.toFixed(1)}${near.length > 1 ? ` to ${near[near.length - 1].mi.toFixed(1)}` : ""} mi away. `;
-          setAliveBoth(near); fx.current.range = null; frameLeft(1100); await sleep(1100);
+        limitRef.current = mi;
+        if (inside.length === 0) {
+          // Nothing inside the limit: show nothing as a pick, say so, and offer to widen to the nearest match.
+          setAliveBoth(pool); fx.current.range = mi > 0 ? { from: mi, to: mi, t0: nowMs(), ms: 800 } : null; await sleep(900);
+          await eliminate(() => false, () => 0, 200);
+          const nearest = pool.length ? Math.min(...pool.map((p) => p.mi)) : null;
+          const what = merged.dishLabel ?? (merged.terms.join(" ") || merged.cuisineLabel || "that");
+          if (nearest !== null) { const w = Math.min(MILES_MAX, Math.max(1, Math.ceil(nearest))); setWiden(w); say("shrug", `Nothing with ${what} within ${mi} mi. The closest is ${nearest.toFixed(1)} mi away.`, `0 matches within ${mi} mi`); }
+          else say("shrug", `I can't find ${what} anywhere within ${MILES_MAX} miles.`, `0 matches within ${MILES_MAX} mi`);
+          fx.current.range = null; setWinners([]); setPhase("done"); return;
         } else {
           setAliveBoth(pool);
           fx.current.range = { from: mi, to: mi, t0: nowMs(), ms: 800 }; // the circle draws itself round while Plately's hands circle
@@ -559,9 +576,9 @@ export function PlatelyAsk({ finale = 6, demo = false, onClose, onAgain, autoQ, 
       await eliminate((p) => keep.has(p.id), (p) => ranked.findIndex((x) => x.id === p.id) * 120, ranked.length * 120);
       frameLeft(1100); await sleep(500);
     }
-    const final = balancedPick(aliveRef.current, alts, TARGET, tasteRef.current);
+    const final = balancedPick(aliveRef.current, alts, TARGET, tasteRef.current).filter((p) => p.mi <= limitRef.current); // the radius is a hard limit, whatever the ranking says
     const rows = makeRows(final, alts, multi);
-    const note = farNote + (missing.length ? `Nothing for ${missing.join(" or ")}, so these are all ${alts.map(altLabel).filter((l) => !missing.includes(l)).join(" or ")}. ` : "") + (final.length === TARGET ? sayLine("done5", { n: TARGET }) : (final.length === 1 ? sayLine("done1") : sayLine("doneN", { n: final.length })));
+    const note = (missing.length ? `Nothing for ${missing.join(" or ")}, so these are all ${alts.map(altLabel).filter((l) => !missing.includes(l)).join(" or ")}. ` : "") + (final.length === TARGET ? sayLine("done5", { n: TARGET }) : (final.length === 1 ? sayLine("done1") : sayLine("doneN", { n: final.length })));
     await reveal(final, rows, note, id);
   };
 
@@ -786,7 +803,7 @@ export function PlatelyAsk({ finale = 6, demo = false, onClose, onAgain, autoQ, 
               {phase === "asking" && q && (
                 q.id === "distance" ? (
                 <div className="mt-2.5">
-                  <div className="flex items-baseline justify-between"><span className="font-mono text-2xl font-semibold text-zinc-900">{miles === 0 ? "Closest" : `${miles} mi`}</span>{/* eslint-disable-next-line react-hooks/refs */}
+                  <div className="flex items-baseline justify-between"><span className="font-mono text-2xl font-semibold text-zinc-900">{miles} mi</span>{/* eslint-disable-next-line react-hooks/refs */}
                   <span className="mono-label text-[11px] text-pm-orange-text">{countWithin(miles)} places inside</span></div>
                   <input type="range" min={MILES_MIN} max={MILES_MAX} step={1} value={miles} aria-label="How many miles" onChange={(e) => showCircle(Number(e.target.value))} className="mt-1 h-11 w-full accent-[#E8591A]" />
                   <div className="flex items-center justify-between"><span className="mono-label text-[10px] text-zinc-500">{MILES_MIN} mi · {MILES_MAX} mi</span>
@@ -838,6 +855,7 @@ export function PlatelyAsk({ finale = 6, demo = false, onClose, onAgain, autoQ, 
                 ); })}
                 {winners.length === 0 && <li className="text-sm text-pm-grey-text">Nothing matched exactly. Nothing approximate is shown.</li>}
               </ul>
+              {widen !== null && winners.length === 0 && <button type="button" onClick={() => { presetMiles.current = widen; void run(asked ?? ""); }} className="mono-label mt-2 min-h-11 self-center rounded-full px-5 text-[11px] text-white" style={{ background: "#E8591A" }}>Widen to {widen} mi</button>}
               <button type="button" onClick={reset} className="mono-label mt-2 min-h-11 self-center rounded-full bg-zinc-900 px-5 text-[11px] text-white">Ask again</button>
             </div>
           )}
