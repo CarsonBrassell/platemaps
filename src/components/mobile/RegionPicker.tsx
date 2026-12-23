@@ -14,11 +14,11 @@ export function RegionPicker({ onPick }: { onPick: (r: RegionId) => void }) {
   return (
     <div className="min-h-dvh px-4 pb-10 pt-10">
       <p className="font-display text-2xl font-bold text-pm-charcoal">PlateMaps</p>
-      <p className="mono-label mt-8">One quick thing</p>
+      <p className="mono-label mt-8">Welcome to PlateMaps</p>
       <h1 className="font-display mt-1 text-[34px] font-bold leading-[1.05] text-pm-charcoal">
-        Where are you using PlateMaps?
+        Where are you eating?
       </h1>
-      <p className="mt-2 text-[15px] text-zinc-700">Pick a state and we&apos;ll open its feed. We&apos;ll remember it.</p>
+      <p className="mt-2 text-[15px] text-zinc-700">Pick a place. You can change it any time from the top of the feed.</p>
       <div className="mt-5 flex flex-col gap-3">
         {ORDER.map((r) => (
           <button
@@ -44,7 +44,6 @@ export function RegionPicker({ onPick }: { onPick: (r: RegionId) => void }) {
           </button>
         ))}
       </div>
-      <p className="mt-5 text-center text-xs text-pm-grey-text">You can change this any time from the top of the feed.</p>
     </div>
   );
 }
