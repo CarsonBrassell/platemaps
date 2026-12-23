@@ -2,7 +2,7 @@ import { notFound } from "next/navigation";
 import { PlatelyAsk } from "@/components/mobile/PlatelyAsk";
 import { PlatelyChar, type FoodKind, type Mood } from "@/components/mobile/PlatelyChar";
 
-/** SAMPLE page for reviewing "Ask Plately" on the real map, with invented restaurants. Not linked from anywhere.
+/** SAMPLE page for reviewing "Ask Platey" on the real map, with invented restaurants. Not linked from anywhere.
     `?gallery=1` shows every pose of the character on its own. */
 export default async function PlatelySample({ searchParams }: { searchParams: Promise<{ gallery?: string; finale?: string; demo?: string; q?: string; real?: string }> }) {
   if (process.env.VERCEL_ENV === "production") notFound(); // samples are for previews only

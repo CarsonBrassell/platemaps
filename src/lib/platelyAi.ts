@@ -7,7 +7,7 @@ import { FLAVOR_LEXICON } from "@/lib/flavorWheelLive";
 import type { TasteSummary } from "@/lib/platelyTaste";
 
 /**
- * Ask Plately's ear. Claude Haiku reads what someone typed ("something brothy, pho or ribs", "pasta but make it
+ * Ask Platey's ear. Claude Haiku reads what someone typed ("something brothy, pho or ribs", "pasta but make it
  * italian", typos, slang) and says what they want as a short list of alternatives. It never picks restaurants: the
  * matching stays the exact, deterministic search in `platelySample.ts`, so the answer is always checkable. Whatever
  * the model returns is validated against the app's own word lists before it is used.

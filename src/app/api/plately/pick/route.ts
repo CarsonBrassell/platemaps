@@ -10,7 +10,7 @@ import { pickWithHaiku, type ShortPlace } from "@/lib/platelyPick";
 import { DAILY_LIMIT, HOURLY_LIMIT, PICK_UNITS, STARTER_POOL } from "@/lib/platelyCaps";
 
 /**
- * Ask Plately, second look: Haiku chooses the best 5 from a short list. Built exactly like `/api/plately/parse`
+ * Ask Platey, second look: Haiku chooses the best 5 from a short list. Built exactly like `/api/plately/parse`
  * (kill switch, same-origin, signed in, failClosed limits, breaker) and it shares that route's app-wide counters, so
  * the dollar ceiling is one number. A pick counts as PICK_UNITS on those counters, because it reads about three times
  * the tokens. See platelyCaps.ts for the real prices behind the units.

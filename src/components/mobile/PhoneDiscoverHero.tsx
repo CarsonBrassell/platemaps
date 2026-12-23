@@ -38,7 +38,7 @@ async function glideToTop(s: HTMLElement) {
 /**
  * The top of phone Discover (Calvin, 2026-12-22): the craving bar holds under the
  * camera for the whole page, two pieces of glass like the Feed bar's, with the map
- * running behind it and the clock. Plately stands at the foot of the map and his
+ * running behind it and the clock. Platey stands at the foot of the map and his
  * face moves into the bar once he has scrolled past. Tapping the bar glides back up
  * to the map first, so asking always happens where the answers land.
  *
@@ -53,7 +53,7 @@ export function PhoneDiscoverHero({
   match,
 }: {
   map: ReactNode;
-  /** Send the craving to Plately. */
+  /** Send the craving to Platey. */
   onAsk: (q: string) => void;
   /** A search handed over from the feed. */
   startText?: string;
@@ -77,7 +77,7 @@ export function PhoneDiscoverHero({
   const [moving, setMoving] = useState(false);
   /** What is behind the bar. */
   const [at, setAt] = useState<"map" | "page">("map");
-  /** At the top of the page, where Plately and what he says are in view. */
+  /** At the top of the page, where Platey and what he says are in view. */
   const [atTop, setAtTop] = useState(true);
   const gliding = useRef(false);
   const live = useRef({ on, busy });
@@ -193,7 +193,7 @@ export function PhoneDiscoverHero({
               setAsked(false);
             }}
             onFocus={(e) => {
-              // Tapping into the bar starts Plately (his own box, keyboard up, the ideas still there); the bar stays for a handed-over search.
+              // Tapping into the bar starts Platey (his own box, keyboard up, the ideas still there); the bar stays for a handed-over search.
               if (!asked && !live.current.busy && !text.trim()) { e.currentTarget.blur(); onAsk(""); return; }
               if (asked) e.currentTarget.select();
               setOn(true);
@@ -209,7 +209,7 @@ export function PhoneDiscoverHero({
             <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg>
           </button>
         ) : (
-          <button type="submit" form="pm-ask-form" aria-label="Ask Plately" className="pm-glass pm-ask-go text-pm-orange-text">
+          <button type="submit" form="pm-ask-form" aria-label="Ask Platey" className="pm-glass pm-ask-go text-pm-orange-text">
             <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 19V5M5.5 11.5 12 5l6.5 6.5" /></svg>
           </button>
         )}
@@ -219,8 +219,8 @@ export function PhoneDiscoverHero({
         <div aria-hidden="true" className="pm-ask-man">
           <PlatelyChar mood={mood} food={mood === "cheer" ? food : null} />
         </div>
-        {/* Plately himself is a way in: a tap on him starts Plately (empty, ready to type). It used to fall through to the map underneath. */}
-        <button type="button" aria-label="Ask Plately" onClick={() => onAsk("")} className="absolute bottom-1 left-[22px] z-[3] h-[124px] w-[104px] rounded-2xl focus-visible:outline-2 focus-visible:outline-pm-orange" style={{ touchAction: "manipulation" }} />
+        {/* Platey himself is a way in: a tap on him starts Platey (empty, ready to type). It used to fall through to the map underneath. */}
+        <button type="button" aria-label="Ask Platey" onClick={() => onAsk("")} className="absolute bottom-1 left-[22px] z-[3] h-[124px] w-[104px] rounded-2xl focus-visible:outline-2 focus-visible:outline-pm-orange" style={{ touchAction: "manipulation" }} />
         <div className="pm-ask-say" data-on={say || undefined} inert={!say} {...hold}>
           {hit ? (
             <Link href={`/m/restaurant/${hit.id}`} className="flex min-h-11 min-w-0 items-center gap-1.5 px-3 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-pm-orange">

@@ -101,7 +101,7 @@ export function markAskedForLocation(): void {
 }
 
 /**
- * For surfaces that need location to work (the map, Ask Plately): raises the
+ * For surfaces that need location to work (the map, Ask Platey): raises the
  * system prompt if the person has never answered or has not allowed it yet.
  * In the app this is the real iOS prompt, shown only while undecided; once
  * answered it never reappears. "denied" means only iOS Settings can change it,

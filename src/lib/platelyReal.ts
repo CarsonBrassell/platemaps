@@ -3,7 +3,7 @@ import { milesBetween } from "@/lib/geo";
 import { isVegDish, type SamplePlace } from "@/lib/platelySample";
 
 /**
- * Real restaurants for Ask Plately. The same matching the sample runs on invented data, fed from the app's own
+ * Real restaurants for Ask Platey. The same matching the sample runs on invented data, fed from the app's own
  * restaurants (`/api/restaurants`) and menus (`/api/restaurants/dishes`), so exact matching, taste and the finale
  * work on real places without a second code path. Client-safe: no imports of db.ts.
  *

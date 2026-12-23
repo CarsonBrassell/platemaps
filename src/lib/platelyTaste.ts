@@ -4,7 +4,7 @@ import { sql } from "@/lib/sqlClient";
 /**
  * What the signed-in person tends to like and avoid, read off their own flavor wheel (the same wheel as "Your
  * taste", built from the plates they rated). Server-only, and only ever the session's own: no user id comes in
- * from a request. Returns null when they have no wheel yet (it needs a few rated plates), and Plately then ranks
+ * from a request. Returns null when they have no wheel yet (it needs a few rated plates), and Platey then ranks
  * exactly as it did before. The names are the wheel's own ("Spicy", "Smoky", "Sweet heat", "Cheese" ...).
  */
 export type TasteSummary = { likes: string[]; dislikes: string[] };

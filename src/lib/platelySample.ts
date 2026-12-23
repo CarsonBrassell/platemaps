@@ -1,5 +1,5 @@
 /**
- * SAMPLE ONLY. The matching behind "Ask Plately", run on invented restaurants so the interaction can be reviewed
+ * SAMPLE ONLY. The matching behind "Ask Platey", run on invented restaurants so the interaction can be reviewed
  * before it is wired to the real tables. The rules are the ones the real version must keep:
  *  - EXACT: a named cuisine keeps only that cuisine's group, a named dish keeps only places where that dish is
  *    central to the menu (the same idea as `centrality` in discoverFunnel.ts), never a place with one stray item.
@@ -312,7 +312,7 @@ export const DISTANCE_STOPS = [
 
 export type Question = { id: "distance" | "price" | "cuisine" | "style" | "diet"; ask: string; options: { label: string; value: string; count: number }[] };
 /**
- * Carson, 2026-12-23: people found Plately's questions too many, so the only question is how far. Cuisine, price,
+ * Carson, 2026-12-23: people found Platey's questions too many, so the only question is how far. Cuisine, price,
  * quick or sit-down and diet are not asked; whatever the person types in the craving itself ("cheap tacos", a cuisine)
  * still counts wherever it did before. Set false to bring the old question set back.
  */

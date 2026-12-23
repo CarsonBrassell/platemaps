@@ -4,7 +4,7 @@ import { spendOk } from "@/lib/spendGuard";
 import { PICK_UNITS } from "@/lib/platelyCaps";
 
 /**
- * Ask Plately's second look. After the mile limit and the matching have cut the field, the server shows Haiku a short
+ * Ask Platey's second look. After the mile limit and the matching have cut the field, the server shows Haiku a short
  * list it built itself from the database (names, cuisines, a few dishes with prices, the PlateMaps score, how far)
  * and asks which five best fit what the person typed. The model can only answer with ids from that list, and a dish
  * that is on that place's menu, plus one short reason. Anything else it says is thrown away, so it cannot invent a

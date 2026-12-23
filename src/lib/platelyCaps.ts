@@ -1,5 +1,5 @@
 /**
- * Ask Plately's spending, in one place so the parse route, the pick route and the cost guard agree.
+ * Ask Platey's spending, in one place so the parse route, the pick route and the cost guard agree.
  *
  * One unit is $0.00005 (a twentieth of a cent). Real prices (Claude Haiku 5.5, $0.10 per million input tokens and
  * $0.50 per million output, prompts under 100K tokens; the newer tokenizer makes text about 30% more tokens):

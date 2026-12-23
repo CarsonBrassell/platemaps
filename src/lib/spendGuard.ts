@@ -40,7 +40,7 @@ interface Limit {
 
 /** Units are calls, except "blob-bytes", which counts bytes stored. */
 const LIMITS: Record<GuardedService, Limit> = {
-  /** Haiku calls: photo checks and Ask Plately. Roughly $0.001 each. */
+  /** Haiku calls: photo checks and Ask Platey. Roughly $0.001 each. */
   anthropic: { perHour: 400, perDay: 2500 },
   /** Resend emails (verification, reset, notification letters). */
   email: { perHour: 400, perDay: 1500 },

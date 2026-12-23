@@ -1,5 +1,5 @@
 /**
- * What Plately says. Every moment has 4-5 ways to say it; `line()` rotates through them in a shuffled order and never
+ * What Platey says. Every moment has 4-5 ways to say it; `line()` rotates through them in a shuffled order and never
  * repeats the one it used last, so two searches in a row sound different. Pure data and a tiny picker, no React.
  */
 const POOLS = {

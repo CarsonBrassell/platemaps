@@ -2,7 +2,7 @@ import { NEIGHBORHOOD_ALIASES } from "@/lib/searchAliases";
 import { CUISINE_WORDS, DISHES, parseCravings, protectWords, type Parsed, type SamplePlace } from "@/lib/platelySample";
 
 /**
- * What a person typed into Ask Plately, understood WITHOUT a model wherever a rule can do it. Free, instant, and
+ * What a person typed into Ask Platey, understood WITHOUT a model wherever a rule can do it. Free, instant, and
  * the same every time. Only a prompt this cannot read at all (`weak`) is worth a Haiku call.
  *
  * It turns a sentence into the alternatives the matcher already knows how to search (`Parsed`), plus four things the
