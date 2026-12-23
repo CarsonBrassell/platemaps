@@ -1720,6 +1720,10 @@ const statements = [
   // stamped when the invitee's first plate pays the inviter 15 points.
   `CREATE TABLE IF NOT EXISTS referrals (
     invitee_id TEXT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+    inviter_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+    rewarded_at TIMESTAMPTZ
+  )`,
 
   // Group Challenges chat. New tables only; the one ALTER is on a challenge_*
   // table. Game events (challenge completions, round start/end) are computed on
@@ -1789,10 +1793,6 @@ const statements = [
     card_id TEXT NOT NULL,
     skipped_at TIMESTAMPTZ NOT NULL DEFAULT now(),
     PRIMARY KEY (group_id, round_number, user_id, tier, position)
-  )`,
-    inviter_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
-    created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
-    rewarded_at TIMESTAMPTZ
   )`,
   `CREATE INDEX IF NOT EXISTS idx_referrals_inviter ON referrals(inviter_id)`,
   // "referral:<inviteeId>" pays the inviter exactly once per invitee.
