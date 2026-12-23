@@ -307,7 +307,7 @@ export function PhoneFindFriends({
         if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setFocused(false);
       }}
     >
-      {/* One glass bar: it starts under the title and holds below the camera
+      {/* One glass bar: it is the top of the page and holds below the camera
           for the rest of the page. */}
       <div ref={rowRef} className="pm-find-row pm-glass sticky z-30 mx-3 mb-3 flex items-center">
       <div className="flex min-h-11 min-w-0 flex-1 items-center gap-2.5 pl-4 pr-3">

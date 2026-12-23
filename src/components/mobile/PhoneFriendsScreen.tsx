@@ -216,10 +216,10 @@ export function PhoneFriendsScreen() {
   const searching = query.trim() !== "";
 
   return (
-    <div className="min-h-dvh pb-7">
-      <h1 className="font-display px-4 pb-3 pt-4 text-[26px] font-semibold leading-tight tracking-tight text-zinc-900">
-        Friends
-      </h1>
+    /* No title on screen (Calvin, 2026-12-22): the search bar is the top of the page,
+       already where it holds on scroll. The heading stays for screen readers. */
+    <div className="min-h-dvh pb-7 pt-[max(0px,8px_-_env(safe-area-inset-top,0px))]">
+      <h1 className="sr-only">Friends</h1>
 
       {error && (
         <p role="alert" className="mx-4 mb-4 rounded-2xl bg-white px-4 py-3 text-sm text-zinc-700">
@@ -231,14 +231,14 @@ export function PhoneFriendsScreen() {
           third can be told apart. Unlabelled skeletons say "wait" without
           committing to an answer. */}
       {loading ? (
-        <div className="flex flex-col gap-2 px-4" aria-busy="true">
+        <div className="flex flex-col gap-2 px-4 pt-2" aria-busy="true">
           {[0, 1, 2].map((i) => (
             <div key={i} className="skeleton h-[74px] w-full rounded-2xl" />
           ))}
           <span className="sr-only">Loading</span>
         </div>
       ) : !isSignedIn ? (
-        <div className="mx-4 rounded-2xl bg-white px-6 py-12 text-center">
+        <div className="mx-4 mt-2 rounded-2xl bg-white px-6 py-12 text-center">
           {/* Cream disc: the mark is supplied artwork that carries its own cream
               background, so any other fill shows as a rectangle behind it. */}
           <span className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-[#F7F4EC]">

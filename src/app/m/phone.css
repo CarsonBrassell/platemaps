@@ -1722,7 +1722,7 @@ html.pm-lock-scroll .pm-phone-content {
  * ---------------------------------------------------------------- */
 .pm-ask-hero {
   position: relative;
-  /* Shorter on a small phone, so the bar stays above the keyboard. */
+  /* Shorter on a small phone, so Plately stays above the keyboard. */
   height: clamp(312px, 55.7dvh, 470px);
   overflow: hidden;
   border-radius: 0 0 30px 30px;
@@ -1732,9 +1732,11 @@ html.pm-lock-scroll .pm-phone-content {
   position: sticky;
   top: max(8px, env(safe-area-inset-top, 0px));
   z-index: 30;
-  height: 54px;
-  /* Its resting place is 16px off the foot of the map. */
-  margin: -70px 12px 16px;
+  display: flex;
+  gap: 6px;
+  height: 48px;
+  /* Takes no room: the map starts at the top of the screen, behind it. */
+  margin: 0 12px -48px;
 }
 /* Cream behind the clock once the map has gone, so the page doesn't run through it. */
 .pm-ask-fade {
@@ -1751,10 +1753,9 @@ html.pm-lock-scroll .pm-phone-content {
 }
 .pm-ask-man {
   position: absolute;
-  left: 10px;
-  top: -112px;
+  left: 22px;
+  bottom: 4px;
   width: 104px;
-  transform-origin: 50% 100%;
   pointer-events: none;
   /* A cream outline, or his dark lines are lost on the night map. */
   filter: drop-shadow(1.6px 0 0 #fbf7ee) drop-shadow(-1.6px 0 0 #fbf7ee) drop-shadow(0 1.6px 0 #fbf7ee)
@@ -1765,29 +1766,51 @@ html.pm-lock-scroll .pm-phone-content {
   width: 100%;
   height: auto;
 }
+/* The nav's cream, solid (Calvin, 2026-12-22: "creme all the way through"). Clear
+   glass picks up the night map: grey over the water, yellow over the city. Only the
+   shining edges are kept. */
+.pm-ask-bar .pm-glass {
+  background: rgb(245 241 232);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
 .pm-ask-field {
-  --pm-glass-tint: rgb(245 240 229 / 0.8);
   position: relative;
   display: flex;
-  height: 54px;
+  height: 48px;
+  min-width: 0;
+  flex: 1;
   align-items: center;
   overflow: hidden;
-  border-radius: 27px;
-  padding: 0 6px 0 8px;
+  border-radius: 24px;
+  padding: 0 14px 0 6px;
 }
-.pm-ask-bar[data-at="map"] .pm-ask-field {
-  --pm-glass-tint: rgb(250 246 236 / 0.98);
+.pm-ask-go {
+  position: relative;
+  display: grid;
+  height: 48px;
+  width: 48px;
+  flex: none;
+  place-items: center;
+  border-radius: 24px;
+}
+.pm-ask-go:active {
+  scale: 0.94;
+}
+.pm-ask-go:focus-visible {
+  outline: 2px solid var(--pm-orange);
+  outline-offset: 2px;
 }
 .pm-ask-field[data-focus] {
   outline: 2px solid var(--pm-orange);
   outline-offset: 0;
 }
 .pm-ask-field input {
-  height: 54px;
+  height: 48px;
   min-width: 0;
   flex: 1;
   background: none;
-  padding: 0 6px 0 9px;
+  padding: 0 0 0 10px;
   font-size: 17px;
   font-weight: 500;
   color: #17140f;
@@ -1799,19 +1822,14 @@ html.pm-lock-scroll .pm-phone-content {
   font-weight: 400;
   opacity: 1;
 }
-.pm-ask-field button {
-  display: grid;
-  height: 44px;
-  width: 44px;
-  flex: none;
-  place-items: center;
-  border-radius: 9999px;
+/* One of him at a time: he fades off the map as his face arrives in the bar. */
+.pm-ask-man {
+  transition: opacity 0.18s;
 }
-.pm-ask-field button:focus-visible {
-  outline: 2px solid var(--pm-orange);
-  outline-offset: -3px;
+.pm-ask-bar[data-face="1"] ~ .pm-ask-hero .pm-ask-man {
+  opacity: 0;
 }
-/* His face, once the rest of him has ducked behind the bar. */
+/* His face, once the rest of him has scrolled behind the bar. */
 .pm-ask-face {
   display: grid;
   height: 44px;
@@ -1849,11 +1867,11 @@ html.pm-lock-scroll .pm-phone-content {
 }
 .pm-ask-say {
   position: absolute;
-  left: 120px;
-  top: -82px;
+  left: 132px;
+  bottom: 34px;
   display: flex;
   height: 52px;
-  max-width: calc(100% - 120px);
+  max-width: calc(100% - 144px);
   align-items: center;
   border-radius: 26px;
   background: rgb(250 246 236 / 0.98);
@@ -1889,8 +1907,8 @@ html.pm-lock-scroll .pm-phone-content {
 /* The narrowest phones: three suggestions still fit beside him. */
 @media (max-width: 359px) {
   .pm-ask-say {
-    left: 108px;
-    max-width: calc(100% - 108px);
+    left: 120px;
+    max-width: calc(100% - 132px);
     padding: 0 4px;
   }
   .pm-ask-say button {
