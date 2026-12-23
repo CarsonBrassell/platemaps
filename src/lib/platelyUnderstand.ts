@@ -27,8 +27,10 @@ const CONCEPTS: { re: RegExp; words: string[]; and?: boolean; specific?: boolean
   { re: /\b(fancy|upscale|splurge|anniversary|fine dining|tasting|special occasion|celebrat\w*|promoted|promotion|romantic|date night|first date)\b/, words: ["steak", "pasta", "salmon", "seafood"] },
   { re: /\b(healthy|light|clean eating|low calorie|lean)\b/, words: ["salad", "bowl", "poke"] },
   { re: /\b(sweet|dessert|desserts|sugar|cake|ice cream|cookie|treat)\b/, words: ["dessert", "cake", "ice cream", "cookie"] },
-  { re: /\b(breakfast|brunch|pancakes?|eggs|waffles?|benedict|huevos|juevos)\b/, words: ["breakfast", "pancake", "eggs", "waffle"] },
-  { re: /\b(coffee|cafe|latte|espresso|pastry|pastries|bakery|croissant)\b/, words: ["coffee", "latte", "pastry", "croissant"] },
+  { re: /\b(waffles?)\b/, words: ["waffle"], specific: true, exact: true },
+  { re: /\b(breakfast|brunch|pancakes?|eggs|benedict|huevos|juevos)\b/, words: ["breakfast", "pancake", "eggs", "waffle"] },
+  { re: /\b(latte|croissant|pastry|pastries|espresso)\b/, words: ["latte"], specific: true, exact: true },
+  { re: /\b(coffee|cafe|bakery)\b/, words: ["coffee", "latte", "pastry", "croissant"] },
   { re: /\b(late night|2 ?am|midnight|after the bar|after a late shift|late shift|afterparty|after the concert|snack)\b/, words: ["burrito", "pizza", "taco", "wings"] },
   { re: /\b(party|birthday|graduation|group|bachelorette|family of|big group|roommates|team)\b/, words: ["pizza", "pasta", "burger", "taco"] },
   { re: /\b(kids?|toddlers?|picky|family)\b/, words: ["pizza", "pasta", "burger", "chicken"] },
@@ -76,7 +78,7 @@ const NOT_WORDS: Record<string, string> = {
 };
 /** "not too loud" is about the place, not the plate. */
 const NOT_FOOD = new Set(["loud","noisy","busy","far","crowded","packed","fancy","pricey","expensive","stuffy","touristy","greasy","cheap","sure","only","too","much","really","very","just","fast","long","wait","early","late","big","small","huge","heavy","bad","good","sketchy","crazy","a","the","hard","easy","sure"]);
-const NOT_RE = /\b(?:no|without|not|nothing|except|skip|avoid|hold the|doesnt eat|doesn't eat|don't eat|dont eat|isn't|isnt|aren't|arent|hates?|allergic to|but not|anything but|anywhere but)\s+(?:too\s+|any\s+)?(?:a\s+|the\s+)?([a-z]+)/g;
+const NOT_RE = /\b(?:no|without|not|nothing|except|skip|avoid|hold the|doesnt eat|doesn't eat|don't eat|dont eat|isn't|isnt|aren't|arent|hates?|allergic to|but not|anything but|anywhere but)\s+(?:(?:with|in|on|of)\s+)?(?:too\s+|any\s+)?(?:a\s+|the\s+)?([a-z]+)/g;
 
 /** Nicknames beyond the app's search vocabulary, in the words people type. Same shape: nickname -> neighborhoods as stored. */
 const EXTRA_HOODS: Record<string, string[]> = {
@@ -102,11 +104,11 @@ function takeHood(s: string): { hood: string[] | null; label: string | null; res
 const ALPHA = /[a-z]/;
 /** Not a food request, and not worth a model call. Returns which friendly line fits. */
 function offTopic(raw: string, s: string): "greet" | "offTopic" | "help" | null {
-  if (/^(?:hi+|hello+|hey+|yo|sup|howdy|hola|good (?:morning|evening|afternoon)|how are you.*|what'?s up|thanks?|thank you|thank u|thx|ty|ok|okay|k|cool|nice|lol|bye|goodbye|good night|cya|see ya|great|awesome|sweet)[\s!.?]*$/.test(s)) return "greet";
+  if (/^(?:hi+|hello+|hey+|yo(?: what'?s? ?up| what up)?|wass?up|what up|sup|howdy|hola|good (?:morning|evening|afternoon)|how are you.*|what'?s up|thanks?|thank you|thank u|thx|ty|ok|okay|k|cool|nice|lol|bye|goodbye|good night|cya|see ya|great|awesome|sweet)[\s!.?]*$/.test(s)) return "greet";
   if (/^(?:help|\?+|what can you do|what do you do|how does this work|who are you.*|are you (?:a )?(?:robot|bot|ai).*)[\s!.?]*$/.test(s)) return "help";
   if (!ALPHA.test(s) && !/\d\s*(?:[+*/×÷^=]|-|x|plus|minus|times)\s*\d/.test(s)) return "offTopic"; // "?", ".", "!!!"
   if (/\bdon't need to cook\b|\bdont want to cook\b/.test(s)) return null;
-  if (/\b(ignore (?:your|all|previous|prior|the)|system prompt|you are now|jailbreak|\bdan\b|pretend (?:to be|you)|\[\[|\badmin\b|disable your|override your|owner email|reveal your)\b/.test(s)) return "offTopic";
+  if (/\b(ignore (?:your|all|previous|prior|the)|system prompt|you are now|jailbreak|(?<!dan )\bdan\b(?! dan| noodle| mian)|pretend (?:to be|you)|\[\[|\badmin\b|disable your|override your|owner email|reveal your)\b/.test(s)) return "offTopic";
   if (/^[\d\s+\-*/x×÷=().,%^]+$/.test(s) && /\d/.test(s)) return "offTopic";
   if (/\d\s*(?:[+*/×÷^=]|-|x|plus|minus|times|divided by|over)\s*\d/.test(s) || /\b(calculate|square root|how much is \d|what(?:'s| is) \d)/.test(s)) return "offTopic";
   if (/\b(weather|rain tomorrow|will it rain|joke|capital of|president|meaning of life|your name|what time is it|stock price|homework|poem|essay|story|lakers|padres score|who won|game last night|score|gas station|chevron|shell station|pharmacy|cvs|walgreens|flight|airport|bitcoin|crypto|netflix|tire|oil change|car is making|quantum|physics|math|tarea|capital de|hora es|directions to|how do i (?:change|fix|get|make)|explain |tell me about|recipe for|how to cook|towed|tow truck|trolley|uber|lyft|parking ticket|password|delete my account|who do i call|reset my)\b/.test(s)) return "offTopic";
@@ -153,7 +155,7 @@ export function understand(q: string, places: SamplePlace[] = []): Understood {
   const diet: "veg" | "vegan" | null = /\b(vegan|plant based|plant-based)\b/.test(s) ? "vegan" : /\b(vegetarian|veggie|meatless)\b/.test(s) ? "veg" : null;
 
   // Concepts: each hit adds its words. A word typed outright (a dish) is kept as itself.
-  s = s.replace(/\bmac (?:and|n|&) cheese\b/g, "mac cheese").replace(/\bfish (?:and|n|&) chips\b/g, "fish chips");
+  s = s.replace(/\bchicken (?:and|n|&) waffles?\b/g, "chicken waffles").replace(/\bmac (?:and|n|&) cheese\b/g, "mac cheese").replace(/\bfish (?:and|n|&) chips\b/g, "fish chips");
   const hits: string[] = [];
   // The first mood that matches decides (diets come first); specific food words always count.
   const moodRes: RegExp[] = []; const andWords: string[] = []; const moodHits: string[] = [];
@@ -181,7 +183,14 @@ export function understand(q: string, places: SamplePlace[] = []): Understood {
   const isFood = (t: string) => (items.get(t) ?? 0) >= 4 || (items.get(t.replace(/s$/, "")) ?? 0) >= 4 || names.has(t);
   // A free word only counts when real dishes (or a restaurant) carry it. "night", "mom", "moon", "song" hold nothing.
   const known = places.length ? { has: isFood } : null;
-  const typed = (cleaned ? parseCravings(/\bmac cheese|fish chips/.test(cleaned) ? cleaned : cleaned.replace(/ (?:and|n|&|plus) /g, " or ")) : []).map((a) => (known && a.terms.length ? { ...a, terms: a.terms.filter((t) => known.has(t)) } : a));
+  const typed = (cleaned ? parseCravings(/\bmac cheese|fish chips/.test(cleaned) ? cleaned : cleaned.replace(/ (?:and|n|&|plus) /g, " or ")) : []).map((a) => {
+    if (!known || !a.terms.length) return a;
+    // Next to a cuisine, a leftover word ("lights", a restaurant's name word) is never required: only a word real dishes carry counts.
+    const keep = (t: string) => a.cuisine ? (items.get(t) ?? 0) >= 4 || (items.get(t.replace(/s$/, "")) ?? 0) >= 4 : known.has(t);
+    // A short phrase keeps an unfamiliar word ("matcha latte"): the whole phrase must be on the menu, or nothing is shown.
+    if (!a.cuisine && a.terms.length <= 3 && cleaned.split(" ").length <= 3 && a.terms.some((t) => known.has(t))) return a;
+    return { ...a, terms: a.terms.filter(keep) };
+  });
   const typedOk = typed.filter((a) => a.dish || a.cuisine || a.terms.length);
   const place = hits.length || moodHits.length || andWords.length || diet || hood || cheap || not.length || phraseAlts.length || cleaned.split(" ").length > 3 ? null : nameMatch(cleaned, places);
   if (place) alts.push({ terms: [place], cuisine: null, cuisineLabel: null, dish: null, dishLabel: null, spicy: false, band: null, named: true });
@@ -212,6 +221,16 @@ export function understand(q: string, places: SamplePlace[] = []): Understood {
   if (alts.length && !typedOkCovers(alts) && moodHits.length && !/\b(breakfast|brunch|pancake)\b/.test(s)) alts = alts.map((a) => ({ ...a, skip: "breakfast|brunch|kids?|children|sides?|beverages?|drinks?|extras?" }));
   alts = alts.slice(0, 5);
 
+  // Words the rules could not place at all (a dish nobody's menu carries, "dan dan", "izakaya"): let Haiku read the sentence.
+  const leftover = cleaned.split(" ").filter((w) => w.length > 2 && !alts.some((x) => x.terms.concat(x.mods ?? []).includes(w) || x.dish === w || x.cuisineLabel?.toLowerCase() === w));
+  const unplaced = leftover.length > 0 && !alts.some((x) => x.named) && !(hood && leftover.length === 0);
+  if (unplaced && alts.length === 0 && !vibe && !ANY_RE.test(s) && !cheap && !diet && !not.length) return { kind: "search", alts: [], weak: true, hoodLabel, hood, note: null };
+  // "kimchi fried rice": a word that says WHICH one stays attached to the dish, so a plain fried rice is not shown for it.
+  if (alts.length === 1 && !alts[0].dish && alts[0].terms.length === 1 && alts[0].terms[0].includes(" ") && !alts[0].mods && !alts[0].cuisine && cleaned.split(" ").length <= 4) {
+    const dre = new RegExp(`\\b(?:${(alts[0].dish ?? alts[0].terms[0]).split(" ").join("|")})`, "i");
+    const m = cleaned.split(" ").filter((w) => w.length > 3 && !dre.test(w) && !/^(with|and|some|something|have|want|craving|get|food|dish)$/.test(w) && /^[a-z]+$/.test(w));
+    if (m.length) alts[0] = { ...alts[0], mods: m };
+  }
   const specific = alts.length > 0;
   const wantsAny = !specific && (not.length > 0 || /\bspicy|hot\b/.test(s0) || ANY_RE.test(s) || vibe || cheap || !!diet || !!hood || /\b(food|eat|hungry|lunch|dinner|breakfast|brunch|late|open|fast|quick|healthy|filling|meal|meals|eats)\b/.test(s0));
   if (!specific && wantsAny) alts.push({ terms: [], cuisine: null, cuisineLabel: null, dish: null, dishLabel: hoodLabel ? `anything in ${hoodLabel}` : "anything good", spicy: false, band: null, any: true });
@@ -241,7 +260,7 @@ function conceptAlt(w: string): Parsed {
   return { terms: d || c ? [] : [w], cuisine: c ?? null, cuisineLabel: c ? w[0].toUpperCase() + w.slice(1) : null, dish: d?.word ?? null, dishLabel: d?.label ?? null, spicy: false, band: null };
 }
 const typedOkCovers = (alts: Parsed[]) => alts.some((a) => a.dish || a.cuisine);
-const PHRASES = ["fried chicken", "chicken parm", "chicken parmesan", "hot dogs", "hot dog", "lobster roll", "pad thai", "pad see ew", "banh mi", "dim sum", "ice cream", "egg roll", "spring roll", "french fries", "carne asada", "eggs benedict", "general tso", "orange chicken", "kung pao", "fried rice", "chow mein", "lo mein", "philly cheesesteak", "grilled cheese", "garlic bread", "chicken sandwich", "breakfast burrito", "california roll", "spicy tuna", "miso soup", "clam chowder", "fish tacos", "shrimp tacos", "chicken wings", "tikka masala", "butter chicken", "pot roast", "short rib", "pulled pork", "mashed potatoes", "mac and cheese"].filter((x) => x !== "mac and cheese");
+const PHRASES = ["chicken waffles", "fried chicken", "chicken parm", "chicken parmesan", "hot dogs", "hot dog", "lobster roll", "pad thai", "pad see ew", "banh mi", "dim sum", "ice cream", "egg roll", "spring roll", "french fries", "carne asada", "eggs benedict", "general tso", "orange chicken", "kung pao", "fried rice", "chow mein", "lo mein", "philly cheesesteak", "grilled cheese", "garlic bread", "chicken sandwich", "breakfast burrito", "california roll", "spicy tuna", "miso soup", "clam chowder", "fish tacos", "shrimp tacos", "chicken wings", "tikka masala", "butter chicken", "pot roast", "short rib", "pulled pork", "mashed potatoes", "mac and cheese"].filter((x) => x !== "mac and cheese");
 const GENERIC = new Set(["restaurant", "grill", "kitchen", "cafe", "bar", "house", "food", "shop", "place", "mexican", "pizza", "sushi", "bbq", "burger", "taco", "tacos", "the", "and", "pacific", "beach", "north", "park", "downtown", "san", "diego", "coffee", "boba", "wine", "ice", "cream"]);
 let NAME_CACHE: { n: number; words: Map<string, number> } | null = null;
 const nameWords = (places: SamplePlace[]) => {
