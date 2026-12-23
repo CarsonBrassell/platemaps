@@ -1,0 +1,4484 @@
+[
+ {
+  "restaurantId": "okstate-n2660573949",
+  "name": "Subway",
+  "priceStatus": "none",
+  "population": "closed",
+  "winningMethod": "brand store page 404 and store absent from Subway's Stillwater locator list; one web search found no other trace",
+  "sourceUrl": null,
+  "priceSource": "none",
+  "sourceYear": null,
+  "identity": {
+   "matched": false,
+   "evidence": "restaurants.subway.com/united-states/ok/stillwater lists only 2234 N Perkins Rd and 908 W 6th St; 1402 S Perkins appears only in an old allmenus listing"
+  },
+  "totalSeconds": 117,
+  "refusals": [],
+  "failureReason": "store page returns 404 and the brand locator no longer lists 1402 S Perkins Rd; presumed closed",
+  "closedConfidence": "low",
+  "dishes": []
+ },
+ {
+  "restaurantId": "okstate-w241407882",
+  "name": "Subway",
+  "priceStatus": "full_with_prices",
+  "population": "ok",
+  "winningMethod": "subway.com store-specific online menu page for store 39915-0 (embedded JSON, plain request); smallest size price",
+  "sourceUrl": "https://www.subway.com/en-us/restaurant/39915-0/menu/category/1",
+  "priceSource": "own",
+  "sourceYear": null,
+  "identity": {
+   "matched": true,
+   "evidence": "restaurants.subway.com store page: 2234 N Perkins Rd, 74075, Stillwater OK, phone 405-372-3990, links to store 39915-0"
+  },
+  "totalSeconds": 63,
+  "refusals": [],
+  "failureReason": null,
+  "closedConfidence": null,
+  "dishes": [
+   {
+    "name": "Steak Philly",
+    "price": "$8.29",
+    "section": "Sandwiches"
+   },
+   {
+    "name": "Chipotle Philly",
+    "price": "$8.29",
+    "section": "Sandwiches"
+   },
+   {
+    "name": "Fritos® Chicken Enchilada",
+    "price": "$8.59",
+    "section": "Sandwiches"
+   },
+   {
+    "name": "Chicken & Bacon Ranch",
+    "price": "$8.59",
+    "section": "Sandwiches"
+   },
+   {
+    "name": "Honey Mustard",
+    "price": "$7.99",
+    "section": "Sandwiches"
+   },
+   {
+    "name": "Sweet Onion Chicken Teriyaki®",
+    "price": "$7.99",
+    "section": "Sandwiches"
+   },
+   {
+    "name": "Grilled Chicken",
+    "price": "$7.99",
+    "section": "Sandwiches"
+   },
+   {
+    "name": "B.M.T.®",
+    "price": "$7.59",
+    "section": "Sandwiches"
+   },
+   {
+    "name": "Spicy Italian",
+    "price": "$6.99",
+    "section": "Sandwiches"
+   },
+   {
+    "name": "5 Meat Italian",
+    "price": "$8.99",
+    "section": "Sandwiches"
+   },
+   {
+    "name": "Meatball Pepperoni",
+    "price": "$7.59",
+    "section": "Sandwiches"
+   },
+   {
+    "name": "Meatball",
+    "price": "$6.69",
+    "section": "Sandwiches"
+   },
+   {
+    "name": "Cold Cut Combo®",
+    "price": "$4.99",
+    "section": "Sandwiches"
+   },
+   {
+    "name": "Ham & Salami",
+    "price": "$4.99",
+    "section": "Sandwiches"
+   },
+   {
+    "name": "B.L.T.",
+    "price": "$4.99",
+    "section": "Sandwiches"
+   },
+   {
+    "name": "Spicy Pepperoni",
+    "price": "$4.99",
+    "section": "Sandwiches"
+   },
+   {
+    "name": "Oven-Roasted Turkey",
+    "price": "$7.49",
+    "section": "Sandwiches"
+   },
+   {
+    "name": "Black Forest Ham",
+    "price": "$6.89",
+    "section": "Sandwiches"
+   },
+   {
+    "name": "Roast Beef",
+    "price": "$8.59",
+    "section": "Sandwiches"
+   },
+   {
+    "name": "Tuna",
+    "price": "$7.49",
+    "section": "Sandwiches"
+   },
+   {
+    "name": "Veggie Delite®",
+    "price": "$6.09",
+    "section": "Sandwiches"
+   },
+   {
+    "name": "All American Club®",
+    "price": "$8.19",
+    "section": "Sandwiches"
+   },
+   {
+    "name": "Subway Club®",
+    "price": "$8.19",
+    "section": "Sandwiches"
+   },
+   {
+    "name": "Turkey & Ham",
+    "price": "$7.49",
+    "section": "Sandwiches"
+   },
+   {
+    "name": "Doritos® Chicken Nachos",
+    "price": "$5.99",
+    "section": "Snacks, Sides & Desserts"
+   },
+   {
+    "name": "Doritos® Steak Nachos",
+    "price": "$7.49",
+    "section": "Snacks, Sides & Desserts"
+   },
+   {
+    "name": "Doritos® Cheese Nachos",
+    "price": "$4.99",
+    "section": "Snacks, Sides & Desserts"
+   },
+   {
+    "name": "Simply Cheetos® Puffs White Cheddar",
+    "price": "$1.49",
+    "section": "Snacks, Sides & Desserts"
+   },
+   {
+    "name": "Lays® Classic",
+    "price": "$1.49",
+    "section": "Snacks, Sides & Desserts"
+   },
+   {
+    "name": "SunChips® Harvest Cheddar®",
+    "price": "$1.49",
+    "section": "Snacks, Sides & Desserts"
+   },
+   {
+    "name": "Miss Vickie’s® Jalapeño",
+    "price": "$1.49",
+    "section": "Snacks, Sides & Desserts"
+   },
+   {
+    "name": "Doritos® Nacho Cheese",
+    "price": "$1.49",
+    "section": "Snacks, Sides & Desserts"
+   },
+   {
+    "name": "Lays® Baked Original",
+    "price": "$1.49",
+    "section": "Snacks, Sides & Desserts"
+   },
+   {
+    "name": "GoGo squeeZ® Apple Apple",
+    "price": "$1.49",
+    "section": "Snacks, Sides & Desserts"
+   },
+   {
+    "name": "6 Pack Cookie Box",
+    "price": "$5.00",
+    "section": "Snacks, Sides & Desserts"
+   },
+   {
+    "name": "Cookies",
+    "price": "$0.99",
+    "section": "Snacks, Sides & Desserts"
+   },
+   {
+    "name": "Propel Kiwi Strawberry",
+    "price": "$2.99",
+    "section": "Drinks"
+   },
+   {
+    "name": "poppi Orange",
+    "price": "$2.99",
+    "section": "Drinks"
+   },
+   {
+    "name": "poppi Strawberry Lemon",
+    "price": "$2.99",
+    "section": "Drinks"
+   },
+   {
+    "name": "Pepsi®",
+    "price": "$2.99",
+    "section": "Drinks"
+   },
+   {
+    "name": "Pepsi® Zero Sugar",
+    "price": "$2.99",
+    "section": "Drinks"
+   },
+   {
+    "name": "Diet Pepsi®",
+    "price": "$2.99",
+    "section": "Drinks"
+   },
+   {
+    "name": "Starry®",
+    "price": "$2.99",
+    "section": "Drinks"
+   },
+   {
+    "name": "Mountain Dew®",
+    "price": "$2.99",
+    "section": "Drinks"
+   },
+   {
+    "name": "Pure Leaf® Sweet Iced Tea",
+    "price": "$2.99",
+    "section": "Drinks"
+   },
+   {
+    "name": "Dole® Lemonade",
+    "price": "$2.99",
+    "section": "Drinks"
+   },
+   {
+    "name": "Gatorade® Cool Blue",
+    "price": "$2.99",
+    "section": "Drinks"
+   },
+   {
+    "name": "Gatorade® Fruit Punch",
+    "price": "$2.99",
+    "section": "Drinks"
+   },
+   {
+    "name": "Gatorade® Zero Sugar, Orange",
+    "price": "$2.99",
+    "section": "Drinks"
+   },
+   {
+    "name": "Aquafina®",
+    "price": "$2.99",
+    "section": "Drinks"
+   },
+   {
+    "name": "Honest Kids® Super Fruit Punch",
+    "price": "$1.49",
+    "section": "Drinks"
+   },
+   {
+    "name": "Fountain Beverage",
+    "price": "$2.49",
+    "section": "Drinks"
+   },
+   {
+    "name": "Cold Cut Combo®",
+    "price": "$4.99",
+    "section": "Deli Faves"
+   },
+   {
+    "name": "Ham & Salami",
+    "price": "$4.99",
+    "section": "Deli Faves"
+   },
+   {
+    "name": "B.L.T.",
+    "price": "$4.99",
+    "section": "Deli Faves"
+   },
+   {
+    "name": "Spicy Pepperoni",
+    "price": "$4.99",
+    "section": "Deli Faves"
+   },
+   {
+    "name": "Baja Chicken",
+    "price": "$4.99",
+    "section": "Protein Pockets"
+   },
+   {
+    "name": "Peppercorn Ranch Chicken",
+    "price": "$4.99",
+    "section": "Protein Pockets"
+   },
+   {
+    "name": "Italian Trio",
+    "price": "$4.99",
+    "section": "Protein Pockets"
+   },
+   {
+    "name": "Turkey & Ham",
+    "price": "$4.99",
+    "section": "Protein Pockets"
+   },
+   {
+    "name": "Bacon, Egg & Cheese",
+    "price": "$7.29",
+    "section": "Breakfast"
+   },
+   {
+    "name": "Steak, Egg & Cheese",
+    "price": "$7.29",
+    "section": "Breakfast"
+   },
+   {
+    "name": "Egg & Cheese",
+    "price": "$6.89",
+    "section": "Breakfast"
+   },
+   {
+    "name": "Black Forest Ham, Egg & Cheese",
+    "price": "$7.29",
+    "section": "Breakfast"
+   },
+   {
+    "name": "Steak, Egg & Cheese Wrap",
+    "price": "$11.39",
+    "section": "Breakfast"
+   },
+   {
+    "name": "Black Forest Ham, Egg & Cheese Wrap",
+    "price": "$11.39",
+    "section": "Breakfast"
+   },
+   {
+    "name": "Egg & Cheese Wrap",
+    "price": "$10.89",
+    "section": "Breakfast"
+   },
+   {
+    "name": "Bacon, Egg & Cheese Wrap",
+    "price": "$11.39",
+    "section": "Breakfast"
+   },
+   {
+    "name": "Steak Philly",
+    "price": "$13.29",
+    "section": "Protein Bowls"
+   },
+   {
+    "name": "Chicken & Bacon Ranch",
+    "price": "$13.99",
+    "section": "Protein Bowls"
+   },
+   {
+    "name": "Honey Mustard",
+    "price": "$12.99",
+    "section": "Protein Bowls"
+   },
+   {
+    "name": "Sweet Onion Chicken Teriyaki®",
+    "price": "$12.99",
+    "section": "Protein Bowls"
+   },
+   {
+    "name": "Grilled Chicken",
+    "price": "$12.99",
+    "section": "Protein Bowls"
+   },
+   {
+    "name": "B.M.T.®",
+    "price": "$12.49",
+    "section": "Protein Bowls"
+   },
+   {
+    "name": "Spicy Italian",
+    "price": "$11.49",
+    "section": "Protein Bowls"
+   },
+   {
+    "name": "5 Meat Italian",
+    "price": "$14.69",
+    "section": "Protein Bowls"
+   },
+   {
+    "name": "Meatball",
+    "price": "$10.69",
+    "section": "Protein Bowls"
+   },
+   {
+    "name": "Cold Cut Combo®",
+    "price": "$10.49",
+    "section": "Protein Bowls"
+   },
+   {
+    "name": "Ham & Salami",
+    "price": "$11.49",
+    "section": "Protein Bowls"
+   },
+   {
+    "name": "B.L.T.",
+    "price": "$11.49",
+    "section": "Protein Bowls"
+   },
+   {
+    "name": "Spicy Pepperoni",
+    "price": "$11.49",
+    "section": "Protein Bowls"
+   },
+   {
+    "name": "Oven-Roasted Turkey",
+    "price": "$11.99",
+    "section": "Protein Bowls"
+   },
+   {
+    "name": "Black Forest Ham",
+    "price": "$11.49",
+    "section": "Protein Bowls"
+   },
+   {
+    "name": "Roast Beef",
+    "price": "$13.99",
+    "section": "Protein Bowls"
+   },
+   {
+    "name": "Tuna",
+    "price": "$11.99",
+    "section": "Protein Bowls"
+   },
+   {
+    "name": "All American Club®",
+    "price": "$12.99",
+    "section": "Protein Bowls"
+   },
+   {
+    "name": "Subway Club®",
+    "price": "$12.49",
+    "section": "Protein Bowls"
+   },
+   {
+    "name": "Turkey & Ham",
+    "price": "$11.99",
+    "section": "Protein Bowls"
+   },
+   {
+    "name": "Steak Philly",
+    "price": "$13.29",
+    "section": "Wraps"
+   },
+   {
+    "name": "Chicken & Bacon Ranch",
+    "price": "$13.99",
+    "section": "Wraps"
+   },
+   {
+    "name": "Honey Mustard",
+    "price": "$12.99",
+    "section": "Wraps"
+   },
+   {
+    "name": "Sweet Onion Chicken Teriyaki®",
+    "price": "$12.99",
+    "section": "Wraps"
+   },
+   {
+    "name": "Grilled Chicken",
+    "price": "$12.99",
+    "section": "Wraps"
+   },
+   {
+    "name": "B.M.T.®",
+    "price": "$12.49",
+    "section": "Wraps"
+   },
+   {
+    "name": "Spicy Italian",
+    "price": "$11.49",
+    "section": "Wraps"
+   },
+   {
+    "name": "Cold Cut Combo®",
+    "price": "$10.49",
+    "section": "Wraps"
+   },
+   {
+    "name": "Ham & Salami",
+    "price": "$11.49",
+    "section": "Wraps"
+   },
+   {
+    "name": "B.L.T.",
+    "price": "$11.49",
+    "section": "Wraps"
+   },
+   {
+    "name": "Spicy Pepperoni",
+    "price": "$11.49",
+    "section": "Wraps"
+   },
+   {
+    "name": "Oven-Roasted Turkey",
+    "price": "$11.99",
+    "section": "Wraps"
+   },
+   {
+    "name": "Black Forest Ham",
+    "price": "$11.49",
+    "section": "Wraps"
+   },
+   {
+    "name": "Roast Beef",
+    "price": "$13.99",
+    "section": "Wraps"
+   },
+   {
+    "name": "Tuna",
+    "price": "$11.99",
+    "section": "Wraps"
+   },
+   {
+    "name": "Veggie Delite®",
+    "price": "$9.69",
+    "section": "Wraps"
+   },
+   {
+    "name": "All American Club®",
+    "price": "$12.99",
+    "section": "Wraps"
+   },
+   {
+    "name": "Subway Club®",
+    "price": "$12.99",
+    "section": "Wraps"
+   },
+   {
+    "name": "Turkey & Ham",
+    "price": "$11.99",
+    "section": "Wraps"
+   },
+   {
+    "name": "Steak Philly",
+    "price": "$10.49",
+    "section": "Salads"
+   },
+   {
+    "name": "Chicken & Bacon Ranch",
+    "price": "$10.79",
+    "section": "Salads"
+   },
+   {
+    "name": "Honey Mustard",
+    "price": "$10.19",
+    "section": "Salads"
+   },
+   {
+    "name": "Sweet Onion Chicken Teriyaki®",
+    "price": "$10.19",
+    "section": "Salads"
+   },
+   {
+    "name": "Grilled Chicken",
+    "price": "$10.19",
+    "section": "Salads"
+   },
+   {
+    "name": "B.M.T.®",
+    "price": "$9.79",
+    "section": "Salads"
+   },
+   {
+    "name": "Spicy Italian",
+    "price": "$9.19",
+    "section": "Salads"
+   },
+   {
+    "name": "5 Meat Italian",
+    "price": "$11.19",
+    "section": "Salads"
+   },
+   {
+    "name": "Meatball",
+    "price": "$8.89",
+    "section": "Salads"
+   },
+   {
+    "name": "Cold Cut Combo®",
+    "price": "$7.19",
+    "section": "Salads"
+   },
+   {
+    "name": "Ham & Salami",
+    "price": "$7.19",
+    "section": "Salads"
+   },
+   {
+    "name": "B.L.T.",
+    "price": "$6.26",
+    "section": "Salads"
+   },
+   {
+    "name": "Spicy Pepperoni",
+    "price": "$7.19",
+    "section": "Salads"
+   },
+   {
+    "name": "Oven-Roasted Turkey",
+    "price": "$9.69",
+    "section": "Salads"
+   },
+   {
+    "name": "Black Forest Ham",
+    "price": "$9.09",
+    "section": "Salads"
+   },
+   {
+    "name": "Roast Beef",
+    "price": "$10.79",
+    "section": "Salads"
+   },
+   {
+    "name": "Tuna",
+    "price": "$9.69",
+    "section": "Salads"
+   },
+   {
+    "name": "Veggie Delite®",
+    "price": "$8.29",
+    "section": "Salads"
+   },
+   {
+    "name": "All American Club®",
+    "price": "$10.39",
+    "section": "Salads"
+   },
+   {
+    "name": "Subway Club®",
+    "price": "$10.39",
+    "section": "Salads"
+   },
+   {
+    "name": "Turkey & Ham",
+    "price": "$9.69",
+    "section": "Salads"
+   },
+   {
+    "name": "Black Forest Ham for Kids",
+    "price": "$6.49",
+    "section": "Fresh Fit for Kids®"
+   },
+   {
+    "name": "Oven-Roasted Turkey for Kids",
+    "price": "$6.49",
+    "section": "Fresh Fit for Kids®"
+   },
+   {
+    "name": "Veggie Delite® for Kids",
+    "price": "$6.49",
+    "section": "Fresh Fit for Kids®"
+   },
+   {
+    "name": "Fountain Beverage",
+    "price": "$2.49",
+    "section": "Quick Add On"
+   },
+   {
+    "name": "SunChips® Harvest Cheddar®",
+    "price": "$1.49",
+    "section": "Quick Add On"
+   },
+   {
+    "name": "Cookies",
+    "price": "$0.99",
+    "section": "Quick Add On"
+   },
+   {
+    "name": "Pepsi®",
+    "price": "$2.99",
+    "section": "Quick Add On"
+   },
+   {
+    "name": "Lays® Classic",
+    "price": "$1.49",
+    "section": "Quick Add On"
+   },
+   {
+    "name": "Gatorade® Cool Blue",
+    "price": "$2.99",
+    "section": "Quick Add On"
+   },
+   {
+    "name": "Doritos® Nacho Cheese",
+    "price": "$1.49",
+    "section": "Quick Add On"
+   },
+   {
+    "name": "Miss Vickie’s® Jalapeño",
+    "price": "$1.49",
+    "section": "Quick Add On"
+   },
+   {
+    "name": "Aquafina®",
+    "price": "$2.99",
+    "section": "Quick Add On"
+   }
+  ]
+ },
+ {
+  "restaurantId": "okstate-w260051367",
+  "name": "Subway",
+  "priceStatus": "full_with_prices",
+  "population": "ok",
+  "winningMethod": "subway.com store-specific online menu page for store 26674-0 (embedded JSON, plain request); smallest size price",
+  "sourceUrl": "https://www.subway.com/en-us/restaurant/26674-0/menu/category/1",
+  "priceSource": "own",
+  "sourceYear": null,
+  "identity": {
+   "matched": true,
+   "evidence": "restaurants.subway.com store page: 908 W 6th St, 74074, Stillwater OK, phone 405-648-0884, links to store 26674-0"
+  },
+  "totalSeconds": 63,
+  "refusals": [],
+  "failureReason": null,
+  "closedConfidence": null,
+  "dishes": [
+   {
+    "name": "Steak Philly",
+    "price": "$8.29",
+    "section": "Sandwiches"
+   },
+   {
+    "name": "Chipotle Philly",
+    "price": "$8.29",
+    "section": "Sandwiches"
+   },
+   {
+    "name": "Fritos® Chicken Enchilada",
+    "price": "$8.59",
+    "section": "Sandwiches"
+   },
+   {
+    "name": "Chicken & Bacon Ranch",
+    "price": "$8.59",
+    "section": "Sandwiches"
+   },
+   {
+    "name": "Honey Mustard",
+    "price": "$7.99",
+    "section": "Sandwiches"
+   },
+   {
+    "name": "Sweet Onion Chicken Teriyaki®",
+    "price": "$7.99",
+    "section": "Sandwiches"
+   },
+   {
+    "name": "Grilled Chicken",
+    "price": "$7.99",
+    "section": "Sandwiches"
+   },
+   {
+    "name": "B.M.T.®",
+    "price": "$7.59",
+    "section": "Sandwiches"
+   },
+   {
+    "name": "Spicy Italian",
+    "price": "$6.99",
+    "section": "Sandwiches"
+   },
+   {
+    "name": "5 Meat Italian",
+    "price": "$8.99",
+    "section": "Sandwiches"
+   },
+   {
+    "name": "Meatball Pepperoni",
+    "price": "$7.59",
+    "section": "Sandwiches"
+   },
+   {
+    "name": "Meatball",
+    "price": "$6.69",
+    "section": "Sandwiches"
+   },
+   {
+    "name": "Cold Cut Combo®",
+    "price": "$4.99",
+    "section": "Sandwiches"
+   },
+   {
+    "name": "Ham & Salami",
+    "price": "$4.99",
+    "section": "Sandwiches"
+   },
+   {
+    "name": "B.L.T.",
+    "price": "$4.99",
+    "section": "Sandwiches"
+   },
+   {
+    "name": "Spicy Pepperoni",
+    "price": "$4.99",
+    "section": "Sandwiches"
+   },
+   {
+    "name": "Oven-Roasted Turkey",
+    "price": "$7.49",
+    "section": "Sandwiches"
+   },
+   {
+    "name": "Black Forest Ham",
+    "price": "$6.89",
+    "section": "Sandwiches"
+   },
+   {
+    "name": "Roast Beef",
+    "price": "$8.59",
+    "section": "Sandwiches"
+   },
+   {
+    "name": "Tuna",
+    "price": "$7.49",
+    "section": "Sandwiches"
+   },
+   {
+    "name": "Veggie Delite®",
+    "price": "$6.09",
+    "section": "Sandwiches"
+   },
+   {
+    "name": "All American Club®",
+    "price": "$8.19",
+    "section": "Sandwiches"
+   },
+   {
+    "name": "Subway Club®",
+    "price": "$8.19",
+    "section": "Sandwiches"
+   },
+   {
+    "name": "Turkey & Ham",
+    "price": "$7.49",
+    "section": "Sandwiches"
+   },
+   {
+    "name": "Doritos® Chicken Nachos",
+    "price": "$5.99",
+    "section": "Snacks, Sides & Desserts"
+   },
+   {
+    "name": "Doritos® Steak Nachos",
+    "price": "$7.49",
+    "section": "Snacks, Sides & Desserts"
+   },
+   {
+    "name": "Doritos® Cheese Nachos",
+    "price": "$4.99",
+    "section": "Snacks, Sides & Desserts"
+   },
+   {
+    "name": "Simply Cheetos® Puffs White Cheddar",
+    "price": "$1.49",
+    "section": "Snacks, Sides & Desserts"
+   },
+   {
+    "name": "Lays® Classic",
+    "price": "$1.49",
+    "section": "Snacks, Sides & Desserts"
+   },
+   {
+    "name": "SunChips® Harvest Cheddar®",
+    "price": "$1.49",
+    "section": "Snacks, Sides & Desserts"
+   },
+   {
+    "name": "Miss Vickie’s® Jalapeño",
+    "price": "$1.49",
+    "section": "Snacks, Sides & Desserts"
+   },
+   {
+    "name": "Doritos® Nacho Cheese",
+    "price": "$1.49",
+    "section": "Snacks, Sides & Desserts"
+   },
+   {
+    "name": "Lays® Baked Original",
+    "price": "$1.49",
+    "section": "Snacks, Sides & Desserts"
+   },
+   {
+    "name": "GoGo squeeZ® Apple Apple",
+    "price": "$1.49",
+    "section": "Snacks, Sides & Desserts"
+   },
+   {
+    "name": "6 Pack Cookie Box",
+    "price": "$5.00",
+    "section": "Snacks, Sides & Desserts"
+   },
+   {
+    "name": "Cookies",
+    "price": "$0.99",
+    "section": "Snacks, Sides & Desserts"
+   },
+   {
+    "name": "Propel Kiwi Strawberry",
+    "price": "$2.99",
+    "section": "Drinks"
+   },
+   {
+    "name": "poppi Orange",
+    "price": "$2.99",
+    "section": "Drinks"
+   },
+   {
+    "name": "poppi Strawberry Lemon",
+    "price": "$2.99",
+    "section": "Drinks"
+   },
+   {
+    "name": "Pepsi®",
+    "price": "$2.99",
+    "section": "Drinks"
+   },
+   {
+    "name": "Pepsi® Zero Sugar",
+    "price": "$2.99",
+    "section": "Drinks"
+   },
+   {
+    "name": "Diet Pepsi®",
+    "price": "$2.99",
+    "section": "Drinks"
+   },
+   {
+    "name": "Starry®",
+    "price": "$2.99",
+    "section": "Drinks"
+   },
+   {
+    "name": "Mountain Dew®",
+    "price": "$2.99",
+    "section": "Drinks"
+   },
+   {
+    "name": "Pure Leaf® Sweet Iced Tea",
+    "price": "$2.99",
+    "section": "Drinks"
+   },
+   {
+    "name": "Dole® Lemonade",
+    "price": "$2.99",
+    "section": "Drinks"
+   },
+   {
+    "name": "Gatorade® Cool Blue",
+    "price": "$2.99",
+    "section": "Drinks"
+   },
+   {
+    "name": "Gatorade® Fruit Punch",
+    "price": "$2.99",
+    "section": "Drinks"
+   },
+   {
+    "name": "Gatorade® Zero Sugar, Orange",
+    "price": "$2.99",
+    "section": "Drinks"
+   },
+   {
+    "name": "Aquafina®",
+    "price": "$2.99",
+    "section": "Drinks"
+   },
+   {
+    "name": "Honest Kids® Super Fruit Punch",
+    "price": "$1.49",
+    "section": "Drinks"
+   },
+   {
+    "name": "Fountain Beverage",
+    "price": "$2.49",
+    "section": "Drinks"
+   },
+   {
+    "name": "Cold Cut Combo®",
+    "price": "$4.99",
+    "section": "Deli Faves"
+   },
+   {
+    "name": "Ham & Salami",
+    "price": "$4.99",
+    "section": "Deli Faves"
+   },
+   {
+    "name": "B.L.T.",
+    "price": "$4.99",
+    "section": "Deli Faves"
+   },
+   {
+    "name": "Spicy Pepperoni",
+    "price": "$4.99",
+    "section": "Deli Faves"
+   },
+   {
+    "name": "Baja Chicken",
+    "price": "$4.99",
+    "section": "Protein Pockets"
+   },
+   {
+    "name": "Peppercorn Ranch Chicken",
+    "price": "$4.99",
+    "section": "Protein Pockets"
+   },
+   {
+    "name": "Italian Trio",
+    "price": "$4.99",
+    "section": "Protein Pockets"
+   },
+   {
+    "name": "Turkey & Ham",
+    "price": "$4.99",
+    "section": "Protein Pockets"
+   },
+   {
+    "name": "Bacon, Egg & Cheese",
+    "price": "$7.29",
+    "section": "Breakfast"
+   },
+   {
+    "name": "Steak, Egg & Cheese",
+    "price": "$7.29",
+    "section": "Breakfast"
+   },
+   {
+    "name": "Egg & Cheese",
+    "price": "$6.89",
+    "section": "Breakfast"
+   },
+   {
+    "name": "Black Forest Ham, Egg & Cheese",
+    "price": "$7.29",
+    "section": "Breakfast"
+   },
+   {
+    "name": "Steak, Egg & Cheese Wrap",
+    "price": "$11.39",
+    "section": "Breakfast"
+   },
+   {
+    "name": "Black Forest Ham, Egg & Cheese Wrap",
+    "price": "$11.39",
+    "section": "Breakfast"
+   },
+   {
+    "name": "Egg & Cheese Wrap",
+    "price": "$10.89",
+    "section": "Breakfast"
+   },
+   {
+    "name": "Bacon, Egg & Cheese Wrap",
+    "price": "$11.39",
+    "section": "Breakfast"
+   },
+   {
+    "name": "Steak Philly",
+    "price": "$13.29",
+    "section": "Protein Bowls"
+   },
+   {
+    "name": "Chicken & Bacon Ranch",
+    "price": "$13.99",
+    "section": "Protein Bowls"
+   },
+   {
+    "name": "Honey Mustard",
+    "price": "$12.99",
+    "section": "Protein Bowls"
+   },
+   {
+    "name": "Sweet Onion Chicken Teriyaki®",
+    "price": "$12.99",
+    "section": "Protein Bowls"
+   },
+   {
+    "name": "Grilled Chicken",
+    "price": "$12.99",
+    "section": "Protein Bowls"
+   },
+   {
+    "name": "B.M.T.®",
+    "price": "$12.49",
+    "section": "Protein Bowls"
+   },
+   {
+    "name": "Spicy Italian",
+    "price": "$11.49",
+    "section": "Protein Bowls"
+   },
+   {
+    "name": "5 Meat Italian",
+    "price": "$14.69",
+    "section": "Protein Bowls"
+   },
+   {
+    "name": "Meatball",
+    "price": "$10.69",
+    "section": "Protein Bowls"
+   },
+   {
+    "name": "Cold Cut Combo®",
+    "price": "$10.49",
+    "section": "Protein Bowls"
+   },
+   {
+    "name": "Ham & Salami",
+    "price": "$11.49",
+    "section": "Protein Bowls"
+   },
+   {
+    "name": "B.L.T.",
+    "price": "$11.49",
+    "section": "Protein Bowls"
+   },
+   {
+    "name": "Spicy Pepperoni",
+    "price": "$11.49",
+    "section": "Protein Bowls"
+   },
+   {
+    "name": "Oven-Roasted Turkey",
+    "price": "$11.99",
+    "section": "Protein Bowls"
+   },
+   {
+    "name": "Black Forest Ham",
+    "price": "$11.49",
+    "section": "Protein Bowls"
+   },
+   {
+    "name": "Roast Beef",
+    "price": "$13.99",
+    "section": "Protein Bowls"
+   },
+   {
+    "name": "Tuna",
+    "price": "$11.99",
+    "section": "Protein Bowls"
+   },
+   {
+    "name": "All American Club®",
+    "price": "$12.99",
+    "section": "Protein Bowls"
+   },
+   {
+    "name": "Subway Club®",
+    "price": "$12.49",
+    "section": "Protein Bowls"
+   },
+   {
+    "name": "Turkey & Ham",
+    "price": "$11.99",
+    "section": "Protein Bowls"
+   },
+   {
+    "name": "Steak Philly",
+    "price": "$13.29",
+    "section": "Wraps"
+   },
+   {
+    "name": "Chicken & Bacon Ranch",
+    "price": "$13.99",
+    "section": "Wraps"
+   },
+   {
+    "name": "Honey Mustard",
+    "price": "$12.99",
+    "section": "Wraps"
+   },
+   {
+    "name": "Sweet Onion Chicken Teriyaki®",
+    "price": "$12.99",
+    "section": "Wraps"
+   },
+   {
+    "name": "Grilled Chicken",
+    "price": "$12.99",
+    "section": "Wraps"
+   },
+   {
+    "name": "B.M.T.®",
+    "price": "$12.49",
+    "section": "Wraps"
+   },
+   {
+    "name": "Spicy Italian",
+    "price": "$11.49",
+    "section": "Wraps"
+   },
+   {
+    "name": "Cold Cut Combo®",
+    "price": "$10.49",
+    "section": "Wraps"
+   },
+   {
+    "name": "Ham & Salami",
+    "price": "$11.49",
+    "section": "Wraps"
+   },
+   {
+    "name": "B.L.T.",
+    "price": "$11.49",
+    "section": "Wraps"
+   },
+   {
+    "name": "Spicy Pepperoni",
+    "price": "$11.49",
+    "section": "Wraps"
+   },
+   {
+    "name": "Oven-Roasted Turkey",
+    "price": "$11.99",
+    "section": "Wraps"
+   },
+   {
+    "name": "Black Forest Ham",
+    "price": "$11.49",
+    "section": "Wraps"
+   },
+   {
+    "name": "Roast Beef",
+    "price": "$13.99",
+    "section": "Wraps"
+   },
+   {
+    "name": "Tuna",
+    "price": "$11.99",
+    "section": "Wraps"
+   },
+   {
+    "name": "Veggie Delite®",
+    "price": "$9.69",
+    "section": "Wraps"
+   },
+   {
+    "name": "All American Club®",
+    "price": "$12.99",
+    "section": "Wraps"
+   },
+   {
+    "name": "Subway Club®",
+    "price": "$12.99",
+    "section": "Wraps"
+   },
+   {
+    "name": "Turkey & Ham",
+    "price": "$11.99",
+    "section": "Wraps"
+   },
+   {
+    "name": "Steak Philly",
+    "price": "$10.49",
+    "section": "Salads"
+   },
+   {
+    "name": "Chicken & Bacon Ranch",
+    "price": "$10.79",
+    "section": "Salads"
+   },
+   {
+    "name": "Honey Mustard",
+    "price": "$10.19",
+    "section": "Salads"
+   },
+   {
+    "name": "Sweet Onion Chicken Teriyaki®",
+    "price": "$10.19",
+    "section": "Salads"
+   },
+   {
+    "name": "Grilled Chicken",
+    "price": "$10.19",
+    "section": "Salads"
+   },
+   {
+    "name": "B.M.T.®",
+    "price": "$9.79",
+    "section": "Salads"
+   },
+   {
+    "name": "Spicy Italian",
+    "price": "$9.19",
+    "section": "Salads"
+   },
+   {
+    "name": "5 Meat Italian",
+    "price": "$11.19",
+    "section": "Salads"
+   },
+   {
+    "name": "Meatball",
+    "price": "$8.89",
+    "section": "Salads"
+   },
+   {
+    "name": "Cold Cut Combo®",
+    "price": "$7.19",
+    "section": "Salads"
+   },
+   {
+    "name": "Ham & Salami",
+    "price": "$7.19",
+    "section": "Salads"
+   },
+   {
+    "name": "B.L.T.",
+    "price": "$6.26",
+    "section": "Salads"
+   },
+   {
+    "name": "Spicy Pepperoni",
+    "price": "$7.19",
+    "section": "Salads"
+   },
+   {
+    "name": "Oven-Roasted Turkey",
+    "price": "$9.69",
+    "section": "Salads"
+   },
+   {
+    "name": "Black Forest Ham",
+    "price": "$9.09",
+    "section": "Salads"
+   },
+   {
+    "name": "Roast Beef",
+    "price": "$10.79",
+    "section": "Salads"
+   },
+   {
+    "name": "Tuna",
+    "price": "$9.69",
+    "section": "Salads"
+   },
+   {
+    "name": "Veggie Delite®",
+    "price": "$8.29",
+    "section": "Salads"
+   },
+   {
+    "name": "All American Club®",
+    "price": "$10.39",
+    "section": "Salads"
+   },
+   {
+    "name": "Subway Club®",
+    "price": "$10.39",
+    "section": "Salads"
+   },
+   {
+    "name": "Turkey & Ham",
+    "price": "$9.69",
+    "section": "Salads"
+   },
+   {
+    "name": "Black Forest Ham for Kids",
+    "price": "$6.49",
+    "section": "Fresh Fit for Kids®"
+   },
+   {
+    "name": "Oven-Roasted Turkey for Kids",
+    "price": "$6.49",
+    "section": "Fresh Fit for Kids®"
+   },
+   {
+    "name": "Veggie Delite® for Kids",
+    "price": "$6.49",
+    "section": "Fresh Fit for Kids®"
+   },
+   {
+    "name": "Fountain Beverage",
+    "price": "$2.49",
+    "section": "Quick Add On"
+   },
+   {
+    "name": "SunChips® Harvest Cheddar®",
+    "price": "$1.49",
+    "section": "Quick Add On"
+   },
+   {
+    "name": "Cookies",
+    "price": "$0.99",
+    "section": "Quick Add On"
+   },
+   {
+    "name": "Pepsi®",
+    "price": "$2.99",
+    "section": "Quick Add On"
+   },
+   {
+    "name": "Lays® Classic",
+    "price": "$1.49",
+    "section": "Quick Add On"
+   },
+   {
+    "name": "Gatorade® Cool Blue",
+    "price": "$2.99",
+    "section": "Quick Add On"
+   },
+   {
+    "name": "Doritos® Nacho Cheese",
+    "price": "$1.49",
+    "section": "Quick Add On"
+   },
+   {
+    "name": "Miss Vickie’s® Jalapeño",
+    "price": "$1.49",
+    "section": "Quick Add On"
+   },
+   {
+    "name": "Aquafina®",
+    "price": "$2.99",
+    "section": "Quick Add On"
+   }
+  ]
+ },
+ {
+  "restaurantId": "okstate-w232565058",
+  "name": "Sonic",
+  "priceStatus": "menu_no_prices",
+  "population": "ok",
+  "winningMethod": "sonicdrivein.com menu page in headless Chrome; page's own menu JSON (national /menu/0, NOT store-specific, no prices); extra sauces left out; loaded once and shared by the 3 branches",
+  "sourceUrl": "https://www.sonicdrivein.com/menu/?locationId=3814",
+  "priceSource": "none",
+  "sourceYear": null,
+  "identity": {
+   "matched": true,
+   "evidence": "brand store page https://www.sonicdrivein.com/locations/us/ok/stillwater/4425-west-6th-avenue/store-6043/ titled 4425 West 6th Avenue, Stillwater, OK; menu matched by brand"
+  },
+  "totalSeconds": 23,
+  "refusals": [],
+  "failureReason": null,
+  "closedConfidence": null,
+  "dishes": [
+   {
+    "name": "French Toast Sticks",
+    "price": null,
+    "section": "Breakfast"
+   },
+   {
+    "name": "Bacon BREAKFAST TOASTER®",
+    "price": null,
+    "section": "Breakfast"
+   },
+   {
+    "name": "Sausage BREAKFAST TOASTER®",
+    "price": null,
+    "section": "Breakfast"
+   },
+   {
+    "name": "Bacon Breakfast Burrito",
+    "price": null,
+    "section": "Breakfast"
+   },
+   {
+    "name": "Sausage Breakfast Burrito",
+    "price": null,
+    "section": "Breakfast"
+   },
+   {
+    "name": "SuperSONIC® Breakfast Burrito",
+    "price": null,
+    "section": "Breakfast"
+   },
+   {
+    "name": "Ultimate Meat & Cheese Breakfast Burrito™",
+    "price": null,
+    "section": "Breakfast"
+   },
+   {
+    "name": "Jr Bacon, Egg and Cheese Breakfast Burrito",
+    "price": null,
+    "section": "Breakfast"
+   },
+   {
+    "name": "Jr Sausage, Egg and Cheese Breakfast Burrito",
+    "price": null,
+    "section": "Breakfast"
+   },
+   {
+    "name": "Original Cold Brew Iced Coffee",
+    "price": null,
+    "section": "Breakfast"
+   },
+   {
+    "name": "French Vanilla Cold Brew Iced Coffee",
+    "price": null,
+    "section": "Breakfast"
+   },
+   {
+    "name": "Coffee",
+    "price": null,
+    "section": "Breakfast"
+   },
+   {
+    "name": "Simply® Orange Juice",
+    "price": null,
+    "section": "Breakfast"
+   },
+   {
+    "name": "$7 Big Deal Meal",
+    "price": null,
+    "section": "Value"
+   },
+   {
+    "name": "$9 Big Deal Meal",
+    "price": null,
+    "section": "Value"
+   },
+   {
+    "name": "Jr Bacon Cheeseburger",
+    "price": null,
+    "section": "Value"
+   },
+   {
+    "name": "Garlic Parmesan Ranch Tender Wrap",
+    "price": null,
+    "section": "Value"
+   },
+   {
+    "name": "Cheesy Baja Tender Wrap",
+    "price": null,
+    "section": "Value"
+   },
+   {
+    "name": "Small BARQ’S® Root Beer Float",
+    "price": null,
+    "section": "Value"
+   },
+   {
+    "name": "Vanilla Soft Serve Cup",
+    "price": null,
+    "section": "Value"
+   },
+   {
+    "name": "All-American Bacon Toaster SONIC Smasher™ Combo",
+    "price": null,
+    "section": "Combos"
+   },
+   {
+    "name": "All-American Bacon Toaster Triple SONIC Smasher™ Combo",
+    "price": null,
+    "section": "Combos"
+   },
+   {
+    "name": "All-American SONIC Smasher™ Combo",
+    "price": null,
+    "section": "Combos"
+   },
+   {
+    "name": "All-American Triple SONIC Smasher™ Combo",
+    "price": null,
+    "section": "Combos"
+   },
+   {
+    "name": "All-American Bacon SONIC Smasher™ Combo",
+    "price": null,
+    "section": "Combos"
+   },
+   {
+    "name": "All-American Bacon Triple SONIC Smasher™ Combo",
+    "price": null,
+    "section": "Combos"
+   },
+   {
+    "name": "Original SONIC Smasher™ Combo",
+    "price": null,
+    "section": "Combos"
+   },
+   {
+    "name": "Original Triple SONIC Smasher™ Combo",
+    "price": null,
+    "section": "Combos"
+   },
+   {
+    "name": "Plain SONIC® Cheeseburger Combo",
+    "price": null,
+    "section": "Combos"
+   },
+   {
+    "name": "SONIC® Cheeseburger Combo",
+    "price": null,
+    "section": "Combos"
+   },
+   {
+    "name": "SuperSONIC® Double Cheeseburger Combo",
+    "price": null,
+    "section": "Combos"
+   },
+   {
+    "name": "SuperSONIC® Bacon Double Cheeseburger Combo",
+    "price": null,
+    "section": "Combos"
+   },
+   {
+    "name": "Chili Cheese Coney Combo",
+    "price": null,
+    "section": "Combos"
+   },
+   {
+    "name": "All-American Hot Dog Combo",
+    "price": null,
+    "section": "Combos"
+   },
+   {
+    "name": "Footlong Quarter Pound Coney Combo",
+    "price": null,
+    "section": "Combos"
+   },
+   {
+    "name": "Med Premium Chicken Bites Combo",
+    "price": null,
+    "section": "Combos"
+   },
+   {
+    "name": "Lg Premium Chicken Bites Combo",
+    "price": null,
+    "section": "Combos"
+   },
+   {
+    "name": "3 Piece Chicken Tenders Combo",
+    "price": null,
+    "section": "Combos"
+   },
+   {
+    "name": "5 Piece Chicken Tenders Combo",
+    "price": null,
+    "section": "Combos"
+   },
+   {
+    "name": "Crispy Chicken Sandwich Combo",
+    "price": null,
+    "section": "Combos"
+   },
+   {
+    "name": "Ultimate Meat & Cheese Breakfast Burrito™ Combo",
+    "price": null,
+    "section": "Combos"
+   },
+   {
+    "name": "SuperSONIC® Breakfast Burrito Combo",
+    "price": null,
+    "section": "Combos"
+   },
+   {
+    "name": "Bacon Breakfast Burrito Combo",
+    "price": null,
+    "section": "Combos"
+   },
+   {
+    "name": "Sausage Breakfast Burrito Combo",
+    "price": null,
+    "section": "Combos"
+   },
+   {
+    "name": "Bacon Breakfast TOASTER® Combo",
+    "price": null,
+    "section": "Combos"
+   },
+   {
+    "name": "Sausage Breakfast TOASTER® Combo",
+    "price": null,
+    "section": "Combos"
+   },
+   {
+    "name": "French Toast Sticks Combo",
+    "price": null,
+    "section": "Combos"
+   },
+   {
+    "name": "Strawberry Passion Fruit Refresher",
+    "price": null,
+    "section": "Refreshers"
+   },
+   {
+    "name": "Strawberry Passion Fruit Sparkling Refresher",
+    "price": null,
+    "section": "Refreshers"
+   },
+   {
+    "name": "Strawberry Passion Fruit Frozen Refresher",
+    "price": null,
+    "section": "Refreshers"
+   },
+   {
+    "name": "Mango Peach Refresher",
+    "price": null,
+    "section": "Refreshers"
+   },
+   {
+    "name": "Mango Peach Sparkling Refresher",
+    "price": null,
+    "section": "Refreshers"
+   },
+   {
+    "name": "Mango Peach Frozen Refresher",
+    "price": null,
+    "section": "Refreshers"
+   },
+   {
+    "name": "Berry Citrus Refresher",
+    "price": null,
+    "section": "Refreshers"
+   },
+   {
+    "name": "Berry Citrus Sparkling Refresher",
+    "price": null,
+    "section": "Refreshers"
+   },
+   {
+    "name": "Berry Citrus Frozen Refresher",
+    "price": null,
+    "section": "Refreshers"
+   },
+   {
+    "name": "Holiday Creamy Vanilla made with Coca-Cola®",
+    "price": null,
+    "section": "Sodas"
+   },
+   {
+    "name": "Holiday Creamy Vanilla made with Coca-Cola® Zero",
+    "price": null,
+    "section": "Sodas"
+   },
+   {
+    "name": "Merry Berry Fizz made with Sprite®",
+    "price": null,
+    "section": "Sodas"
+   },
+   {
+    "name": "Merry Berry Fizz made with Sprite Zero®",
+    "price": null,
+    "section": "Sodas"
+   },
+   {
+    "name": "Coca-Cola®",
+    "price": null,
+    "section": "Sodas"
+   },
+   {
+    "name": "Diet Coke®",
+    "price": null,
+    "section": "Sodas"
+   },
+   {
+    "name": "Coca-Cola® Zero",
+    "price": null,
+    "section": "Sodas"
+   },
+   {
+    "name": "Dr Pepper®",
+    "price": null,
+    "section": "Sodas"
+   },
+   {
+    "name": "Diet Dr Pepper®",
+    "price": null,
+    "section": "Sodas"
+   },
+   {
+    "name": "BARQ'S® Root Beer",
+    "price": null,
+    "section": "Sodas"
+   },
+   {
+    "name": "Sprite®",
+    "price": null,
+    "section": "Sodas"
+   },
+   {
+    "name": "Sprite Zero®",
+    "price": null,
+    "section": "Sodas"
+   },
+   {
+    "name": "Hi-C® Fruit Punch",
+    "price": null,
+    "section": "Sodas"
+   },
+   {
+    "name": "Fanta® Orange",
+    "price": null,
+    "section": "Sodas"
+   },
+   {
+    "name": "POWERADE® Mountain Berry Blast® Drink",
+    "price": null,
+    "section": "Sodas"
+   },
+   {
+    "name": "Dirty Dr Pepper®",
+    "price": null,
+    "section": "Sodas"
+   },
+   {
+    "name": "Twisted Flamingo",
+    "price": null,
+    "section": "Sodas"
+   },
+   {
+    "name": "Ocean Water®",
+    "price": null,
+    "section": "Sodas"
+   },
+   {
+    "name": "Shark Bite",
+    "price": null,
+    "section": "Sodas"
+   },
+   {
+    "name": "Cocoberry Cream",
+    "price": null,
+    "section": "Sodas"
+   },
+   {
+    "name": "Santa Slush Float",
+    "price": null,
+    "section": "Slushes"
+   },
+   {
+    "name": "Strawberry Cream Slush",
+    "price": null,
+    "section": "Slushes"
+   },
+   {
+    "name": "Cherry Cream Slush",
+    "price": null,
+    "section": "Slushes"
+   },
+   {
+    "name": "Blue Coconut Cream Slush",
+    "price": null,
+    "section": "Slushes"
+   },
+   {
+    "name": "Cherry Slush",
+    "price": null,
+    "section": "Slushes"
+   },
+   {
+    "name": "Blue Raspberry Slush",
+    "price": null,
+    "section": "Slushes"
+   },
+   {
+    "name": "Blue Coconut Slush",
+    "price": null,
+    "section": "Slushes"
+   },
+   {
+    "name": "Grape Slush",
+    "price": null,
+    "section": "Slushes"
+   },
+   {
+    "name": "Cranberry Slush",
+    "price": null,
+    "section": "Slushes"
+   },
+   {
+    "name": "Peach Slush",
+    "price": null,
+    "section": "Slushes"
+   },
+   {
+    "name": "Mango Slush",
+    "price": null,
+    "section": "Slushes"
+   },
+   {
+    "name": "POWERADE® Mountain Berry Blast® Slush",
+    "price": null,
+    "section": "Slushes"
+   },
+   {
+    "name": "Strawberry Slush",
+    "price": null,
+    "section": "Slushes"
+   },
+   {
+    "name": "Cherry Limeade",
+    "price": null,
+    "section": "Lemonades & Limeades"
+   },
+   {
+    "name": "Diet Cherry Limeade",
+    "price": null,
+    "section": "Lemonades & Limeades"
+   },
+   {
+    "name": "Strawberry Limeade",
+    "price": null,
+    "section": "Lemonades & Limeades"
+   },
+   {
+    "name": "Cranberry Limeade",
+    "price": null,
+    "section": "Lemonades & Limeades"
+   },
+   {
+    "name": "Limeade",
+    "price": null,
+    "section": "Lemonades & Limeades"
+   },
+   {
+    "name": "Diet Limeade",
+    "price": null,
+    "section": "Lemonades & Limeades"
+   },
+   {
+    "name": "All Natural Lemonade",
+    "price": null,
+    "section": "Lemonades & Limeades"
+   },
+   {
+    "name": "Strawberry Lemonade",
+    "price": null,
+    "section": "Lemonades & Limeades"
+   },
+   {
+    "name": "Blue Raspberry Lemonade",
+    "price": null,
+    "section": "Lemonades & Limeades"
+   },
+   {
+    "name": "Cranberry Lemonade",
+    "price": null,
+    "section": "Lemonades & Limeades"
+   },
+   {
+    "name": "Sweet Iced Tea",
+    "price": null,
+    "section": "Tea & Coffee"
+   },
+   {
+    "name": "Unsweet Iced Tea",
+    "price": null,
+    "section": "Tea & Coffee"
+   },
+   {
+    "name": "Half Sweet Tea / Half Lemonade",
+    "price": null,
+    "section": "Tea & Coffee"
+   },
+   {
+    "name": "Half Sweet Tea / Half Unsweet Tea",
+    "price": null,
+    "section": "Tea & Coffee"
+   },
+   {
+    "name": "Half Unsweet Tea / Half Lemonade",
+    "price": null,
+    "section": "Tea & Coffee"
+   },
+   {
+    "name": "Bottled Water",
+    "price": null,
+    "section": "Other Drinks"
+   },
+   {
+    "name": "Water",
+    "price": null,
+    "section": "Other Drinks"
+   },
+   {
+    "name": "Minute Maid® 100% Apple Juice Box",
+    "price": null,
+    "section": "Other Drinks"
+   },
+   {
+    "name": "1% Milk",
+    "price": null,
+    "section": "Other Drinks"
+   },
+   {
+    "name": "Cup of Ice",
+    "price": null,
+    "section": "Other Drinks"
+   },
+   {
+    "name": "All-American Bacon Toaster SONIC Smasher™",
+    "price": null,
+    "section": "Burgers"
+   },
+   {
+    "name": "All-American Bacon Toaster Triple SONIC Smasher™",
+    "price": null,
+    "section": "Burgers"
+   },
+   {
+    "name": "All-American SONIC Smasher™",
+    "price": null,
+    "section": "Burgers"
+   },
+   {
+    "name": "All-American Triple SONIC Smasher™",
+    "price": null,
+    "section": "Burgers"
+   },
+   {
+    "name": "All-American Bacon SONIC Smasher™",
+    "price": null,
+    "section": "Burgers"
+   },
+   {
+    "name": "All-American Bacon Triple SONIC Smasher™",
+    "price": null,
+    "section": "Burgers"
+   },
+   {
+    "name": "Original SONIC Smasher™",
+    "price": null,
+    "section": "Burgers"
+   },
+   {
+    "name": "Original Triple SONIC Smasher™",
+    "price": null,
+    "section": "Burgers"
+   },
+   {
+    "name": "SONIC® Cheeseburger",
+    "price": null,
+    "section": "Burgers"
+   },
+   {
+    "name": "Plain SONIC® Cheeseburger",
+    "price": null,
+    "section": "Burgers"
+   },
+   {
+    "name": "Jr Double Cheeseburger",
+    "price": null,
+    "section": "Burgers"
+   },
+   {
+    "name": "SuperSONIC® Double Cheeseburger",
+    "price": null,
+    "section": "Burgers"
+   },
+   {
+    "name": "SuperSONIC® Bacon Double Cheeseburger",
+    "price": null,
+    "section": "Burgers"
+   },
+   {
+    "name": "Mozzarella Sticks",
+    "price": null,
+    "section": "Snacks & Sides"
+   },
+   {
+    "name": "Groovy Fries",
+    "price": null,
+    "section": "Snacks & Sides"
+   },
+   {
+    "name": "Tots",
+    "price": null,
+    "section": "Snacks & Sides"
+   },
+   {
+    "name": "Chili Cheese Tots",
+    "price": null,
+    "section": "Snacks & Sides"
+   },
+   {
+    "name": "Ched 'R' Peppers",
+    "price": null,
+    "section": "Snacks & Sides"
+   },
+   {
+    "name": "Onion Rings",
+    "price": null,
+    "section": "Snacks & Sides"
+   },
+   {
+    "name": "Cheese Tots",
+    "price": null,
+    "section": "Snacks & Sides"
+   },
+   {
+    "name": "Chili Cheese Groovy Fries",
+    "price": null,
+    "section": "Snacks & Sides"
+   },
+   {
+    "name": "Cheese Groovy Fries",
+    "price": null,
+    "section": "Snacks & Sides"
+   },
+   {
+    "name": "Corn Dog",
+    "price": null,
+    "section": "Snacks & Sides"
+   },
+   {
+    "name": "Soft Pretzel Twist",
+    "price": null,
+    "section": "Snacks & Sides"
+   },
+   {
+    "name": "Premium Chicken Bites",
+    "price": null,
+    "section": "Snacks & Sides"
+   },
+   {
+    "name": "Chili Cheese Coney",
+    "price": null,
+    "section": "Hot Dogs"
+   },
+   {
+    "name": "All-American Dog",
+    "price": null,
+    "section": "Hot Dogs"
+   },
+   {
+    "name": "Footlong Quarter Pound Coney",
+    "price": null,
+    "section": "Hot Dogs"
+   },
+   {
+    "name": "Chicken Tenders - 3 Piece",
+    "price": null,
+    "section": "Chicken"
+   },
+   {
+    "name": "Chicken Tenders - 5 Piece",
+    "price": null,
+    "section": "Chicken"
+   },
+   {
+    "name": "Crispy Chicken Sandwich",
+    "price": null,
+    "section": "Chicken"
+   },
+   {
+    "name": "SONIC Blast® made with OREO® Cookie Pieces",
+    "price": null,
+    "section": "Sweets"
+   },
+   {
+    "name": "SONIC Blast® made with REESE’S",
+    "price": null,
+    "section": "Sweets"
+   },
+   {
+    "name": "SONIC Blast® made with M&M’S® Chocolate Candies",
+    "price": null,
+    "section": "Sweets"
+   },
+   {
+    "name": "Chocolate Chip Cookie Dough Blast",
+    "price": null,
+    "section": "Sweets"
+   },
+   {
+    "name": "Chocolate Chunk Brownie Blast",
+    "price": null,
+    "section": "Sweets"
+   },
+   {
+    "name": "Turtle Truffle Nut Blast",
+    "price": null,
+    "section": "Sweets"
+   },
+   {
+    "name": "SONIC Blast® made with HEATH®",
+    "price": null,
+    "section": "Sweets"
+   },
+   {
+    "name": "Strawberry Cheesecake Master Shake®",
+    "price": null,
+    "section": "Sweets"
+   },
+   {
+    "name": "OREO® Cheesecake Master Shake®",
+    "price": null,
+    "section": "Sweets"
+   },
+   {
+    "name": "OREO® Chocolate Master Shake®",
+    "price": null,
+    "section": "Sweets"
+   },
+   {
+    "name": "OREO® Peanut Butter Master Shake®",
+    "price": null,
+    "section": "Sweets"
+   },
+   {
+    "name": "Cheesecake Master Shake®",
+    "price": null,
+    "section": "Sweets"
+   },
+   {
+    "name": "Strawberry Classic Shake",
+    "price": null,
+    "section": "Sweets"
+   },
+   {
+    "name": "Chocolate Classic Shake",
+    "price": null,
+    "section": "Sweets"
+   },
+   {
+    "name": "Vanilla Classic Shake",
+    "price": null,
+    "section": "Sweets"
+   },
+   {
+    "name": "Banana Classic Shake",
+    "price": null,
+    "section": "Sweets"
+   },
+   {
+    "name": "Peanut Butter Classic Shake",
+    "price": null,
+    "section": "Sweets"
+   },
+   {
+    "name": "Hot Fudge Classic Shake",
+    "price": null,
+    "section": "Sweets"
+   },
+   {
+    "name": "Caramel Classic Shake",
+    "price": null,
+    "section": "Sweets"
+   },
+   {
+    "name": "Hot Fudge Sundae",
+    "price": null,
+    "section": "Sweets"
+   },
+   {
+    "name": "Caramel Sundae",
+    "price": null,
+    "section": "Sweets"
+   },
+   {
+    "name": "Strawberry Sundae",
+    "price": null,
+    "section": "Sweets"
+   },
+   {
+    "name": "Hamburger Wacky Pack®",
+    "price": null,
+    "section": "Wacky Pack® Kids Meals"
+   },
+   {
+    "name": "Chicken Tenders Wacky Pack®",
+    "price": null,
+    "section": "Wacky Pack® Kids Meals"
+   },
+   {
+    "name": "Hot Dog Wacky Pack®",
+    "price": null,
+    "section": "Wacky Pack® Kids Meals"
+   },
+   {
+    "name": "Corn Dog Wacky Pack®",
+    "price": null,
+    "section": "Wacky Pack® Kids Meals"
+   },
+   {
+    "name": "Grilled Cheese Wacky Pack®",
+    "price": null,
+    "section": "Wacky Pack® Kids Meals"
+   },
+   {
+    "name": "Grilled Cheese Sandwich",
+    "price": null,
+    "section": "Sandwiches"
+   }
+  ]
+ },
+ {
+  "restaurantId": "okstate-w241544407",
+  "name": "Sonic",
+  "priceStatus": "menu_no_prices",
+  "population": "ok",
+  "winningMethod": "sonicdrivein.com menu page in headless Chrome; page's own menu JSON (national /menu/0, NOT store-specific, no prices); extra sauces left out; loaded once and shared by the 3 branches",
+  "sourceUrl": "https://www.sonicdrivein.com/menu/?locationId=3814",
+  "priceSource": "none",
+  "sourceYear": null,
+  "identity": {
+   "matched": true,
+   "evidence": "brand store page https://www.sonicdrivein.com/locations/us/ok/stillwater/423-s-perkins-road/store-3814/ titled 423 S Perkins Road, Stillwater, OK; menu matched by brand"
+  },
+  "totalSeconds": 23,
+  "refusals": [],
+  "failureReason": null,
+  "closedConfidence": null,
+  "dishes": [
+   {
+    "name": "French Toast Sticks",
+    "price": null,
+    "section": "Breakfast"
+   },
+   {
+    "name": "Bacon BREAKFAST TOASTER®",
+    "price": null,
+    "section": "Breakfast"
+   },
+   {
+    "name": "Sausage BREAKFAST TOASTER®",
+    "price": null,
+    "section": "Breakfast"
+   },
+   {
+    "name": "Bacon Breakfast Burrito",
+    "price": null,
+    "section": "Breakfast"
+   },
+   {
+    "name": "Sausage Breakfast Burrito",
+    "price": null,
+    "section": "Breakfast"
+   },
+   {
+    "name": "SuperSONIC® Breakfast Burrito",
+    "price": null,
+    "section": "Breakfast"
+   },
+   {
+    "name": "Ultimate Meat & Cheese Breakfast Burrito™",
+    "price": null,
+    "section": "Breakfast"
+   },
+   {
+    "name": "Jr Bacon, Egg and Cheese Breakfast Burrito",
+    "price": null,
+    "section": "Breakfast"
+   },
+   {
+    "name": "Jr Sausage, Egg and Cheese Breakfast Burrito",
+    "price": null,
+    "section": "Breakfast"
+   },
+   {
+    "name": "Original Cold Brew Iced Coffee",
+    "price": null,
+    "section": "Breakfast"
+   },
+   {
+    "name": "French Vanilla Cold Brew Iced Coffee",
+    "price": null,
+    "section": "Breakfast"
+   },
+   {
+    "name": "Coffee",
+    "price": null,
+    "section": "Breakfast"
+   },
+   {
+    "name": "Simply® Orange Juice",
+    "price": null,
+    "section": "Breakfast"
+   },
+   {
+    "name": "$7 Big Deal Meal",
+    "price": null,
+    "section": "Value"
+   },
+   {
+    "name": "$9 Big Deal Meal",
+    "price": null,
+    "section": "Value"
+   },
+   {
+    "name": "Jr Bacon Cheeseburger",
+    "price": null,
+    "section": "Value"
+   },
+   {
+    "name": "Garlic Parmesan Ranch Tender Wrap",
+    "price": null,
+    "section": "Value"
+   },
+   {
+    "name": "Cheesy Baja Tender Wrap",
+    "price": null,
+    "section": "Value"
+   },
+   {
+    "name": "Small BARQ’S® Root Beer Float",
+    "price": null,
+    "section": "Value"
+   },
+   {
+    "name": "Vanilla Soft Serve Cup",
+    "price": null,
+    "section": "Value"
+   },
+   {
+    "name": "All-American Bacon Toaster SONIC Smasher™ Combo",
+    "price": null,
+    "section": "Combos"
+   },
+   {
+    "name": "All-American Bacon Toaster Triple SONIC Smasher™ Combo",
+    "price": null,
+    "section": "Combos"
+   },
+   {
+    "name": "All-American SONIC Smasher™ Combo",
+    "price": null,
+    "section": "Combos"
+   },
+   {
+    "name": "All-American Triple SONIC Smasher™ Combo",
+    "price": null,
+    "section": "Combos"
+   },
+   {
+    "name": "All-American Bacon SONIC Smasher™ Combo",
+    "price": null,
+    "section": "Combos"
+   },
+   {
+    "name": "All-American Bacon Triple SONIC Smasher™ Combo",
+    "price": null,
+    "section": "Combos"
+   },
+   {
+    "name": "Original SONIC Smasher™ Combo",
+    "price": null,
+    "section": "Combos"
+   },
+   {
+    "name": "Original Triple SONIC Smasher™ Combo",
+    "price": null,
+    "section": "Combos"
+   },
+   {
+    "name": "Plain SONIC® Cheeseburger Combo",
+    "price": null,
+    "section": "Combos"
+   },
+   {
+    "name": "SONIC® Cheeseburger Combo",
+    "price": null,
+    "section": "Combos"
+   },
+   {
+    "name": "SuperSONIC® Double Cheeseburger Combo",
+    "price": null,
+    "section": "Combos"
+   },
+   {
+    "name": "SuperSONIC® Bacon Double Cheeseburger Combo",
+    "price": null,
+    "section": "Combos"
+   },
+   {
+    "name": "Chili Cheese Coney Combo",
+    "price": null,
+    "section": "Combos"
+   },
+   {
+    "name": "All-American Hot Dog Combo",
+    "price": null,
+    "section": "Combos"
+   },
+   {
+    "name": "Footlong Quarter Pound Coney Combo",
+    "price": null,
+    "section": "Combos"
+   },
+   {
+    "name": "Med Premium Chicken Bites Combo",
+    "price": null,
+    "section": "Combos"
+   },
+   {
+    "name": "Lg Premium Chicken Bites Combo",
+    "price": null,
+    "section": "Combos"
+   },
+   {
+    "name": "3 Piece Chicken Tenders Combo",
+    "price": null,
+    "section": "Combos"
+   },
+   {
+    "name": "5 Piece Chicken Tenders Combo",
+    "price": null,
+    "section": "Combos"
+   },
+   {
+    "name": "Crispy Chicken Sandwich Combo",
+    "price": null,
+    "section": "Combos"
+   },
+   {
+    "name": "Ultimate Meat & Cheese Breakfast Burrito™ Combo",
+    "price": null,
+    "section": "Combos"
+   },
+   {
+    "name": "SuperSONIC® Breakfast Burrito Combo",
+    "price": null,
+    "section": "Combos"
+   },
+   {
+    "name": "Bacon Breakfast Burrito Combo",
+    "price": null,
+    "section": "Combos"
+   },
+   {
+    "name": "Sausage Breakfast Burrito Combo",
+    "price": null,
+    "section": "Combos"
+   },
+   {
+    "name": "Bacon Breakfast TOASTER® Combo",
+    "price": null,
+    "section": "Combos"
+   },
+   {
+    "name": "Sausage Breakfast TOASTER® Combo",
+    "price": null,
+    "section": "Combos"
+   },
+   {
+    "name": "French Toast Sticks Combo",
+    "price": null,
+    "section": "Combos"
+   },
+   {
+    "name": "Strawberry Passion Fruit Refresher",
+    "price": null,
+    "section": "Refreshers"
+   },
+   {
+    "name": "Strawberry Passion Fruit Sparkling Refresher",
+    "price": null,
+    "section": "Refreshers"
+   },
+   {
+    "name": "Strawberry Passion Fruit Frozen Refresher",
+    "price": null,
+    "section": "Refreshers"
+   },
+   {
+    "name": "Mango Peach Refresher",
+    "price": null,
+    "section": "Refreshers"
+   },
+   {
+    "name": "Mango Peach Sparkling Refresher",
+    "price": null,
+    "section": "Refreshers"
+   },
+   {
+    "name": "Mango Peach Frozen Refresher",
+    "price": null,
+    "section": "Refreshers"
+   },
+   {
+    "name": "Berry Citrus Refresher",
+    "price": null,
+    "section": "Refreshers"
+   },
+   {
+    "name": "Berry Citrus Sparkling Refresher",
+    "price": null,
+    "section": "Refreshers"
+   },
+   {
+    "name": "Berry Citrus Frozen Refresher",
+    "price": null,
+    "section": "Refreshers"
+   },
+   {
+    "name": "Holiday Creamy Vanilla made with Coca-Cola®",
+    "price": null,
+    "section": "Sodas"
+   },
+   {
+    "name": "Holiday Creamy Vanilla made with Coca-Cola® Zero",
+    "price": null,
+    "section": "Sodas"
+   },
+   {
+    "name": "Merry Berry Fizz made with Sprite®",
+    "price": null,
+    "section": "Sodas"
+   },
+   {
+    "name": "Merry Berry Fizz made with Sprite Zero®",
+    "price": null,
+    "section": "Sodas"
+   },
+   {
+    "name": "Coca-Cola®",
+    "price": null,
+    "section": "Sodas"
+   },
+   {
+    "name": "Diet Coke®",
+    "price": null,
+    "section": "Sodas"
+   },
+   {
+    "name": "Coca-Cola® Zero",
+    "price": null,
+    "section": "Sodas"
+   },
+   {
+    "name": "Dr Pepper®",
+    "price": null,
+    "section": "Sodas"
+   },
+   {
+    "name": "Diet Dr Pepper®",
+    "price": null,
+    "section": "Sodas"
+   },
+   {
+    "name": "BARQ'S® Root Beer",
+    "price": null,
+    "section": "Sodas"
+   },
+   {
+    "name": "Sprite®",
+    "price": null,
+    "section": "Sodas"
+   },
+   {
+    "name": "Sprite Zero®",
+    "price": null,
+    "section": "Sodas"
+   },
+   {
+    "name": "Hi-C® Fruit Punch",
+    "price": null,
+    "section": "Sodas"
+   },
+   {
+    "name": "Fanta® Orange",
+    "price": null,
+    "section": "Sodas"
+   },
+   {
+    "name": "POWERADE® Mountain Berry Blast® Drink",
+    "price": null,
+    "section": "Sodas"
+   },
+   {
+    "name": "Dirty Dr Pepper®",
+    "price": null,
+    "section": "Sodas"
+   },
+   {
+    "name": "Twisted Flamingo",
+    "price": null,
+    "section": "Sodas"
+   },
+   {
+    "name": "Ocean Water®",
+    "price": null,
+    "section": "Sodas"
+   },
+   {
+    "name": "Shark Bite",
+    "price": null,
+    "section": "Sodas"
+   },
+   {
+    "name": "Cocoberry Cream",
+    "price": null,
+    "section": "Sodas"
+   },
+   {
+    "name": "Santa Slush Float",
+    "price": null,
+    "section": "Slushes"
+   },
+   {
+    "name": "Strawberry Cream Slush",
+    "price": null,
+    "section": "Slushes"
+   },
+   {
+    "name": "Cherry Cream Slush",
+    "price": null,
+    "section": "Slushes"
+   },
+   {
+    "name": "Blue Coconut Cream Slush",
+    "price": null,
+    "section": "Slushes"
+   },
+   {
+    "name": "Cherry Slush",
+    "price": null,
+    "section": "Slushes"
+   },
+   {
+    "name": "Blue Raspberry Slush",
+    "price": null,
+    "section": "Slushes"
+   },
+   {
+    "name": "Blue Coconut Slush",
+    "price": null,
+    "section": "Slushes"
+   },
+   {
+    "name": "Grape Slush",
+    "price": null,
+    "section": "Slushes"
+   },
+   {
+    "name": "Cranberry Slush",
+    "price": null,
+    "section": "Slushes"
+   },
+   {
+    "name": "Peach Slush",
+    "price": null,
+    "section": "Slushes"
+   },
+   {
+    "name": "Mango Slush",
+    "price": null,
+    "section": "Slushes"
+   },
+   {
+    "name": "POWERADE® Mountain Berry Blast® Slush",
+    "price": null,
+    "section": "Slushes"
+   },
+   {
+    "name": "Strawberry Slush",
+    "price": null,
+    "section": "Slushes"
+   },
+   {
+    "name": "Cherry Limeade",
+    "price": null,
+    "section": "Lemonades & Limeades"
+   },
+   {
+    "name": "Diet Cherry Limeade",
+    "price": null,
+    "section": "Lemonades & Limeades"
+   },
+   {
+    "name": "Strawberry Limeade",
+    "price": null,
+    "section": "Lemonades & Limeades"
+   },
+   {
+    "name": "Cranberry Limeade",
+    "price": null,
+    "section": "Lemonades & Limeades"
+   },
+   {
+    "name": "Limeade",
+    "price": null,
+    "section": "Lemonades & Limeades"
+   },
+   {
+    "name": "Diet Limeade",
+    "price": null,
+    "section": "Lemonades & Limeades"
+   },
+   {
+    "name": "All Natural Lemonade",
+    "price": null,
+    "section": "Lemonades & Limeades"
+   },
+   {
+    "name": "Strawberry Lemonade",
+    "price": null,
+    "section": "Lemonades & Limeades"
+   },
+   {
+    "name": "Blue Raspberry Lemonade",
+    "price": null,
+    "section": "Lemonades & Limeades"
+   },
+   {
+    "name": "Cranberry Lemonade",
+    "price": null,
+    "section": "Lemonades & Limeades"
+   },
+   {
+    "name": "Sweet Iced Tea",
+    "price": null,
+    "section": "Tea & Coffee"
+   },
+   {
+    "name": "Unsweet Iced Tea",
+    "price": null,
+    "section": "Tea & Coffee"
+   },
+   {
+    "name": "Half Sweet Tea / Half Lemonade",
+    "price": null,
+    "section": "Tea & Coffee"
+   },
+   {
+    "name": "Half Sweet Tea / Half Unsweet Tea",
+    "price": null,
+    "section": "Tea & Coffee"
+   },
+   {
+    "name": "Half Unsweet Tea / Half Lemonade",
+    "price": null,
+    "section": "Tea & Coffee"
+   },
+   {
+    "name": "Bottled Water",
+    "price": null,
+    "section": "Other Drinks"
+   },
+   {
+    "name": "Water",
+    "price": null,
+    "section": "Other Drinks"
+   },
+   {
+    "name": "Minute Maid® 100% Apple Juice Box",
+    "price": null,
+    "section": "Other Drinks"
+   },
+   {
+    "name": "1% Milk",
+    "price": null,
+    "section": "Other Drinks"
+   },
+   {
+    "name": "Cup of Ice",
+    "price": null,
+    "section": "Other Drinks"
+   },
+   {
+    "name": "All-American Bacon Toaster SONIC Smasher™",
+    "price": null,
+    "section": "Burgers"
+   },
+   {
+    "name": "All-American Bacon Toaster Triple SONIC Smasher™",
+    "price": null,
+    "section": "Burgers"
+   },
+   {
+    "name": "All-American SONIC Smasher™",
+    "price": null,
+    "section": "Burgers"
+   },
+   {
+    "name": "All-American Triple SONIC Smasher™",
+    "price": null,
+    "section": "Burgers"
+   },
+   {
+    "name": "All-American Bacon SONIC Smasher™",
+    "price": null,
+    "section": "Burgers"
+   },
+   {
+    "name": "All-American Bacon Triple SONIC Smasher™",
+    "price": null,
+    "section": "Burgers"
+   },
+   {
+    "name": "Original SONIC Smasher™",
+    "price": null,
+    "section": "Burgers"
+   },
+   {
+    "name": "Original Triple SONIC Smasher™",
+    "price": null,
+    "section": "Burgers"
+   },
+   {
+    "name": "SONIC® Cheeseburger",
+    "price": null,
+    "section": "Burgers"
+   },
+   {
+    "name": "Plain SONIC® Cheeseburger",
+    "price": null,
+    "section": "Burgers"
+   },
+   {
+    "name": "Jr Double Cheeseburger",
+    "price": null,
+    "section": "Burgers"
+   },
+   {
+    "name": "SuperSONIC® Double Cheeseburger",
+    "price": null,
+    "section": "Burgers"
+   },
+   {
+    "name": "SuperSONIC® Bacon Double Cheeseburger",
+    "price": null,
+    "section": "Burgers"
+   },
+   {
+    "name": "Mozzarella Sticks",
+    "price": null,
+    "section": "Snacks & Sides"
+   },
+   {
+    "name": "Groovy Fries",
+    "price": null,
+    "section": "Snacks & Sides"
+   },
+   {
+    "name": "Tots",
+    "price": null,
+    "section": "Snacks & Sides"
+   },
+   {
+    "name": "Chili Cheese Tots",
+    "price": null,
+    "section": "Snacks & Sides"
+   },
+   {
+    "name": "Ched 'R' Peppers",
+    "price": null,
+    "section": "Snacks & Sides"
+   },
+   {
+    "name": "Onion Rings",
+    "price": null,
+    "section": "Snacks & Sides"
+   },
+   {
+    "name": "Cheese Tots",
+    "price": null,
+    "section": "Snacks & Sides"
+   },
+   {
+    "name": "Chili Cheese Groovy Fries",
+    "price": null,
+    "section": "Snacks & Sides"
+   },
+   {
+    "name": "Cheese Groovy Fries",
+    "price": null,
+    "section": "Snacks & Sides"
+   },
+   {
+    "name": "Corn Dog",
+    "price": null,
+    "section": "Snacks & Sides"
+   },
+   {
+    "name": "Soft Pretzel Twist",
+    "price": null,
+    "section": "Snacks & Sides"
+   },
+   {
+    "name": "Premium Chicken Bites",
+    "price": null,
+    "section": "Snacks & Sides"
+   },
+   {
+    "name": "Chili Cheese Coney",
+    "price": null,
+    "section": "Hot Dogs"
+   },
+   {
+    "name": "All-American Dog",
+    "price": null,
+    "section": "Hot Dogs"
+   },
+   {
+    "name": "Footlong Quarter Pound Coney",
+    "price": null,
+    "section": "Hot Dogs"
+   },
+   {
+    "name": "Chicken Tenders - 3 Piece",
+    "price": null,
+    "section": "Chicken"
+   },
+   {
+    "name": "Chicken Tenders - 5 Piece",
+    "price": null,
+    "section": "Chicken"
+   },
+   {
+    "name": "Crispy Chicken Sandwich",
+    "price": null,
+    "section": "Chicken"
+   },
+   {
+    "name": "SONIC Blast® made with OREO® Cookie Pieces",
+    "price": null,
+    "section": "Sweets"
+   },
+   {
+    "name": "SONIC Blast® made with REESE’S",
+    "price": null,
+    "section": "Sweets"
+   },
+   {
+    "name": "SONIC Blast® made with M&M’S® Chocolate Candies",
+    "price": null,
+    "section": "Sweets"
+   },
+   {
+    "name": "Chocolate Chip Cookie Dough Blast",
+    "price": null,
+    "section": "Sweets"
+   },
+   {
+    "name": "Chocolate Chunk Brownie Blast",
+    "price": null,
+    "section": "Sweets"
+   },
+   {
+    "name": "Turtle Truffle Nut Blast",
+    "price": null,
+    "section": "Sweets"
+   },
+   {
+    "name": "SONIC Blast® made with HEATH®",
+    "price": null,
+    "section": "Sweets"
+   },
+   {
+    "name": "Strawberry Cheesecake Master Shake®",
+    "price": null,
+    "section": "Sweets"
+   },
+   {
+    "name": "OREO® Cheesecake Master Shake®",
+    "price": null,
+    "section": "Sweets"
+   },
+   {
+    "name": "OREO® Chocolate Master Shake®",
+    "price": null,
+    "section": "Sweets"
+   },
+   {
+    "name": "OREO® Peanut Butter Master Shake®",
+    "price": null,
+    "section": "Sweets"
+   },
+   {
+    "name": "Cheesecake Master Shake®",
+    "price": null,
+    "section": "Sweets"
+   },
+   {
+    "name": "Strawberry Classic Shake",
+    "price": null,
+    "section": "Sweets"
+   },
+   {
+    "name": "Chocolate Classic Shake",
+    "price": null,
+    "section": "Sweets"
+   },
+   {
+    "name": "Vanilla Classic Shake",
+    "price": null,
+    "section": "Sweets"
+   },
+   {
+    "name": "Banana Classic Shake",
+    "price": null,
+    "section": "Sweets"
+   },
+   {
+    "name": "Peanut Butter Classic Shake",
+    "price": null,
+    "section": "Sweets"
+   },
+   {
+    "name": "Hot Fudge Classic Shake",
+    "price": null,
+    "section": "Sweets"
+   },
+   {
+    "name": "Caramel Classic Shake",
+    "price": null,
+    "section": "Sweets"
+   },
+   {
+    "name": "Hot Fudge Sundae",
+    "price": null,
+    "section": "Sweets"
+   },
+   {
+    "name": "Caramel Sundae",
+    "price": null,
+    "section": "Sweets"
+   },
+   {
+    "name": "Strawberry Sundae",
+    "price": null,
+    "section": "Sweets"
+   },
+   {
+    "name": "Hamburger Wacky Pack®",
+    "price": null,
+    "section": "Wacky Pack® Kids Meals"
+   },
+   {
+    "name": "Chicken Tenders Wacky Pack®",
+    "price": null,
+    "section": "Wacky Pack® Kids Meals"
+   },
+   {
+    "name": "Hot Dog Wacky Pack®",
+    "price": null,
+    "section": "Wacky Pack® Kids Meals"
+   },
+   {
+    "name": "Corn Dog Wacky Pack®",
+    "price": null,
+    "section": "Wacky Pack® Kids Meals"
+   },
+   {
+    "name": "Grilled Cheese Wacky Pack®",
+    "price": null,
+    "section": "Wacky Pack® Kids Meals"
+   },
+   {
+    "name": "Grilled Cheese Sandwich",
+    "price": null,
+    "section": "Sandwiches"
+   }
+  ]
+ },
+ {
+  "restaurantId": "okstate-w260551011",
+  "name": "Sonic",
+  "priceStatus": "menu_no_prices",
+  "population": "ok",
+  "winningMethod": "sonicdrivein.com menu page in headless Chrome; page's own menu JSON (national /menu/0, NOT store-specific, no prices); extra sauces left out; loaded once and shared by the 3 branches",
+  "sourceUrl": "https://www.sonicdrivein.com/menu/?locationId=3814",
+  "priceSource": "none",
+  "sourceYear": null,
+  "identity": {
+   "matched": true,
+   "evidence": "brand store page https://www.sonicdrivein.com/locations/us/ok/stillwater/215-n--main-street/store-2850/ titled 215 N. Main Street, Stillwater, OK; menu matched by brand"
+  },
+  "totalSeconds": 24,
+  "refusals": [],
+  "failureReason": null,
+  "closedConfidence": null,
+  "dishes": [
+   {
+    "name": "French Toast Sticks",
+    "price": null,
+    "section": "Breakfast"
+   },
+   {
+    "name": "Bacon BREAKFAST TOASTER®",
+    "price": null,
+    "section": "Breakfast"
+   },
+   {
+    "name": "Sausage BREAKFAST TOASTER®",
+    "price": null,
+    "section": "Breakfast"
+   },
+   {
+    "name": "Bacon Breakfast Burrito",
+    "price": null,
+    "section": "Breakfast"
+   },
+   {
+    "name": "Sausage Breakfast Burrito",
+    "price": null,
+    "section": "Breakfast"
+   },
+   {
+    "name": "SuperSONIC® Breakfast Burrito",
+    "price": null,
+    "section": "Breakfast"
+   },
+   {
+    "name": "Ultimate Meat & Cheese Breakfast Burrito™",
+    "price": null,
+    "section": "Breakfast"
+   },
+   {
+    "name": "Jr Bacon, Egg and Cheese Breakfast Burrito",
+    "price": null,
+    "section": "Breakfast"
+   },
+   {
+    "name": "Jr Sausage, Egg and Cheese Breakfast Burrito",
+    "price": null,
+    "section": "Breakfast"
+   },
+   {
+    "name": "Original Cold Brew Iced Coffee",
+    "price": null,
+    "section": "Breakfast"
+   },
+   {
+    "name": "French Vanilla Cold Brew Iced Coffee",
+    "price": null,
+    "section": "Breakfast"
+   },
+   {
+    "name": "Coffee",
+    "price": null,
+    "section": "Breakfast"
+   },
+   {
+    "name": "Simply® Orange Juice",
+    "price": null,
+    "section": "Breakfast"
+   },
+   {
+    "name": "$7 Big Deal Meal",
+    "price": null,
+    "section": "Value"
+   },
+   {
+    "name": "$9 Big Deal Meal",
+    "price": null,
+    "section": "Value"
+   },
+   {
+    "name": "Jr Bacon Cheeseburger",
+    "price": null,
+    "section": "Value"
+   },
+   {
+    "name": "Garlic Parmesan Ranch Tender Wrap",
+    "price": null,
+    "section": "Value"
+   },
+   {
+    "name": "Cheesy Baja Tender Wrap",
+    "price": null,
+    "section": "Value"
+   },
+   {
+    "name": "Small BARQ’S® Root Beer Float",
+    "price": null,
+    "section": "Value"
+   },
+   {
+    "name": "Vanilla Soft Serve Cup",
+    "price": null,
+    "section": "Value"
+   },
+   {
+    "name": "All-American Bacon Toaster SONIC Smasher™ Combo",
+    "price": null,
+    "section": "Combos"
+   },
+   {
+    "name": "All-American Bacon Toaster Triple SONIC Smasher™ Combo",
+    "price": null,
+    "section": "Combos"
+   },
+   {
+    "name": "All-American SONIC Smasher™ Combo",
+    "price": null,
+    "section": "Combos"
+   },
+   {
+    "name": "All-American Triple SONIC Smasher™ Combo",
+    "price": null,
+    "section": "Combos"
+   },
+   {
+    "name": "All-American Bacon SONIC Smasher™ Combo",
+    "price": null,
+    "section": "Combos"
+   },
+   {
+    "name": "All-American Bacon Triple SONIC Smasher™ Combo",
+    "price": null,
+    "section": "Combos"
+   },
+   {
+    "name": "Original SONIC Smasher™ Combo",
+    "price": null,
+    "section": "Combos"
+   },
+   {
+    "name": "Original Triple SONIC Smasher™ Combo",
+    "price": null,
+    "section": "Combos"
+   },
+   {
+    "name": "Plain SONIC® Cheeseburger Combo",
+    "price": null,
+    "section": "Combos"
+   },
+   {
+    "name": "SONIC® Cheeseburger Combo",
+    "price": null,
+    "section": "Combos"
+   },
+   {
+    "name": "SuperSONIC® Double Cheeseburger Combo",
+    "price": null,
+    "section": "Combos"
+   },
+   {
+    "name": "SuperSONIC® Bacon Double Cheeseburger Combo",
+    "price": null,
+    "section": "Combos"
+   },
+   {
+    "name": "Chili Cheese Coney Combo",
+    "price": null,
+    "section": "Combos"
+   },
+   {
+    "name": "All-American Hot Dog Combo",
+    "price": null,
+    "section": "Combos"
+   },
+   {
+    "name": "Footlong Quarter Pound Coney Combo",
+    "price": null,
+    "section": "Combos"
+   },
+   {
+    "name": "Med Premium Chicken Bites Combo",
+    "price": null,
+    "section": "Combos"
+   },
+   {
+    "name": "Lg Premium Chicken Bites Combo",
+    "price": null,
+    "section": "Combos"
+   },
+   {
+    "name": "3 Piece Chicken Tenders Combo",
+    "price": null,
+    "section": "Combos"
+   },
+   {
+    "name": "5 Piece Chicken Tenders Combo",
+    "price": null,
+    "section": "Combos"
+   },
+   {
+    "name": "Crispy Chicken Sandwich Combo",
+    "price": null,
+    "section": "Combos"
+   },
+   {
+    "name": "Ultimate Meat & Cheese Breakfast Burrito™ Combo",
+    "price": null,
+    "section": "Combos"
+   },
+   {
+    "name": "SuperSONIC® Breakfast Burrito Combo",
+    "price": null,
+    "section": "Combos"
+   },
+   {
+    "name": "Bacon Breakfast Burrito Combo",
+    "price": null,
+    "section": "Combos"
+   },
+   {
+    "name": "Sausage Breakfast Burrito Combo",
+    "price": null,
+    "section": "Combos"
+   },
+   {
+    "name": "Bacon Breakfast TOASTER® Combo",
+    "price": null,
+    "section": "Combos"
+   },
+   {
+    "name": "Sausage Breakfast TOASTER® Combo",
+    "price": null,
+    "section": "Combos"
+   },
+   {
+    "name": "French Toast Sticks Combo",
+    "price": null,
+    "section": "Combos"
+   },
+   {
+    "name": "Strawberry Passion Fruit Refresher",
+    "price": null,
+    "section": "Refreshers"
+   },
+   {
+    "name": "Strawberry Passion Fruit Sparkling Refresher",
+    "price": null,
+    "section": "Refreshers"
+   },
+   {
+    "name": "Strawberry Passion Fruit Frozen Refresher",
+    "price": null,
+    "section": "Refreshers"
+   },
+   {
+    "name": "Mango Peach Refresher",
+    "price": null,
+    "section": "Refreshers"
+   },
+   {
+    "name": "Mango Peach Sparkling Refresher",
+    "price": null,
+    "section": "Refreshers"
+   },
+   {
+    "name": "Mango Peach Frozen Refresher",
+    "price": null,
+    "section": "Refreshers"
+   },
+   {
+    "name": "Berry Citrus Refresher",
+    "price": null,
+    "section": "Refreshers"
+   },
+   {
+    "name": "Berry Citrus Sparkling Refresher",
+    "price": null,
+    "section": "Refreshers"
+   },
+   {
+    "name": "Berry Citrus Frozen Refresher",
+    "price": null,
+    "section": "Refreshers"
+   },
+   {
+    "name": "Holiday Creamy Vanilla made with Coca-Cola®",
+    "price": null,
+    "section": "Sodas"
+   },
+   {
+    "name": "Holiday Creamy Vanilla made with Coca-Cola® Zero",
+    "price": null,
+    "section": "Sodas"
+   },
+   {
+    "name": "Merry Berry Fizz made with Sprite®",
+    "price": null,
+    "section": "Sodas"
+   },
+   {
+    "name": "Merry Berry Fizz made with Sprite Zero®",
+    "price": null,
+    "section": "Sodas"
+   },
+   {
+    "name": "Coca-Cola®",
+    "price": null,
+    "section": "Sodas"
+   },
+   {
+    "name": "Diet Coke®",
+    "price": null,
+    "section": "Sodas"
+   },
+   {
+    "name": "Coca-Cola® Zero",
+    "price": null,
+    "section": "Sodas"
+   },
+   {
+    "name": "Dr Pepper®",
+    "price": null,
+    "section": "Sodas"
+   },
+   {
+    "name": "Diet Dr Pepper®",
+    "price": null,
+    "section": "Sodas"
+   },
+   {
+    "name": "BARQ'S® Root Beer",
+    "price": null,
+    "section": "Sodas"
+   },
+   {
+    "name": "Sprite®",
+    "price": null,
+    "section": "Sodas"
+   },
+   {
+    "name": "Sprite Zero®",
+    "price": null,
+    "section": "Sodas"
+   },
+   {
+    "name": "Hi-C® Fruit Punch",
+    "price": null,
+    "section": "Sodas"
+   },
+   {
+    "name": "Fanta® Orange",
+    "price": null,
+    "section": "Sodas"
+   },
+   {
+    "name": "POWERADE® Mountain Berry Blast® Drink",
+    "price": null,
+    "section": "Sodas"
+   },
+   {
+    "name": "Dirty Dr Pepper®",
+    "price": null,
+    "section": "Sodas"
+   },
+   {
+    "name": "Twisted Flamingo",
+    "price": null,
+    "section": "Sodas"
+   },
+   {
+    "name": "Ocean Water®",
+    "price": null,
+    "section": "Sodas"
+   },
+   {
+    "name": "Shark Bite",
+    "price": null,
+    "section": "Sodas"
+   },
+   {
+    "name": "Cocoberry Cream",
+    "price": null,
+    "section": "Sodas"
+   },
+   {
+    "name": "Santa Slush Float",
+    "price": null,
+    "section": "Slushes"
+   },
+   {
+    "name": "Strawberry Cream Slush",
+    "price": null,
+    "section": "Slushes"
+   },
+   {
+    "name": "Cherry Cream Slush",
+    "price": null,
+    "section": "Slushes"
+   },
+   {
+    "name": "Blue Coconut Cream Slush",
+    "price": null,
+    "section": "Slushes"
+   },
+   {
+    "name": "Cherry Slush",
+    "price": null,
+    "section": "Slushes"
+   },
+   {
+    "name": "Blue Raspberry Slush",
+    "price": null,
+    "section": "Slushes"
+   },
+   {
+    "name": "Blue Coconut Slush",
+    "price": null,
+    "section": "Slushes"
+   },
+   {
+    "name": "Grape Slush",
+    "price": null,
+    "section": "Slushes"
+   },
+   {
+    "name": "Cranberry Slush",
+    "price": null,
+    "section": "Slushes"
+   },
+   {
+    "name": "Peach Slush",
+    "price": null,
+    "section": "Slushes"
+   },
+   {
+    "name": "Mango Slush",
+    "price": null,
+    "section": "Slushes"
+   },
+   {
+    "name": "POWERADE® Mountain Berry Blast® Slush",
+    "price": null,
+    "section": "Slushes"
+   },
+   {
+    "name": "Strawberry Slush",
+    "price": null,
+    "section": "Slushes"
+   },
+   {
+    "name": "Cherry Limeade",
+    "price": null,
+    "section": "Lemonades & Limeades"
+   },
+   {
+    "name": "Diet Cherry Limeade",
+    "price": null,
+    "section": "Lemonades & Limeades"
+   },
+   {
+    "name": "Strawberry Limeade",
+    "price": null,
+    "section": "Lemonades & Limeades"
+   },
+   {
+    "name": "Cranberry Limeade",
+    "price": null,
+    "section": "Lemonades & Limeades"
+   },
+   {
+    "name": "Limeade",
+    "price": null,
+    "section": "Lemonades & Limeades"
+   },
+   {
+    "name": "Diet Limeade",
+    "price": null,
+    "section": "Lemonades & Limeades"
+   },
+   {
+    "name": "All Natural Lemonade",
+    "price": null,
+    "section": "Lemonades & Limeades"
+   },
+   {
+    "name": "Strawberry Lemonade",
+    "price": null,
+    "section": "Lemonades & Limeades"
+   },
+   {
+    "name": "Blue Raspberry Lemonade",
+    "price": null,
+    "section": "Lemonades & Limeades"
+   },
+   {
+    "name": "Cranberry Lemonade",
+    "price": null,
+    "section": "Lemonades & Limeades"
+   },
+   {
+    "name": "Sweet Iced Tea",
+    "price": null,
+    "section": "Tea & Coffee"
+   },
+   {
+    "name": "Unsweet Iced Tea",
+    "price": null,
+    "section": "Tea & Coffee"
+   },
+   {
+    "name": "Half Sweet Tea / Half Lemonade",
+    "price": null,
+    "section": "Tea & Coffee"
+   },
+   {
+    "name": "Half Sweet Tea / Half Unsweet Tea",
+    "price": null,
+    "section": "Tea & Coffee"
+   },
+   {
+    "name": "Half Unsweet Tea / Half Lemonade",
+    "price": null,
+    "section": "Tea & Coffee"
+   },
+   {
+    "name": "Bottled Water",
+    "price": null,
+    "section": "Other Drinks"
+   },
+   {
+    "name": "Water",
+    "price": null,
+    "section": "Other Drinks"
+   },
+   {
+    "name": "Minute Maid® 100% Apple Juice Box",
+    "price": null,
+    "section": "Other Drinks"
+   },
+   {
+    "name": "1% Milk",
+    "price": null,
+    "section": "Other Drinks"
+   },
+   {
+    "name": "Cup of Ice",
+    "price": null,
+    "section": "Other Drinks"
+   },
+   {
+    "name": "All-American Bacon Toaster SONIC Smasher™",
+    "price": null,
+    "section": "Burgers"
+   },
+   {
+    "name": "All-American Bacon Toaster Triple SONIC Smasher™",
+    "price": null,
+    "section": "Burgers"
+   },
+   {
+    "name": "All-American SONIC Smasher™",
+    "price": null,
+    "section": "Burgers"
+   },
+   {
+    "name": "All-American Triple SONIC Smasher™",
+    "price": null,
+    "section": "Burgers"
+   },
+   {
+    "name": "All-American Bacon SONIC Smasher™",
+    "price": null,
+    "section": "Burgers"
+   },
+   {
+    "name": "All-American Bacon Triple SONIC Smasher™",
+    "price": null,
+    "section": "Burgers"
+   },
+   {
+    "name": "Original SONIC Smasher™",
+    "price": null,
+    "section": "Burgers"
+   },
+   {
+    "name": "Original Triple SONIC Smasher™",
+    "price": null,
+    "section": "Burgers"
+   },
+   {
+    "name": "SONIC® Cheeseburger",
+    "price": null,
+    "section": "Burgers"
+   },
+   {
+    "name": "Plain SONIC® Cheeseburger",
+    "price": null,
+    "section": "Burgers"
+   },
+   {
+    "name": "Jr Double Cheeseburger",
+    "price": null,
+    "section": "Burgers"
+   },
+   {
+    "name": "SuperSONIC® Double Cheeseburger",
+    "price": null,
+    "section": "Burgers"
+   },
+   {
+    "name": "SuperSONIC® Bacon Double Cheeseburger",
+    "price": null,
+    "section": "Burgers"
+   },
+   {
+    "name": "Mozzarella Sticks",
+    "price": null,
+    "section": "Snacks & Sides"
+   },
+   {
+    "name": "Groovy Fries",
+    "price": null,
+    "section": "Snacks & Sides"
+   },
+   {
+    "name": "Tots",
+    "price": null,
+    "section": "Snacks & Sides"
+   },
+   {
+    "name": "Chili Cheese Tots",
+    "price": null,
+    "section": "Snacks & Sides"
+   },
+   {
+    "name": "Ched 'R' Peppers",
+    "price": null,
+    "section": "Snacks & Sides"
+   },
+   {
+    "name": "Onion Rings",
+    "price": null,
+    "section": "Snacks & Sides"
+   },
+   {
+    "name": "Cheese Tots",
+    "price": null,
+    "section": "Snacks & Sides"
+   },
+   {
+    "name": "Chili Cheese Groovy Fries",
+    "price": null,
+    "section": "Snacks & Sides"
+   },
+   {
+    "name": "Cheese Groovy Fries",
+    "price": null,
+    "section": "Snacks & Sides"
+   },
+   {
+    "name": "Corn Dog",
+    "price": null,
+    "section": "Snacks & Sides"
+   },
+   {
+    "name": "Soft Pretzel Twist",
+    "price": null,
+    "section": "Snacks & Sides"
+   },
+   {
+    "name": "Premium Chicken Bites",
+    "price": null,
+    "section": "Snacks & Sides"
+   },
+   {
+    "name": "Chili Cheese Coney",
+    "price": null,
+    "section": "Hot Dogs"
+   },
+   {
+    "name": "All-American Dog",
+    "price": null,
+    "section": "Hot Dogs"
+   },
+   {
+    "name": "Footlong Quarter Pound Coney",
+    "price": null,
+    "section": "Hot Dogs"
+   },
+   {
+    "name": "Chicken Tenders - 3 Piece",
+    "price": null,
+    "section": "Chicken"
+   },
+   {
+    "name": "Chicken Tenders - 5 Piece",
+    "price": null,
+    "section": "Chicken"
+   },
+   {
+    "name": "Crispy Chicken Sandwich",
+    "price": null,
+    "section": "Chicken"
+   },
+   {
+    "name": "SONIC Blast® made with OREO® Cookie Pieces",
+    "price": null,
+    "section": "Sweets"
+   },
+   {
+    "name": "SONIC Blast® made with REESE’S",
+    "price": null,
+    "section": "Sweets"
+   },
+   {
+    "name": "SONIC Blast® made with M&M’S® Chocolate Candies",
+    "price": null,
+    "section": "Sweets"
+   },
+   {
+    "name": "Chocolate Chip Cookie Dough Blast",
+    "price": null,
+    "section": "Sweets"
+   },
+   {
+    "name": "Chocolate Chunk Brownie Blast",
+    "price": null,
+    "section": "Sweets"
+   },
+   {
+    "name": "Turtle Truffle Nut Blast",
+    "price": null,
+    "section": "Sweets"
+   },
+   {
+    "name": "SONIC Blast® made with HEATH®",
+    "price": null,
+    "section": "Sweets"
+   },
+   {
+    "name": "Strawberry Cheesecake Master Shake®",
+    "price": null,
+    "section": "Sweets"
+   },
+   {
+    "name": "OREO® Cheesecake Master Shake®",
+    "price": null,
+    "section": "Sweets"
+   },
+   {
+    "name": "OREO® Chocolate Master Shake®",
+    "price": null,
+    "section": "Sweets"
+   },
+   {
+    "name": "OREO® Peanut Butter Master Shake®",
+    "price": null,
+    "section": "Sweets"
+   },
+   {
+    "name": "Cheesecake Master Shake®",
+    "price": null,
+    "section": "Sweets"
+   },
+   {
+    "name": "Strawberry Classic Shake",
+    "price": null,
+    "section": "Sweets"
+   },
+   {
+    "name": "Chocolate Classic Shake",
+    "price": null,
+    "section": "Sweets"
+   },
+   {
+    "name": "Vanilla Classic Shake",
+    "price": null,
+    "section": "Sweets"
+   },
+   {
+    "name": "Banana Classic Shake",
+    "price": null,
+    "section": "Sweets"
+   },
+   {
+    "name": "Peanut Butter Classic Shake",
+    "price": null,
+    "section": "Sweets"
+   },
+   {
+    "name": "Hot Fudge Classic Shake",
+    "price": null,
+    "section": "Sweets"
+   },
+   {
+    "name": "Caramel Classic Shake",
+    "price": null,
+    "section": "Sweets"
+   },
+   {
+    "name": "Hot Fudge Sundae",
+    "price": null,
+    "section": "Sweets"
+   },
+   {
+    "name": "Caramel Sundae",
+    "price": null,
+    "section": "Sweets"
+   },
+   {
+    "name": "Strawberry Sundae",
+    "price": null,
+    "section": "Sweets"
+   },
+   {
+    "name": "Hamburger Wacky Pack®",
+    "price": null,
+    "section": "Wacky Pack® Kids Meals"
+   },
+   {
+    "name": "Chicken Tenders Wacky Pack®",
+    "price": null,
+    "section": "Wacky Pack® Kids Meals"
+   },
+   {
+    "name": "Hot Dog Wacky Pack®",
+    "price": null,
+    "section": "Wacky Pack® Kids Meals"
+   },
+   {
+    "name": "Corn Dog Wacky Pack®",
+    "price": null,
+    "section": "Wacky Pack® Kids Meals"
+   },
+   {
+    "name": "Grilled Cheese Wacky Pack®",
+    "price": null,
+    "section": "Wacky Pack® Kids Meals"
+   },
+   {
+    "name": "Grilled Cheese Sandwich",
+    "price": null,
+    "section": "Sandwiches"
+   }
+  ]
+ },
+ {
+  "restaurantId": "okstate-w241573779",
+  "name": "Jimmy John's",
+  "priceStatus": "partial",
+  "population": "ok",
+  "winningMethod": "national printed Jimmy John's menu PDF (c)2020 hosted by a third party (city of Waverly, IA); NOT store-specific, old, no prices; current wraps/brisket items missing. jimmyjohns.com menu refused (403), ezcater bot check",
+  "sourceUrl": "https://www.waverlyia.com/webres/File/Jimmy-Johns-Menu-2019.pdf",
+  "priceSource": "none",
+  "sourceYear": 2020,
+  "identity": {
+   "matched": true,
+   "evidence": "brand location page locations.jimmyjohns.com store 4254: 602 N Main St, Stillwater OK, 405-372-7827; menu matched by brand only"
+  },
+  "totalSeconds": 105,
+  "refusals": [
+   {
+    "host": "www.jimmyjohns.com",
+    "kind": "403"
+   }
+  ],
+  "failureReason": "Only source is a (c)2020 national menu PDF with no wraps section; jimmyjohns.com menu refused (403)",
+  "closedConfidence": null,
+  "dishes": [
+   {
+    "name": "Spicy East Coast Italian",
+    "price": null,
+    "section": "Favorites"
+   },
+   {
+    "name": "Billy Club",
+    "price": null,
+    "section": "Favorites"
+   },
+   {
+    "name": "Italian Night Club",
+    "price": null,
+    "section": "Favorites"
+   },
+   {
+    "name": "Hunter's Club",
+    "price": null,
+    "section": "Favorites"
+   },
+   {
+    "name": "Country Club",
+    "price": null,
+    "section": "Favorites"
+   },
+   {
+    "name": "Beach Club",
+    "price": null,
+    "section": "Favorites"
+   },
+   {
+    "name": "Jimmy Cubano",
+    "price": null,
+    "section": "Favorites"
+   },
+   {
+    "name": "Bootlegger Club",
+    "price": null,
+    "section": "Favorites"
+   },
+   {
+    "name": "Club Tuna",
+    "price": null,
+    "section": "Favorites"
+   },
+   {
+    "name": "Club Lulu",
+    "price": null,
+    "section": "Favorites"
+   },
+   {
+    "name": "Ultimate Porker",
+    "price": null,
+    "section": "Favorites"
+   },
+   {
+    "name": "The Pepe",
+    "price": null,
+    "section": "Originals"
+   },
+   {
+    "name": "Big John",
+    "price": null,
+    "section": "Originals"
+   },
+   {
+    "name": "Totally Tuna",
+    "price": null,
+    "section": "Originals"
+   },
+   {
+    "name": "Turkey Tom",
+    "price": null,
+    "section": "Originals"
+   },
+   {
+    "name": "Vito",
+    "price": null,
+    "section": "Originals"
+   },
+   {
+    "name": "The Veggie",
+    "price": null,
+    "section": "Originals"
+   },
+   {
+    "name": "J.J.B.L.T.",
+    "price": null,
+    "section": "Originals"
+   },
+   {
+    "name": "Slim 1 Ham & Cheese",
+    "price": null,
+    "section": "Plain Slims"
+   },
+   {
+    "name": "Slim 2 Roast Beef",
+    "price": null,
+    "section": "Plain Slims"
+   },
+   {
+    "name": "Slim 3 Tuna Salad",
+    "price": null,
+    "section": "Plain Slims"
+   },
+   {
+    "name": "Slim 4 Turkey",
+    "price": null,
+    "section": "Plain Slims"
+   },
+   {
+    "name": "Slim 5 Italian",
+    "price": null,
+    "section": "Plain Slims"
+   },
+   {
+    "name": "Slim 6 Cheese",
+    "price": null,
+    "section": "Plain Slims"
+   },
+   {
+    "name": "The J.J. Gargantuan",
+    "price": null,
+    "section": "Gargantuan"
+   },
+   {
+    "name": "Soft Drink",
+    "price": null,
+    "section": "Drinks & Sides"
+   },
+   {
+    "name": "Dasani Bottled Water",
+    "price": null,
+    "section": "Drinks & Sides"
+   },
+   {
+    "name": "Regular Jimmy Chips",
+    "price": null,
+    "section": "Drinks & Sides"
+   },
+   {
+    "name": "BBQ Jimmy Chips",
+    "price": null,
+    "section": "Drinks & Sides"
+   },
+   {
+    "name": "Jalapeño Jimmy Chips",
+    "price": null,
+    "section": "Drinks & Sides"
+   },
+   {
+    "name": "Salt & Vinegar Jimmy Chips",
+    "price": null,
+    "section": "Drinks & Sides"
+   },
+   {
+    "name": "Thinny Chips",
+    "price": null,
+    "section": "Drinks & Sides"
+   },
+   {
+    "name": "Triple Chocolate Chunk Cookie",
+    "price": null,
+    "section": "Drinks & Sides"
+   },
+   {
+    "name": "Oatmeal Raisin Cookie",
+    "price": null,
+    "section": "Drinks & Sides"
+   },
+   {
+    "name": "Jumbo Kosher Dill Pickle",
+    "price": null,
+    "section": "Drinks & Sides"
+   }
+  ]
+ },
+ {
+  "restaurantId": "okstate-w257720678",
+  "name": "Jimmy John's",
+  "priceStatus": "partial",
+  "population": "ok",
+  "winningMethod": "national printed Jimmy John's menu PDF (c)2020 hosted by a third party (city of Waverly, IA); NOT store-specific, old, no prices; current wraps/brisket items missing. jimmyjohns.com menu refused (403), ezcater bot check",
+  "sourceUrl": "https://www.waverlyia.com/webres/File/Jimmy-Johns-Menu-2019.pdf",
+  "priceSource": "none",
+  "sourceYear": 2020,
+  "identity": {
+   "matched": true,
+   "evidence": "brand location page locations.jimmyjohns.com store 4255: 217 S Washington St (row says 215), Stillwater OK, 405-624-3278; menu matched by brand only"
+  },
+  "totalSeconds": 105,
+  "refusals": [
+   {
+    "host": "www.ezcater.com",
+    "kind": "bot check"
+   }
+  ],
+  "failureReason": "Only source is a (c)2020 national menu PDF with no wraps section; jimmyjohns.com menu refused (403)",
+  "closedConfidence": null,
+  "dishes": [
+   {
+    "name": "Spicy East Coast Italian",
+    "price": null,
+    "section": "Favorites"
+   },
+   {
+    "name": "Billy Club",
+    "price": null,
+    "section": "Favorites"
+   },
+   {
+    "name": "Italian Night Club",
+    "price": null,
+    "section": "Favorites"
+   },
+   {
+    "name": "Hunter's Club",
+    "price": null,
+    "section": "Favorites"
+   },
+   {
+    "name": "Country Club",
+    "price": null,
+    "section": "Favorites"
+   },
+   {
+    "name": "Beach Club",
+    "price": null,
+    "section": "Favorites"
+   },
+   {
+    "name": "Jimmy Cubano",
+    "price": null,
+    "section": "Favorites"
+   },
+   {
+    "name": "Bootlegger Club",
+    "price": null,
+    "section": "Favorites"
+   },
+   {
+    "name": "Club Tuna",
+    "price": null,
+    "section": "Favorites"
+   },
+   {
+    "name": "Club Lulu",
+    "price": null,
+    "section": "Favorites"
+   },
+   {
+    "name": "Ultimate Porker",
+    "price": null,
+    "section": "Favorites"
+   },
+   {
+    "name": "The Pepe",
+    "price": null,
+    "section": "Originals"
+   },
+   {
+    "name": "Big John",
+    "price": null,
+    "section": "Originals"
+   },
+   {
+    "name": "Totally Tuna",
+    "price": null,
+    "section": "Originals"
+   },
+   {
+    "name": "Turkey Tom",
+    "price": null,
+    "section": "Originals"
+   },
+   {
+    "name": "Vito",
+    "price": null,
+    "section": "Originals"
+   },
+   {
+    "name": "The Veggie",
+    "price": null,
+    "section": "Originals"
+   },
+   {
+    "name": "J.J.B.L.T.",
+    "price": null,
+    "section": "Originals"
+   },
+   {
+    "name": "Slim 1 Ham & Cheese",
+    "price": null,
+    "section": "Plain Slims"
+   },
+   {
+    "name": "Slim 2 Roast Beef",
+    "price": null,
+    "section": "Plain Slims"
+   },
+   {
+    "name": "Slim 3 Tuna Salad",
+    "price": null,
+    "section": "Plain Slims"
+   },
+   {
+    "name": "Slim 4 Turkey",
+    "price": null,
+    "section": "Plain Slims"
+   },
+   {
+    "name": "Slim 5 Italian",
+    "price": null,
+    "section": "Plain Slims"
+   },
+   {
+    "name": "Slim 6 Cheese",
+    "price": null,
+    "section": "Plain Slims"
+   },
+   {
+    "name": "The J.J. Gargantuan",
+    "price": null,
+    "section": "Gargantuan"
+   },
+   {
+    "name": "Soft Drink",
+    "price": null,
+    "section": "Drinks & Sides"
+   },
+   {
+    "name": "Dasani Bottled Water",
+    "price": null,
+    "section": "Drinks & Sides"
+   },
+   {
+    "name": "Regular Jimmy Chips",
+    "price": null,
+    "section": "Drinks & Sides"
+   },
+   {
+    "name": "BBQ Jimmy Chips",
+    "price": null,
+    "section": "Drinks & Sides"
+   },
+   {
+    "name": "Jalapeño Jimmy Chips",
+    "price": null,
+    "section": "Drinks & Sides"
+   },
+   {
+    "name": "Salt & Vinegar Jimmy Chips",
+    "price": null,
+    "section": "Drinks & Sides"
+   },
+   {
+    "name": "Thinny Chips",
+    "price": null,
+    "section": "Drinks & Sides"
+   },
+   {
+    "name": "Triple Chocolate Chunk Cookie",
+    "price": null,
+    "section": "Drinks & Sides"
+   },
+   {
+    "name": "Oatmeal Raisin Cookie",
+    "price": null,
+    "section": "Drinks & Sides"
+   },
+   {
+    "name": "Jumbo Kosher Dill Pickle",
+    "price": null,
+    "section": "Drinks & Sides"
+   }
+  ]
+ },
+ {
+  "restaurantId": "okstate-w241573789",
+  "name": "McDonald's",
+  "priceStatus": "none",
+  "population": "ok",
+  "winningMethod": null,
+  "sourceUrl": null,
+  "priceSource": "none",
+  "sourceYear": null,
+  "identity": {
+   "matched": false,
+   "evidence": "Only menu found is an allmenus.com listing for 111 N Perkins Rd, a different Stillwater address"
+  },
+  "totalSeconds": 14,
+  "refusals": [
+   {
+    "host": "www.mcdonalds.com",
+    "kind": "bot check"
+   }
+  ],
+  "failureReason": "mcdonalds.com refused (bot check). The only allmenus.com listing is for another Stillwater address (111 N Perkins Rd) and about a decade old, so it was removed in review",
+  "closedConfidence": null,
+  "dishes": []
+ },
+ {
+  "restaurantId": "okstate-w257720686",
+  "name": "McDonald's",
+  "priceStatus": "none",
+  "population": "ok",
+  "winningMethod": null,
+  "sourceUrl": null,
+  "priceSource": "none",
+  "sourceYear": null,
+  "identity": {
+   "matched": false,
+   "evidence": "Only menu found is an allmenus.com listing for 111 N Perkins Rd, a different Stillwater address"
+  },
+  "totalSeconds": 14,
+  "refusals": [],
+  "failureReason": "mcdonalds.com refused (bot check). The only allmenus.com listing is for another Stillwater address (111 N Perkins Rd) and about a decade old, so it was removed in review",
+  "closedConfidence": null,
+  "dishes": []
+ }
+]

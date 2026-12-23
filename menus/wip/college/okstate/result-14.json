@@ -1,0 +1,197 @@
+[
+ {
+  "restaurantId": "okstate-w260049712",
+  "name": "College Bar",
+  "priceStatus": "none",
+  "population": "ok",
+  "winningMethod": "WebSearch; travelok listing returned 404",
+  "sourceUrl": null,
+  "priceSource": "none",
+  "sourceYear": null,
+  "identity": {
+   "matched": false,
+   "evidence": ""
+  },
+  "totalSeconds": 30,
+  "refusals": [],
+  "failureReason": "No menu published (drinks bar; no own website found). Search snippets place a 'College Bar' at 319 S Washington, not the row's 115 S Knoblock, where other venues are listed; identity unconfirmed.",
+  "closedConfidence": null,
+  "dishes": []
+ },
+ {
+  "restaurantId": "okstate-w209302874",
+  "name": "Outlaws",
+  "priceStatus": "none",
+  "population": "ok",
+  "winningMethod": "WebSearch; frankiapp listing (no menu)",
+  "sourceUrl": null,
+  "priceSource": "none",
+  "sourceYear": null,
+  "identity": {
+   "matched": true,
+   "evidence": "501 S Washington St, Stillwater, OK on frankiapp.com listing"
+  },
+  "totalSeconds": 16,
+  "refusals": [
+   {
+    "host": "www.visitstillwater.org",
+    "kind": "bot check"
+   }
+  ],
+  "failureReason": "No published food or drink menu; drinks bar with no own website. visitstillwater.org refused.",
+  "closedConfidence": null,
+  "dishes": []
+ },
+ {
+  "restaurantId": "okstate-w209317745",
+  "name": "Shots",
+  "priceStatus": "none",
+  "population": "ok",
+  "winningMethod": "WebSearch; travelok listing 404",
+  "sourceUrl": null,
+  "priceSource": "none",
+  "sourceYear": null,
+  "identity": {
+   "matched": true,
+   "evidence": "Search result: travelok 'Shots Billiard Hall' at 421 S Washington St, Stillwater, OK (page itself returned 404)"
+  },
+  "totalSeconds": 12,
+  "refusals": [],
+  "failureReason": "No published menu found (billiard bar, no own website). Some user lists name other venues at 421 S Washington, so current tenant is uncertain.",
+  "closedConfidence": null,
+  "dishes": []
+ },
+ {
+  "restaurantId": "okstate-w232547764",
+  "name": "Stag Lounge",
+  "priceStatus": "none",
+  "population": "ok",
+  "winningMethod": "WebSearch",
+  "sourceUrl": null,
+  "priceSource": "none",
+  "sourceYear": null,
+  "identity": {
+   "matched": true,
+   "evidence": "Search result: Visit Stillwater 'Stag Lounge' listing at 722 S Main"
+  },
+  "totalSeconds": 9,
+  "refusals": [],
+  "failureReason": "No published drink or food menu found; cigar bar with no own website. Menus seen belong to the Oklahoma City Stag Lounge.",
+  "closedConfidence": null,
+  "dishes": []
+ },
+ {
+  "restaurantId": "okstate-n4416870845",
+  "name": "Still's Bar",
+  "priceStatus": "none",
+  "population": "ok",
+  "winningMethod": "WebSearch",
+  "sourceUrl": null,
+  "priceSource": "none",
+  "sourceYear": null,
+  "identity": {
+   "matched": false,
+   "evidence": ""
+  },
+  "totalSeconds": 8,
+  "refusals": [],
+  "failureReason": "No listing matches 'Still's Bar' (row has no street address); similar names (Stillys, Still Chill) are different addresses. No menu found; existence unconfirmed.",
+  "closedConfidence": null,
+  "dishes": []
+ },
+ {
+  "restaurantId": "okstate-w232845470",
+  "name": "Stonecloud Stillwater Patio & Taproom",
+  "priceStatus": "none",
+  "population": "ok",
+  "winningMethod": "own site stonecloudbrewing.com Stillwater location page (tap list behind age gate; not used)",
+  "sourceUrl": null,
+  "priceSource": "none",
+  "sourceYear": null,
+  "identity": {
+   "matched": true,
+   "evidence": "Own site gives 917 S. Husband St, Stillwater OK 74074 (row says 919), phone (405) 338-9599"
+  },
+  "totalSeconds": 23,
+  "refusals": [],
+  "failureReason": "Tap list (names and ABV, no prices) is at https://stonecloudbrewing.com/location/stonecloud-stillwater/ behind an 'Are you over 21?' overlay; not collected because age gates are not to be passed. No food menu (food trucks/pop-ups).",
+  "closedConfidence": null,
+  "dishes": []
+ },
+ {
+  "restaurantId": "okstate-w257720692",
+  "name": "The Copper Penny",
+  "priceStatus": "none",
+  "population": "ok",
+  "winningMethod": "WebSearch",
+  "sourceUrl": null,
+  "priceSource": "none",
+  "sourceYear": null,
+  "identity": {
+   "matched": true,
+   "evidence": "Search results (travelok, mapquest): Copper Penny, 408 S Washington St Stillwater, phone 405-624-9799; row says 407"
+  },
+  "totalSeconds": 8,
+  "refusals": [],
+  "failureReason": "No published menu found (bar, no own website).",
+  "closedConfidence": null,
+  "dishes": []
+ },
+ {
+  "restaurantId": "okstate-w209317753",
+  "name": "The Dirty Rooster",
+  "priceStatus": "none",
+  "population": "ok",
+  "winningMethod": "WebSearch",
+  "sourceUrl": null,
+  "priceSource": "none",
+  "sourceYear": null,
+  "identity": {
+   "matched": true,
+   "evidence": "Search result: Visit Stillwater lists The Dirty Rooster at 319 S. Washington St, Stillwater OK 74074"
+  },
+  "totalSeconds": 6,
+  "refusals": [],
+  "failureReason": "No published menu found (live-music bar, no own website; visitstillwater.org refused).",
+  "closedConfidence": null,
+  "dishes": []
+ },
+ {
+  "restaurantId": "okstate-w257720691",
+  "name": "The Union",
+  "priceStatus": "none",
+  "population": "ok",
+  "winningMethod": "WebSearch",
+  "sourceUrl": null,
+  "priceSource": "none",
+  "sourceYear": null,
+  "identity": {
+   "matched": false,
+   "evidence": ""
+  },
+  "totalSeconds": 8,
+  "refusals": [],
+  "failureReason": "No menu found and nothing confirms 'The Union' at 412 S Washington; 'The Union Beverage Co.' is listed at 2617 W 6th Ave (possibly the same business moved; unconfirmed).",
+  "closedConfidence": null,
+  "dishes": []
+ },
+ {
+  "restaurantId": "okstate-w820260582",
+  "name": "Willies Saloon",
+  "priceStatus": "none",
+  "population": "ok",
+  "winningMethod": "WebSearch",
+  "sourceUrl": null,
+  "priceSource": "none",
+  "sourceYear": null,
+  "identity": {
+   "matched": true,
+   "evidence": "Search result: Visit Stillwater 'Willie's Saloon' at 323 S Washington St (row has no address)"
+  },
+  "totalSeconds": 9,
+  "refusals": [],
+  "failureReason": "No published menu found (bar, beer selection only described). A Mapquest snippet marks it closed, unconfirmed. The SinglePlatform 'Willie's Grill & Icehouse' is a different business.",
+  "closedConfidence": null,
+  "dishes": []
+ }
+]
