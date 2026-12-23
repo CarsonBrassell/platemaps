@@ -193,6 +193,8 @@ export function PhoneDiscoverHero({
               setAsked(false);
             }}
             onFocus={(e) => {
+              // Tapping into the bar starts Plately (his own box, keyboard up, the ideas still there); the bar stays for a handed-over search.
+              if (!asked && !live.current.busy && !text.trim()) { e.currentTarget.blur(); onAsk(""); return; }
               if (asked) e.currentTarget.select();
               setOn(true);
               void toMap();

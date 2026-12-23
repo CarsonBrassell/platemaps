@@ -828,7 +828,7 @@ export function PlatelyAsk({ finale = 6, demo = false, onClose, onAgain, autoQ, 
                   </div>
                 )}
                 <div className="flex h-[52px] items-center rounded-full bg-[#F7F4EC] pl-5 pr-1.5">
-                  <input value={text} onChange={(e) => setText(e.target.value)} maxLength={120} enterKeyHint="send" onKeyDown={(e) => e.key === "Enter" && !e.nativeEvent.isComposing && send()} disabled={phase !== "idle"}
+                  <input autoFocus={!autoQ} value={text} onChange={(e) => setText(e.target.value)} maxLength={120} enterKeyHint="send" onKeyDown={(e) => e.key === "Enter" && !e.nativeEvent.isComposing && send()} disabled={phase !== "idle"}
                     placeholder={phase === "idle" ? "Type what you're craving…" : asked ? `${asked} · on it…` : "Plately is on it…"} className="min-w-0 flex-1 bg-transparent text-base text-zinc-900 outline-none placeholder:text-zinc-500" autoComplete="off" />
                   <button type="button" onClick={send} className="min-h-11 rounded-full px-5 text-sm font-semibold text-white" style={{ background: "#E8591A", opacity: phase === "idle" && text.trim() ? 1 : 0.45 }}>Send</button>
                 </div>
