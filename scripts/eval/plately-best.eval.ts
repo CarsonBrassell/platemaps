@@ -28,4 +28,10 @@ if (top2.some((p) => /Known 3\./.test(p.name))) { console.error("FAIL: a sub-4-s
 const t = mk("Turkey Place", 1, 0, 4.5, 500); t.menu = [{ ...item("Turkey Burger") }, { ...item("Classic Burger") }];
 const shown = S.matchedItems(S.restrictMenu(t, u.alts[0]), u.alts[0]).map((m: any) => m.name);
 if (shown.includes("Turkey Burger")) { console.error("FAIL: turkey burger shown for a plain burger ask"); process.exit(1); }
+// "famous fish tacos": a shrimp taco never counts, even when its section says Fish.
+const fu: any = understand("famous fish tacos", places);
+const sh = { ...item("Shrimp Taco"), section: "Fish Tacos", price: 6.5 }, fi = { ...item("Fish Taco"), price: 5.5 };
+const roxy = { ...base, menu: [sh, fi] };
+const got = S.matchedItems(S.restrictMenu(roxy, fu.alts[0]), fu.alts[0]).map((m: any) => m.name);
+if (got.length !== 1 || got[0] !== "Fish Taco") { console.error("FAIL: fish taco ask shows", got); process.exit(1); }
 console.log("ok");

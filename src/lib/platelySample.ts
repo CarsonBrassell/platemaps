@@ -235,7 +235,7 @@ export const isAddOn = (m: SampleItem) => /\b(cook ?books?|gift ?cards?|merch\w*
 export function itemTest(a: Parsed): ((m: SampleItem) => boolean) | null {
   const d = a.dish ? DISHES.find((x) => x.word === a.dish) ?? null : null;
   const core = a.terms.length > 1 && a.terms.some((t) => !DESCRIPTORS.has(t)) ? a.terms.filter((t) => !DESCRIPTORS.has(t)) : a.terms;
-  const word = (t: string) => new RegExp(`\\b${t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/ /g, "[\\s&']+(?:and\\s+|n\\s+)?")}`, "i");
+  const word = (t: string) => new RegExp(`\\b${t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/ ([a-z]{2,})s$/i, " $1s?").replace(/ /g, "[\\s&']+(?:and\\s+|n\\s+)?")}`, "i"); // "fish tacos" matches "Fish Taco"
   const termRes = core.map(word), exact = a.exact ? word(a.exact) : null, mods = (a.mods ?? []).map(word);
   if (!d && !termRes.length) return null;
   const alt = new RegExp(`\\b(veggie|vegan|vegetarian|impossible|beyond|plant[- ]based|gluten[- ]free${a.dish === "burger" ? "|turkey|chicken|salmon|tuna|ahi|lamb|bison|turkey" : ""})\\b`, "i"); // a plain burger is beef
@@ -249,6 +249,13 @@ export function itemTest(a: Parsed): ((m: SampleItem) => boolean) | null {
     return asksAlt || !alt.test(m.name); // a plain ask never shows the veggie or gluten-free version
   };
 }
+/** "fish tacos": when some dishes carry the phrase in their own name, only those count (a shrimp taco under a Fish section does not). */
+export function nameFirst(items: SampleItem[], a: Parsed): SampleItem[] {
+  const ph = a.terms.filter((t) => / /.test(t)); if (!ph.length) return items;
+  const res = ph.map((t) => new RegExp(`\\b${t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/ /g, "[\\s&']+(?:and\\s+|n\\s+)?").replace(/([a-z]{3})s$/i, "$1s?")}`, "i"));
+  const named = items.filter((m) => res.every((r) => r.test(m.name)));
+  return named.length ? named : items;
+}
 export function matchedItems(p: SamplePlace, a: Parsed): SampleItem[] {
   const out = matchedItemsAny(p, a);
   // "spicy wings": only the wings the menu itself calls hot (name or section), not every wing on it.
@@ -259,7 +266,7 @@ function matchedItemsAny(p: SamplePlace, a: Parsed): SampleItem[] {
   const d = a.dish ? DISHES.find((x) => x.word === a.dish) : null;
   const all = p.menu.filter((m) => !isAddOn(m) && test(m));
   const named = d ? all.filter((m) => d.re.test(m.name)) : all;
-  return named.length ? named : all; // a line called a burger beats a steak sandwich that only sits in the Burgers section
+  return nameFirst(named.length ? named : all, a); // a line called a burger beats a steak sandwich that only sits in the Burgers section
 }
 
 export function fitPlace(p: SamplePlace, parsed: Parsed): { ok: boolean; best: SampleItem | null; via: "name" | "cuisine" | "menu" | null } {
@@ -268,7 +275,7 @@ export function fitPlace(p: SamplePlace, parsed: Parsed): { ok: boolean; best: S
   const termRes = core.map((t) => new RegExp(`\\b${t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}`, "i"));
   const test = itemTest(parsed); const matches = (m: SampleItem) => !!test && test(m);
   const hit0 = p.menu.filter((m) => !isAddOn(m) && matches(m) && (!parsed.spicy || SPICY_RE.test(m.name) || SPICY_RE.test(m.section)));
-  const hit = d && hit0.some((m) => d.re.test(m.name)) ? hit0.filter((m) => d.re.test(m.name)) : hit0;
+  const hit = nameFirst(d && hit0.some((m) => d.re.test(m.name)) ? hit0.filter((m) => d.re.test(m.name)) : hit0, parsed);
   const best = [...hit].sort((a, b) => b.price - a.price)[0] ?? null;
   const share = hit.length / Math.max(1, p.menu.length);
   const nameHit = d ? d.re.test(p.name) : termRes.some((r) => r.test(p.name));

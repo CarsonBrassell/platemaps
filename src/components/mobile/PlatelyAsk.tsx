@@ -528,7 +528,7 @@ export function PlatelyAsk({ finale = 6, demo = false, onClose, onAgain, autoQ, 
       const stay = aliveRef.current.filter((p) => p.group === parsed.cuisine);
       fx.current.flares = stay.map((p) => ({ lng: p.lng, lat: p.lat, at: ringAt(p.mi, MAXMI, MS) })); fx.current.flareT0 = nowMs();
       await eliminate((p) => p.group === parsed.cuisine, (p) => ringAt(p.mi, MAXMI, MS), MS);
-      if (aliveRef.current.length) { say("idea", sayLine("cuisineFound", { x: parsed.cuisineLabel ?? "" }), `${aliveRef.current.length} ${parsed.cuisineLabel} places`); await sleep(900); }
+      if (aliveRef.current.length) { say("idea", sayLine("cuisineFound", { x: parsed.cuisineLabel ?? "" }), `${loadedAll.current ? "" : "At least "}${countWithin(1e9)} ${parsed.cuisineLabel} places`); await sleep(900); }
       frameLeft(1000); await sleep(450);
     }
     if (!multi && (parsed.dish || parsed.terms.length || parsed.any || parsed.hood || parsed.not || parsed.diet)) {
@@ -539,7 +539,12 @@ export function PlatelyAsk({ finale = 6, demo = false, onClose, onAgain, autoQ, 
       const at = (p: SamplePlace) => ringAt(p.mi, MAXMI, MS);
       fx.current.flares = stay.map((p) => ({ lng: p.lng, lat: p.lat, at: at(p) })); fx.current.flareT0 = nowMs();
       await eliminate((p) => fitAny(p, alts).ok, at, MS);
-      if (aliveRef.current.length) { say("idea", sayLine("found", { n: aliveRef.current.length, x: what }), `${aliveRef.current.length} places with ${what}`, fk); await sleep(900); }
+      if (aliveRef.current.length) {
+        // The count must never go up later: wait (briefly) for the farther menus, and say "at least" if they are still coming.
+        if (!loadedAll.current && restRef.current) await Promise.race([restRef.current, sleep(3000)]); if (id !== runId.current) return;
+        const total = countWithin(1e9), n = loadedAll.current ? String(total) : `at least ${total}`;
+        say("idea", sayLine("found", { n, x: what }), `${loadedAll.current ? "" : "At least "}${total} places with ${what}`, fk); await sleep(900);
+      }
       frameLeft(1000); await sleep(450);
     }
     if (multi) {
@@ -683,7 +688,7 @@ export function PlatelyAsk({ finale = 6, demo = false, onClose, onAgain, autoQ, 
     let d = flavorPick(pf, alts, tasteRef.current, inBand).item ?? cheap ?? fitting ?? (a.dish || a.terms.length ? f.best : anyDish(pf, a)) ?? null;
     // One last check at the end of every path: the dish shown must be the dish they named (a fish taco, not a shrimp taco).
     const test = a.named ? null : itemTest(a);
-    if (test && d && !test(d)) d = mine.find(test) ?? null;
+    if (test && d && (!test(d) || (a.terms.some((t) => / /.test(t)) && mine.length && !mine.includes(d)))) d = mine.find(test) ?? null;
     if (!d && !a.named) return []; // never fall back to the first menu row: no dish that fits, no place
     return [{ p, dish: d?.name ?? p.menu[0]?.name ?? p.name, price: d?.price ?? null, via: f.via, word: a.dish, terms: a.terms, tag: multi ? altLabel(a) : undefined }];
   });

@@ -21,7 +21,7 @@ const POOLS = {
   move: ["Moving in on it…", "Zooming in…", "Closing in…", "Getting closer…"],
   price: ["{x}. Trimming the rest…", "{x}! Dropping the rest…", "Keeping {x}, trimming the others…", "{x}, got it. Cutting the rest…"],
   narrow: ["Narrowing to that…", "Okay, narrowing it down…", "Cutting down to just that…", "Almost there, narrowing…"],
-  rank: ["Picking your best {n}…", "Checking the plate scores for your top {n}…", "Which {n} are the best? Let me check…", "Sorting out the best {n}…", "Comparing scores to pick {n}…"],
+  rank: ["Picking your best {n}…", "Choosing your top {n}…", "Which {n} are the best? Let me check…", "Sorting out the best {n}…", "Narrowing it to your top {n}…"],
   done5: ["Found your {n}. Every one is exactly that!", "Every place, exactly like you said!", "{n} places, every one exactly what you asked for!", "All {n} match, no maybes!", "Here are your {n}. Each one is a real match!"],
   doneN: ["That's every exact match: {n}.", "That's all of them: {n} exact matches.", "{n} exact matches, and that's everything!", "Only {n} are exactly right, and here they are!"],
   askDistance: ["How far will you go?", "How far are you willing to travel?", "Close by, or worth a drive?", "How far is too far?", "How far should I look?"],
