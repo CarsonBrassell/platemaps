@@ -438,8 +438,11 @@ export function specialty(p: SamplePlace, alts: Parsed[]): number {
 }
 export function balancedPick(rows: SamplePlace[], alts: Parsed[], n: number, taste: Taste | null = null): SamplePlace[] {
   const best = alts.some((a) => a.best), w = 1;
-  const spec = (p: SamplePlace) => w * specialty(p, alts) + (best ? (outsidePercent(p) - 70) / 20 : 0) + (taste ? flavorBias(p, alts, taste) : 0);
+  const known = (p: SamplePlace) => (p.stars != null && p.stars > 0 ? ((p.stars * (p.reviews ?? 0) + 3.8 * 150) / ((p.reviews ?? 0) + 150) / 5) * 100 : 70); // many reviews count for more than a slightly higher average
+  const spec = (p: SamplePlace) => w * specialty(p, alts) + (best ? (known(p) - 70) / 8 : 0) + (taste ? flavorBias(p, alts, taste) : 0);
   const distW = best ? 0.5 : 1.2; // "best burgers" is worth a few more minutes' drive
+  // "Best burgers": a place must be known for the dish, not merely list one (a steakhouse with a burger, a piano bar).
+  if (best && alts.some((a) => a.dish || a.terms.length)) { const core = rows.filter((p) => specialty(p, alts) >= 0.5); if (core.length >= n) rows = core; }
   if (alts.length < 2) return rankPlaces(rows, spec, distW).slice(0, n);
   const lists = alts.map((_, i) => rankPlaces(rows.filter((p) => fitAny(p, alts).alt === i), spec, distW));
   const out: SamplePlace[] = [];
