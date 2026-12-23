@@ -14,7 +14,7 @@ const base: any = places.find((p) => /hodad/i.test(p.name)) ?? places[0];
 const item = (name: string) => ({ ...base.menu[0], name, section: "Menu", price: 14 });
 const mk = (name: string, burgers: number, other: number, stars: number, reviews: number) => ({ ...base, id: name, name, stars, reviews, plate: null, mi: 1, hood: "Gaslamp", cuisine: burgers > other ? "Burgers" : "Steakhouse",
   menu: [...Array.from({ length: burgers }, (_, i) => item(`Classic Burger ${i}`)), ...Array.from({ length: other }, (_, i) => item(`Ribeye Steak ${i}`))] });
-const fake = [...Array.from({ length: 6 }, (_, i) => mk(`Burger Joint ${i}`, 8, 2, 4.2 + i * 0.01, 800)), ...Array.from({ length: 6 }, (_, i) => mk(`Steakhouse ${i}`, 1, 20, 4.8, 3000))];
+const fake = [...Array.from({ length: 6 }, (_, i) => mk(`Burger Joint ${i}`, 8, 2, 3.9 + i * 0.01, 100)), ...Array.from({ length: 6 }, (_, i) => mk(`Steakhouse ${i}`, 8, 14, 4.9, 9000))];
 const top = S.balancedPick(fake, u.alts, fake.length).slice(0, 5);
 console.log(top.map((p) => p.name).join(", "));
 if (top.some((p) => /Steakhouse/.test(p.name))) { console.error("FAIL: a place that only lists a burger got into the top 5"); process.exit(1); }
