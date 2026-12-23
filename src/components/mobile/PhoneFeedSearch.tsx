@@ -87,9 +87,9 @@ export function PhoneFeedSearch({
   leading?: ReactNode;
   value?: string;
   onSearch?: (term: string) => void;
-  /** Glass bars only: this is just the field, laid over the top bubble's row.
-      The magnifier and the close button are the bubble's, so the screen owns
-      whether it is open. */
+  /** Glass bars only: this is just the field, inside the search circle that grows
+      to hold it. The magnifier and the close button belong to the bar, so the
+      screen owns whether it is open. */
   glassOpen?: { open: boolean; setOpen: (open: boolean) => void };
 }) {
   const [ownOpen, setOwnOpen] = useState(false);
@@ -186,8 +186,8 @@ export function PhoneFeedSearch({
     </>
   );
 
-  /* The glass build: always mounted, so it can fade both ways as the bubble
-     turns into the search pill. Motion is in phone.css. */
+  /* The glass build: always mounted, so it can fade both ways as the
+     circle grows into the search pill. Motion is in phone.css. */
   if (glassOpen) {
     return (
       <form

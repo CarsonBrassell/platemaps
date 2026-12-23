@@ -203,6 +203,8 @@ export function PhoneMapSearch({
             setExpanded(true);
           }}
           aria-label="Search the map"
+          /* Pressed by the search circle in the top bar too (PhoneFeedScreen). */
+          data-map-search
           aria-expanded={false}
           className={`${SHELL} px-4 text-[13px] font-medium transition-transform active:scale-95 motion-reduce:transition-none ${FOCUS}`}
         >

@@ -86,7 +86,14 @@ function Face({ name }: { name?: string }) {
   );
 }
 
-export function NotificationCenter({ className = "" }: { className?: string }) {
+export function NotificationCenter({
+  className = "",
+  onOpenChange,
+}: {
+  className?: string;
+  /** The list opened or closed: it covers the clock, and the night map colours that. */
+  onOpenChange?: (open: boolean) => void;
+}) {
   const { signedIn, loaded, rows, badgeCount, acknowledge, reload, markRead, markAllRead, dismiss } =
     useNotifications();
   const onPhone = useOnPhone();
@@ -118,6 +125,7 @@ export function NotificationCenter({ className = "" }: { className?: string }) {
   // for what is listed, and again for anything the refresh brings in.
   const openCenter = () => {
     setOpen(true);
+    onOpenChange?.(true);
     acknowledge();
     void reload().then(acknowledge);
   };
@@ -214,7 +222,10 @@ export function NotificationCenter({ className = "" }: { className?: string }) {
             <Dialog
               title="Notifications"
               variant="screen"
-              onClose={() => setOpen(false)}
+              onClose={() => {
+                setOpen(false);
+                onOpenChange?.(false);
+              }}
               headerFloat={
                 <GlassSwitch
                   label="Show"

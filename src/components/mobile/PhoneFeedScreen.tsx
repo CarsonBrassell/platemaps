@@ -9,7 +9,7 @@ import { CommentsScreen } from "@/components/feed/CommentsScreen";
 import { FeedSkeleton } from "@/components/feed/FeedSkeleton";
 import { OfflineBanner, EndOfFeed } from "@/components/feed/EmptyFeedState";
 import { FeedLoadMore } from "@/components/feed/FeedLoadMore";
-import { UtensilsIcon, CompassIcon, WifiOffIcon, PlusIcon } from "@/components/icons";
+import { UtensilsIcon, CompassIcon, WifiOffIcon, PlusIcon, CloseIcon } from "@/components/icons";
 import type { FeedTab, Post } from "@/components/feed/types";
 import { FeedSortSwitch, FeedSortWords } from "@/components/feed/FeedSortSwitch";
 import { NearbyChip } from "@/components/feed/NearbyChip";
@@ -85,6 +85,8 @@ export function PhoneFeedScreen() {
   /* The see-through bars (lib/forMeGate.ts, phone.css "Glass bars"). */
   const glass = GLASS_BARS;
   const [searchOpen, setSearchOpen] = useState(false);
+  /* Notifications open over the map: a cream screen, so the clock goes dark again. */
+  const [bellOpen, setBellOpen] = useState(false);
 
   /* The feed is the launch view, matching `/feed` — see PhoneFeedTabs for the
      order and for what the map costs a visitor who never opens it. Everything
@@ -468,7 +470,7 @@ export function PhoneFeedScreen() {
               onVote={handleVote}
               onHeart={handleHeart}
               onOpenPost={openPost}
-              underGlassBar={glass}
+              clockOnDark={!bellOpen}
             />
           </div>
 
@@ -499,14 +501,21 @@ export function PhoneFeedScreen() {
             }`}
           >
             {glass ? (
-              /* The same bubble as over the feed (Calvin, 2026-12-21: light glass
-                 on the map too, not black). No search in it: the map has its own
-                 field, which needs the map's ref (note below). */
-              <div className="pm-glass pm-glass-hang pointer-events-auto">
-                <div className="flex items-stretch px-2 pb-1.5">
-                  <PhoneFeedTabs active={tab} onChange={setTab} glass />
-                  <GlassDivider />
-                  <NotificationCenter className="mx-1 !text-[#2b261d]" />
+              /* The same three pieces as over the feed. Search opens the map's
+                 own field, which lives inside the map (note below). */
+              <div className="pm-glass-pieces">
+                <div className="pm-glass pm-glass-disc pm-glass-seek">
+                  <button type="button" onClick={openMapSearch} aria-label="Search the map" className={GLASS_ICON}>
+                    <SearchGlyph className="h-[23px] w-[23px]" />
+                  </button>
+                </div>
+                <div className="pm-glass pm-glass-pill">
+                  <div className="flex h-[46px] items-center px-2">
+                    <PhoneFeedTabs active={tab} onChange={setTab} glass />
+                  </div>
+                </div>
+                <div className="pm-glass pm-glass-disc pm-glass-bell">
+                  <NotificationCenter className="!text-[#2b261d]" onOpenChange={setBellOpen} />
                 </div>
               </div>
             ) : (
@@ -635,7 +644,7 @@ export function PhoneFeedScreen() {
           <PhonePullToRefresh onRefresh={reloadFeed} disabled={commentsPostId !== null || flashOpen} />
         }
         glass={glass}
-        search={glass ? { open: searchOpen, close: () => setSearchOpen(false) } : undefined}
+        searching={searchOpen}
         lower={
           glass ? null : (
           <div className="pt-0.5">
@@ -656,50 +665,57 @@ export function PhoneFeedScreen() {
       >
         {glass ? (
           <>
-          <div className="relative flex items-stretch px-2 pb-1.5">
-            <div className="pm-glass-tabs flex min-w-0 flex-1" inert={searchOpen ? true : undefined}>
-              <PhoneFeedTabs active={tab} onChange={setTab} glass />
-              <GlassDivider />
+            <div className="pm-glass pm-glass-disc pm-glass-seek">
+              <button
+                type="button"
+                onClick={(event) => {
+                  if (searchOpen) event.currentTarget.parentElement?.querySelector("input")?.focus();
+                  else setSearchOpen(true);
+                }}
+                aria-label="Search the feed"
+                aria-expanded={searchOpen}
+                className={GLASS_ICON}
+              >
+                <SearchGlyph className="h-[23px] w-[23px]" />
+              </button>
+              <PhoneFeedSearch
+                glassOpen={{ open: searchOpen, setOpen: setSearchOpen }}
+                value={restaurantFilter}
+                onSearch={setRestaurantFilter}
+              />
             </div>
+            <div className="pm-glass pm-glass-pill" inert={searchOpen ? true : undefined}>
+              <div className="pm-glass-row">
+                <div className="flex h-[46px] items-center px-2">
+                  <PhoneFeedTabs active={tab} onChange={setTab} glass />
+                </div>
+                {/* The pill's second line, Feed only: New / Trending and near me,
+                    centred as one group. It folds away on Friends (phone.css). */}
+                <div
+                  className="pm-glass-order"
+                  data-on={tab === "discover" ? "" : undefined}
+                  inert={tab !== "discover" ? true : undefined}
+                >
+                  <FeedSortWords active={sort} onChange={handleSortChange} />
+                  <NearbyChip on={nearbyOn} onToggle={handleNearbyToggle} glass />
+                </div>
+              </div>
+            </div>
+            {/* Signed out there is no bell: the empty circle folds up and the
+                pill runs to the right margin (phone.css). */}
+            <div className="pm-glass pm-glass-disc pm-glass-bell" inert={searchOpen ? true : undefined}>
+              <NotificationCenter className="!text-[#2b261d]" />
+            </div>
+            <TicketButton />
             <button
               type="button"
-              onClick={(event) => {
-                if (searchOpen) {
-                  event.currentTarget.parentElement?.querySelector("input")?.focus();
-                  return;
-                }
-                /* How far the magnifier has to slide to lead the pill. */
-                const from = event.currentTarget;
-                from.style.setProperty("--pm-slide", `${2 - from.offsetLeft}px`);
-                setSearchOpen(true);
-              }}
-              aria-label="Search the feed"
-              aria-expanded={searchOpen}
-              className="pm-glass-find relative z-[1] flex h-11 w-12 shrink-0 items-center justify-center rounded-full text-[#2b261d] active:scale-90 focus-visible:outline-2 focus-visible:outline-pm-orange"
+              onClick={() => setSearchOpen(false)}
+              aria-label="Close search"
+              inert={searchOpen ? undefined : true}
+              className="pm-glass pm-glass-disc pm-glass-close text-[#2b261d] focus-visible:outline-2 focus-visible:outline-pm-orange"
             >
-              <SearchGlyph className="h-[21px] w-[21px]" />
+              <CloseIcon className="h-5 w-5" />
             </button>
-            <div className="pm-glass-end flex shrink-0" inert={searchOpen ? true : undefined}>
-              <NotificationCenter className="mx-1" />
-              <TicketButton />
-            </div>
-            <PhoneFeedSearch
-              glassOpen={{ open: searchOpen, setOpen: setSearchOpen }}
-              value={restaurantFilter}
-              onSearch={setRestaurantFilter}
-            />
-          </div>
-          {/* The bubble's second line, Feed only: New / Trending and near me,
-              centred as one group. It folds away on Friends and during a search
-              (phone.css). */}
-          <div
-            className="pm-glass-order"
-            data-on={tab === "discover" ? "" : undefined}
-            inert={tab !== "discover" || searchOpen ? true : undefined}
-          >
-            <FeedSortWords active={sort} onChange={handleSortChange} />
-            <NearbyChip on={nearbyOn} onToggle={handleNearbyToggle} glass />
-          </div>
           </>
         ) : (
         <div className="px-4">
@@ -968,12 +984,14 @@ function PhoneFeedState({
   );
 }
 
-/** The thin line between the feed tabs and the icons in the glass bubble. */
-function GlassDivider() {
-  return (
-    <span
-      aria-hidden="true"
-      className="mx-1 h-6 w-px shrink-0 self-center bg-[#463719]/25"
-    />
-  );
+/** The icon button inside a glass circle. */
+const GLASS_ICON =
+  "flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-[#2b261d] active:scale-90 focus-visible:outline-2 focus-visible:outline-pm-orange";
+
+/** Presses the map's own search pill (PhoneMapSearch). `detail` goes with it: that
+    is how the pill tells a tap from a key press, which shows the focus ring. */
+function openMapSearch(event: React.MouseEvent) {
+  document
+    .querySelector("[data-map-search]")
+    ?.dispatchEvent(new MouseEvent("click", { bubbles: true, detail: event.detail }));
 }

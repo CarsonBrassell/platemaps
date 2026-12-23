@@ -2,7 +2,6 @@
 
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { CloseIcon } from "@/components/icons";
 
 /**
  * A control row that stays at the top of the screen and gets out of the way:
@@ -148,7 +147,7 @@ export function PhoneStickyBar({
   gap,
   lower,
   glass = false,
-  search,
+  searching = false,
 }: {
   children: React.ReactNode;
   className?: string;
@@ -170,19 +169,17 @@ export function PhoneStickyBar({
    */
   lower?: React.ReactNode;
   /**
-   * Pinned only. No ground of its own: the first tier is a see-through bubble
-   * hanging from the top edge of the screen (its glass is what sits behind the
-   * clock). It leaves on the way down and returns on the way up, except while a
-   * field in it has the keyboard. `lower` is not drawn: a second row belongs
-   * inside the bubble.
+   * Pinned only. No ground of its own: `children` are pieces of glass floating
+   * in a row under the clock, which stays bare. They leave on the way down and
+   * return on the way up, except while a field in them has the keyboard. `lower`
+   * is not drawn: a second row belongs inside a piece.
    */
   glass?: boolean;
   /**
-   * Glass only. While open, the bubble lets go of the top edge and shrinks into
-   * a floating search pill, with a round close button beside it (phone.css).
-   * The button is drawn here because glass inside glass has nothing to blur.
+   * Glass only. The search piece takes the whole row and the others shrink away
+   * (phone.css).
    */
-  search?: { open: boolean; close: () => void };
+  searching?: boolean;
 }) {
   const anchorRef = useRef<HTMLDivElement>(null);
   const barRef = useRef<HTMLDivElement>(null);
@@ -390,33 +387,19 @@ export function PhoneStickyBar({
               key="glass"
               ref={frameRef}
               data-away={hidden ? "" : undefined}
-              data-search={search?.open && !hidden ? "" : undefined}
+              data-search={searching && !hidden ? "" : undefined}
               className="pm-glass-frame pointer-events-none fixed inset-x-0 top-0 z-30"
               style={{ "--pm-row": `${height}px` } as React.CSSProperties}
             >
-              {/* The inset is padding on the bubble, not on `barRef`: the
-                  scroller already reserves it, so the spacer must not. Away,
-                  the bubble's bottom edge stays on screen, and tapping that
-                  edge brings the rest back. */}
+              {/* Away, the bottom edge of the glass stays on screen, and
+                  tapping that edge brings the rest back. */}
               <div
-                className="pm-glass pm-glass-hang pointer-events-auto relative z-[1] mx-3"
+                ref={barRef}
+                className={`pm-glass-pieces mx-3 ${className}`}
                 onClick={hidden ? () => setHidden(false) : undefined}
               >
-                <div ref={barRef} className={`pm-glass-row ${className ?? ""}`}>
-                  {children}
-                </div>
+                {children}
               </div>
-              {search && (
-                <button
-                  type="button"
-                  onClick={search.close}
-                  aria-label="Close search"
-                  inert={search.open && !hidden ? undefined : true}
-                  className="pm-glass pm-glass-close flex items-center justify-center rounded-full text-[#2b261d] focus-visible:outline-2 focus-visible:outline-pm-orange"
-                >
-                  <CloseIcon className="h-5 w-5" />
-                </button>
-              )}
               {gap}
             </div>,
           )}
@@ -424,7 +407,8 @@ export function PhoneStickyBar({
             aria-hidden="true"
             className="pm-sticky-spacer"
             style={{
-              height: `calc(${height}px - var(--pm-glass-lift, 0px) + var(--pm-pull, 0px))`,
+              /* The scroller already reserves the inset (phone.css). */
+              height: `calc(${height}px + var(--pm-glass-top, 0px) - env(safe-area-inset-top, 0px) + var(--pm-pull, 0px))`,
             }}
           />
         </>

@@ -167,27 +167,32 @@ tan chip treatment, and do not reuse their colours anywhere else.
      it wears the rank-2 treatment instead — bare mono labels with the halo
      MapSearch uses, selected one underlined in orange. See the comment at its
      call site in `src/app/feed/page.tsx`.
-- **Glass bars.** On the phone app the tab bar, the feed's
-  top bubble are see-through (`.pm-glass*` in `phone.css`,
+- **Glass bars.** On the phone app the tab bar and the feed's
+  top bar are see-through (`.pm-glass*` in `phone.css`,
   switched by `GLASS_BARS` in `lib/forMeGate.ts`). This is the one place a
   blur, a light edge and a soft shadow are allowed, because these bars float over
   photos. The + stays the raised orange disc without its cream ring. In the
   bottom bar the current one sits on a white lens; Feed / Friends / Map is
-  marked by an orange underline the width of the word. On Feed the bubble has a
+  marked by an orange underline the width of the word. The feed's top bar is three separate pieces
+  of glass floating just under the camera, 8px apart: a search circle on the left,
+  Feed / Friends / Map in a pill in the middle, the bell in its own circle on the
+  right. The clock sits on the bare photo or map above them. Signed out there is no
+  bell and the pill runs to the right margin. On Feed the pill has a
   second line: New / Trending in the same sans, smaller and quieter than the
   tabs above, each with a 15px line mark; the current one is semibold and its
   mark turns orange and moves once. Near me is a bare pin beside them that opens
-  into its name when on, and the three stay centred as one group. No pills,
-  tracks or flame there, and nothing floats under the bubble. The feed bubble hangs from the top edge behind the
-  clock and leaves with the scroll, all but its rounded edge. Search turns the
-  bubble itself into a floating pill with a round close button beside it. This
+  into its name when on, and the three stay centred as one group. No inner pills,
+  tracks or flame there, and nothing floats under the pill. The three leave together with
+  the scroll, all but the pill's rounded bottom edge. Tapping search grows its circle
+  across the row while the other two shrink away, and a round close button takes
+  the bell's place. This
   replaces the tan bar and cream header described above. On the
-  Map tab the same light glass carries the top bar, the Discover / Friends
+  Map tab the same light glass carries the same three pieces (search there opens
+  the map's own field), the Discover / Friends
   switch, search, zoom and locate (`.pm-map-glass`), tinted
   until it is the same cream as over the feed. The tiles stay night.
-- **Glass on every other phone screen.** The bar joined to the top edge is
-  Feed's alone; no other screen has glass touching that edge. Elsewhere the look
-  comes in pieces that float: a small capsule with a sliding white lens for a few
+- **Glass on every other phone screen.** No screen has glass touching the
+  top edge. The look comes in pieces that float: a small capsule with a sliding white lens for a few
   views (`GlassSwitch`), sheets and popups (`.pm-glass-sheet` over `.pm-scrim`,
   `.pm-glass-menu`), a comment or message field (`.pm-glass-dock`), round
   buttons on photos, and Friends' search bar (`.pm-find-row`): one capsule with

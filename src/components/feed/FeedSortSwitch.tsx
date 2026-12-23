@@ -38,8 +38,8 @@ const SORT_MARKS: Record<FeedSort, React.ReactNode> = {
 };
 
 /**
- * New / Trending on the phone: two words on the second line of the feed's top
- * bubble, centred with near me under the camera (Calvin, 2026-12-21: the pills
+ * New / Trending on the phone: two words on the second line of the feed's glass
+ * pill, centred with near me under the camera (Calvin, 2026-12-21: the pills
  * under the bar were "too many", so there is no track, no lens and no flame).
  * The mark beside the picked one turns orange and moves once: New's sparkle
  * spins in and twinkles, Trending's arrow draws itself upward.

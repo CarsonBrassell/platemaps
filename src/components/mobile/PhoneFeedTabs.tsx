@@ -69,8 +69,8 @@ export function PhoneFeedTabs({
   active: FeedTab;
   onChange: (tab: FeedTab) => void;
   onDark?: boolean;
-  /** Inside the glass bubble: equal thirds, an underline the width of the word,
-      and "Friends" for short so the search and bell fit beside it. No white
+  /** Inside the glass pill: equal thirds, an underline the width of the word,
+      and "Friends" for short so search and the bell fit either side of it. No white
       lens: that is the bottom nav's. */
   glass?: boolean;
 }) {

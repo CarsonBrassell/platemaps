@@ -46,7 +46,7 @@ export function NearbyChip({
 }: {
   on: boolean;
   onToggle: () => void;
-  /** On the second line of the feed's top bubble, beside New / Trending. */
+  /** On the second line of the feed's glass pill, beside New / Trending. */
   glass?: boolean;
 }) {
   if (glass) {

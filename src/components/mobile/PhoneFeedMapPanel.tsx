@@ -156,12 +156,12 @@ export function PhoneFeedMapPanel({
   onHeart,
   onOpenPost,
   openingView,
-  underGlassBar = false,
+  clockOnDark = true,
 }: {
   /** Where to open when this device has no remembered fix; see RestaurantMap. Omitted on /m/feed. */
   openingView?: { lat: number; lng: number; zoom: number };
-  /** The light glass bar covers the top of the map, so the clock sits on that, not on the tiles. */
-  underGlassBar?: boolean;
+  /** False while a cream screen covers the map, so the clock is not white on cream. */
+  clockOnDark?: boolean;
   /** The feed backing the bubbles — null while it is still loading. */
   posts: Post[] | null;
   source: "discover" | "friends";
@@ -182,10 +182,10 @@ export function PhoneFeedMapPanel({
   /* The night map runs under the status bar, where black clock text vanishes.
      This panel is mounted exactly while the map tab is open (HIG #3). */
   useEffect(() => {
-    if (underGlassBar) return;
+    if (!clockOnDark) return;
     void setStatusBarOnDark(true);
     return () => void setStatusBarOnDark(false);
-  }, [underGlassBar]);
+  }, [clockOnDark]);
 
   // The map's backdrop. Restaurants and menus used to arrive in one
   // `Promise.all` here, but the menus now depend on `posts` — only a

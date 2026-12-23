@@ -121,8 +121,8 @@ export function isLeaderboardNudgeUser(id?: string | null): boolean {
 
 /**
  * The glass bars on the phone app (phone.css, "Glass bars"): the see-through tab
- * bar on every screen, and on Feed the bubble hanging from the top edge with
- * New / Trending as its own bubble under it.
+ * bar on every screen, and on Feed the three floating pieces at the top: search,
+ * Feed / Friends / Map over New / Trending, and the bell.
  *
  * Everyone, signed in or out, since 2026-12-21 (Calvin), after a day on his
  * account alone. A plain constant and not a field on the account, so the first
