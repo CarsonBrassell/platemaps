@@ -4,6 +4,9 @@
  */
 const POOLS = {
   offTopic: ["Ha, I only do food! Math and trivia aren't my thing. What are you craving?", "That's above my plate grade. I only know food. What sounds good?", "I'm all about eating, not answers! Tell me what you're craving.", "Nope, I'm just a plate who knows restaurants. What are you hungry for?", "Food is the only thing I'm smart about. What are you craving?"],
+  offTopicFind: ["Ha, that's above my plate grade! But I can always find you food.", "I mostly know food, so let me find you some.", "No idea, I'm a plate! Let me feed you instead.", "Not my specialty, but eating is! Finding you a spot…"],
+  doneOpen: ["Here are {n} spots for you!", "{n} places to try!", "Try one of these {n}!", "These {n} fit what you said!"],
+  help: ["I find you 5 great places to eat. Tell me what you're craving, a mood, or an area, like \"burgers in downtown\" or \"cozy dinner\".", "Tell me what sounds good, a dish, a vibe or a neighborhood, and I'll pick 5 places inside your miles."],
   greet: ["Hi hi! What are you craving?", "Hey! Tell me what sounds good.", "Hello! Hungry? Tell me what you're craving.", "Hey there! What should we eat?"],
   think: ["Hmm, let me think about that…", "Ooh, give me a second to think…", "Hmmm… reading your craving…", "Let me chew on that for a sec…", "Okay, okay, thinking…"],
   limit: ["That's your 10 prompts for today. Come back tomorrow and I'll find you more!", "10 prompts used up for today. I'll be back at it tomorrow!", "I'm out of prompts for today. Come find me tomorrow!", "That's the daily 10! Tomorrow I'm all yours again."],
@@ -20,7 +23,7 @@ const POOLS = {
   move: ["Moving in on it…", "Zooming in…", "Closing in…", "Getting closer…"],
   price: ["{x}. Trimming the rest…", "{x}! Dropping the rest…", "Keeping {x}, trimming the others…", "{x}, got it. Cutting the rest…"],
   narrow: ["Narrowing to that…", "Okay, narrowing it down…", "Cutting down to just that…", "Almost there, narrowing…"],
-  rank: ["Picking your best {n}…", "Checking the plate scores for your top {n}…", "Which {n} are the best? Let me check…", "Sorting out the best {n}…", "Comparing scores to pick {n}…"],
+  rank: ["Picking your best {n}…", "Choosing your top {n}…", "Which {n} are the best? Let me check…", "Sorting out the best {n}…", "Narrowing it to your top {n}…"],
   done5: ["Found your {n}. Every one is exactly that!", "Every place, exactly like you said!", "{n} places, every one exactly what you asked for!", "All {n} match, no maybes!", "Here are your {n}. Each one is a real match!"],
   doneN: ["That's every exact match: {n}.", "That's all of them: {n} exact matches.", "{n} exact matches, and that's everything!", "Only {n} are exactly right, and here they are!"],
   askDistance: ["How far will you go?", "How far are you willing to travel?", "Close by, or worth a drive?", "How far is too far?", "How far should I look?"],

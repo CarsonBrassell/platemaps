@@ -39,6 +39,16 @@ type Native = {
   requestPermissions: () => Promise<{ location: string }>;
 };
 
+/**
+ * Local testing only: `NEXT_PUBLIC_DEV_LOCATION="lat,lng"` in a git-ignored env file stands in for the device's
+ * position on `next dev`, for a browser that cannot be given a location. A production build never reads it.
+ */
+const DEV_SPOT: GeoPosition | null = (() => {
+  if (process.env.NODE_ENV !== "development") return null;
+  const [lat, lng] = (process.env.NEXT_PUBLIC_DEV_LOCATION ?? "").split(",").map(Number);
+  return lat && lng ? { lat, lng, accuracy: 30 } : null;
+})();
+
 /** Sync gate: Capacitor injects its global only inside the app, and only
  *  builds that compiled the plugin answer true. A browser tab answers false
  *  without importing anything. */
@@ -65,6 +75,7 @@ function toPermission(s: string | undefined): GeoPermission {
 
 /** Reads the current answer without raising any prompt. */
 export async function geoPermission(): Promise<GeoPermission> {
+  if (DEV_SPOT) return "granted";
   const nat = await loadNative();
   if (nat) {
     try {
@@ -109,6 +120,7 @@ export function markAskedForLocation(): void {
  */
 export async function ensureLocationPermission(): Promise<GeoPermission> {
   markAskedForLocation();
+  if (DEV_SPOT) return "granted";
   const nat = await loadNative();
   if (nat) {
     try {
@@ -140,6 +152,7 @@ export function currentPosition(
   fail: (kind: GeoErrorKind) => void,
 ): void {
   markAskedForLocation();
+  if (DEV_SPOT) { ok(DEV_SPOT); return; }
   if (isNativeGeo()) {
     void loadNative().then(async (nat) => {
       if (!nat) return fail("failed");
@@ -171,6 +184,7 @@ export function watchPosition(
   fail: (kind: GeoErrorKind) => void,
 ): () => void {
   markAskedForLocation();
+  if (DEV_SPOT) { ok(DEV_SPOT); return () => {}; }
   if (isNativeGeo()) {
     let id: string | null = null;
     let stopped = false;

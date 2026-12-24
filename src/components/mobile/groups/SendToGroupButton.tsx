@@ -149,14 +149,14 @@ export function SendToGroupButton({
         createPortal(
           <>
             {/* Invisible catcher: a tap anywhere else closes the menu. No dimming. */}
-            <button type="button" aria-label="Close menu" onClick={close} tabIndex={-1} className="fixed inset-0 z-[60] cursor-default" />
+            <button type="button" aria-label="Close menu" onClick={close} tabIndex={-1} className="fixed inset-0 z-[80] cursor-default" />
             <div
               ref={panel}
               role="menu"
               aria-label="Send to a group"
               tabIndex={-1}
               style={{ left: pos.left, top: pos.top, bottom: pos.bottom, width: W }}
-              className="pm-glass pm-glass-menu fixed z-[61] text-[#17140f] outline-none"
+              className="pm-glass pm-glass-menu fixed z-[81] text-[#17140f] outline-none"
             >
               {sent ? (
                 <p role="status" className="flex min-h-11 items-center px-3 text-[15px] font-semibold">

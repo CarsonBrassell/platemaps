@@ -5649,6 +5649,22 @@ export async function getDishesByRestaurant(
 }
 
 /**
+ * Restaurants with a dish or menu section matching any of these Postgres regular expressions, for Ask Platey looking
+ * past the menus it already holds. The caller builds the patterns from its own lists; never pass raw user text.
+ */
+export async function restaurantIdsServing(patterns: readonly string[], market: Market = DEFAULT_MARKET): Promise<string[]> {
+  if (patterns.length === 0) return [];
+  const any = patterns.map((p) => `(?:${p})`).join("|");
+  const rows = await sql`
+    SELECT DISTINCT restaurant_id FROM dishes
+    WHERE (name ~* ${any} OR section ~* ${any})
+      AND restaurant_id IN (SELECT id FROM restaurants WHERE listed AND market = ${market})
+    LIMIT 9000
+  `;
+  return rows.map((r) => r.restaurant_id as string);
+}
+
+/**
  * The distinct cuisines and neighbourhoods, for the pickers that offer them as
  * options. Derived from the rows rather than kept as a list, which is what
  * data/restaurants.ts did — the difference is that the database does the

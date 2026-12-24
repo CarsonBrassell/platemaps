@@ -56,6 +56,7 @@ export function PhoneDetailHero({
   score = EMPTY_PLATE_SCORE,
   backHref,
   postHref,
+  inSheet = false,
 }: {
   restaurant: Restaurant;
   score?: PlateScore;
@@ -64,6 +65,8 @@ export function PhoneDetailHero({
   backHref: string;
   /** The composer, holding this restaurant: where "Add a photo" goes. */
   postHref: string;
+  /** In `PlaceSheet` the photo is not under the clock and there is nowhere to go back to. */
+  inSheet?: boolean;
 }) {
   const router = useRouter();
   const onPhoto = Boolean(restaurant.photo);
@@ -73,7 +76,7 @@ export function PhoneDetailHero({
      photo is behind it and back to dark once the cream has scrolled up. */
   useEffect(() => {
     const top = topRef.current;
-    if (!onPhoto || !top) return;
+    if (!onPhoto || !top || inSheet) return;
     const watch = new IntersectionObserver(
       ([entry]) => void setStatusBarOnDark(entry.isIntersecting),
       { rootMargin: "0px 0px -95% 0px" },
@@ -83,7 +86,7 @@ export function PhoneDetailHero({
       watch.disconnect();
       void setStatusBarOnDark(false);
     };
-  }, [onPhoto]);
+  }, [onPhoto, inSheet]);
 
   /* Who to credit, if anyone — derived from the photo's host so the label
      can never disagree with the file it sits on. Null for a diner's own
@@ -110,7 +113,7 @@ export function PhoneDetailHero({
           sits on the cream. No bubbles either way. */}
       <div
         ref={topRef}
-        className={onPhoto ? "pm-photo-top relative aspect-[16/10] w-full bg-[var(--pm-tone-1)]" : ""}
+        className={onPhoto ? `${inSheet ? "" : "pm-photo-top "}relative aspect-[16/10] w-full bg-[var(--pm-tone-1)]` : ""}
       >
         {onPhoto && (
           <>
@@ -144,10 +147,10 @@ export function PhoneDetailHero({
         <div
           data-hero-back=""
           className={`flex min-h-14 items-center gap-3 px-4 ${
-            onPhoto ? "absolute inset-x-0 top-[env(safe-area-inset-top)]" : ""
+            onPhoto ? `absolute inset-x-0 ${inSheet ? "top-0" : "top-[env(safe-area-inset-top)]"}` : ""
           }`}
         >
-          <Link
+          {!inSheet && <Link
             href={backHref}
             /* Same history-aware logic as the web back link: when this tab has
                a previous page, `router.back()` returns to it — filters and
@@ -164,7 +167,7 @@ export function PhoneDetailHero({
             className={onPhoto ? BACK_ON_PHOTO_CLASS : BACK_CLASS}
           >
             <BackMark />
-          </Link>
+          </Link>}
           <span className="flex-1" />
           {!onPhoto && (
             <Link
