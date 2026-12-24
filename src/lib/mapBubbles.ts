@@ -31,16 +31,14 @@ import type { Post } from "@/components/feed/types";
 import type { MapComment } from "@/data/mapComments";
 
 /**
- * All a bubble needs to know about a restaurant: which one it is, and what it
- * is called (posts reference their restaurant by *name*, not id — see below).
+ * All a bubble needs to know about a restaurant: which one it is.
  *
  * Deliberately structural rather than `MapRestaurant`: that type lives in
  * `RestaurantMap.tsx`, and a `src/lib/` module should not reach into a
- * component for a two-field shape. `MapRestaurant` satisfies this as-is.
+ * component for a one-field shape. `MapRestaurant` satisfies this as-is.
  */
 export type BubbleRestaurant = {
   id: string;
-  name: string;
 };
 
 /* ---------------------------------------------------------------------------
@@ -137,52 +135,29 @@ export type PostsByRestaurant = ReadonlyMap<string, Post[]>;
  * was standing in and nowhere else.
  *
  * `placeId` is the resolution to use and it is already made: `resolvePostRefs`
- * in lib/discover.ts picks it server-side against the full corpus, by
- * `restaurantId` first and then a case-insensitive name match, and every feed
- * route the map reads runs posts through it. `restaurantId` is the fallback for
- * a post that reached here without going through that (nothing does today), and
- * both are checked against the restaurants actually being drawn, so an id that
- * no longer resolves can't silently swallow the post.
+ * in lib/discover.ts picks it server-side, in either city, and every feed route
+ * the map reads runs posts through it. `restaurantId` is the fallback for a
+ * post that reached here without going through that (nothing does today).
  *
- * ## The name fan-out survives as the last resort, and only there
+ * ## A post whose place is not on this map gets no bubble
  *
- * A post whose id resolves to nothing on this map still goes to every listing
- * whose name it names — exact match, as before. That path is what the old
- * behaviour was made of; keeping it means this change can only ever *narrow*
- * where a bubble appears, never make one vanish. Posts with no restaurant at
- * all are skipped, the same as when `undefined === restaurant.name` was the
- * test.
+ * There is deliberately no name fallback here. "This id is not drawn" means the
+ * place is in the other city or is not listed, and never that a branch with the
+ * same name will do. Matching by name at that point put a Mission Valley
+ * Cheesecake Factory plate over all five Denver ones (Dec 23, 2026).
  */
 export function indexPostsByRestaurant(
   posts: readonly Post[] | null,
   restaurants: readonly BubbleRestaurant[],
 ): PostsByRestaurant {
-  const drawnIds = new Set<string>();
-  // Every listing sharing a name, since the fallback below places a post on
-  // all of them exactly as the old name join did.
-  const idsByName = new Map<string, string[]>();
-  for (const restaurant of restaurants) {
-    drawnIds.add(restaurant.id);
-    const sharing = idsByName.get(restaurant.name);
-    if (sharing) sharing.push(restaurant.id);
-    else idsByName.set(restaurant.name, [restaurant.id]);
-  }
-
+  const drawnIds = new Set(restaurants.map((r) => r.id));
   const byId = new Map<string, Post[]>();
-  function place(restaurantId: string, post: Post) {
-    const bucket = byId.get(restaurantId);
-    if (bucket) bucket.push(post);
-    else byId.set(restaurantId, [post]);
-  }
-
   for (const post of posts ?? []) {
-    const resolved = post.placeId ?? post.restaurantId;
-    if (resolved && drawnIds.has(resolved)) {
-      place(resolved, post);
-      continue;
-    }
-    if (!post.restaurant) continue;
-    for (const id of idsByName.get(post.restaurant) ?? []) place(id, post);
+    const id = post.placeId ?? post.restaurantId;
+    if (!id || !drawnIds.has(id)) continue;
+    const bucket = byId.get(id);
+    if (bucket) bucket.push(post);
+    else byId.set(id, [post]);
   }
   return byId;
 }
@@ -195,17 +170,13 @@ export function indexPostsByRestaurant(
  * with at least one post, against the 5,701 whose entire dish table (10.5MB,
  * 6s) the map used to pull on mount.
  *
- * ## The set is *usually* one id per post, but not bounded by that
+ * ## The set is at most one id per post
  *
- * A post that resolved to a place adds exactly its own restaurant, which is
- * what `indexPostsByRestaurant` now guarantees. A post that resolved to
- * nothing still falls back to the name join, and this corpus holds 200
- * Starbucks, 135 Subways, 104 McDonald's and 96 Jack in the Boxes — so a
- * handful of unresolved chain posts can still clear 500 ids on their own.
- * That is why `fetchMenus` below asks in batches rather than in one request:
- * the dishes route caps a request at 500 ids and REFUSES past it (a 400, not a
- * truncation), and one oversized ask would take every dish link on the map
- * down with it — on both surfaces at once. See MENU_IDS_PER_REQUEST.
+ * `indexPostsByRestaurant` places a post at its own restaurant or nowhere. A
+ * long scroll can still gather many, and the dishes route caps a request at 500
+ * ids and REFUSES past it (a 400, not a truncation), which would take every
+ * dish link on the map down at once. That is why `fetchMenus` below asks in
+ * batches. See MENU_IDS_PER_REQUEST.
  *
  * ## Why a string and not an array
  *
@@ -235,9 +206,8 @@ export function menuRestaurantIdsKey(
  * How many restaurant ids one `/api/restaurants/dishes` request carries.
  *
  * The route's own cap is `MAX_IDS = 500` and it answers 400 above it, so this
- * has to stay strictly under — and comfortably, not by one. 250 halves a
- * worst-case chain fan-out into two requests whose query strings are around
- * 1.5KB each, which is what that cap exists to bound in the first place. The
+ * has to stay strictly under — and comfortably, not by one. 250 keeps each
+ * request's query string around 1.5KB, which is what that cap exists to bound in the first place. The
  * route's comment prescribes exactly this ("If a caller ever legitimately
  * needs more, it should ask in batches — do not raise this to paper over
  * one"); if the cap ever moves, this number is the other half of that change.
