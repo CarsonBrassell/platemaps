@@ -66,7 +66,7 @@ export async function POST(req: Request) {
       /* With a distance filter on, a chain links to its branch nearest the person, not its first branch. */
       const la = filters.near?.lat ?? 0, lo = filters.near?.lng ?? 0, near = filters.near ? 1 : 0;
       const found = (await sql`SELECT DISTINCT ON (lower(name)) id, lower(name) n FROM restaurants
-        WHERE listed AND lower(name) = ANY(${names})
+        WHERE listed AND market = 'sd' AND lower(name) = ANY(${names})
         ORDER BY lower(name), ${near}::int * (power(lat - ${la}::float8, 2) + power(lng - ${lo}::float8, 2)) NULLS LAST, sort_order, id`) as { id: string; n: string }[];
       const byName = new Map(found.map((r) => [r.n, r.id]));
       next = next.map((d) => ({ ...d, restaurantId: d.restaurantId ?? byName.get(d.spot.trim().toLowerCase()) }));

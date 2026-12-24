@@ -10,6 +10,7 @@ import {
   searchRestaurants,
 } from "@/lib/db";
 import { EMPTY_PLATE_SCORE } from "@/lib/plateScore";
+import { parseMarket } from "@/lib/market";
 
 /**
  * The restaurant list, for client components that can't be handed it as props.
@@ -63,6 +64,8 @@ export async function GET(req: Request) {
   const params = new URL(req.url).searchParams;
   // Postgres text cannot hold a NUL, and this goes straight into a query.
   const q = params.get("q")?.replaceAll("\0", "").trim().slice(0, MAX_QUERY);
+  // One city per list. Absent means San Diego, so every URL that predates Denver reads as it did.
+  const market = parseMarket(params.get("market"));
 
   // A term is the one thing here that can miss the edge cache at will.
   if (q) {
@@ -88,7 +91,7 @@ export async function GET(req: Request) {
   if (params.get("fields") === "index") {
     return cachedJson(
       req,
-      { restaurants: await getRestaurantIndex() },
+      { restaurants: await getRestaurantIndex(market) },
     );
   }
 
@@ -106,7 +109,7 @@ export async function GET(req: Request) {
      * No plate scores, no hours: the map reads those off the row it has.
      */
     if (q) {
-      const hits = await searchRestaurants(q, MAP_SEARCH_LIMIT);
+      const hits = await searchRestaurants(q, MAP_SEARCH_LIMIT, market);
       return cachedJson(
         req,
         {
@@ -124,7 +127,7 @@ export async function GET(req: Request) {
       );
     }
     const [rows, plates] = await Promise.all([
-      getRestaurantMapRows(),
+      getRestaurantMapRows(market),
       getAllRestaurantPlateScores(),
     ]);
     /*
@@ -155,7 +158,7 @@ export async function GET(req: Request) {
   }
 
   const [rows, plates] = await Promise.all([
-    q ? searchRestaurants(q) : getRestaurants(),
+    q ? searchRestaurants(q, undefined, market) : getRestaurants(market),
     getAllRestaurantPlateScores(),
   ]);
 

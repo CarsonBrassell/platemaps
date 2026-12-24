@@ -30,6 +30,8 @@ import { milesBetween } from "@/lib/geo";
 import { brandKey } from "@/lib/brandName";
 import { useMyLocation } from "@/lib/myLocation";
 import { geoPermission } from "@/lib/geoClient";
+import { MARKETS, withMarket } from "@/lib/market";
+import { useMarket } from "@/lib/useMarket";
 import type { RestaurantView } from "@/data/restaurantTypes";
 import type { PlateScore } from "@/lib/plateScore";
 import { CENTRAL_MIN, GROUPS, MEALS, PRICE_STOPS, centrality, groupOf as cuisineGroup, hasHours, inRange, isFullPriceRange, mealMatch, priceFits, rankFunnel, rankScored, sdDay, venueAllowed, type MenuItem } from "@/lib/discoverFunnel";
@@ -93,8 +95,8 @@ type Row = RestaurantView & { plateScore?: PlateScore };
     screen shows each key at most once, and no key appears in two rows. */
 const brandOf = (r: Pick<Row, "id" | "name" | "neighborhood">) => brandKey(r.name, [r.neighborhood]) || r.id;
 
-/** Where the funnel stands until the browser gives a position: North Park. */
-const DEFAULT_CENTER = { lat: 32.7415, lng: -117.1297 };
+/** A fix farther than this from the chosen city is somewhere else: the city's own centre stands in. */
+const MARKET_REACH_MI = 60;
 /** Zoom that fits a circle of `mi` miles inside the thumbnail (about 140px of radius). */
 const zoomForMiles = (mi: number, lat: number) => Math.max(9, Math.min(16, Math.log2((156543 * Math.cos((lat * Math.PI) / 180) * 140) / (mi * 1609.34))));
 type Step = "meal" | "cuisine" | "range" | "dish" | "list";
@@ -252,10 +254,13 @@ export function PhoneDiscoverFunnel({ slots = {} }: { slots?: DiscoverSlots }) {
   }, [requestLoc]);
   const fixLat = loc.fix?.lat;
   const fixLng = loc.fix?.lng;
-  const center = useMemo(
-    () => (fixLat != null && fixLng != null ? { lat: fixLat, lng: fixLng } : DEFAULT_CENTER),
-    [fixLat, fixLng],
-  );
+  const market = useMarket();
+  const center = useMemo(() => {
+    const home = MARKETS[market].center;
+    if (fixLat == null || fixLng == null) return home;
+    const fix = { lat: fixLat, lng: fixLng };
+    return milesBetween(fix, home) <= MARKET_REACH_MI ? fix : home;
+  }, [fixLat, fixLng, market]);
 
   /* Search. The feed hands a term over as /m?q=, so that seeds the box; typing filters the loaded list locally. */
   const qParam = useQueryParams().get("q") ?? "";
@@ -325,16 +330,24 @@ export function PhoneDiscoverFunnel({ slots = {} }: { slots?: DiscoverSlots }) {
   }, [expanded, feedPosts]);
 
   useEffect(() => {
-    fetch("/api/restaurants").then((r) => r.json()).then((d) => setAll(d.restaurants ?? [])).catch(() => {});
-  }, []);
+    /* `live` matters: the first render is San Diego's (the server cannot know the device's city), so a Denver
+       phone asks twice, and San Diego's far larger answer lands second. Only the current city's may be kept. */
+    let live = true;
+    fetch(withMarket("/api/restaurants", market)).then((r) => r.json()).then((d) => live && setAll(d.restaurants ?? [])).catch(() => {});
+    return () => {
+      live = false;
+    };
+  }, [market]);
 
-  /* One row per brand (nearest branch), within `miles` by great-circle distance, then the quality gate. */
+  /* One row per brand (nearest branch), within `miles` by great-circle distance, then the quality gate.
+     The gate reads photos, plate scores and review counts, which is San Diego's data. A Denver row has none of
+     the three yet and is listed only once it has a real menu, so there the listing itself is the gate. */
   const near = useMemo(
     () =>
       inRange(all, center, miles)
-        .filter(({ r }) => photoOf(r) || r.plateScore?.percent != null || (r.reviewCount ?? 0) > 20)
+        .filter(({ r }) => market !== "sd" || photoOf(r) || r.plateScore?.percent != null || (r.reviewCount ?? 0) > 20)
         .sort((a, b) => quality(b.r) - b.mi * 4 - (quality(a.r) - a.mi * 4)),
-    [all, center, miles],
+    [all, center, miles, market],
   );
   const byId = useMemo(() => new Map(all.map((r) => [r.id, r])), [all]);
 
@@ -418,14 +431,14 @@ export function PhoneDiscoverFunnel({ slots = {} }: { slots?: DiscoverSlots }) {
   const [topPlates, setTopPlates] = useState<{ restaurantId: string; dishName: string; average: number; ratings: number; photo: string | null }[]>([]);
   useEffect(() => {
     let live = true;
-    fetch("/api/discover/top-plates")
+    fetch(withMarket("/api/discover/top-plates", market))
       .then((r) => (r.ok ? r.json() : { plates: [] }))
       .then((d: { plates?: typeof topPlates }) => live && setTopPlates(d.plates ?? []))
       .catch(() => {});
     return () => {
       live = false;
     };
-  }, []);
+  }, [market]);
   const recommended = useMemo(
     () =>
       topPlates

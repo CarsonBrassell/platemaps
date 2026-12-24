@@ -64,7 +64,7 @@ export async function GET(req: Request) {
     const w = wheel;
     const names = [...new Set(w.next.map((d) => d.spot.trim().toLowerCase()))];
     const rows = (await sql`SELECT DISTINCT ON (lower(name)) id, lower(name) n FROM restaurants
-      WHERE listed AND lower(name) = ANY(${names}) ORDER BY lower(name), sort_order, id`) as { id: string; n: string }[];
+      WHERE listed AND market = 'sd' AND lower(name) = ANY(${names}) ORDER BY lower(name), sort_order, id`) as { id: string; n: string }[];
     const byName = new Map(rows.map((r) => [r.n, r.id]));
     wheel = { ...w, next: w.next.map((d) => ({ ...d, restaurantId: d.restaurantId ?? byName.get(d.spot.trim().toLowerCase()) })) };
   } catch {

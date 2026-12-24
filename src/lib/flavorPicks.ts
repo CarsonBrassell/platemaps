@@ -47,7 +47,7 @@ export async function flavorPicksFor(opts: { flavors: string[]; day: string; who
         const rows = (await sql.query(
           `SELECT t.restaurant_id AS id, t.dish AS dish, t.${z} AS z
              FROM try_next_pool t JOIN restaurants r ON r.id = t.restaurant_id
-            WHERE t.eligible AND r.listed AND r.hold_reason IS NULL AND r.lat IS NOT NULL AND r.lng IS NOT NULL
+            WHERE t.eligible AND r.listed AND r.market = 'sd' AND r.hold_reason IS NULL AND r.lat IS NOT NULL AND r.lng IS NOT NULL
               AND r.lat BETWEEN $1 AND $2 AND r.lng BETWEEN $3 AND $4 AND t.${z} IS NOT NULL
             ORDER BY t.${z} DESC LIMIT 400`,
           has ? [lat - d, lat + d, lng - d * 1.2, lng + d * 1.2] : [-90, 90, -180, 180],

@@ -18,6 +18,7 @@ import { line as sayLine } from "@/lib/platelyLines";
 import { ASK_ONLY_MILES, offTopicKind, CENTER, MAX_QUESTIONS, MILES_MAX, MILES_MIN, MILES_START, PRICE_BANDS, TARGET, altLabel, balancedPick, cravingPrice, dishMatches, isAddOn, matchedItems, fitAny, parseCravings, pickQuestion, samplePlaces, type Parsed, type Question, type SamplePlace, type Taste } from "@/lib/platelySample";
 import { nearbyReal, realPlaces, type RealDish, type RealRow } from "@/lib/platelyReal";
 import { flavorPick } from "@/lib/platelySample";
+import { MARKETS, readMarket, withMarket } from "@/lib/market";
 
 const RestaurantMap = dynamic(() => import("@/components/RestaurantMap").then((m) => m.RestaurantMap), {
   ssr: false,
@@ -345,14 +346,15 @@ export function PlatelyAsk({ finale = 6, demo = false, onClose, onAgain, autoQ, 
       try {
         // Where the person is: opening Platey is the explained ask (the module asks once per device). Outside San Diego, or
         // with location off, he works from North Park so the map is never empty.
+        const home = MARKETS[readMarket()].center; CENTER.lat = home.lat; CENTER.lng = home.lng;
         const perm = await Promise.race([ensureLocationPermission(), new Promise<"timeout">((r) => setTimeout(() => r("timeout"), 6000))]);
         if (perm === "granted" || perm === "denied") locState.current = perm;
         if (perm === "granted") {
           const fix = await new Promise<{ lat: number; lng: number } | null>((res) => { setTimeout(() => res(null), 5000); currentPosition({ timeout: 5000, maximumAge: 300_000 }, (p) => res(p), () => res(null)); });
-          if (fix && milesBetween(fix, { lat: 32.7415, lng: -117.1297 }) < 60) { CENTER.lat = fix.lat; CENTER.lng = fix.lng; }
+          if (fix && milesBetween(fix, home) < 60) { CENTER.lat = fix.lat; CENTER.lng = fix.lng; }
         }
-        const d = (await (await fetch("/api/restaurants")).json()) as { restaurants?: RealRow[] };
-        const nearAll = nearbyReal(d.restaurants ?? [], CENTER, MILES_MAX, 6000);
+        const d = (await (await fetch(withMarket("/api/restaurants"))).json()) as { restaurants?: RealRow[] };
+        const nearAll = nearbyReal(d.restaurants ?? [], CENTER, MILES_MAX, 6000, readMarket() === "sd");
         const near = nearAll.slice(0, FIRST_BATCH); // the nearest 700 open the chat as before; the rest load while he reads the craving
         const menus: Record<string, RealDish[]> = {};
         for (let i = 0; i < near.length && !off; i += 100) {

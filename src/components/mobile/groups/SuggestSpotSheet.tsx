@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import { withMarket } from "@/lib/market";
 import { formatMiles, milesBetween } from "@/lib/geo";
 import { useNearby } from "@/lib/nearby";
 import { MAX_SPOT_NOTE_CHARS } from "@/lib/groupChallenges";
@@ -38,7 +39,7 @@ export function SuggestSpotSheet({
 
   useEffect(() => {
     let dead = false;
-    fetch(`/api/restaurants?fields=index`)
+    fetch(withMarket(`/api/restaurants?fields=index`))
       .then((r) => r.json())
       .then((j: { restaurants?: Row[] }) => {
         if (!dead) setIndex(j.restaurants ?? []);
@@ -56,7 +57,7 @@ export function SuggestSpotSheet({
     if (!q) return;
     let dead = false;
     const t = setTimeout(() => {
-      fetch(`/api/restaurants?q=${encodeURIComponent(q)}`)
+      fetch(withMarket(`/api/restaurants?q=${encodeURIComponent(q)}`))
         .then((r) => r.json())
         .then((j: { restaurants?: Row[] }) => {
           if (!dead) setFound((j.restaurants ?? []).slice(0, 40));

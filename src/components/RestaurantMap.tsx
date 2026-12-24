@@ -27,6 +27,7 @@ import "maplibre-gl/dist/maplibre-gl.css";
 setWorkerUrl("/maplibre-gl-worker.mjs");
 import { MapSearch, type MapMatches } from "@/components/MapSearch";
 import { MyLocation } from "@/components/MyLocation";
+import { MARKETS, readMarket } from "@/lib/market";
 import { claimOpeningCamera, openingCameraClaimed, MY_LOCATION_OPEN_ZOOM } from "@/lib/mapCamera";
 import { readLastFix } from "@/lib/myLocation";
 import { NEO_NOIR_STYLE } from "@/lib/mapStyle";
@@ -60,15 +61,7 @@ export type MapRestaurant = Pick<
 > & { plateScore?: PlateScore };
 import type { MapComment } from "@/data/mapComments";
 
-// Roughly San Diego County's real extent — keeps users from panning off into
-// open ocean or deep into Baja California / Riverside / Orange County.
-// MapLibre order: [west, south, east, north].
-const SD_COUNTY_BOUNDS: [number, number, number, number] = [-117.42, 32.5, -116.35, 33.3];
-
-// The urban core — Oceanside down to Chula Vista, coast to El Cajon. The map
-// always opens here regardless of any region selected elsewhere in the app;
-// map view shows every restaurant and every comment, unfiltered.
-const URBAN_CORE_BOUNDS: [number, number, number, number] = [-117.3, 32.58, -116.9, 33.22];
+// The pan limit and the opening frame are per city: see MARKETS in lib/market.ts.
 
 function intersectBounds(
   a: [number, number, number, number],
@@ -1555,7 +1548,18 @@ export function RestaurantMap({
        opening on you is an arrival, not a request to be recentred, and ought
        to leave enough of the surrounding blocks in frame to get oriented. See
        lib/mapCamera.ts. */
-    const openingFix = readLastFix();
+    /* The city is read once, as the map is built: Settings is another screen,
+       so a change of city always arrives as a fresh mount. A remembered fix
+       outside this city's frame is not an opening position (someone in Denver
+       looking at San Diego would open pinned against the map's edge). */
+    const marketBounds = MARKETS[readMarket()].bounds;
+    const lastFix = readLastFix();
+    const openingFix =
+      lastFix &&
+      lastFix.lng >= marketBounds[0] && lastFix.lng <= marketBounds[2] &&
+      lastFix.lat >= marketBounds[1] && lastFix.lat <= marketBounds[3]
+        ? lastFix
+        : null;
     const map = new MapLibreMap({
       container: containerRef.current,
       style: NEO_NOIR_STYLE,
@@ -1566,8 +1570,8 @@ export function RestaurantMap({
           }
         : openingView
           ? { center: [openingView.lng, openingView.lat] as [number, number], zoom: openingView.zoom }
-          : { bounds: SD_COUNTY_BOUNDS }),
-      maxBounds: SD_COUNTY_BOUNDS,
+          : { bounds: marketBounds }),
+      maxBounds: marketBounds,
       minZoom: 9,
       maxZoom: 19,
       pitch: 0,
@@ -2529,9 +2533,10 @@ export function RestaurantMap({
           Math.max(...lngs),
           Math.max(...lats),
         ];
-        map.fitBounds(intersectBounds(bounds, URBAN_CORE_BOUNDS) ?? URBAN_CORE_BOUNDS, fitOptions);
+        const core = MARKETS[readMarket()].core;
+        map.fitBounds(intersectBounds(bounds, core) ?? core, fitOptions);
       } else {
-        map.fitBounds(URBAN_CORE_BOUNDS, fitOptions);
+        map.fitBounds(MARKETS[readMarket()].core, fitOptions);
       }
     }
 

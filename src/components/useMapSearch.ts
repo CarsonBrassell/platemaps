@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState, type RefObject } from "react";
+import { withMarket } from "@/lib/market";
 import type { Map as MapLibreMap } from "maplibre-gl";
 import type { RestaurantView } from "@/data/restaurantTypes";
 import { foldSearchText } from "@/lib/discoverFilters";
@@ -133,7 +134,7 @@ export function useMapSearch({
     let stale = false;
     const timer = setTimeout(async () => {
       try {
-        const res = await fetch(`/api/restaurants?q=${encodeURIComponent(q)}&fields=map`);
+        const res = await fetch(withMarket(`/api/restaurants?q=${encodeURIComponent(q)}&fields=map`));
         if (!res.ok) return;
         const data: { restaurants: MapSearchHit[] } = await res.json();
         if (stale) return;
