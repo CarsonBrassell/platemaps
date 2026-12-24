@@ -64,6 +64,7 @@ import {
   type TasteOp,
 } from "@/lib/taste";
 import type { FeedCursor } from "@/lib/feedCursor";
+import type { FeedPlace } from "@/lib/feedFilters";
 import { DEFAULT_MARKET, type Market } from "@/lib/market";
 import { formatTimeRange, laToday } from "@/lib/shootSlots";
 
@@ -1164,30 +1165,80 @@ export async function getRestaurantOccasions(ids: readonly string[]): Promise<Re
   return Object.fromEntries(rows.map((r) => [String(r.id), r.occasions as string[]]));
 }
 
+/**
+ * The restaurants behind `ids`, in either city and listed or not, as the fields
+ * a feed post needs. For `resolvePostRefs`, whose corpus holds only San Diego's
+ * listed rows: a post's own id is where it was eaten, whatever that corpus has.
+ */
+export async function getPlacesByIds(ids: readonly string[]): Promise<FeedPlace[]> {
+  if (ids.length === 0) return [];
+  const rows = await sql`
+    SELECT id, name, cuisine, cuisine_tags, cuisine_secondary, neighborhood
+    FROM restaurants WHERE id = ANY(${[...ids]})
+  `;
+  return rows.map((row) => ({
+    id: row.id as string,
+    name: row.name as string,
+    cuisine: (row.cuisine as string | null) ?? null,
+    cuisineTags: (row.cuisine_tags as string | null) ?? "",
+    ...((row.cuisine_secondary as string[] | null)?.length
+      ? { cuisineSecondary: row.cuisine_secondary as string[] }
+      : {}),
+    neighborhood: row.neighborhood as string,
+  }));
+}
+
+/**
+ * This restaurant plus every other branch of it that has a post, in any city.
+ *
+ * A restaurant page's reviews are the whole chain's (Calvin, Dec 23, 2026),
+ * while the map and the feed keep each post at the branch it was eaten at. The
+ * scores stay per branch too. Branches are matched by `brandKey`, the rule the
+ * "Other locations" strip uses. Starting from the posted restaurants keeps the
+ * candidates to a few hundred rows rather than the whole table.
+ */
+async function getReviewedBranchIds(restaurantId: string): Promise<string[]> {
+  const rows = await sql`
+    SELECT id, name, neighborhood, city FROM restaurants
+    WHERE id = ${restaurantId}
+       OR id IN (SELECT restaurant_id FROM posts WHERE restaurant_id IS NOT NULL)
+  `;
+  const keyOf = (row: (typeof rows)[number]) =>
+    brandKey(row.name as string, [row.neighborhood as string | null, row.city as string | null]);
+  const self = rows.find((row) => row.id === restaurantId);
+  const key = self ? keyOf(self) : "";
+  // A name with no Latin letters folds to nothing, and nothing matches nothing.
+  if (!key) return [restaurantId];
+  return rows.filter((row) => keyOf(row) === key).map((row) => row.id as string);
+}
+
 /** Most plates one restaurant thread will carry, newest kept. */
 const RESTAURANT_THREAD_LIMIT = 200;
 
 /**
- * The plates at one restaurant, oldest first, for its comment thread. Replaced
- * `getPosts`, which handed every post in the table to any signed-out caller
- * and left the page to filter them. Matches the id or the name, because older
- * rows carry only the free-text name.
+ * The plates at one restaurant and its other branches, oldest first, for its
+ * comment thread. Replaced `getPosts`, which handed every post in the table to
+ * any signed-out caller and left the page to filter them. Matches the ids or
+ * the name, because older rows carry only the free-text name.
  */
 export async function getRestaurantPosts(
   restaurantId: string,
   restaurantName: string,
   viewerId: string | null = null,
 ): Promise<Post[]> {
-  const blockedIds = viewerId ? await getBlockedEitherWayIds(viewerId) : [];
+  const [blockedIds, branchIds] = await Promise.all([
+    viewerId ? getBlockedEitherWayIds(viewerId) : [],
+    getReviewedBranchIds(restaurantId),
+  ]);
   const rows = await sql.query(
     `SELECT * FROM (
        ${POST_SELECT}
        WHERE p.user_id != ALL($1) AND p.meal_id IS NULL
-         AND (p.restaurant_id = $2 OR p.restaurant = $3)
+         AND (p.restaurant_id = ANY($2) OR p.restaurant = $3)
        ORDER BY p.created_at DESC
        LIMIT ${RESTAURANT_THREAD_LIMIT}
      ) recent ORDER BY created_at ASC`,
-    [blockedIds, restaurantId, restaurantName],
+    [blockedIds, branchIds, restaurantName],
   );
   return hydratePosts(rows, viewerId);
 }
@@ -4781,10 +4832,13 @@ export async function getDishPosts(
   const key = dishRatingKey(dishName);
   if (!key) return [];
 
-  const blockedIds = viewerId ? await getBlockedEitherWayIds(viewerId) : [];
+  const [blockedIds, branchIds] = await Promise.all([
+    viewerId ? getBlockedEitherWayIds(viewerId) : [],
+    getReviewedBranchIds(restaurantId),
+  ]);
   const rows = await sql`
     ${sql.unsafe(POST_SELECT)}
-    WHERE p.restaurant_id = ${restaurantId}
+    WHERE p.restaurant_id = ANY(${branchIds})
       AND p.dish_name IS NOT NULL
       AND ${sql.unsafe(plateGroupOn("p"))} = ${key}
       AND p.user_id != ALL(${blockedIds})

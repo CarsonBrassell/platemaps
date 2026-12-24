@@ -5,7 +5,7 @@ import type { CSSProperties } from "react";
 import { heatFor, heatRamp, HEAT_RAMP_FLOOR, isPerfect } from "@/components/post/PercentMeter";
 import Link from "next/link";
 import { PostMediaCarousel } from "@/components/feed/PostMediaCarousel";
-import { MealCollage, collagePlatesFor, orderForCollage } from "@/components/feed/MealCollage";
+import { MealCollage, collagePlatesFor, orderForCollage, type CollagePlate } from "@/components/feed/MealCollage";
 import { ShimmerImage } from "@/components/ShimmerImage";
 import { PostActions, type VoteDirection } from "@/components/feed/PostActions";
 import { DoubleTapPop } from "@/components/feed/DoubleTapPop";
@@ -470,9 +470,19 @@ export function PhoneFeedPostCard(props: PhoneFeedPostCardProps) {
   const subId = `post-${post.id}-dish`;
 
   /** Every photo runs full width — see the header note. */
-  /* A meal shows its collage even with the photos gated — the pills alone
-     say what was eaten and how each plate rated. See the web card. */
-  const showsHero = post.media.length > 0 || isMeal;
+  /* A meal's collage holds only the plates that have a photo; the rest are
+     rows under the words. A tile with no photo is a big pale block with a small
+     label on it, and a meal with none at all read as an empty card, as if the
+     post had never reached the feed (Bjlars, 2026-12-23). */
+  const plates = isMeal ? collagePlatesFor(post) : [];
+  const photoPlates = plates.filter((p) => p.media.some((m) => m.type === "image"));
+  const barePlates = plates.filter((p) => !photoPlates.includes(p));
+  const plateHref = (p: CollagePlate) => {
+    const id = restaurantIdFor(post);
+    if (!id) return undefined;
+    return p.dishId ? `/m/restaurant/${id}?dish=${p.dishId}` : `/m/restaurant/${id}`;
+  };
+  const showsHero = isMeal ? photoPlates.length > 0 : post.media.length > 0;
 
   // Reads either vocabulary the `vibe` column has held — "Lively", or "Food"
   // written back out as "Best at food".
@@ -565,13 +575,9 @@ export function PhoneFeedPostCard(props: PhoneFeedPostCardProps) {
           )}
           {isMeal ? (
             <MealCollage
-              plates={collagePlatesFor(post)}
+              plates={photoPlates}
               restaurant={post.restaurant}
-              hrefFor={(p) => {
-                const id = restaurantIdFor(post);
-                if (!id) return undefined;
-                return p.dishId ? `/m/restaurant/${id}?dish=${p.dishId}` : `/m/restaurant/${id}`;
-              }}
+              hrefFor={plateHref}
               lazy={lazyMedia}
             />
           ) : (
@@ -718,6 +724,41 @@ export function PhoneFeedPostCard(props: PhoneFeedPostCardProps) {
             >
               {expanded ? "Show less" : "Show more"}
             </button>
+          )}
+
+          {barePlates.length > 0 && (
+            <ul className="mt-1" aria-label={showsHero ? "Also in this meal" : "Plates in this meal"}>
+              {barePlates.map((p) => {
+                const href = plateHref(p);
+                const name = p.dishName ?? "A plate";
+                return (
+                  <li key={p.id} className="flex min-h-11 items-center gap-3">
+                    <span className="min-w-0 flex-1 leading-snug">
+                      {href ? (
+                        <Link
+                          href={href}
+                          onClick={(e) => e.stopPropagation()}
+                          className="rounded-sm font-display text-[15px] font-semibold text-pm-orange-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pm-orange"
+                        >
+                          {name}
+                        </Link>
+                      ) : (
+                        <span className="font-display text-[15px] font-semibold text-pm-orange-text">{name}</span>
+                      )}
+                      {/* A menu with no price stores a bare dash. */}
+                      {p.price && /\d/.test(p.price) && (
+                        <span className="font-mono text-[12px] tabular-nums text-zinc-500"> · {p.price}</span>
+                      )}
+                    </span>
+                    {p.rating != null && (
+                      <span className="shrink-0 font-mono text-[24px] font-bold leading-none tabular-nums text-pm-orange">
+                        {Math.round(p.rating)}%
+                      </span>
+                    )}
+                  </li>
+                );
+              })}
+            </ul>
           )}
 
           {/* The plate and the number, on one row: what it was, where it was,

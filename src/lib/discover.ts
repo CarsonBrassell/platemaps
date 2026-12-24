@@ -73,6 +73,7 @@ import {
   getFoodPhotoRestaurantIds,
   getAllRestaurantPlateScores,
   getDishesByRestaurant,
+  getPlacesByIds,
   getRestaurantOccasions,
   getRestaurants,
 } from "@/lib/db";
@@ -507,10 +508,13 @@ function withDistance<T extends RestaurantView>(r: T, here: Coords): T & { miles
  *
  * 1. `restaurant_id`, which is what every post written through the composer
  *    carries.
- * 2. The restaurant's name, case-insensitively. `posts.restaurant_id` is a soft
- *    reference by design (see CLAUDE.md — an FK would turn a data refresh into a
- *    cascade through everyone's reviews), so a post written before an id space
- *    was rewritten still names the place correctly while pointing at nothing.
+ *    Looked up in the corpus first, then in the table: the corpus is San
+ *    Diego's listed rows only, and an id it lacks is usually a Denver place.
+ * 2. The restaurant's name, case-insensitively, and only when the id is absent
+ *    or points at no row at all. `posts.restaurant_id` is a soft reference by
+ *    design (see CLAUDE.md — an FK would turn a data refresh into a cascade
+ *    through everyone's reviews). A name several branches share resolves to
+ *    nothing: picking one would put the post at a place nobody said they were.
  *
  * The resolved id goes onto the post as `placeId` rather than overwriting
  * `restaurantId`, so the card can decide for itself which claim it is willing
@@ -553,11 +557,29 @@ export async function resolvePostRefs<
 
   const { restaurants } = await loadCorpus();
   const byId = new Map(restaurants.map((r) => [r.id, r]));
-  const byName = new Map(restaurants.map((r) => [r.name.toLowerCase(), r]));
+  // null marks a name more than one branch carries.
+  const byName = new Map<string, FeedPlace | null>();
+  for (const r of restaurants) {
+    const name = r.name.toLowerCase();
+    byName.set(name, byName.has(name) ? null : r);
+  }
 
-  const placeFor = (post: T) =>
-    (post.restaurantId ? byId.get(post.restaurantId) : undefined) ??
-    (post.restaurant ? byName.get(post.restaurant.toLowerCase()) : undefined);
+  const elsewhere = new Map(
+    (
+      await getPlacesByIds([
+        ...new Set(
+          posts.map((p) => p.restaurantId).filter((id): id is string => !!id && !byId.has(id)),
+        ),
+      ])
+    ).map((r) => [r.id, r]),
+  );
+
+  const placeFor = (post: T): FeedPlace | undefined =>
+    (post.restaurantId
+      ? (byId.get(post.restaurantId) ?? elsewhere.get(post.restaurantId))
+      : undefined) ??
+    (post.restaurant ? byName.get(post.restaurant.toLowerCase()) : undefined) ??
+    undefined;
 
   // Only the restaurants whose menus a post on this page actually asks about.
   const menusWanted = new Set<string>();

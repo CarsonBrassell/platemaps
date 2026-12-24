@@ -305,10 +305,8 @@ function FeedPageInner() {
    *
    * ## Why it asks in batches
    *
-   * The route caps a request at 500 ids and answers 400 above it. The id set
-   * is not bounded by the number of posts, though — it fans out by restaurant
-   * NAME, so one post about Starbucks names all 200 Starbucks in the corpus
-   * and four chain posts clear the cap. One oversized request would 400, this
+   * The route caps a request at 500 ids and answers 400 above it. A long
+   * scroll can gather more places than that. One oversized request would 400, this
    * effect would throw, and every dish link on the map would die at once on
    * both surfaces. `fetchMenus` splits the ask instead, which is what the
    * route's own comment prescribes. Both map surfaces call the same helper —
