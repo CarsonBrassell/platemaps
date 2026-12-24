@@ -135,37 +135,50 @@ export function PhoneCityAsk({ onSwitch }: { onSwitch: () => void }) {
     setOpen(false);
   }, [here]);
 
-  /* Dialog focuses its X, which draws a ring around "close" on a sheet nobody
-     tapped to open. The question takes the focus instead (this effect runs after
-     Dialog's), so it is also what a screen reader reads first. */
-  const bodyRef = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    if (open) bodyRef.current?.focus();
-  }, [open]);
-
   if (!open || !eligible) return null;
-  const there = MARKETS[here].label;
-  const showing = MARKETS[market].label;
+  return (
+    <CitySheet
+      there={MARKETS[here].label}
+      showing={MARKETS[market].label}
+      onStay={answered}
+      onGo={() => {
+        answered();
+        if (readMarket() !== here) writeMarket(here);
+        onSwitch();
+      }}
+    />
+  );
+}
+
+function CitySheet({
+  there,
+  showing,
+  onStay,
+  onGo,
+}: {
+  there: string;
+  showing: string;
+  onStay: () => void;
+  onGo: () => void;
+}) {
+  /* Dialog focuses its X, which draws a ring around "close" on a sheet nobody
+     tapped to open. The question takes the focus instead, so it is also what a
+     screen reader reads first. This runs after Dialog's own effect because a
+     parent's effects follow its child's. */
+  const bodyRef = useRef<HTMLDivElement>(null);
+  useEffect(() => bodyRef.current?.focus(), []);
 
   return (
     <div data-city-ask>
-      <Dialog title={`You're in ${there}`} variant="sheet" look="glass" onClose={answered}>
+      <Dialog title={`You're in ${there}`} variant="sheet" look="glass" onClose={onStay}>
         <div ref={bodyRef} tabIndex={-1} className="px-5 pb-4 outline-none">
           <p className="text-[15px] leading-snug text-zinc-700">
             PlateMaps is showing {showing}. Switch to see {there} restaurants and plates?
           </p>
-          <button
-            type="button"
-            className={`mt-4 ${PRIMARY}`}
-            onClick={() => {
-              answered();
-              if (readMarket() !== here) writeMarket(here);
-              onSwitch();
-            }}
-          >
+          <button type="button" className={`mt-4 ${PRIMARY}`} onClick={onGo}>
             Switch to {there}
           </button>
-          <button type="button" className={`mt-1 ${QUIET}`} onClick={answered}>
+          <button type="button" className={`mt-1 ${QUIET}`} onClick={onStay}>
             Stay in {showing}
           </button>
         </div>
