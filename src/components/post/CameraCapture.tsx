@@ -137,6 +137,8 @@ export function CameraCapture({
   const bothAtOnceRef = useRef<boolean | null>(null);
   /** The first half of a two-shot split, held as pixels until the second lands. */
   const pendingRef = useRef<HTMLCanvasElement | null>(null);
+  /** The same frame at the full 3:4, so a split left at one half is still a photo. */
+  const pendingFullRef = useRef<HTMLCanvasElement | null>(null);
 
   const [mode, setMode] = useState<Mode>("single");
   const [facing, setFacing] = useState<Facing>("environment");
@@ -462,9 +464,8 @@ export function CameraCapture({
     if (!video?.videoWidth) return;
 
     // Both lenses running: one press is the whole picture, nothing to wait for.
-    if (bothLive && !sameLens) {
-      const other = spareVideoRef.current;
-      if (!other?.videoWidth) return;
+    const other = spareVideoRef.current;
+    if (bothLive && !sameLens && other?.videoWidth) {
       const top = halfFrom(order[0] === live ? video : other, order[0] === "user");
       const bottom = halfFrom(order[1] === live ? video : other, order[1] === "user");
       if (!top || !bottom) return;
@@ -483,15 +484,18 @@ export function CameraCapture({
     if (!shot) return;
 
     if (!pendingRef.current) {
+      /* The second camera was granted but never sent a frame: stop counting on
+         it, so this press starts a two-shot split instead of doing nothing. */
+      if (bothLive && !sameLens) bothAtOnceRef.current = false;
       pendingRef.current = shot;
+      pendingFullRef.current = coverCanvas(video, SHOT_W, SHOT_H, live === "user");
       setPendingUrl(shot.toDataURL("image/jpeg", PHOTO_QUALITY));
       flashOnce();
       return;
     }
 
     const joined = join(pendingRef.current, shot);
-    pendingRef.current = null;
-    setPendingUrl(null);
+    dropPending();
     const blob = joined && (await canvasToJpeg(joined));
     if (blob) add(blob);
     flashOnce();
@@ -518,7 +522,28 @@ export function CameraCapture({
 
   function dropPending() {
     pendingRef.current = null;
+    pendingFullRef.current = null;
     setPendingUrl(null);
+  }
+
+  /**
+   * A split left at its first half becomes an ordinary one-camera photo.
+   *
+   * The skip door used to stay "Post without a photo" here. With one picture
+   * on screen and no Next, it was the only control that read as moving on, and
+   * pressing it threw that picture away: two-plate posts were landing in the
+   * feed with no photos at all (2026-12-23).
+   */
+  async function keepFirstHalf() {
+    const canvas = pendingFullRef.current ?? pendingRef.current;
+    const blob = canvas && (await canvasToJpeg(canvas));
+    if (!blob) {
+      setPickError("Couldn't keep that photo. Take it again.");
+      dropPending();
+      return;
+    }
+    dropPending();
+    add(blob);
   }
 
   function chooseMode(next: Mode) {
@@ -828,11 +853,15 @@ export function CameraCapture({
   const skipDoor = (
     <button
       type="button"
-      onClick={onSkip}
+      onClick={midSplit ? () => void keepFirstHalf() : onSkip}
       className="flex min-h-11 w-full items-center gap-2 rounded-2xl bg-white/15 px-4 text-left text-sm font-medium text-white ring-1 ring-inset ring-white/25 backdrop-blur-md transition-colors hover:bg-white/25 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
     >
-      <ChatIcon className="h-4 w-4 shrink-0" />
-      <span className="flex-1">Post without a photo</span>
+      {midSplit ? (
+        <PhotoIcon className="h-4 w-4 shrink-0" />
+      ) : (
+        <ChatIcon className="h-4 w-4 shrink-0" />
+      )}
+      <span className="flex-1">{midSplit ? "Use just this photo" : "Post without a photo"}</span>
       <ChevronIcon className="h-4 w-4 shrink-0 text-white/60" />
     </button>
   );
