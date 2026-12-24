@@ -8,9 +8,10 @@ import { sendOwnerAlert } from "@/lib/mail";
 import { parseWithHaiku, parseWithLocalAgent } from "@/lib/platelyAi";
 import { localAgentOn } from "@/lib/platelyLocalAgent";
 import { tasteOf } from "@/lib/platelyTaste";
+import { DAILY_LIMIT, HOURLY_LIMIT, PARSE_UNITS, STARTER_POOL, dollars } from "@/lib/platelyCaps";
 
 /**
- * Ask Plately: reads a craving with Claude Haiku. **Every call costs money, so this route is built to be impossible
+ * Ask Platey: reads a craving with Claude Haiku. **Every call costs money, so this route is built to be impossible
  * to run up.** Nothing here can be turned off by a client, and every limit is server-side, in the database:
  *
  *  - Kill switch: `PLATELY_AI_DISABLED=1` makes it answer `unavailable` with no model call. No key does the same.
@@ -22,7 +23,7 @@ import { tasteOf } from "@/lib/platelyTaste";
  *      signups do not multiply the budget (signup does not verify email).
  *  - Input: at most 120 characters, 1 KB body, must contain a letter or an emoji. Output: tokens capped, and nothing the model
  *    says is used except words that pass our own allow-lists, so a prompt injection can only ever pick a dish we sell.
- *    The exception is Plately's one short plain sentence back (no links, no markup), shown only to the person who typed.
+ *    The exception is Platey's one short plain sentence back (no links, no markup), shown only to the person who typed.
  *  - Failed model calls still count, and there are no retries, so an outage cannot multiply spend.
  *  - A breaker trips by itself on an abnormal spike (an hour running at 60% of the hourly ceiling, or the new-account
  *    pool 80% gone) and stops every model call until the owner re-arms it. It also trips if its own state cannot be
@@ -31,9 +32,6 @@ import { tasteOf } from "@/lib/platelyTaste";
  * The only hard guarantee is a monthly spend limit on the key itself, set in the Anthropic Console.
  */
 const PER_PERSON_DAILY = 10;
-const DAILY_LIMIT = Math.max(1, Math.min(5000, Number(process.env.PLATELY_DAILY_LIMIT) || 1000));
-const HOURLY_LIMIT = Math.max(1, Math.ceil(DAILY_LIMIT / 6));
-const STARTER_POOL = Math.max(1, Math.round(DAILY_LIMIT / 10));
 const PER_NETWORK_DAILY = 30;
 const MAX_BODY = 1024;
 const TRIP_HOUR_SHARE = 0.6;     // an hour this full is not a normal hour
@@ -95,6 +93,11 @@ export async function POST(req: Request) {
     { failClosed: true },
   );
   if (limited) return limited;
+  try { // a parse weighs PARSE_UNITS on the shared counters (one was recorded above)
+    await recordHits("plately:global:hour", "all", PARSE_UNITS - 1);
+    await recordHits("plately:global:day", "all", PARSE_UNITS - 1);
+    if (starter) await recordHits("plately:starter:day", "all", PARSE_UNITS - 1);
+  } catch { return unavailable(503); }
 
   const declared = Number(req.headers.get("content-length") ?? 0);
   if (declared > MAX_BODY) return NextResponse.json({ error: "Bad request." }, { status: 413 });
@@ -145,8 +148,8 @@ async function checkBreaker(starter: boolean): Promise<boolean> {
     await recordHits(TRIP_SCOPE, "all", 1);
     if (!already) {
       await sendOwnerAlert(
-        "PlateMaps: Ask Plately switched itself OFF",
-        `Ask Plately stopped taking questions automatically: ${why}. No model calls are being made. Nothing else on PlateMaps is affected (the chat falls back to the built-in search). To turn it back on, tell Claude "re-arm Ask Plately", or delete the plately:tripped rows from rate_limit_hits. If you think this is an attack, also revoke the key in the Anthropic Console.`,
+        "PlateMaps: Ask Platey switched itself OFF",
+        `Ask Platey stopped taking questions automatically: ${why}. No model calls are being made. Nothing else on PlateMaps is affected (the chat falls back to the built-in search). To turn it back on, tell Claude "re-arm Ask Platey", or delete the plately:tripped rows from rate_limit_hits. If you think this is an attack, also revoke the key in the Anthropic Console.`,
       );
     }
     return true;
@@ -164,8 +167,8 @@ async function alertIfNearCap() {
       const first = await limitOrReject({ scope: "plately:alert", key: String(pct), max: 1, windowMinutes: 1440 });
       if (!first) {
         await sendOwnerAlert(
-          `PlateMaps: Ask Plately is at ${pct}% of today's limit`,
-          `Ask Plately has used ${used} of its ${DAILY_LIMIT} daily questions (about $${(used * 0.0005).toFixed(2)} of Haiku). It stops by itself at ${DAILY_LIMIT}. If this is not real use, set PLATELY_AI_DISABLED=1 in Vercel and redeploy, or revoke the key in the Anthropic Console.`,
+          `PlateMaps: Ask Platey is at ${pct}% of today's limit`,
+          `Ask Platey has used ${used} of its ${DAILY_LIMIT} daily units (about $${dollars(used).toFixed(3)} of Haiku). It stops by itself at ${DAILY_LIMIT}. If this is not real use, set PLATELY_AI_DISABLED=1 in Vercel and redeploy, or revoke the key in the Anthropic Console.`,
         );
       }
       break;

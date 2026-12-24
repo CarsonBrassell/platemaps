@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * A restaurant's page as a pop-up over whatever is on screen (Calvin, 2026-12-23: tapping one of Plately's pins should
+ * A restaurant's page as a pop-up over whatever is on screen (Calvin, 2026-12-23: tapping one of Platey's pins should
  * show the restaurant without taking you there). It is `PhoneDetailScreen` itself, not a copy, so the two always agree.
  *
  * Closes on the X, a tap on what is behind it, Escape, or a pull down on the handle. The ground is plain cream, not

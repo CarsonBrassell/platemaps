@@ -17,7 +17,7 @@ export type NameRead = { kind: "scored" | "partial" | "unknown" | "skip"; s: num
 type Rule = { re: RegExp; ax: Record<string, number>; core?: boolean; wrap?: boolean; soft?: boolean };
 const W = (words: string) => new RegExp(`\\b(?:${words})\\b`, "i");
 
-/** Words that say a dish is hot (also used by Ask Plately to honor "spicy wings"). */
+/** Words that say a dish is hot (also used by Ask Platey to honor "spicy wings"). */
 export const SPICY_RE = W("spicy|scorchin\\w*|blazin\\w*|atomic|hot (?:tenders?|wings?|chicken|sauce|salsa|peppers?|links?|cheetos|fries|honey)|red hot|diabla|diablo|jalapenos?|habanero|buffalo|szechuan|sichuan|mala|vindaloo|nashville|ghost pepper|sriracha|fuego|picante|picoso|arrabbiata|arrabiata|kung pao|hot chicken|hot wings|serrano|enchilados?|chile de arbol|flamin|inferno|volcano|dynamite|firecracker|cajun|hot link|hot cheetos|takis|gochujang|tteokbokki|buldak|harissa|peri peri|piri piri|jerk|aguachile|chili oil|chilli|hot & spicy|hot and spicy|xxx hot|extra hot|chamoy|tajin|pica");
 
 /** core = names the food itself; wrap = names only the vehicle; neither = a modifier that adds to a core. */

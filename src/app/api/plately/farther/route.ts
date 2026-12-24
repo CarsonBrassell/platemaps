@@ -6,7 +6,7 @@ import { limitOrReject } from "@/lib/rateLimit";
 import { getCurrentUser } from "@/lib/session";
 
 /**
- * Who, anywhere in the county, has these foods on the menu. Ask Plately carries only the nearest menus on the phone, so
+ * Who, anywhere in the county, has these foods on the menu. Ask Platey carries only the nearest menus on the phone, so
  * when those do not turn up enough places this says which others are worth loading.
  *
  * A shortlist, not an answer: the client runs its own exact matching on the menus it then loads, so "does this place

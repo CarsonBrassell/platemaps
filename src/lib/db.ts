@@ -5615,7 +5615,7 @@ export async function getDishesByRestaurant(
 }
 
 /**
- * Restaurants with a dish or menu section matching any of these Postgres regular expressions, for Ask Plately looking
+ * Restaurants with a dish or menu section matching any of these Postgres regular expressions, for Ask Platey looking
  * past the menus it already holds. The caller builds the patterns from its own lists; never pass raw user text.
  */
 export async function restaurantIdsServing(patterns: readonly string[]): Promise<string[]> {

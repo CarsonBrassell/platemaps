@@ -4,7 +4,7 @@ import type { Hours } from "@/lib/openState";
 import { isVegDish, type SamplePlace } from "@/lib/platelySample";
 
 /**
- * Real restaurants for Ask Plately. The same matching the sample runs on invented data, fed from the app's own
+ * Real restaurants for Ask Platey. The same matching the sample runs on invented data, fed from the app's own
  * restaurants (`/api/restaurants`) and menus (`/api/restaurants/dishes`), so exact matching, taste and the finale
  * work on real places without a second code path. Client-safe: no imports of db.ts.
  *
@@ -14,7 +14,7 @@ import { isVegDish, type SamplePlace } from "@/lib/platelySample";
 export type RealRow = {
   id: string; name: string; lat: number; lng: number; cuisine: string | null; neighborhood?: string | null;
   hours?: Hours; cuisineTags?: string | null; cuisineSecondary?: string[] | null;
-  priceBand?: "$" | "$$" | "$$$" | "$$$$" | null; reviewCount?: number | null; plateScore?: { percent: number | null } | null;
+  priceBand?: "$" | "$$" | "$$$" | "$$$$" | null; reviewCount?: number | null; rating?: number | null; plateScore?: { percent: number | null } | null;
 };
 export type RealDish = { name: string; section?: string | null; price?: string | null };
 
@@ -56,7 +56,7 @@ export function realPlaces(rows: readonly (RealRow & { mi: number })[], menus: R
     if (menu.length === 0) continue;
     out.push({
       id: r.id, name: r.name, lat: r.lat, lng: r.lng, cuisine: r.cuisine ?? "Restaurant", group, band,
-      plate: r.plateScore?.percent ?? null, hood: r.neighborhood ?? "", menu, mi: r.mi, hours: null, style: null,
+      plate: r.plateScore?.percent ?? null, stars: r.rating ?? null, reviews: r.reviewCount ?? null, hood: r.neighborhood ?? "", menu, mi: r.mi, hours: null, style: null,
       tags: tagsOf(r),
       veg: menu.filter((m) => isVegDish(m.name)).length,
     });

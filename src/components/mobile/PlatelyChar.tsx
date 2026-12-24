@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * Plately, as live vector art: the same plate-with-a-camera character as the supplied sheet (two-ring plate,
+ * Platey, as live vector art: the same plate-with-a-camera character as the supplied sheet (two-ring plate,
  * smiling face, stick limbs, orange shoes), drawn as SVG so it stays sharp at any size and so its arms, legs and
  * face can move between poses instead of swapping pictures. `mood` picks the pose; every limb is a group whose
  * angle is eased by CSS, so a pose change is a motion, not a cut.
@@ -75,7 +75,7 @@ export function PlatelyChar({ mood, className = "", style, halo, food }: { mood:
         </Arm>
   </>);
   return (
-    <svg viewBox="-20 -10 240 270" className={`plately ${className}`} data-mood={mood} style={{ overflow: "visible", ...style }} role="img" aria-label="Plately, the PlateMaps plate mascot">
+    <svg viewBox="-20 -10 240 270" className={`plately ${className}`} data-mood={mood} style={{ overflow: "visible", ...style }} role="img" aria-label="Platey, the PlateMaps plate mascot">
       <style>{`
         .plately .loop{transform-box:view-box}
         @keyframes pl-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}

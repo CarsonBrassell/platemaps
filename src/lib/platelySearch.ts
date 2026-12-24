@@ -6,11 +6,11 @@ import { formatMinutes, localMinutes } from "@/lib/openState";
 import { findPlace, isEverywhere, missedPlace, placeInText, type Place } from "@/lib/platelyPlace";
 import type { Heard, Want } from "@/lib/platelyPrompt";
 import { tagsOf, type RealRow } from "@/lib/platelyReal";
-import { CHEAP_MAX, NEAR_RE, isAddOn, isVegDish, meals, parseCravings, type SampleItem, type SamplePlace } from "@/lib/platelySample";
+import { DISHES, NEAR_RE, isAddOn, isVegDish, meals, parseCravings, type SampleItem, type SamplePlace } from "@/lib/platelySample";
 import { singularOf } from "@/lib/searchAliases";
 
 /**
- * The search behind Ask Plately in the real app: what Haiku heard goes in, real restaurants and one honest sentence
+ * The search behind Ask Platey in the real app: what Haiku heard goes in, real restaurants and one honest sentence
  * come out. Pure apart from the menus it asks `env` for, so `scripts/plately-audit.mts` runs this exact code over
  * hundreds of messages. The sample page keeps its own older flow in PlatelyAsk.
  *
@@ -216,6 +216,19 @@ const labelOf = (w: Want) => {
 };
 const list = (x: string[]) => (x.length < 3 ? x.join(" or ") : `${x.slice(0, -1).join(", ")} or ${x[x.length - 1]}`);
 const plural = (n: number, one: string) => `${n} ${one}${n === 1 ? "" : "s"}`;
+
+/** What "cheap" means when Haiku did not say: a meal at or under this. */
+const CHEAP_MAX = 15;
+const BROAD = new Set(["seafood", "dim sum"]); // kinds of food, not one dish
+const FILLER = /\b(?:i|we|want|wants?|need|some|a|an|the|get|me|find|craving|food|foods|restaurants?|places?|please|pls)\b/g;
+/**
+ * Nothing but one dish we know, give or take filler ("tacos", "i want pizza"): plain word matching finds the same places Haiku does.
+ * A cuisine is not enough: Haiku knows which dishes stand for it ("greek" should show a gyro, not the omelette).
+ */
+export function plainCraving(query: string): boolean {
+  const left = fold(query).replace(/[^\p{L}\p{N} ]/gu, " ").replace(FILLER, " ").replace(/\s+/g, " ").trim();
+  return !!left && !BROAD.has(left) && DISHES.some((d) => left === d.word || left === d.label.toLowerCase());
+}
 
 /** Without Haiku: what the plain word matching can tell. */
 export function heardFromText(query: string, rows: readonly RealRow[]): Heard {

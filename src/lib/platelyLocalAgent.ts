@@ -4,7 +4,7 @@ import path from "node:path";
 import type { TasteSummary } from "@/lib/platelyTaste";
 
 /**
- * Ask Plately's ear with no API key, for trying it out on one computer. A Haiku agent running in Claude Code waits on
+ * Ask Platey's ear with no API key, for trying it out on one computer. A Haiku agent running in Claude Code waits on
  * a folder (`node scripts/plately-agent.mjs`); this drops each craving there and waits for the answer.
  *
  * **Never in production:** it needs a development build AND `PLATELY_LOCAL_AGENT=1`. The answer goes through the same

@@ -29,6 +29,7 @@ import { useQueryParams } from "@/lib/queryString";
 import { milesBetween } from "@/lib/geo";
 import { brandKey } from "@/lib/brandName";
 import { useMyLocation } from "@/lib/myLocation";
+import { geoPermission } from "@/lib/geoClient";
 import type { RestaurantView } from "@/data/restaurantTypes";
 import type { PlateScore } from "@/lib/plateScore";
 import { CENTRAL_MIN, GROUPS, MEALS, PRICE_STOPS, centrality, groupOf as cuisineGroup, hasHours, inRange, isFullPriceRange, mealMatch, priceFits, rankFunnel, rankScored, sdDay, venueAllowed, type MenuItem } from "@/lib/discoverFunnel";
@@ -220,10 +221,10 @@ function DualRange({ min, max, lo, hi, onChange }: { min: number; max: number; l
   );
 }
 
-/** Optional places for an "Ask Plately" entry point (sample pages only; the real page passes none). */
+/** Optional places for an "Ask Platey" entry point (sample pages only; the real page passes none). */
 export type DiscoverSlots = { searchRight?: React.ReactNode; afterSearch?: React.ReactNode; cravingsTop?: React.ReactNode; mapOverlay?: React.ReactNode;
-  /** Ask Plately replaces the map quiz: "off" removes the whole section, "mapOnly" keeps the map and drops the questions. */ quiz?: "off" | "mapOnly"; cravingsTitle?: string; cravingsSub?: string; quizFirst?: boolean; afterMap?: React.ReactNode;
-  /** The map as the top of the page with Plately on the craving bar (PhoneDiscoverHero). Takes the place of the logo row, the search box and the quiz. */ onAsk?: (q: string) => void };
+  /** Ask Platey replaces the map quiz: "off" removes the whole section, "mapOnly" keeps the map and drops the questions. */ quiz?: "off" | "mapOnly"; cravingsTitle?: string; cravingsSub?: string; quizFirst?: boolean; afterMap?: React.ReactNode;
+  /** The map as the top of the page with Platey on the craving bar (PhoneDiscoverHero). Takes the place of the logo row, the search box and the quiz. */ onAsk?: (q: string) => void };
 
 export function PhoneDiscoverFunnel({ slots = {} }: { slots?: DiscoverSlots }) {
   const [all, setAll] = useState<Row[]>([]);
@@ -240,6 +241,15 @@ export function PhoneDiscoverFunnel({ slots = {} }: { slots?: DiscoverSlots }) {
   const [priceMin, setPriceMin] = useState(1);
   const [priceMax, setPriceMax] = useState(5);
   const loc = useMyLocation();
+  /* Where the person already said yes to location, follow them live so the map frame, distances and the
+     expanded map open on where they are now, not a saved spot or the default centre. Never raises a prompt:
+     with no answer yet or a refusal this does nothing, and the map asks for itself when it opens. */
+  const requestLoc = loc.request;
+  useEffect(() => {
+    let live = true;
+    void geoPermission().then((p) => { if (live && p === "granted") requestLoc(); });
+    return () => { live = false; };
+  }, [requestLoc]);
   const fixLat = loc.fix?.lat;
   const fixLng = loc.fix?.lng;
   const center = useMemo(
@@ -270,7 +280,7 @@ export function PhoneDiscoverFunnel({ slots = {} }: { slots?: DiscoverSlots }) {
       .slice(0, 30);
   }, [all, needle, center]);
 
-  /* The craving bar goes to Plately, so a restaurant's name typed there needs its own way through: the nearest
+  /* The craving bar goes to Platey, so a restaurant's name typed there needs its own way through: the nearest
      place with a word that starts the way the typing does. */
   const nameMatch = (typed: string) => {
     const w = typed.toLowerCase();
@@ -848,7 +858,7 @@ export function PhoneDiscoverFunnel({ slots = {} }: { slots?: DiscoverSlots }) {
         {slots.searchRight}
         </div>}
         {slots.afterSearch}
-        <div className={slots.onAsk ? "mb-3 pl-1.5" : "mt-2 mb-4"}><DealsButton plain={!!slots.onAsk} onClick={() => setDealsOpen(true)} /></div>
+        <div className={slots.onAsk ? "mb-3" : "mt-2 mb-4"}><DealsButton plain={!!slots.onAsk} onClick={() => setDealsOpen(true)} /></div>
         {dealsOpen && <DiscountsPage overlay onBack={() => setDealsOpen(false)} />}
         {searching ? (
           <div>

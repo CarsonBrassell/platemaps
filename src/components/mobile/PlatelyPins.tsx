@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * Plately's picks on the map, the way a maps app shows places: a small round pin with the restaurant's name beside
+ * Platey's picks on the map, the way a maps app shows places: a small round pin with the restaurant's name beside
  * it (Calvin, 2026-12-23, in place of the blackout-and-spotlight finale). Only ever the handful of picks, never the
  * whole city: every other restaurant stays an ember in the map's own layer.
  *

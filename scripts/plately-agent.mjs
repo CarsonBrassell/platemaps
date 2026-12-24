@@ -1,5 +1,5 @@
 /**
- * The waiting room between Ask Plately (local dev only) and a Haiku agent in Claude Code. See lib/platelyLocalAgent.ts.
+ * The waiting room between Ask Platey (local dev only) and a Haiku agent in Claude Code. See lib/platelyLocalAgent.ts.
  *
  *   node scripts/plately-agent.mjs                    wait for a craving, print it
  *   node scripts/plately-agent.mjs <id> '<json>'      answer that one, then wait for the next

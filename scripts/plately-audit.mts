@@ -1,5 +1,5 @@
 /**
- * Runs Ask Plately's real search over a list of messages and what Haiku made of each, and writes what a person would
+ * Runs Ask Platey's real search over a list of messages and what Haiku made of each, and writes what a person would
  * have seen. No network, no database, no bill.
  *   npx tsx scripts/plately-audit.mts <dir> [shard/of]
  * <dir> holds all.txt (one message a line), answers*.jsonl ({n, a}), and rows.json + menus.json (a copy of the tables).
@@ -7,7 +7,7 @@
 import { readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { nearbyReal, realPlaces, type RealDish, type RealRow } from "@/lib/platelyReal";
 import { readAnswer } from "@/lib/platelyPrompt";
-import { searchReal, wordRe, type SearchEnv } from "@/lib/platelySearch";
+import { heardFromText, plainCraving, searchReal, wordRe, type SearchEnv } from "@/lib/platelySearch";
 import type { SamplePlace } from "@/lib/platelySample";
 
 const dir = process.argv[2], [shard, of] = (process.argv[3] ?? "0/1").split("/").map(Number);
@@ -32,7 +32,7 @@ const near = nearbyReal(rows, HOME, 70, 700), first = realPlaces(near, menus);
 const out: string[] = [];
 for (let i = 0; i < messages.length; i++) {
   if (i % of !== shard || !answers.has(i + 1)) continue;
-  const q = messages[i], h = readAnswer(JSON.stringify(answers.get(i + 1)));
+  const q = messages[i], h = plainCraving(q) ? heardFromText(q, rows) : readAnswer(JSON.stringify(answers.get(i + 1))); // as the app does: a plain food never reaches Haiku
   if (!h) { out.push(`#${i + 1} "${q}"\n  UNREADABLE`); continue; }
   if (!h.show) { out.push(`#${i + 1} "${q}"\n  TALK ONLY: ${h.reply}`); continue; }
   const said = [h.wants.map((w) => [w.cuisine, ...w.words].filter(Boolean).join("/")).join(" | ") || "(anything)", h.name && `name=${h.name}`, h.place && `place=${h.place}`, h.avoid.length && `avoid=${h.avoid}`, h.diet.length && `diet=${h.diet}`, h.want.length && `flavor=${h.want}`, h.maxPrice && `max=${h.maxPrice}`, h.minPrice && `min=${h.minPrice}`, h.openAt && `open=${h.openAt}`, h.miles && `mi=${h.miles}`, h.cant && `cant=${h.cant}`].filter(Boolean).join("; ");
