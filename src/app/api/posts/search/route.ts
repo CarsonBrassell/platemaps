@@ -9,6 +9,7 @@ import { NextResponse } from "next/server";
 import { clientIp } from "@/lib/loginThrottle";
 import { limitOrReject } from "@/lib/rateLimit";
 import type { Coords } from "@/lib/geo";
+import { parseMarket } from "@/lib/market";
 
 /** Most ranked results sent back. */
 const RESULT_LIMIT = 60;
@@ -22,7 +23,8 @@ const RESULT_LIMIT = 60;
  * existing cards render unchanged. `?sort=new|trending` (the feed's switch,
  * default new) orders results within two relevance bands: strong
  * name/dish/neighborhood/cuisine matches first, then author/caption/comment/
- * typo matches. See rankFeedSearch. GET reads and needs no limiter; POST (Nearby) carries coordinates and is limited.
+ * typo matches. See rankFeedSearch. `?market=` is the city, as on the feeds
+ * (saved spans every city). GET reads and needs no limiter; POST (Nearby) carries coordinates and is limited.
  */
 async function searchFeed(req: NextRequest, here: Coords | null) {
   const user = await getCurrentUser();
@@ -32,7 +34,7 @@ async function searchFeed(req: NextRequest, here: Coords | null) {
   if (!q) return { posts: [], places: {}, nextCursor: null };
 
   const sort = parseFeedSort(req.nextUrl.searchParams.get("sort"));
-  const found = await searchFeedPosts(user?.id ?? null, q, scope, undefined, here);
+  const found = await searchFeedPosts(user?.id ?? null, q, scope, undefined, here, parseMarket(req.nextUrl.searchParams.get("market")));
   const { posts, places } = await resolvePostRefs(found, true);
   const ranked = rankFeedSearch(posts, places, q, sort).slice(0, RESULT_LIMIT);
   return { posts: ranked, places, nextCursor: null };

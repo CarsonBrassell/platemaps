@@ -1,8 +1,13 @@
 /*
- * Which city the app is showing. Two markets live in one `restaurants` table,
- * told apart by its `market` column, and every list of restaurants is read for
- * exactly one of them: a Denver row in a San Diego list is a pin 830 miles off
- * the map and a card nobody near it can visit.
+ * Which city the app is showing. Every city lives in one `restaurants` table,
+ * told apart by its `market` column, and every list of restaurants, and every
+ * feed of posts about them, is read for exactly one of them: a Denver row in a
+ * San Diego list is a pin 830 miles off the map and a card nobody near it can
+ * visit.
+ *
+ * Adding a city is one entry in `CITIES`, keyed by the value its rows carry in
+ * `restaurants.market`. The type, the parser and the picker in phone Settings
+ * all read from it.
  *
  * The choice is the device's, kept in localStorage, and travels to the server
  * as `?market=denver` on the list requests. It is a query parameter rather than
@@ -14,39 +19,48 @@
  * No imports and no React here: the server reads `parseMarket` and the bounds,
  * and `useMarket` (the hook) lives in lib/useMarket.ts.
  */
-export type Market = "sd" | "denver";
+type City = {
+  label: string;
+  /** The state, so two cities with one name can be told apart in the picker. */
+  region: string;
+  center: { lat: number; lng: number };
+  /** [west, south, east, north]: how far the map may pan. */
+  bounds: [number, number, number, number];
+  /** Where the map opens and reframes to when nothing narrower is asked. */
+  core: [number, number, number, number];
+};
 
-export const DEFAULT_MARKET: Market = "sd";
-
-export const MARKETS: Record<
-  Market,
-  {
-    label: string;
-    center: { lat: number; lng: number };
-    /** [west, south, east, north]: how far the map may pan. */
-    bounds: [number, number, number, number];
-    /** Where the map opens and reframes to when nothing narrower is asked. */
-    core: [number, number, number, number];
-  }
-> = {
+const CITIES = {
   sd: {
     label: "San Diego",
+    region: "California",
     center: { lat: 32.7415, lng: -117.1297 },
     bounds: [-117.42, 32.5, -116.35, 33.3],
     core: [-117.3, 32.58, -116.9, 33.22],
   },
   denver: {
     label: "Denver",
+    region: "Colorado",
     center: { lat: 39.7392, lng: -104.9903 },
     bounds: [-105.75, 39.1, -104.3, 40.35],
     core: [-105.2, 39.55, -104.75, 39.95],
   },
-};
+} satisfies Record<string, City>;
 
-export const MARKET_ORDER: Market[] = ["sd", "denver"];
+export type Market = keyof typeof CITIES;
 
+export const DEFAULT_MARKET: Market = "sd";
+
+export const MARKETS: Record<Market, City> = CITIES;
+
+/** Every city, A to Z, the order the picker lists them in. */
+export const MARKET_ORDER = (Object.keys(CITIES) as Market[]).sort((a, b) =>
+  MARKETS[a].label.localeCompare(MARKETS[b].label),
+);
+
+/** An unknown or missing value is San Diego, never an error. */
 export function parseMarket(value: string | null | undefined): Market {
-  return value === "denver" ? "denver" : DEFAULT_MARKET;
+  return MARKET_ORDER.find((m) => m === value) ?? DEFAULT_MARKET;
 }
 
 export const MARKET_STORAGE_KEY = "pm_market";

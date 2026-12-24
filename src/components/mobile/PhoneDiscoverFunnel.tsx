@@ -323,11 +323,11 @@ export function PhoneDiscoverFunnel({ slots = {} }: { slots?: DiscoverSlots }) {
   }, [expanded]);
   useEffect(() => {
     if (!expanded || feedPosts) return;
-    fetch("/api/posts/discover")
+    fetch(withMarket("/api/posts/discover", market))
       .then((r) => r.json())
       .then((d) => setFeedPosts(d.posts ?? []))
       .catch(() => setFeedPosts([]));
-  }, [expanded, feedPosts]);
+  }, [expanded, feedPosts, market]);
 
   useEffect(() => {
     /* `live` matters: the first render is San Diego's (the server cannot know the device's city), so a Denver

@@ -9,6 +9,7 @@ import { resolvePostRefs } from "@/lib/discover";
 import { decodeCursor, encodeCursor, parseFeedLimit } from "@/lib/feedCursor";
 import { cachedJson } from "@/lib/httpCache";
 import type { Coords } from "@/lib/geo";
+import { parseMarket } from "@/lib/market";
 
 /**
  * The public feed — everyone, unfiltered by friendship. `?sort=trending`
@@ -30,6 +31,9 @@ import type { Coords } from "@/lib/geo";
  * opaque to the client, and `?cursor=` hands it back for the page after. A
  * cursor that fails to decode is treated as no cursor — the first page again
  * — rather than a 400, since the only way to hold a bad one is a stale tab.
+ *
+ * `?market=` names the city, and only posts about its restaurants come back.
+ * Absent means San Diego, the same as on /api/restaurants (lib/market.ts).
  *
  * `places` rides along so the screen can filter what it was sent — see
  * `resolvePostRefs`. It is one entry per restaurant, not per post.
@@ -64,6 +68,7 @@ async function discoverFeed(req: NextRequest, here: Coords | null) {
     sort,
     cursor,
     here,
+    parseMarket(req.nextUrl.searchParams.get("market")),
   );
   const { posts, places } = await resolvePostRefs(feed);
   return { posts, places, nextCursor: nextCursor ? encodeCursor(nextCursor) : null };

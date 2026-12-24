@@ -47,7 +47,7 @@ const MAX_UNANSWERED_NUDGES = 3;
 
 const NOT_DEMO = `u.email NOT LIKE '%@demo.platemaps.app'`;
 /** Restaurant `r` is publishable San Diego content. */
-const SD_RESTAURANT = `r.listed AND r.hold_reason IS NULL AND r.market <> 'denver'`;
+const SD_RESTAURANT = `r.listed AND r.hold_reason IS NULL AND r.market = 'sd'`;
 const REACH = `SELECT DISTINCT d.user_id FROM push_devices d
   JOIN sessions s ON s.token = d.session_token WHERE s.expires_at > now()`;
 

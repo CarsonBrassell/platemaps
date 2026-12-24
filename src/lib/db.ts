@@ -1683,6 +1683,14 @@ const TRENDING_SCORE = `((CASE WHEN ${TRENDING_NET} >= 0
          ELSE 1.0 / POWER(1 - ${TRENDING_NET}, 2) END)
     * POWER(1 + POWER((GREATEST(EXTRACT(EPOCH FROM ($1::timestamptz - p.created_at)), 0) / 3600.0)::float8 / ${TRENDING_WINDOW_HOURS}, ${TRENDING_EDGE}), ${-TRENDING_GRAVITY / TRENDING_EDGE}))::float8`;
 
+/**
+ * True for a post `p` about a restaurant in the city bound at `$idx`. A post
+ * whose restaurant no longer resolves counts as San Diego, where every post
+ * from before the second city was made, so none of them drops out of every feed.
+ */
+const inMarketSql = (idx: number) =>
+  `COALESCE((SELECT mr.market FROM restaurants mr WHERE mr.id = p.restaurant_id), '${DEFAULT_MARKET}') = $${idx}`;
+
 export const FEED_PAGE_SIZE = 30;
 
 /** One page of a feed and where the next one starts (null: this was the last). */
@@ -1777,6 +1785,8 @@ export async function getDiscoverFeed(
    * because New and Trending both have a real answer with no `here` at all.
    */
   here: Coords | null = null,
+  /** The one city whose posts are read (lib/market.ts). */
+  market: Market = DEFAULT_MARKET,
 ): Promise<FeedPage> {
   const blockedIds = viewerId ? await getBlockedEitherWayIds(viewerId) : [];
   const at = cursor?.at ?? new Date().toISOString();
@@ -1816,6 +1826,8 @@ export async function getDiscoverFeed(
                  * POWER(SIN(RADIANS(p.restaurant_lng - $${lngIdx}::float8) / 2), 2)
              )))) <= ${NEARBY_RADIUS_MI}`;
   }
+  params.push(market);
+  const marketFilter = `AND ${inMarketSql(params.length)}`;
   // The window is measured from `at` too, so a post ageing out of it between
   // two pages of one scroll does not shift everything below it up a slot.
   const rows = await sql.query(
@@ -1844,6 +1856,7 @@ export async function getDiscoverFeed(
        WHERE p.user_id != ALL($2)
          AND p.meal_id IS NULL
          AND p.created_at > $1::timestamptz - make_interval(days => ${FEED_WINDOW_DAYS})
+         ${marketFilter}
          ${nearbyFilter}
      ) s
      ${after}
@@ -1860,6 +1873,8 @@ export async function getFriendsFeed(
   viewerId: string,
   limit = FEED_PAGE_SIZE,
   cursor: FeedCursor | null = null,
+  /** The one city whose posts are read (lib/market.ts). */
+  market: Market = DEFAULT_MARKET,
 ): Promise<FeedPage> {
   const blockedIds = await getBlockedEitherWayIds(viewerId);
   const at = cursor?.at ?? new Date().toISOString();
@@ -1871,6 +1886,8 @@ export async function getFriendsFeed(
     after = `AND ((${HAVASU_POST_SQL})::int > $7::boolean::int
       OR ((${HAVASU_POST_SQL}) = $7::boolean AND (p.created_at, p.id) < ($5::timestamptz, $6)))`;
   }
+  params.push(market);
+  const marketFilter = `AND ${inMarketSql(params.length)}`;
   const rows = await sql.query(
     `SELECT s.*, s.created_at::text AS created_at_text FROM (
        ${POST_SELECT.replace("u.points AS author_points", `u.points AS author_points, ${HAVASU_POST_SQL} AS is_hav`)}
@@ -1882,6 +1899,7 @@ export async function getFriendsFeed(
        AND p.user_id != ALL($2)
        AND p.meal_id IS NULL
        AND p.created_at > $4::timestamptz - make_interval(days => ${FEED_WINDOW_DAYS})
+       ${marketFilter}
        ${after}
      ) s
      ORDER BY s.is_hav ASC, s.created_at DESC, s.id DESC
@@ -1931,6 +1949,8 @@ export async function searchFeedPosts(
    * plain feed offers Nearby nowhere else); ignored for friends and saved.
    */
   here: Coords | null = null,
+  /** The city the two feed scopes read. Saved is the viewer's own list and spans every city. */
+  market: Market = DEFAULT_MARKET,
 ): Promise<Post[]> {
   const words = q
     .slice(0, FEED_SEARCH_MAX_CHARS)
@@ -2054,6 +2074,12 @@ export async function searchFeedPosts(
                * POWER(SIN(RADIANS(p.restaurant_lng - $${lngIdx}::float8) / 2), 2)
            )))) <= ${NEARBY_RADIUS_MI}`;
   }
+  let marketFilter = "";
+  if (scope !== "saved") {
+    params.push(market);
+    marketFilter = `
+       AND ${inMarketSql(params.length)}`;
+  }
   const media =
     scope === "discover" ? "CASE WHEN p.photos_public THEN p.media ELSE '[]'::jsonb END" : "p.media";
   const rows = await sql.query(
@@ -2069,7 +2095,7 @@ export async function searchFeedPosts(
      LEFT JOIN restaurants r ON r.id = p.restaurant_id
      WHERE p.user_id != ALL($1)
        AND p.meal_id IS NULL
-       ${audience}${nearbyFilter}
+       ${audience}${nearbyFilter}${marketFilter}
        AND ${wordTests.join("\n       AND ")}
      ORDER BY p.created_at DESC, p.id DESC
      LIMIT $2`,

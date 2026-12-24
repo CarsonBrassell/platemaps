@@ -11,6 +11,8 @@ import {
 import { ConfirmEmailPrompt } from "@/components/account/ConfirmEmailPrompt";
 import { useAuth } from "@/lib/auth";
 import { initials } from "@/lib/format";
+import { MARKET_ORDER, withMarket } from "@/lib/market";
+import { useMarket } from "@/lib/useMarket";
 import { cuisines } from "@/data/restaurantFacets";
 import { disablePush, enablePush, getPushStatus, type PushStatus } from "@/lib/pushClient";
 
@@ -37,7 +39,12 @@ export function SettingsLedger({ variant = "web" }: { variant?: LedgerVariant })
   const [error, setError] = useState("");
   // Only the favourite-restaurant row needs these, and only to name things —
   // the id the server validates against is its own row.
-  const [restaurants, setRestaurants] = useState<{ id: string; name: string }[]>([]);
+  const [restaurants, setRestaurants] = useState<{ id: string; name: string }[] | null>(null);
+  /* The picker offers the current city's restaurants. A favorite from another
+     city still has to be named, so that one row is looked up on its own. */
+  const [elsewhere, setElsewhere] = useState<{ id: string; name: string } | null>(null);
+  const market = useMarket();
+  const favoriteId = account?.favoriteRestaurantId ?? null;
 
   // Above the `!account` guard, because hooks cannot run conditionally.
   useEffect(() => {
@@ -46,7 +53,7 @@ export function SettingsLedger({ variant = "web" }: { variant?: LedgerVariant })
       try {
         // Only id and name are read below, so ask for the index projection
         // rather than the full corpus. See getRestaurantIndex in lib/db.ts.
-        const res = await fetch("/api/restaurants?fields=index");
+        const res = await fetch(withMarket("/api/restaurants?fields=index", market));
         if (!res.ok) return;
         const data: { restaurants: { id: string; name: string }[] } = await res.json();
         if (!cancelled) setRestaurants(data.restaurants);
@@ -58,7 +65,34 @@ export function SettingsLedger({ variant = "web" }: { variant?: LedgerVariant })
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [market]);
+
+  const missing = !!favoriteId && restaurants !== null && !restaurants.some((r) => r.id === favoriteId);
+  useEffect(() => {
+    if (!missing) return;
+    let cancelled = false;
+    void (async () => {
+      for (const other of MARKET_ORDER) {
+        if (other === market) continue;
+        try {
+          const res = await fetch(withMarket("/api/restaurants?fields=index", other));
+          if (!res.ok) continue;
+          const data: { restaurants: { id: string; name: string }[] } = await res.json();
+          if (cancelled) return;
+          const hit = data.restaurants.find((r) => r.id === favoriteId);
+          if (hit) {
+            setElsewhere({ id: hit.id, name: hit.name });
+            return;
+          }
+        } catch {
+          // Unnamed, the row reads "Not set", as it does when the list fails.
+        }
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [missing, favoriteId, market]);
 
   if (!account) return null;
 
@@ -71,7 +105,9 @@ export function SettingsLedger({ variant = "web" }: { variant?: LedgerVariant })
     setSaving(false);
   }
 
-  const favoriteRestaurant = restaurants.find((r) => r.id === account.favoriteRestaurantId);
+  const away = missing && elsewhere?.id === favoriteId ? elsewhere : null;
+  const choices = away ? [away, ...(restaurants ?? [])] : (restaurants ?? []);
+  const favoriteRestaurant = choices.find((r) => r.id === favoriteId);
 
   return (
     <>
@@ -236,7 +272,7 @@ export function SettingsLedger({ variant = "web" }: { variant?: LedgerVariant })
             disabled={saving}
             variant={variant}
             onPick={(value) => void save({ favoriteRestaurantId: value || null })}
-            options={restaurants.map((r) => ({ value: r.id, label: r.name }))}
+            options={choices.map((r) => ({ value: r.id, label: r.name }))}
           />
         </LedgerRow>
       </LedgerSection>

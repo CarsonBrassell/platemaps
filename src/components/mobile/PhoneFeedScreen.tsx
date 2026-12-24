@@ -33,10 +33,13 @@ import { PhoneFeedTabs } from "./PhoneFeedTabs";
 import { PhoneStickyBar } from "./PhoneStickyBar";
 import { PhoneFeedPostCard, heroPhotoFor } from "./PhoneFeedPostCard";
 import { PhoneFeedMapPanel } from "./PhoneFeedMapPanel";
+import { PhoneProfilePostScreen } from "./PhoneProfilePostScreen";
 import { PhonePullToRefresh } from "./PhonePullToRefresh";
 import { PhoneClockFade } from "./PhoneClockFade";
 import { useTabDirection } from "@/lib/tabMotion";
 import { useFlip } from "@/lib/useFlip";
+import { MARKETS, withMarket } from "@/lib/market";
+import { useMarket } from "@/lib/useMarket";
 
 /**
  * The feed, phone version.
@@ -85,6 +88,9 @@ export function PhoneFeedScreen() {
   const { account, isSignedIn } = useAuth();
   /* The see-through bars (lib/forMeGate.ts, phone.css "Glass bars"). */
   const glass = GLASS_BARS;
+  /* Every list and map on this screen is the one city picked in Settings. */
+  const market = useMarket();
+  const cityName = MARKETS[market].label;
   const [searchOpen, setSearchOpen] = useState(false);
   /* Notifications open over the map: a cream screen, so the clock goes dark again. */
   const [bellOpen, setBellOpen] = useState(false);
@@ -168,14 +174,18 @@ export function PhoneFeedScreen() {
   const searching = searchTerm.length > 0 && tab !== "map";
   /* Only Discover search carries the sort (the switch shows only there). */
   const searchUrl = (next: FeedSort) =>
-    `/api/posts/search?scope=${tab === "friends" ? "friends" : "discover"}&q=${encodeURIComponent(searchTerm)}${tab === "friends" ? "" : `&sort=${next}`}`;
+    withMarket(
+      `/api/posts/search?scope=${tab === "friends" ? "friends" : "discover"}&q=${encodeURIComponent(searchTerm)}${tab === "friends" ? "" : `&sort=${next}`}`,
+      market,
+    );
+  const discoverUrl = (next: FeedSort) => withMarket(`/api/posts/discover?sort=${next}`, market);
   const endpoint = searching
     ? searchUrl(sort)
     : tab === "friends" || (tab === "map" && mapSource === "friends")
-      ? "/api/posts/friends"
+      ? withMarket("/api/posts/friends", market)
       : tab === "discover"
-        ? `/api/posts/discover?sort=${sort}`
-        : "/api/posts/discover";
+        ? discoverUrl(sort)
+        : withMarket("/api/posts/discover", market);
 
   const {
     posts,
@@ -232,19 +242,23 @@ export function PhoneFeedScreen() {
   /* `?post=<id>` is where a tapped push notification lands (lib/notify.ts):
      "someone commented on your plate" opens that plate's comments. Once, when
      the post is in the loaded list — the web feed's `?post=` highlight has
-     the same reach and the same limit, and a post outside the window or the
-     first page is left to the feed rather than fetched on its own. */
+     the same reach. A post this list does not hold (another city's, or one past
+     the first page) opens on its own over the feed instead. */
   const linkedPostId = useQueryParams().get("post");
   const openedFromUrl = useRef<string | null>(null);
+  const [linkedAway, setLinkedAway] = useState<string | null>(null);
   useEffect(() => {
-    if (!linkedPostId || !posts || openedFromUrl.current === linkedPostId) return;
-    if (!posts.some((p) => p.id === linkedPostId)) return;
+    if (!linkedPostId || !posts || loadError || openedFromUrl.current === linkedPostId) return;
     openedFromUrl.current = linkedPostId;
+    if (!posts.some((p) => p.id === linkedPostId)) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setLinkedAway(linkedPostId);
+      return;
+    }
     // Same shape as /feed's ?post= effect: the URL is the external system
     // being synchronised, and the ref above makes this fire once per id.
-    // eslint-disable-next-line react-hooks/set-state-in-effect
     setCommentsPostId(linkedPostId);
-  }, [linkedPostId, posts]);
+  }, [linkedPostId, posts, loadError]);
 
   /* Filters the loaded list in place rather than re-querying: the point is to
      let someone see every post about one restaurant instead of one, not to
@@ -263,11 +277,11 @@ export function PhoneFeedScreen() {
   const { containerRef: flipRef, begin: beginSortFlip, held: flipHeld } = useFlip({ posts, shown: visiblePosts ?? [], endpoint });
   const handleSortChange = useCallback(
     (next: FeedSort) => {
-      beginSortFlip(searching ? searchUrl(next) : `/api/posts/discover?sort=${next}`);
+      beginSortFlip(searching ? searchUrl(next) : discoverUrl(next));
       setSort(next);
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [beginSortFlip, searching, tab, searchTerm],
+    [beginSortFlip, searching, tab, searchTerm, market],
   );
   const listPosts = posts === null ? flipHeld : visiblePosts;
 
@@ -812,7 +826,7 @@ export function PhoneFeedScreen() {
               title="Your friends feed is quiet"
               body={
                 isSignedIn
-                  ? "Add a few friends whose taste you trust and their plates will land here."
+                  ? `No plates from your friends in ${cityName} yet. Add a few friends whose taste you trust and theirs will land here.`
                   : "Sign in to add friends and build a feed of the people you actually trust."
               }
               action={
@@ -831,12 +845,12 @@ export function PhoneFeedScreen() {
             <PhoneFeedState
               icon={<CompassIcon className="h-6 w-6" />}
               title={`No plates within ${NEARBY_RADIUS_MI} mi yet`}
-              body="Nobody nearby has posted a plate. Switch to Trending or New to see the rest of San Diego."
+              body={`Nobody nearby has posted a plate. Turn off Nearby to see the rest of ${cityName}.`}
             />
           ) : (
             <PhoneFeedState
               icon={<UtensilsIcon className="h-6 w-6" />}
-              title="No plates yet"
+              title={`No plates in ${cityName} yet`}
               body="No one has posted around here today. Be the first and pick up the points."
               action={
                 <Link href="/m/post" className={PRIMARY}>
@@ -963,6 +977,7 @@ export function PhoneFeedScreen() {
         />
       )}
 
+      {linkedAway && <PhoneProfilePostScreen postId={linkedAway} onClose={() => setLinkedAway(null)} />}
     </div>
   );
 }
