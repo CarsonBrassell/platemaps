@@ -10,9 +10,9 @@ import { useAuth } from "@/lib/auth";
 import { openPostFlash, closePostFlash, stashLanding } from "@/lib/postCelebration";
 import { flavorFlashReady, openFlavorFlash, planFlavorFlash, primeFlavorFlash } from "@/lib/flavorFlash";
 import { RivalPostChip } from "@/components/post/RivalPostChip";
-import { discardPhoto, type PhotoDraft } from "@/lib/photos";
+import { discardPhoto, fileToDraft, type PhotoDraft } from "@/lib/photos";
 import { BEST_AT } from "@/data/reviewScales";
-import { CloseIcon, ChevronIcon } from "@/components/icons";
+import { CloseIcon, PhotoIcon, ChevronIcon } from "@/components/icons";
 import { CameraCapture } from "@/components/post/CameraCapture";
 import { Dialog } from "@/components/feed/Dialog";
 import { RestaurantPicker, type PickableRestaurant } from "@/components/post/RestaurantPicker";
@@ -69,6 +69,42 @@ const legend = "mono-label mb-1.5 block text-zinc-500";
    version's. */
 const chip =
   "min-h-11 rounded-full px-3.5 text-sm font-medium transition-all hover:-translate-y-px focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pm-orange";
+
+/**
+ * One plate's photo in the last step's summary, or the way to add it. A plate
+ * with no photo used to look the same here as one with a photo, so a picture
+ * lost earlier in the flow was only noticed once the post was in the feed.
+ */
+function PlatePhoto({ plate, onFile }: { plate: PlateDraft; onFile: (file: File) => void }) {
+  const photo = plate.photos[0];
+  if (photo) {
+    return (
+      // eslint-disable-next-line @next/next/no-img-element
+      <img
+        src={photo.previewUrl}
+        alt={`Your photo of the ${plate.dish.name}`}
+        className="h-14 w-[42px] shrink-0 rounded-lg object-cover"
+      />
+    );
+  }
+  return (
+    <label className="flex min-h-11 shrink-0 cursor-pointer items-center gap-1.5 rounded-full bg-pm-grey-tint px-3 text-sm font-medium text-pm-orange-text focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-pm-orange">
+      <PhotoIcon className="h-4 w-4 shrink-0" />
+      Add photo
+      <input
+        type="file"
+        accept="image/*"
+        aria-label={`Add a photo of the ${plate.dish.name}`}
+        className="sr-only"
+        onChange={(e) => {
+          const file = e.currentTarget.files?.[0];
+          e.currentTarget.value = "";
+          if (file) onFile(file);
+        }}
+      />
+    </label>
+  );
+}
 
 export default function PhonePost() {
   const router = useRouter();
@@ -269,6 +305,24 @@ export default function PhonePost() {
     setPct(80);
     setError(null);
     go(STEPS.indexOf("photo"));
+  }
+
+  /** Every plate of the post, the one on screen last — what the last step lists. */
+  const allPlates: PlateDraft[] = dish ? [...plates, { photos, dish, pct }] : plates;
+
+  /** A photo added from the last step, for a plate that reached it without one. */
+  async function addPhotoTo(plate: number, file: File) {
+    setError(null);
+    const { draft, error: problem } = await fileToDraft(file);
+    if (!draft) {
+      setError(problem);
+      return;
+    }
+    if (plate < plates.length) {
+      setPlates((prev) => prev.map((p, i) => (i === plate ? { ...p, photos: [draft] } : p)));
+    } else {
+      setPhotos([draft]);
+    }
   }
 
   /** Returns an error to show, or null when the step is complete. */
@@ -688,11 +742,11 @@ export default function PhonePost() {
                 {/* A meal lists every plate with its own number — that is
                     what the collage's pills will say, one per frame. */}
                 {plates.length > 0 ? (
-                  <ul className="mt-1 space-y-0.5 text-sm text-zinc-600">
-                    {[...plates, dish ? { dish, pct } : null]
-                      .filter((p): p is { dish: PickedDish; pct: number } => p !== null)
-                      .map((p, i) => (
-                        <li key={i} className="flex items-baseline gap-1.5">
+                  <ul className="mt-2 space-y-2 text-sm text-zinc-600">
+                    {allPlates.map((p, i) => (
+                      <li key={i} className="flex items-center gap-2.5">
+                        <PlatePhoto plate={p} onFile={(file) => void addPhotoTo(i, file)} />
+                        <span className="flex min-w-0 items-baseline gap-1.5">
                           <span className="truncate">{p.dish.name}</span>
                           <span className="font-mono font-semibold tabular-nums text-pm-orange-text">
                             {p.pct}%
@@ -700,13 +754,17 @@ export default function PhonePost() {
                           {p.dish.price && (
                             <span className="font-mono tabular-nums text-zinc-500">{p.dish.price}</span>
                           )}
-                        </li>
-                      ))}
+                        </span>
+                      </li>
+                    ))}
                     {bestAt && <li>best at {bestAt.toLowerCase()}</li>}
                   </ul>
                 ) : (
-                  <div className="mt-1 flex flex-wrap items-center gap-x-1.5 gap-y-1 text-sm text-zinc-600">
-                    <span>
+                  <div className="mt-2 flex items-center gap-2.5 text-sm text-zinc-600">
+                    {allPlates[0] && (
+                      <PlatePhoto plate={allPlates[0]} onFile={(file) => void addPhotoTo(0, file)} />
+                    )}
+                    <span className="min-w-0">
                       <span className="font-mono tabular-nums">{pct}%</span> · {bandForPercent(pct)}
                       {dish?.price ? (
                         <>
