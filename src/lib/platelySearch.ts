@@ -3,7 +3,8 @@ import { openIntervals, sdDay } from "@/lib/discoverFunnel";
 import { flavorsIn } from "@/lib/flavorWheelLive";
 import { milesBetween } from "@/lib/geo";
 import { formatMinutes, localMinutes } from "@/lib/openState";
-import { findPlace, isEverywhere, missedPlace, placeInText, type Place } from "@/lib/platelyPlace";
+import { MARKETS, type Market } from "@/lib/market";
+import { findPlace, inPlace, isEverywhere, missedPlace, placeInText, type Place } from "@/lib/platelyPlace";
 import type { Heard, Want } from "@/lib/platelyPrompt";
 import { tagsOf, type RealRow } from "@/lib/platelyReal";
 import { DISHES, NEAR_RE, isAddOn, isVegDish, meals, parseCravings, type SampleItem, type SamplePlace } from "@/lib/platelySample";
@@ -24,6 +25,8 @@ import { singularOf } from "@/lib/searchAliases";
 export type SearchEnv = {
   rows: readonly RealRow[];
   home: { lat: number; lng: number };
+  /** Which city `rows` is. San Diego unless said. */
+  market?: Market;
   /** Places whose menus are in hand. `load` adds to it. */
   loaded: Map<string, SamplePlace>;
   /** Every menu this many miles from home is already in `loaded`. */
@@ -38,7 +41,6 @@ export type SearchEnv = {
 export type Pick = { p: SamplePlace; dish: string | null; price: number | null; via: "name" | "cuisine" | "menu" | null; tag?: string; away: number };
 export type Result = { picks: Pick[]; line: string; place: Place | null; chips: string[]; vague: boolean };
 
-const SAN_DIEGO = { lat: 32.7415, lng: -117.1297 };
 const COUNTY = 75;
 const FITS = 5;
 const VENUE = /\b(?:yoga|cat cafe|comedy|theat(?:er|re)|cinemas?|bowling|golf|museum|casino)\b/;
@@ -231,27 +233,27 @@ export function plainCraving(query: string): boolean {
 }
 
 /** Without Haiku: what the plain word matching can tell. */
-export function heardFromText(query: string, rows: readonly RealRow[]): Heard {
-  const at = placeInText(query, rows), rest = at?.rest || query, alts = parseCravings(rest);
+export function heardFromText(query: string, rows: readonly RealRow[], market: Market = "sd"): Heard {
+  const at = placeInText(query, rows, market), rest = at?.rest || query, alts = parseCravings(rest);
   const wants: Want[] = alts.flatMap((a) => { const words = a.dish ? [a.dish] : a.terms; const cuisine = a.cuisineLabel?.toLowerCase() ?? null; return words.length || cuisine ? [{ cuisine, words, like: [] }] : []; });
   const miles = Number(/\b(\d{1,2}(?:\.\d)?)\s*(?:mi|miles?)\b/i.exec(query)?.[1]) || (NEAR_RE.test(query) ? 2 : null);
   return { reply: "", show: true, wants, orElse: [], name: null, avoid: [], diet: [], want: [], maxPrice: alts.some((a) => a.band) ? CHEAP_MAX : null, minPrice: null, openAt: /\bopen now\b/i.test(query) ? "now" : null, miles, place: at?.place.name ?? null, cant: null, also: [], local: false, count: null, alts };
 }
 
 export async function searchReal(heard: Heard, query: string, env: SearchEnv, opts: { limit?: number; within?: number } = {}): Promise<Result> {
-  let limit = opts.limit ?? heard.count ?? FITS; const now = env.now ?? new Date();
-  const rows = env.rows.filter((r) => Number.isFinite(r.lat) && Number.isFinite(r.lng) && milesBetween(SAN_DIEGO, r) <= COUNTY);
+  let limit = opts.limit ?? heard.count ?? FITS; const now = env.now ?? new Date(), market = env.market ?? "sd";
+  const rows = env.rows.filter((r) => Number.isFinite(r.lat) && Number.isFinite(r.lng) && milesBetween(MARKETS[market].center, r) <= COUNTY);
   // A second word broader than the first ("carne asada" after "carne asada fries") would let anything in: kept only for a wider look.
   const part = (x: string, whole: string) => { const of = new Set(whole.split(" ")), its = x.split(" "); return its.length < of.size && its.every((y) => of.has(y)); };
   const exact = heard.wants.map((w) => ({ ...w, words: w.words.filter((x, i) => i === 0 || (!part(x, w.words[0]) && (KIND.test(w.words[0]) || !KIND.test(x)))) })); // nor a kind of place: "deli" after "pastrami on rye"
   /* Where */
-  const said = heard.place && !isEverywhere(heard.place) ? heard.place : null;
-  const written = heard.name ? null : missedPlace(query, rows), guess = said ? findPlace(said, rows) : null;
+  const said = heard.place && !isEverywhere(heard.place, market) ? heard.place : null;
+  const written = heard.name ? null : missedPlace(query, rows, market), guess = said ? findPlace(said, rows, market) : null;
   const wrong = !!guess && !!written && !fold(query).includes(fold(said!)) && ![...written.hoods].some((h) => guess.hoods.has(h)); // "moonshine beach" is not Encinitas
-  const place = wrong ? written : said ? guess ?? placeInText(query, rows)?.place ?? null : written, overlooked = !said && !!place;
+  const place = wrong ? written : said ? guess ?? placeInText(query, rows, market)?.place ?? null : written, overlooked = !said && !!place;
   const strip = !!place && place.hoods.size > 1 && heard.miles == null && milesBetween(env.home, place) < 6; // a long street that starts by them: from their end
   const origin = strip ? env.home : place ?? env.home, miles = opts.within ?? (overlooked && (heard.miles ?? 9) <= 2 ? null : heard.miles);
-  const inArea = (r: { lat: number; lng: number; neighborhood?: string | null }) => (miles != null ? milesBetween(origin, r) <= miles : place ? place.hoods.has(r.neighborhood ?? "") : true);
+  const inArea = (r: { lat: number; lng: number; neighborhood?: string | null }) => (miles != null ? milesBetween(origin, r) <= miles : place ? inPlace(place, r) : true);
   const lost = said && !place ? `I don't have ${said} on my map, so these are close to you. ` : "";
   /* When */
   const day = sdDay(now), at = heard.openAt === "now" ? localMinutes(now) : heard.openAt ? Number(heard.openAt.split(":")[0]) * 60 + Number(heard.openAt.split(":")[1]) : null;
@@ -262,7 +264,7 @@ export async function searchReal(heard: Heard, query: string, env: SearchEnv, op
   const bannedRow = (r: RealRow) => heard.avoid.length > 0 && (heard.avoid.some((a) => KITCHEN[a] && kitchenFit(a, r.cuisine ?? "", "", fold(r.name)) === 3) || no.some((x) => x.test(fold(r.name))));
   const quick = heard.avoid.includes("fast food") || heard.minPrice != null || heard.local, branches = quick ? chainsOf(env.rows) : null;
   const isQuick = (r: RealRow) => CASUAL.has(r.cuisine ?? "") || /fast food|food court|food truck/.test(fold(tagsOf(r))) || /express|taco shop|terrace|drive|to go/.test(fold(r.name)) || (branches!.get(brandKey(r.name, [r.neighborhood])) ?? 0) >= 5;
-  const known = (r: RealRow) => (r.reviewCount ?? 0) > 5 || r.plateScore?.percent != null;
+  const known = (r: RealRow) => market !== "sd" || (r.reviewCount ?? 0) > 5 || r.plateScore?.percent != null;
   const byId = new Map(rows.map((r) => [r.id, r]));
   const chain = heard.local ? chainsOf(env.rows) : null; // "hidden gem", "not a chain"
   const pool = rows.filter((r) => known(r) && !bannedRow(r) && !(quick && isQuick(r)) && !(chain && (chain.get(brandKey(r.name, [r.neighborhood])) ?? 0) >= 3));

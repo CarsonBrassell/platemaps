@@ -23,6 +23,7 @@ import type { Place } from "@/lib/platelyPlace";
 import type { Heard } from "@/lib/platelyPrompt";
 import { heardFromText, plainCraving, searchReal, type Pick, type SearchEnv } from "@/lib/platelySearch";
 import { nearbyReal, realPlaces, type RealDish, type RealRow } from "@/lib/platelyReal";
+import { MARKETS, readMarket, withMarket, type Market } from "@/lib/market";
 
 const RestaurantMap = dynamic(() => import("@/components/RestaurantMap").then((m) => m.RestaurantMap), {
   ssr: false,
@@ -280,7 +281,7 @@ type Answer = Heard & { remaining: number | null; taste: { likes: string[]; disl
 async function aiParse(text: string): Promise<Answer | { limited: true } | null> {
   try {
     const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), DEV ? 28_000 : 6000); // a local agent is slower than the API
-    const r = await fetch("/api/plately/parse", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text }), signal: ctl.signal });
+    const r = await fetch(withMarket("/api/plately/parse"), { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text }), signal: ctl.signal });
     clearTimeout(t); if (r.status === 429) { const j429 = await r.json().catch(() => null) as { code?: string } | null; return j429?.code === "limit" ? { limited: true } : null; } if (!r.ok) return null;
     const j = (await r.json()) as Partial<Answer>;
     return Array.isArray(j.alts) && Array.isArray(j.wants) ? { ...(j as Answer), remaining: typeof j.remaining === "number" ? j.remaining : null, taste: j.taste ?? null } : null;
@@ -324,13 +325,17 @@ function useRolling(target: number) {
 }
 
 /** Where Platey can start from when we don't know where the person is (outside San Diego, or location off). Names match the neighborhoods people type. */
-const START_SPOTS: Record<string, { lat: number; lng: number }> = {
+const START_SPOTS: Record<Market, Record<string, { lat: number; lng: number }>> = { sd: {
   Downtown: { lat: 32.7157, lng: -117.1611 }, Gaslamp: { lat: 32.711, lng: -117.16 }, "Little Italy": { lat: 32.723, lng: -117.169 }, "East Village": { lat: 32.7115, lng: -117.1550 },
   "North Park": { lat: 32.7415, lng: -117.1297 }, Hillcrest: { lat: 32.748, lng: -117.162 }, "Mission Valley": { lat: 32.768, lng: -117.15 }, "Old Town": { lat: 32.755, lng: -117.195 },
   "Pacific Beach": { lat: 32.794, lng: -117.235 }, "Ocean Beach": { lat: 32.749, lng: -117.25 }, "Point Loma": { lat: 32.737, lng: -117.225 }, "La Jolla": { lat: 32.847, lng: -117.274 },
   UTC: { lat: 32.87, lng: -117.22 }, Convoy: { lat: 32.829, lng: -117.157 }, Coronado: { lat: 32.686, lng: -117.183 }, "Chula Vista": { lat: 32.64, lng: -117.084 },
   "La Mesa": { lat: 32.767, lng: -117.023 }, Encinitas: { lat: 33.037, lng: -117.292 }, Carlsbad: { lat: 33.158, lng: -117.35 },
-};
+}, denver: {
+  Downtown: { lat: 39.7447, lng: -104.9937 }, LoDo: { lat: 39.7528, lng: -104.9992 }, RiNo: { lat: 39.7685, lng: -104.9797 }, "Capitol Hill": { lat: 39.7335, lng: -104.98 },
+  LoHi: { lat: 39.76, lng: -105.011 }, "Cherry Creek": { lat: 39.719, lng: -104.953 }, "Wash Park": { lat: 39.7005, lng: -104.972 }, DTC: { lat: 39.611, lng: -104.893 },
+  Aurora: { lat: 39.7294, lng: -104.8319 }, Lakewood: { lat: 39.7047, lng: -105.0814 }, Littleton: { lat: 39.6133, lng: -105.0166 }, Golden: { lat: 39.7555, lng: -105.2211 }, Boulder: { lat: 40.015, lng: -105.2705 },
+} };
 const zoomForMiles = (mi: number) => Math.log2((156543 * Math.cos((CENTER.lat * Math.PI) / 180) * 150) / (Math.max(mi, 0.5) * 1609.34));
 const toMap = (p: SamplePlace): MapRestaurant => ({ id: p.id, name: p.name, lat: p.lat, lng: p.lng, rating: 0, hours: null });
 
@@ -432,17 +437,18 @@ export function PlatelyAsk({ finale = 6, demo = false, onClose, onAgain, autoQ, 
         }
         const { perm, fix } = locOnce.current;
         if (perm === "granted" || perm === "denied") locState.current = perm;
-        const inSD = !!fix && milesBetween(fix, { lat: 32.7415, lng: -117.1297 }) < 60;
-        if (inSD && !startPick) { CENTER.lat = fix.lat; CENTER.lng = fix.lng; fbRef.current = null; setFb(null); setStartName(null); }
+        const market = readMarket(), spots = START_SPOTS[market];
+        const inCity = !!fix && milesBetween(fix, MARKETS[market].center) < 60;
+        if (inCity && !startPick) { CENTER.lat = fix.lat; CENTER.lng = fix.lng; fbRef.current = null; setFb(null); setStartName(null); }
         else {
-          // Outside San Diego, location off, or the person chose a spot: start from a San Diego spot and say which.
+          // Outside the city the app is showing, location off, or the person chose a spot: start from a spot in it and say which.
           const kind = fbRef.current ?? (fix ? "outside" : "off"); fbRef.current = kind; setFb(kind);
-          const name = startPick && START_SPOTS[startPick] ? startPick : "Downtown"; const c = START_SPOTS[name];
+          const name = startPick && spots[startPick] ? startPick : "Downtown"; const c = spots[name];
           CENTER.lat = c.lat; CENTER.lng = c.lng; setStartName(name);
         }
-        const d = (await (await fetch("/api/restaurants")).json()) as { restaurants?: RealRow[] };
+        const d = (await (await fetch(withMarket("/api/restaurants", market))).json()) as { restaurants?: RealRow[] };
         rowsRef.current = d.restaurants ?? [];
-        const near = nearbyReal(rowsRef.current, CENTER, COUNTY_MILES, 700); // the closest menus up front; `farther` fetches the rest when these are not enough
+        const near = nearbyReal(rowsRef.current, CENTER, COUNTY_MILES, 700, market === "sd"); // the closest menus up front; `farther` fetches the rest when these are not enough
         const menus = await menusFor(near.map((r) => r.id));
         if (off) return;
         const rows = realPlaces(near, menus);
@@ -450,7 +456,7 @@ export function PlatelyAsk({ finale = 6, demo = false, onClose, onAgain, autoQ, 
         menusRef.current = new Map(rows.map((p) => [p.id, p])); nearMi.current = near.length < 700 ? COUNTY_MILES : near[near.length - 1].mi;
         aliveRef.current = rows; setAlive(rows); setAll(rows); setReady(true); ctl.current?.map()?.jumpTo({ center: [CENTER.lng, CENTER.lat], zoom: zoomForMiles(6.6) });
         if (runId.current === 0) { // a craving sent early is already being answered
-          setLine(fbRef.current ? `${fbRef.current === "outside" ? "You're outside San Diego" : "Location is off"}, so I'm searching from ${startPick ?? "Downtown"}. Change the spot below if you like. What are you craving?` : "Hi! I'm Platey. What are you craving?"); setStatus("Ready");
+          setLine(fbRef.current ? `${fbRef.current === "outside" ? `You're outside ${MARKETS[market].label}` : "Location is off"}, so I'm searching from ${startPick ?? "Downtown"}. Change the spot below if you like. What are you craving?` : "Hi! I'm Platey. What are you craving?"); setStatus("Ready");
         }
       } catch {
         if (!off) { loadFailed.current = true; setLine("I couldn't load the restaurants just now. Close me and try again in a moment."); setStatus("Couldn't load"); }
@@ -502,12 +508,12 @@ export function PlatelyAsk({ finale = 6, demo = false, onClose, onAgain, autoQ, 
 
   /** What the real search works with: every restaurant, the menus already here, and how to get more of them. */
   const env = (): SearchEnv => ({
-    rows: rowsRef.current, home: { lat: CENTER.lat, lng: CENTER.lng }, loaded: menusRef.current, complete: nearMi.current, seen: SHOWN,
+    rows: rowsRef.current, market: readMarket(), home: { lat: CENTER.lat, lng: CENTER.lng }, loaded: menusRef.current, complete: nearMi.current, seen: SHOWN,
     // Best effort, both: without them he still searches the menus already here.
     load: async (need) => { try { for (const p of realPlaces(need, await menusFor(need.map((r) => r.id)))) menusRef.current.set(p.id, p); } catch { /* offline */ } },
     serving: async (words) => {
       try {
-        const r = await fetch("/api/plately/farther", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ words }), signal: AbortSignal.timeout(8000) });
+        const r = await fetch(withMarket("/api/plately/farther"), { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ words }), signal: AbortSignal.timeout(8000) });
         return new Set(r.ok ? ((await r.json()) as { ids?: string[] }).ids ?? [] : []);
       } catch { return new Set<string>(); }
     },
@@ -519,7 +525,7 @@ export function PlatelyAsk({ finale = 6, demo = false, onClose, onAgain, autoQ, 
     const m = ctl.current?.map(); if (!m || !finalBounds.current) return;
     // The app's map stops at the county edge and zoom 9. With the card over the lower half, picks from all over the county need more room than that.
     // Bounds first: setMinZoom works on a copy of the camera, and setting bounds after it is lost when that copy lands.
-    if (m.getMinZoom() > 7) { m.setMaxBounds([[-119.6, 30.6], [-114.4, 35]]); m.setMinZoom(7); }
+    if (m.getMinZoom() > 7) { m.setMaxBounds(readMarket() === "denver" ? [[-107.6, 37.6], [-102.4, 42]] : [[-119.6, 30.6], [-114.4, 35]]); m.setMinZoom(7); }
     const cam = m.cameraForBounds(finalBounds.current, { padding: { top: 120, bottom: cardPad(true, CALM_CARD) + 80, left: 60, right: 90 }, maxZoom: 16.5, bearing: 0 });
     if (cam?.center) m.easeTo({ center: cam.center as [number, number], zoom: cam.zoom, bearing: 0, duration: ms, easing: easeIO });
   };
@@ -570,7 +576,7 @@ export function PlatelyAsk({ finale = 6, demo = false, onClose, onAgain, autoQ, 
     if (ai && ai.remaining !== null) setLeft(ai.remaining);
     // Haiku decides whether this is a search or just a chat. Without him, a hello is answered and anything else gets places.
     if (ai ? !ai.show : offTopicKind(query, parseCravings(query)[0]) === "greet") { setText(""); say("hello", ai?.reply || sayLine("greet"), "Ready"); setPhase("idle"); return; }
-    await answerReal(query, ai ?? heardFromText(query, rowsRef.current), id);
+    await answerReal(query, ai ?? heardFromText(query, rowsRef.current, readMarket()), id);
   };
 
   /** The demo page's full show, on invented places. */
@@ -930,7 +936,7 @@ export function PlatelyAsk({ finale = 6, demo = false, onClose, onAgain, autoQ, 
     if (id !== runId.current || turn !== dragId.current) return; // they kept dragging
     if (selRef.current && !picks.some((k) => k.p.id === selRef.current?.p.id)) { selRef.current = null; setSel(null); }
     show(picks);
-    setLine(picks.length ? `${picks.length} ${picks.length === 1 ? "place" : "places"} ${v >= SLIDER.max ? "all over the county" : `within ${v} ${v === 1 ? "mile" : "miles"}`}.` : "Nothing that close. Drag it out a bit.");
+    setLine(picks.length ? `${picks.length} ${picks.length === 1 ? "place" : "places"} ${v >= SLIDER.max ? readMarket() === "denver" ? "all over the Denver area" : "all over the county" : `within ${v} ${v === 1 ? "mile" : "miles"}`}.` : "Nothing that close. Drag it out a bit.");
     if (picks.length) frameOn(picks.map((k) => k.p));
   };
   const slide = (v: number) => { setWithin(v); dragId.current++; clearTimeout(dragT.current); dragT.current = setTimeout(() => void applyWithin(v), 220); };
@@ -1048,7 +1054,7 @@ export function PlatelyAsk({ finale = 6, demo = false, onClose, onAgain, autoQ, 
                   <label className="mono-label mb-2 flex min-h-9 items-center justify-center gap-2 text-[10px] text-zinc-500">
                     Searching from
                     <select value={startName} onChange={(e) => moveStart(e.target.value)} aria-label="Where to search from" className="min-h-9 rounded-full bg-[#F7F4EC] px-3 text-[11px] text-pm-orange-text">
-                      {Object.keys(START_SPOTS).map((n) => <option key={n} value={n}>{n}</option>)}
+                      {Object.keys(START_SPOTS[readMarket()]).map((n) => <option key={n} value={n}>{n}</option>)}
                     </select>
                   </label>
                 )}

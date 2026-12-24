@@ -1,6 +1,7 @@
 "use client";
 
 import { BACK_CLASS, BackMark } from "@/components/BackMark";
+import { withMarket } from "@/lib/market";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -126,7 +127,7 @@ export default function PhonePost() {
     void (async () => {
       try {
         // `fields=index` — see getRestaurantIndex in lib/db.ts.
-        const res = await fetch("/api/restaurants?fields=index");
+        const res = await fetch(withMarket("/api/restaurants?fields=index"));
         if (!res.ok) return;
         const data: { restaurants: PickableRestaurant[] } = await res.json();
         if (cancelled) return;

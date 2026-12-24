@@ -29,12 +29,13 @@ const priceOf = (raw: string | null | undefined, fallback: number): number => {
 export const tagsOf = (r: RealRow) => [r.cuisine, ...(r.cuisineSecondary ?? []), (r.cuisineTags ?? "").replace(/[{}"]/g, " ")].filter(Boolean).join(" , ");
 
 /** The nearest `limit` places worth asking about within `miles`, as the shape the matcher uses (menus filled in later). */
-export function nearbyReal(rows: readonly RealRow[], center: { lat: number; lng: number }, miles: number, limit: number): (RealRow & { mi: number })[] {
+/** `gated` is the review-count floor, which only San Diego rows can clear: Denver has no review counts and is listed by menu. */
+export function nearbyReal(rows: readonly RealRow[], center: { lat: number; lng: number }, miles: number, limit: number, gated = true): (RealRow & { mi: number })[] {
   const out: (RealRow & { mi: number })[] = [];
   for (const r of rows) {
     if (!Number.isFinite(r.lat) || !Number.isFinite(r.lng)) continue;
     const mi = milesBetween(center, { lat: r.lat, lng: r.lng });
-    if (mi <= miles && ((r.reviewCount ?? 0) > 5 || r.plateScore?.percent != null)) out.push({ ...r, mi });
+    if (mi <= miles && (!gated || (r.reviewCount ?? 0) > 5 || r.plateScore?.percent != null)) out.push({ ...r, mi });
   }
   return out.sort((a, b) => a.mi - b.mi).slice(0, limit);
 }

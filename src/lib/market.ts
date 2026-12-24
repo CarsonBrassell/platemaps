@@ -1,0 +1,80 @@
+/*
+ * Which city the app is showing. Two markets live in one `restaurants` table,
+ * told apart by its `market` column, and every list of restaurants is read for
+ * exactly one of them: a Denver row in a San Diego list is a pin 830 miles off
+ * the map and a card nobody near it can visit.
+ *
+ * The choice is the device's, kept in localStorage, and travels to the server
+ * as `?market=denver` on the list requests. It is a query parameter rather than
+ * a cookie on purpose: those responses are cached at the edge by URL, and a
+ * cookie the cache does not key on would hand one city's list to the other.
+ * San Diego sends no parameter at all, so its URLs, and their cache entries,
+ * are exactly what they were before Denver existed.
+ *
+ * No imports and no React here: the server reads `parseMarket` and the bounds,
+ * and `useMarket` (the hook) lives in lib/useMarket.ts.
+ */
+export type Market = "sd" | "denver";
+
+export const DEFAULT_MARKET: Market = "sd";
+
+export const MARKETS: Record<
+  Market,
+  {
+    label: string;
+    center: { lat: number; lng: number };
+    /** [west, south, east, north]: how far the map may pan. */
+    bounds: [number, number, number, number];
+    /** Where the map opens and reframes to when nothing narrower is asked. */
+    core: [number, number, number, number];
+  }
+> = {
+  sd: {
+    label: "San Diego",
+    center: { lat: 32.7415, lng: -117.1297 },
+    bounds: [-117.42, 32.5, -116.35, 33.3],
+    core: [-117.3, 32.58, -116.9, 33.22],
+  },
+  denver: {
+    label: "Denver",
+    center: { lat: 39.7392, lng: -104.9903 },
+    bounds: [-105.75, 39.1, -104.3, 40.35],
+    core: [-105.2, 39.55, -104.75, 39.95],
+  },
+};
+
+export const MARKET_ORDER: Market[] = ["sd", "denver"];
+
+export function parseMarket(value: string | null | undefined): Market {
+  return value === "denver" ? "denver" : DEFAULT_MARKET;
+}
+
+export const MARKET_STORAGE_KEY = "pm_market";
+export const MARKET_EVENT = "pm:market";
+
+/** The device's city. San Diego on the server and wherever storage is unavailable. */
+export function readMarket(): Market {
+  if (typeof window === "undefined") return DEFAULT_MARKET;
+  try {
+    return parseMarket(window.localStorage.getItem(MARKET_STORAGE_KEY));
+  } catch {
+    return DEFAULT_MARKET;
+  }
+}
+
+export function writeMarket(market: Market) {
+  if (typeof window === "undefined") return;
+  try {
+    if (market === DEFAULT_MARKET) window.localStorage.removeItem(MARKET_STORAGE_KEY);
+    else window.localStorage.setItem(MARKET_STORAGE_KEY, market);
+  } catch {
+    /* Private mode: the choice lasts until the page goes. */
+  }
+  window.dispatchEvent(new Event(MARKET_EVENT));
+}
+
+/** Adds the city to a list request. San Diego is left untouched; see the note at the top. */
+export function withMarket(url: string, market: Market = readMarket()): string {
+  if (market === DEFAULT_MARKET) return url;
+  return `${url}${url.includes("?") ? "&" : "?"}market=${market}`;
+}

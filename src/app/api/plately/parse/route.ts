@@ -6,6 +6,7 @@ import { isCrossSiteRequest } from "@/lib/originCheck";
 import { contactsTier } from "@/lib/contactIdentifiers";
 import { sendOwnerAlert } from "@/lib/mail";
 import { parseWithHaiku, parseWithLocalAgent } from "@/lib/platelyAi";
+import { parseMarket } from "@/lib/market";
 import { localAgentOn } from "@/lib/platelyLocalAgent";
 import { tasteOf } from "@/lib/platelyTaste";
 import { DAILY_LIMIT, HOURLY_LIMIT, PARSE_UNITS, STARTER_POOL, dollars } from "@/lib/platelyCaps";
@@ -118,16 +119,17 @@ export async function POST(req: Request) {
   const text = typeof t === "string" ? t.replace(/[\u0000-\u001f\u007f]/g, " ").replace(/\s+/g, " ").trim() : "";
   if (text.length < 2 || text.length > 120 || !/\p{L}|\p{Extended_Pictographic}/u.test(text)) return NextResponse.json({ error: "Bad request." }, { status: 400 });
 
+  const market = parseMarket(new URL(req.url).searchParams.get("market"));
   if (local) {
     const taste = await tasteOf(user.id);
-    const heard = await parseWithLocalAgent(text, taste);
+    const heard = await parseWithLocalAgent(text, taste, market);
     return heard ? NextResponse.json({ ...heard, taste }) : unavailable(503);
   }
 
   if (await checkBreaker(starter)) return unavailable(503);
   void alertIfNearCap();
   const taste = await tasteOf(user.id); // their own wheel only; null until they have one
-  const out = await parseWithHaiku(text, taste);
+  const out = await parseWithHaiku(text, taste, market);
   if (!out) return unavailable(503);
   return NextResponse.json({ ...out, taste, remaining: await remainingFor(user.id) });
 }

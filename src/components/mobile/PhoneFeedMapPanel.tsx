@@ -1,6 +1,7 @@
 "use client";
 
 import { Component, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { withMarket } from "@/lib/market";
 import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
 import {
@@ -240,7 +241,7 @@ export function PhoneFeedMapPanel({
       try {
         // `fields=map` — the six columns the circle layer and its tip read,
         // plus the plate score. See getRestaurantMapRows in lib/db.ts.
-        const res = await fetch("/api/restaurants?fields=map");
+        const res = await fetch(withMarket("/api/restaurants?fields=map"));
         if (!res.ok) return;
         const { restaurants: rows } = (await res.json()) as { restaurants: MapRestaurant[] };
         if (cancelled) return;

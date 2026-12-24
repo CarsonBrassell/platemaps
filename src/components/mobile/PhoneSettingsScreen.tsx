@@ -10,6 +10,8 @@ import { PhoneDeleteAccountPanel } from "@/components/mobile/PhoneDeleteAccountP
 import { LedgerSection } from "@/components/account/ledger";
 import { ChevronIcon } from "@/components/icons";
 import { useAuth } from "@/lib/auth";
+import { MARKETS, MARKET_ORDER, writeMarket } from "@/lib/market";
+import { useMarket } from "@/lib/useMarket";
 
 /** The address Terms section 21 and the Privacy Policy give for questions. */
 const SUPPORT_MAILTO = "mailto:helloplatemaps@gmail.com";
@@ -37,6 +39,7 @@ const ROW_CLASS =
  */
 export function PhoneSettingsScreen() {
   const { isSignedIn, loading, signOut } = useAuth();
+  const market = useMarket();
 
   /* The nav variant travels in `?nav=` and every in-app link has to carry it
      or the first tap throws you back to the default. Same rule PhoneNav and
@@ -60,6 +63,31 @@ export function PhoneSettingsScreen() {
         title={<h1 className="truncate">Settings</h1>}
       />
       <div className="px-4 pb-6 pt-4">
+        {/* Which city Discover, the map and the restaurant picker show. Kept on
+            the device, not the account, so it works signed out and a trip does
+            not follow you to another phone. A local switch: tan track, white
+            selected segment (DESIGN.md). */}
+        <LedgerSection variant="phone" label="City">
+          <div className="py-3">
+            <div role="radiogroup" aria-label="City" className="flex rounded-full bg-pm-grey-tint p-1">
+              {MARKET_ORDER.map((m) => (
+                <button
+                  key={m}
+                  type="button"
+                  role="radio"
+                  aria-checked={market === m}
+                  onClick={() => writeMarket(m)}
+                  className={`min-h-11 flex-1 rounded-full px-4 text-[15px] font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-pm-orange ${
+                    market === m ? "bg-white text-zinc-900" : "text-zinc-600"
+                  }`}
+                >
+                  {MARKETS[m].label}
+                </button>
+              ))}
+            </div>
+          </div>
+        </LedgerSection>
+
         {isSignedIn ? (
           <>
             <SettingsLedger variant="phone" />

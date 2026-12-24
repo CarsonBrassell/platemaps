@@ -64,6 +64,7 @@ import {
   type TasteOp,
 } from "@/lib/taste";
 import type { FeedCursor } from "@/lib/feedCursor";
+import { DEFAULT_MARKET, type Market } from "@/lib/market";
 import { formatTimeRange, laToday } from "@/lib/shootSlots";
 
 /**
@@ -4635,6 +4636,7 @@ export async function getPlatePhotos(restaurantIds: readonly string[]): Promise<
 export async function getTopPlates(
   minRatings: number,
   limit: number,
+  market: Market = DEFAULT_MARKET,
 ): Promise<{ restaurantId: string; dishName: string; average: number; ratings: number; photo: string | null }[]> {
   /* Read well past `limit`: the same restaurant can own many of the best plates (one place with a pile of
      posts), and the list is cut to ONE plate per restaurant, and per brand, below. */
@@ -4645,7 +4647,7 @@ export async function getTopPlates(
            (array_agg(trim(posts.dish_name) ORDER BY posts.created_at DESC))[1] AS name
     FROM posts
     LEFT JOIN users ON users.id = posts.user_id
-    WHERE posts.restaurant_id IN (SELECT id FROM restaurants WHERE listed AND hold_reason IS NULL)
+    WHERE posts.restaurant_id IN (SELECT id FROM restaurants WHERE listed AND market = ${market} AND hold_reason IS NULL)
       AND posts.rating_kind = 'dish'
       AND posts.rating IS NOT NULL
       AND posts.dish_name IS NOT NULL
@@ -5017,7 +5019,7 @@ function rowToDish(row: any): Dish {
  * one. It changes only when menus are re-imported, so the import writes it
  * (see scripts/import-restaurants.mjs, which calls the same `bandFor`).
  */
-export async function getRestaurants(): Promise<RestaurantView[]> {
+export async function getRestaurants(market: Market = DEFAULT_MARKET): Promise<RestaurantView[]> {
   // Seed-file order, not id order — `id` is TEXT, so ordering by it would
   // put "10" ahead of "2" and reshuffle the grid. See the sort_order note in
   // scripts/migrate.mjs.
@@ -5041,7 +5043,7 @@ export async function getRestaurants(): Promise<RestaurantView[]> {
     SELECT id, name, cuisine, cuisine_tags, cuisine_secondary, neighborhood, distance, hours,
            lat, lng, rating, review_count, trending, photo, photo_alt,
            photo_w, photo_h, price_band
-    FROM restaurants WHERE listed ORDER BY sort_order, id
+    FROM restaurants WHERE listed AND market = ${market} ORDER BY sort_order, id
   `;
 
   return restaurantRows.map(rowToRestaurantView);
@@ -5135,7 +5137,7 @@ export type RestaurantIndexRow = Pick<
   "id" | "name" | "cuisine" | "neighborhood" | "distance" | "lat" | "lng" | "rating"
 >;
 
-export async function getRestaurantIndex(): Promise<RestaurantIndexRow[]> {
+export async function getRestaurantIndex(market: Market = DEFAULT_MARKET): Promise<RestaurantIndexRow[]> {
   // `lat`/`lng` are here for the composer alone: picking a place stamps its
   // coordinates onto the post. Two floats against a JSONB `hours` blob and two
   // photo URLs is not the weight worth arguing about, and fetching them
@@ -5146,7 +5148,7 @@ export async function getRestaurantIndex(): Promise<RestaurantIndexRow[]> {
   // simply don't declare it.
   const rows = await sql`
     SELECT id, name, cuisine, neighborhood, distance, lat, lng, rating
-    FROM restaurants WHERE listed ORDER BY sort_order, id
+    FROM restaurants WHERE listed AND market = ${market} ORDER BY sort_order, id
   `;
   return rows.map((row) => ({
     id: row.id as string,
@@ -5184,7 +5186,7 @@ export type RestaurantMapRow = Pick<
   "id" | "name" | "lat" | "lng" | "rating" | "hours"
 >;
 
-export async function getRestaurantMapRows(): Promise<RestaurantMapRow[]> {
+export async function getRestaurantMapRows(market: Market = DEFAULT_MARKET): Promise<RestaurantMapRow[]> {
   /*
    * `hours` is trimmed to the two days that can affect the answer.
    *
@@ -5245,7 +5247,7 @@ export async function getRestaurantMapRows(): Promise<RestaurantMapRow[]> {
              ),
              CASE WHEN hours->0 IS NOT NULL THEN jsonb_build_array(hours->0) END
            ) AS hours
-    FROM restaurants WHERE listed ORDER BY sort_order, id
+    FROM restaurants WHERE listed AND market = ${market} ORDER BY sort_order, id
   `;
   return rows.map((row) => ({
     id: row.id as string,
@@ -5315,7 +5317,11 @@ export async function getRestaurantMapRows(): Promise<RestaurantMapRow[]> {
  * planner cannot use it — `idx_restaurants_search_ws` in scripts/migrate.mjs
  * is that index. Change one, change both.
  */
-export async function searchRestaurants(term: string, limit = 60): Promise<RestaurantView[]> {
+export async function searchRestaurants(
+  term: string,
+  limit = 60,
+  market: Market = DEFAULT_MARKET,
+): Promise<RestaurantView[]> {
   const needle = `%${escapeLike(term)}%`;
   /* Apostrophe- and accent-blind twin of `needle` - see foldSearchText in
      lib/discoverFilters.ts. The query is folded here and the haystack is
@@ -5338,6 +5344,7 @@ export async function searchRestaurants(term: string, limit = 60): Promise<Resta
     FROM restaurants r
     LEFT JOIN dish_match dm ON dm.restaurant_id = r.id
     WHERE r.listed
+      AND r.market = ${market}
       AND (
         dm.restaurant_id IS NOT NULL
         OR (
@@ -5556,6 +5563,7 @@ export async function getSiblingLocations(restaurantId: string): Promise<Sibling
            EXISTS (SELECT 1 FROM dishes d WHERE d.restaurant_id = r.id) AS has_menu
     FROM restaurants r
     WHERE r.listed
+      AND r.market = (SELECT market FROM restaurants WHERE id = ${restaurantId})
       AND r.id <> ${restaurantId}
       AND regexp_replace(lower(unaccent(r.name)), '[^a-z0-9]', '', 'g') LIKE ${`${key}%`}
   `;
@@ -5618,12 +5626,13 @@ export async function getDishesByRestaurant(
  * Restaurants with a dish or menu section matching any of these Postgres regular expressions, for Ask Platey looking
  * past the menus it already holds. The caller builds the patterns from its own lists; never pass raw user text.
  */
-export async function restaurantIdsServing(patterns: readonly string[]): Promise<string[]> {
+export async function restaurantIdsServing(patterns: readonly string[], market: Market = DEFAULT_MARKET): Promise<string[]> {
   if (patterns.length === 0) return [];
   const any = patterns.map((p) => `(?:${p})`).join("|");
   const rows = await sql`
     SELECT DISTINCT restaurant_id FROM dishes
-    WHERE name ~* ${any} OR section ~* ${any}
+    WHERE (name ~* ${any} OR section ~* ${any})
+      AND restaurant_id IN (SELECT id FROM restaurants WHERE listed AND market = ${market})
     LIMIT 9000
   `;
   return rows.map((r) => r.restaurant_id as string);
@@ -5747,8 +5756,8 @@ export async function getRestaurantFacets(): Promise<{
   // than an option that isn't offered.
   const [cuisineRows, neighborhoodRows] = await Promise.all([
     sql`SELECT DISTINCT cuisine FROM restaurants
-           WHERE listed AND cuisine IS NOT NULL ORDER BY cuisine`,
-    sql`SELECT DISTINCT neighborhood FROM restaurants WHERE listed ORDER BY neighborhood`,
+           WHERE listed AND market = ${DEFAULT_MARKET} AND cuisine IS NOT NULL ORDER BY cuisine`,
+    sql`SELECT DISTINCT neighborhood FROM restaurants WHERE listed AND market = ${DEFAULT_MARKET} ORDER BY neighborhood`,
   ]);
   return {
     cuisines: cuisineRows.map((r) => r.cuisine as string),
@@ -6946,7 +6955,7 @@ export async function getTryNextFor(
     const tnLimits = P.slots.map((n) => (n > 0 ? Math.max(tnMin, Math.round((tnTotal * n) / 12)) : 0));
     const where = [
       "t.eligible",
-      "(t.restaurant_id IS NULL OR (r.id IS NOT NULL AND r.listed AND r.hold_reason IS NULL AND r.lat IS NOT NULL AND r.lng IS NOT NULL))",
+      "(t.restaurant_id IS NULL OR (r.id IS NOT NULL AND r.listed AND r.market = 'sd' AND r.hold_reason IS NULL AND r.lat IS NOT NULL AND r.lng IS NOT NULL))",
       `NOT (t.rkey = ANY(${bind([...P.been])}))`,
       `NOT ((t.dkey || '@' || t.rkey) = ANY(${bind([...P.gone])}))`,
     ];
