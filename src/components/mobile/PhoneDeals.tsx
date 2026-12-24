@@ -2,13 +2,21 @@
 
 import { BACK_CLASS, BackMark } from "@/components/BackMark";
 import { useEffect, useRef, useState } from "react";
+import type { Market } from "@/lib/market";
+import { useMarket } from "@/lib/useMarket";
 
 /**
- * Live discounts. Real entries go in DEALS as { name, offer }. It starts empty on purpose:
+ * Live discounts. Real entries go in DEALS as { name, offer, market }, and each shows only in its own city. It starts empty on purpose:
  * nothing here is invented. Opened from the pulsing button on the phone Discover screen.
  */
-export type Deal = { name: string; offer: string; id?: string };
-export const DEALS: Deal[] = [{ id: "1947", name: "Bahia PB Mexican Grill And Juice Bar", offer: "15% off the Cali burrito" }];
+export type Deal = { name: string; offer: string; id?: string; market: Market };
+const DEALS: Deal[] = [{ id: "1947", market: "sd", name: "Bahia PB Mexican Grill And Juice Bar", offer: "15% off the Cali burrito" }];
+
+/** The chosen city's deals: a discount 800 miles away is no use to anyone. */
+function useDeals(): Deal[] {
+  const market = useMarket();
+  return DEALS.filter((d) => d.market === market);
+}
 
 export function Search({ value, onChange, placeholder = "Search restaurants, dishes, deals" }: { value?: string; onChange?: (v: string) => void; placeholder?: string }) {
   return (
@@ -101,7 +109,8 @@ export function DiscountsPage({ onBack, overlay = false }: { onBack: () => void;
   const [q, setQ] = useState("");
   const [open, setOpen] = useState<Deal | null>(null);
   const [, bump] = useState(0);
-  const shown = DEALS.filter((d) => d.name.toLowerCase().includes(q.trim().toLowerCase()));
+  const deals = useDeals();
+  const shown = deals.filter((d) => d.name.toLowerCase().includes(q.trim().toLowerCase()));
   return (
     <div className={`${overlay ? "fixed" : "absolute"} inset-0 z-[60] overflow-y-auto bg-[#F7F4EC] px-4 pb-6 pt-[env(safe-area-inset-top)]`}>
       <div className="sticky top-0 z-10 bg-[#F7F4EC] py-1">
@@ -113,7 +122,7 @@ export function DiscountsPage({ onBack, overlay = false }: { onBack: () => void;
       <div className="mt-3"><Search value={q} onChange={setQ} placeholder="Search discounts" /></div>
       {shown.length === 0 ? (
         <p className="mt-10 text-center text-sm text-pm-grey-text">
-          {DEALS.length === 0 ? "No active discounts yet. Check back soon." : "No discounts match that search."}
+          {deals.length === 0 ? "No active discounts yet. Check back soon." : "No discounts match that search."}
         </p>
       ) : (
         <ul className="mt-3 flex flex-col gap-2">
@@ -140,11 +149,12 @@ export function DiscountsPage({ onBack, overlay = false }: { onBack: () => void;
   );
 }
 
-/** The live-deals card under the Discover map: an orange-bordered card with the real deals on now. Tapping a deal opens its redeem popup; "All" opens the full page. Reads DEALS only, nothing invented. */
+/** The live-deals card under the Discover map: an orange-bordered card with the real deals on now. Tapping a deal opens its redeem popup; "All" opens the full page. Reads the city's DEALS only, nothing invented; no deals there, no card. */
 function DealsCard({ onSeeAll }: { onSeeAll: () => void }) {
   const [open, setOpen] = useState<Deal | null>(null);
   const [, bump] = useState(0);
-  if (DEALS.length === 0) return null;
+  const deals = useDeals();
+  if (deals.length === 0) return null;
   return (
     <div className="mt-3 rounded-2xl border-2 border-pm-orange bg-white p-1.5">
       <div className="flex min-h-9 items-center gap-2 px-2.5">
@@ -153,7 +163,7 @@ function DealsCard({ onSeeAll }: { onSeeAll: () => void }) {
         <button type="button" onClick={onSeeAll} className="mono-label min-h-9 px-1 text-[11px] text-pm-orange-text focus-visible:outline-2 focus-visible:outline-pm-orange">All →</button>
       </div>
       <ul className="flex flex-col">
-        {DEALS.map((d) => (
+        {deals.map((d) => (
           <li key={d.id ?? d.name}>
             <button type="button" onClick={() => setOpen(d)} className="flex min-h-11 w-full items-center gap-3 rounded-xl px-2.5 py-1.5 text-left focus-visible:outline-2 focus-visible:outline-pm-orange">
               <span className="min-w-0 flex-1">

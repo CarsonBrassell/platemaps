@@ -63,6 +63,20 @@ export function parseMarket(value: string | null | undefined): Market {
   return MARKET_ORDER.find((m) => m === value) ?? DEFAULT_MARKET;
 }
 
+/** The city a point is in, by the bounds above; the nearest center where two overlap. Null: a place we do not cover. */
+export function marketAt(at: { lat: number; lng: number }): Market | null {
+  const off = (m: Market) => {
+    const { lat, lng } = MARKETS[m].center;
+    return Math.hypot(at.lat - lat, (at.lng - lng) * Math.cos((lat * Math.PI) / 180));
+  };
+  return (
+    MARKET_ORDER.filter((m) => {
+      const [west, south, east, north] = MARKETS[m].bounds;
+      return at.lng >= west && at.lng <= east && at.lat >= south && at.lat <= north;
+    }).sort((a, b) => off(a) - off(b))[0] ?? null
+  );
+}
+
 export const MARKET_STORAGE_KEY = "pm_market";
 export const MARKET_EVENT = "pm:market";
 

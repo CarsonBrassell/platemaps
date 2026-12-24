@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { useAuth } from "@/lib/auth";
 import { OPEN_BROWSING } from "@/lib/signInGate";
 import { PhoneProfileAuth } from "@/components/mobile/PhoneProfileAuth";
+import { anotherDialogOpen } from "@/lib/anotherDialog";
 import { useExitAnimation } from "@/lib/useExitAnimation";
 
 /**
@@ -60,23 +61,6 @@ function remember() {
   }
 }
 
-/* True while some other modal is on screen. The feed opens the free-food
-   ticket by itself on a first visit - the same moment this sheet wants to
-   appear - and two dialogs stacked on first launch read as a broken app, so
-   this one waits its turn. The sheet's own panel is skipped: a press inside
-   the open sheet restarts the timer too, and it must not find itself. */
-function anotherDialogOpen(): boolean {
-  const dialogs = document.querySelectorAll<HTMLElement>(
-    '[role="dialog"],[role="alertdialog"],[aria-modal="true"],dialog[open]',
-  );
-  return Array.from(dialogs).some(
-    (el) =>
-      !el.closest("[data-signup-sheet]") &&
-      !el.closest('[aria-hidden="true"],[inert]') &&
-      el.getClientRects().length > 0,
-  );
-}
-
 export function PhoneSignUpSheet() {
   const { isSignedIn, loading } = useAuth();
   const pathname = usePathname();
@@ -101,7 +85,7 @@ export function PhoneSignUpSheet() {
     function arm() {
       window.clearTimeout(t);
       t = window.setTimeout(() => {
-        if (anotherDialogOpen()) arm();
+        if (anotherDialogOpen("[data-signup-sheet]")) arm();
         else setOpen(true);
       }, SHOW_DELAY_MS);
     }

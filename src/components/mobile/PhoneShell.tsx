@@ -1,6 +1,6 @@
 "use client";
 
-import { useLayoutEffect } from "react";
+import { Fragment, useCallback, useLayoutEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import { useQueryParams } from "@/lib/queryString";
 import { PhoneNav, parseNavVariant } from "@/components/mobile/PhoneNav";
@@ -11,6 +11,7 @@ import { FlavorFlash } from "@/components/FlavorFlash";
 import { PhonePointsFly } from "@/components/mobile/PhonePointsFly";
 import { LeaderboardBubble } from "@/components/LeaderboardBubble";
 import { PhoneRivalToast } from "@/components/mobile/PhoneRivalToast";
+import { PhoneCityAsk } from "@/components/mobile/PhoneCityAsk";
 import { PhoneSignUpSheet } from "@/components/mobile/PhoneSignUpSheet";
 import { PhoneSwipeBack } from "@/components/mobile/PhoneSwipeBack";
 import { usePageSlide } from "@/lib/usePageSlide";
@@ -71,13 +72,24 @@ export function PhoneShell({ children }: { children: React.ReactNode }) {
     if (contentRef.current) contentRef.current.scrollTop = 0;
   }, [pathname, contentRef]);
 
+  /* Switching city from the question below happens on top of a screen already
+     drawn for the old one, and the maps and Platey read the city once, as they
+     mount. A new key mounts the screen afresh in the new city. Settings needs
+     none of this: it is a screen away from everything that shows a city. */
+  const [cityEpoch, setCityEpoch] = useState(0);
+  const onCitySwitch = useCallback(() => setCityEpoch((n) => n + 1), []);
+
   return (
     <div className="pm-phone-shell" data-nav={variant}>
-      <div ref={contentRef} className="pm-phone-content">{children}</div>
+      <div ref={contentRef} className="pm-phone-content">
+        <Fragment key={cityEpoch}>{children}</Fragment>
+      </div>
       {(account || OPEN_BROWSING) && <PhoneNav variant={variant} />}
       <PhoneSwipeBack />
       {/* First-open prompt for signed-out visitors; dismissible. */}
       <PhoneSignUpSheet />
+      {/* "You're in Denver. Switch?", for a phone that already shares its location. */}
+      <PhoneCityAsk onSwitch={onCitySwitch} />
       <PostFlash />
       {/* Replaces the bite animation for accounts with a flavor wheel; see lib/flavorFlash. */}
       <FlavorFlash />
